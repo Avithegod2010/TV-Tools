@@ -63,7 +63,6 @@ private val KEY_UPLOAD_PATHS = stringPreferencesKey("upload_paths")
     suspend fun loadLastApkDocument(): Uri? =
         context.dataStore.data.first()[KEY_LAST_APK_DOCUMENT]?.let(Uri::parse)
 
-=======
     /** TV Wi-Fi MAC, used for Wake-on-LAN when the TV is fully off. */
     suspend fun saveLastMac(mac: String) {
         context.dataStore.edit { it[KEY_MAC] = mac }

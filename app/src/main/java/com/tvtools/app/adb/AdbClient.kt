@@ -795,9 +795,6 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         openStream("exec:$command")
     }
 
-    suspend fun execLines(command: String): List<String> =
-        exec(command).replace("\r\n", "\n").split("\n").filter { it.isNotBlank() }
-
     /** Read the four identifying properties in a single shell call. */
     suspend fun deviceIdentity(): DeviceIdentity {
         val command = "getprop ro.product.model; getprop ro.product.manufacturer; " +

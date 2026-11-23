@@ -968,7 +968,6 @@ class ToolsViewModel : ViewModel() {
         failure?.let { context.transferErrorDetail(it).takeIf(String::isNotBlank) }
             ?.let { "$summary\n$it" } ?: summary
 
-=======
     fun clearCache() {
         if (_ui.value.busyLabel != null) return
         _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.clearing_caches), progress = -1f)
