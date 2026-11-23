@@ -56,17 +56,6 @@ private val KEY_UPLOAD_PATHS = stringPreferencesKey("upload_paths")
         )
     }
 
-    suspend fun clearLastDevice() {
-        context.dataStore.edit {
-            it.remove(KEY_NAME)
-            it.remove(KEY_HOST)
-            it.remove(KEY_PORT)
-            it.remove(KEY_PROTO)
-            it.remove(KEY_DISCOVERY_ID)
-            it.remove(KEY_MAC)
-        }
-    }
-
     suspend fun saveLastApkDocument(uri: Uri) {
         context.dataStore.edit { it[KEY_LAST_APK_DOCUMENT] = uri.toString() }
     }
@@ -74,6 +63,7 @@ private val KEY_UPLOAD_PATHS = stringPreferencesKey("upload_paths")
     suspend fun loadLastApkDocument(): Uri? =
         context.dataStore.data.first()[KEY_LAST_APK_DOCUMENT]?.let(Uri::parse)
 
+=======
     /** TV Wi-Fi MAC, used for Wake-on-LAN when the TV is fully off. */
     suspend fun saveLastMac(mac: String) {
         context.dataStore.edit { it[KEY_MAC] = mac }
