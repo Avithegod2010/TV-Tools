@@ -268,6 +268,31 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     private suspend fun <T> onSession(operation: suspend () -> T): T =
         withContext(Dispatchers.IO + OperationSession(operationSession())) { operation() }
 
+    internal class SelectedSessionLost : IOException()
+
+    /** Pin a compound action to the current transport of a chosen saved TV. */
+    internal suspend fun <T> withDeviceSession(preferencesHost: String, operation: suspend () -> T): T {
+        val active = currentSession()?.takeIf { it.device.preferencesHost == preferencesHost }
+            ?: throw SelectedSessionLost()
+        val expected = currentCoroutineContext()[OperationSession]?.session
+        if (expected != null && expected !== active) throw SelectedSessionLost()
+        return withContext(Dispatchers.IO + OperationSession(active)) {
+            try {
+                operation()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (currentSession() !== active) throw SelectedSessionLost()
+                throw e
+            }
+        }
+    }
+
+    internal suspend fun requireDeviceSession() {
+        val expected = currentCoroutineContext()[OperationSession]?.session
+        if (expected == null || currentSession() !== expected) throw SelectedSessionLost()
+    }
+
     private fun detach(expected: Session? = null): Session? = synchronized(sessionGuard) {
         val previous = session ?: return@synchronized null
         if (expected != null && previous !== expected) return@synchronized null
@@ -322,9 +347,13 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         return alive
     }
 
-    private suspend fun openStream(destination: String, timeoutMs: Long = 5_000): AdbStream {
+    private suspend fun openStream(
+        destination: String,
+        timeoutMs: Long = 5_000,
+        detachOnTimeout: Boolean = true,
+    ): AdbStream {
         val active = operationSession()
-        val deadline = closeOnDeadline(active, timeoutMs)
+        val deadline = if (detachOnTimeout) closeOnDeadline(active, timeoutMs) else null
         val stream = try {
             withTimeoutOrNull(timeoutMs) {
                 active.opening.withLock {
@@ -333,10 +362,10 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
                 }
             }
         } finally {
-            deadline.cancel()
+            deadline?.cancel()
         }
         if (stream == null) {
-            detach(active)?.let { closeTransport(it.transport) }
+            if (detachOnTimeout) detach(active)?.let { closeTransport(it.transport) }
             throw IOException(message(R.string.network_stream_timeout))
         }
         if (currentSession() !== active) {
@@ -603,12 +632,12 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
      * Close the underlying transport at the deadline even if libadb is blocked
      * sending a stream close packet.
      */
-    suspend fun exec(command: String, timeoutMs: Long = 45_000): String = onSession {
+    suspend fun exec(command: String, timeoutMs: Long = 45_000, detachOnTimeout: Boolean = true): String = onSession {
         val active = operationSession()
         val started = SystemClock.elapsedRealtime()
-        val deadline = closeOnDeadline(active, timeoutMs)
+        val deadline = if (detachOnTimeout) closeOnDeadline(active, timeoutMs) else null
         try {
-            val stream = openStream("shell:$command", timeoutMs = minOf(timeoutMs, 5_000))
+            val stream = openStream("shell:$command", timeoutMs = minOf(timeoutMs, 5_000), detachOnTimeout = detachOnTimeout)
             try {
                 val result = withTimeoutOrNull(timeoutMs) { runInterruptible { readStreamFully(stream) } }
                 if (result == null || SystemClock.elapsedRealtime() - started >= timeoutMs) {
@@ -620,7 +649,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
                 runCatching { stream.close() }
             }
         } finally {
-            deadline.cancel()
+            deadline?.cancel()
         }
     }
 
@@ -720,6 +749,91 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
             } catch (_: Exception) {
             }
         }
+    }
+
+    /** Send audio without a terminal or a half-close, with an acknowledgment from the TV. */
+    internal suspend fun uploadMusic(
+        local: File,
+        filename: String,
+        token: String,
+        sha256: String,
+        onProgress: (Long) -> Unit,
+    ): String {
+        requireDeviceSession()
+        val size = local.length()
+        require(size > 0)
+        val directory = "/sdcard/Music"
+        val active = operationSession()
+        val maxPayload = runInterruptible { active.transport.maxData }
+        val command = musicUploadCommand(directory, filename, token, size, sha256)
+        val stream = openStream("exec:$command", detachOnTimeout = false)
+        val remotePath = try {
+            val reader = stream.openInputStream().bufferedReader()
+            val ready = withTimeoutOrNull(30_000) { runInterruptible { reader.readLine() } }
+            if (ready?.startsWith("$MUSIC_UPLOAD_SAVED ") == true) {
+                onProgress(size)
+                return "$directory/${ready.removePrefix("$MUSIC_UPLOAD_SAVED ")}"
+            }
+            if (ready != MUSIC_UPLOAD_READY) throw IOException("TV refused to open the audio destination")
+            val output = stream.openOutputStream()
+            val timeoutMs = (size / 32 + 30_000).coerceAtMost(30 * 60_000L)
+            withTimeoutOrNull(timeoutMs) {
+                runInterruptible {
+                    local.inputStream().use { input ->
+                        copyAdbMusicPayload(input, output, size, maxPayload, onProgress)
+                    }
+                }
+            } ?: throw IOException("Audio transfer timed out")
+            val saved = withTimeoutOrNull(15_000) { runInterruptible { reader.readLine() } }
+            val name = saved?.takeIf { it.startsWith("$MUSIC_UPLOAD_SAVED ") }
+                ?.removePrefix("$MUSIC_UPLOAD_SAVED ")
+                ?: throw IOException("TV did not acknowledge the completed audio file")
+            "$directory/$name"
+        } finally {
+            runCatching { stream.close() }
+        }
+        return remotePath
+    }
+
+    internal suspend fun indexMusic(remotePath: String) {
+        val uri = android.net.Uri.fromFile(File(remotePath)).toString()
+        exec(
+            "am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d ${adbShellQuote(uri)}",
+            timeoutMs = 8_000,
+            detachOnTimeout = false,
+        )
+    }
+
+    internal suspend fun playMusic(remotePath: String, mime: String) {
+        val path = remotePath.replace("'", "''")
+        val where = "_data='$path'"
+        val mediaUri = "content://media/external/audio/media"
+        val id = try {
+            exec(
+                "content query --uri $mediaUri --projection _id --where ${adbShellQuote(where)} 2>/dev/null",
+                timeoutMs = 8_000,
+                detachOnTimeout = false,
+            ).let { Regex("\\b_id=(\\d+)").find(it)?.groupValues?.get(1) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            requireDeviceSession()
+            null
+        }
+        val fileUri = android.net.Uri.fromFile(File(remotePath)).toString()
+        for (uri in listOfNotNull(id?.let { "$mediaUri/$it" }, fileUri)) {
+            val result = exec(
+                "am start -W -a android.intent.action.VIEW -d ${adbShellQuote(uri)} -t ${adbShellQuote(mime)} " +
+                    "--grant-read-uri-permission 2>&1; printf '\\nTVTOOLS_PLAYER_EXIT=%s\\n' \$?",
+                timeoutMs = 20_000,
+                detachOnTimeout = false,
+            )
+            val lines = result.lineSequence().map { it.trim() }
+            if (lines.any { it == "TVTOOLS_PLAYER_EXIT=0" } && lines.none {
+                    it.startsWith("Error:", ignoreCase = true) || it.equals("Status: timeout", ignoreCase = true)
+                }) return
+        }
+        throw IOException("TV could not open the audio track")
     }
 
     suspend fun deleteFile(path: String): String = exec("rm -rf '${path.replace("'", "'\\''")}'")
@@ -1005,9 +1119,11 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     }
 
     /** Parse the active media session (title, artist, position, duration). */
-    suspend fun nowPlaying(): com.tvtools.app.data.NowPlaying? {
+    suspend fun nowPlaying(detachOnTimeout: Boolean = true): com.tvtools.app.data.NowPlaying? {
         val dump = try {
-            exec("dumpsys media_session", timeoutMs = 20_000)
+            exec("dumpsys media_session", timeoutMs = 20_000, detachOnTimeout = detachOnTimeout)
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             return null
         }

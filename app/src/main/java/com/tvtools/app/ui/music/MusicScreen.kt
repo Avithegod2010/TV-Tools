@@ -2,11 +2,15 @@ package com.tvtools.app.ui.music
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,6 +33,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.PlaylistPlay
@@ -48,7 +53,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -78,27 +82,37 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.tvtools.app.AppServices
 import com.tvtools.app.R
 import com.tvtools.app.data.MusicItem
+import com.tvtools.app.data.MusicPlaybackIssue
+import com.tvtools.app.data.PlaybackState
+import com.tvtools.app.data.matchesPlaybackTitle
 import com.tvtools.app.ui.common.LoadingRow
 import com.tvtools.app.ui.common.PlaybackBar
 import com.tvtools.app.ui.common.formatBytes
 import com.tvtools.app.ui.common.formatDuration
+import com.tvtools.app.ui.theme.LocalReducedMotion
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun MusicScreen(
     onBack: () -> Unit,
     viewModel: MusicViewModel = viewModel(),
 ) {
     val ui by viewModel.ui.collectAsState()
-    val playback by AppServices.playback.state.collectAsState()
+    val playback = ui.playback
+    val visibleItems = remember(ui.items, ui.query, ui.sort) { ui.visibleItems }
+    val playingPath = playback.nowPlaying?.let { media ->
+        playback.current?.takeIf { it.matchesPlaybackTitle(media.title) }?.path
+            ?: ui.items.filter { it.matchesPlaybackTitle(media.title) }.singleOrNull()?.path
+    }
     val snackbar = remember { SnackbarHostState() }
     var deleteTarget by remember { mutableStateOf<MusicItem?>(null) }
     var showQueue by remember { mutableStateOf(false) }
@@ -107,8 +121,9 @@ fun MusicScreen(
     LaunchedEffect(Unit) { viewModel.refreshPlayback() }
 
     val picker = rememberLauncherForActivityResult(
-        ActivityResultContracts.GetMultipleContents()
+        ActivityResultContracts.OpenMultipleDocuments()
     ) { uris -> if (uris.isNotEmpty()) viewModel.upload(uris) }
+    val openPicker = { if (!ui.busy && !ui.reconnecting) picker.launch(arrayOf("audio/*")) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -124,15 +139,15 @@ fun MusicScreen(
                     IconButton(onClick = { showQueue = true }) {
                         BadgedBox(
                             badge = {
-                                if (ui.queue.isNotEmpty()) {
-                                    Badge { Text("${ui.queue.size}") }
+                                if (playback.queue.isNotEmpty()) {
+                                    Badge { Text("${playback.queue.size}") }
                                 }
                             },
                         ) {
                             Icon(Icons.Default.QueueMusic, stringResource(R.string.queue))
                         }
                     }
-                    IconButton(onClick = viewModel::scan) {
+                    IconButton(onClick = viewModel::scan, enabled = ui.connected && !ui.busy) {
                         Icon(Icons.Default.Refresh, stringResource(R.string.rescan))
                     }
                 },
@@ -142,8 +157,8 @@ fun MusicScreen(
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { picker.launch("audio/*") },
+            if (!ui.busy && !ui.reconnecting) ExtendedFloatingActionButton(
+                onClick = openPicker,
                 icon = { Icon(Icons.Default.Upload, null) },
                 text = { Text(stringResource(R.string.upload)) },
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -151,7 +166,7 @@ fun MusicScreen(
             )
         },
         bottomBar = {
-            if (playback.active && playback.title.isNotBlank()) {
+            if (ui.connected && playback.active && playback.title.isNotBlank()) {
                 PlaybackBar(
                     state = playback,
                     onPlayPause = viewModel::playPause,
@@ -165,68 +180,77 @@ fun MusicScreen(
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .padding(horizontal = 16.dp),
         ) {
-            MusicHero(
-                trackCount = ui.items.size,
-                totalBytes = ui.totalBytes,
-                onShuffle = {
-                    ui.items.randomOrNull()?.let(viewModel::playOnTv)
-                },
-            )
-
-            Spacer(Modifier.height(14.dp))
-            OutlinedTextField(
-                value = ui.query,
-                onValueChange = viewModel::setQuery,
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text(stringResource(R.string.search_your_tv_music)) },
-                leadingIcon = { Icon(Icons.Default.Search, null) },
-                trailingIcon = {
-                    if (ui.query.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.setQuery("") }) {
-                            Icon(Icons.Default.Close, stringResource(R.string.clear_search))
-                        }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(28.dp),
-            )
-
-            Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                MusicSort.entries.forEach { sort ->
-                    FilterChip(
-                        selected = ui.sort == sort,
-                        onClick = { viewModel.setSort(sort) },
-                        label = { Text(stringResource(sort.labelRes)) },
-                        modifier = Modifier.padding(end = 6.dp),
-                    )
-                }
-                Spacer(Modifier.weight(1f))
-                Text(
-                    if (ui.query.isBlank()) stringResource(R.string.music_track_count, ui.items.size)
-                    else stringResource(R.string.music_track_filter_count, ui.visibleItems.size, ui.items.size),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            item {
+                MusicHero(
+                    trackCount = ui.items.size,
+                    totalBytes = ui.totalBytes,
+                    canShuffle = ui.connected && visibleItems.isNotEmpty(),
+                    onShuffle = viewModel::shuffle,
                 )
+
+                Spacer(Modifier.height(14.dp))
+                OutlinedTextField(
+                    value = ui.query,
+                    onValueChange = viewModel::setQuery,
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(stringResource(R.string.search_your_tv_music)) },
+                    leadingIcon = { Icon(Icons.Default.Search, null) },
+                    trailingIcon = {
+                        if (ui.query.isNotEmpty()) {
+                            IconButton(onClick = { viewModel.setQuery("") }) {
+                                Icon(Icons.Default.Close, stringResource(R.string.clear_search))
+                            }
+                        }
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(28.dp),
+                )
+
+                Spacer(Modifier.height(10.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    MusicSort.entries.forEach { sort ->
+                        FilterChip(
+                            selected = ui.sort == sort,
+                            onClick = { viewModel.setSort(sort) },
+                            label = { Text(stringResource(sort.labelRes)) },
+                        )
+                    }
+                }
+                if (ui.query.isNotBlank()) {
+                    Text(
+                        stringResource(R.string.music_track_filter_count, visibleItems.size, ui.items.size),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
             }
 
-            ui.busyLabel?.let { label ->
-                Spacer(Modifier.height(6.dp))
-                LinearProgressIndicator(
-                    progress = { if (ui.progress >= 0) ui.progress else 0f },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Text(
-                    label,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(vertical = 4.dp),
-                )
+            when {
+                ui.reconnecting -> MusicLoading(stringResource(R.string.music_reconnecting))
+                ui.uploadProgress != null -> ui.uploadProgress?.let { UploadProgressCard(it) }
+                ui.busyLabel != null -> ui.busyLabel?.let { MusicLoading(it) }
+                ui.busy -> MusicLoading(stringResource(R.string.uploading_music))
+            }
+            ui.uploadSummary?.let {
+                UploadSummaryCard(it, viewModel::retryUpload, viewModel::dismissUploadSummary)
+            }
+
+            if (!ui.connected && !ui.reconnecting && ui.uploadSummary?.connectionLost != true) {
+                MusicStatus(stringResource(R.string.music_connection_lost), stringResource(R.string.retry), viewModel::reconnect)
+            } else if (ui.scanFailed && ui.connected) {
+                MusicStatus(stringResource(R.string.music_scan_error), stringResource(R.string.retry), viewModel::scan)
+            }
+            if (ui.connected) {
+                when (playback.issue) {
+                    MusicPlaybackIssue.OPEN -> MusicStatus(stringResource(R.string.music_play_error))
+                    MusicPlaybackIssue.CONNECTION -> MusicStatus(stringResource(R.string.music_connection_lost))
+                    null -> Unit
+                }
             }
 
             if (ui.scanningMore && ui.items.isNotEmpty()) {
@@ -234,7 +258,7 @@ fun MusicScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 ) {
-                    LinearProgressIndicator(
+                    if (!LocalReducedMotion.current) LinearProgressIndicator(
                         modifier = Modifier.width(96.dp),
                         color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -249,12 +273,14 @@ fun MusicScreen(
             }
 
             Spacer(Modifier.height(6.dp))
+            }
 
             when {
-                ui.loading -> LoadingRow(stringResource(R.string.scanning_the_tv_for_music))
-                ui.items.isEmpty() && ui.scanningMore -> LoadingRow(stringResource(R.string.scanning_sdcard_music_and_downloads))
-                ui.items.isEmpty() -> EmptyMusic(onUpload = { picker.launch("audio/*") })
-                ui.visibleItems.isEmpty() -> Column(
+                ui.loading -> item { MusicLoading(stringResource(R.string.scanning_the_tv_for_music)) }
+                ui.items.isEmpty() && ui.scanningMore -> item { MusicLoading(stringResource(R.string.scanning_sdcard_music_and_downloads)) }
+                ui.items.isEmpty() && ui.connected && !ui.scanFailed && !ui.busy -> item { EmptyMusic(onUpload = openPicker) }
+                ui.items.isEmpty() -> Unit
+                visibleItems.isEmpty() -> item { Column(
                     Modifier.fillMaxWidth().padding(vertical = 40.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -270,33 +296,35 @@ fun MusicScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                }
-                else -> LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                    items(ui.visibleItems, key = { it.path }) { item ->
+                } }
+                else -> items(visibleItems, key = { it.path }) { item ->
                         TrackRow(
                             item = item,
+                            status = trackStatus(item, playback, playingPath),
+                            selected = ui.selectedPath == item.path,
+                            enabled = ui.connected,
+                            canManage = ui.connected && !ui.busy,
                             onPlay = { viewModel.playOnTv(item) },
+                            onToggle = viewModel::playPause,
                             onPlayNext = { viewModel.playNext(item) },
                             onAddToQueue = { viewModel.addToQueue(item) },
                             onDownload = { viewModel.download(item) },
                             onDelete = { deleteTarget = item },
                         )
-                    }
-                    item { Spacer(Modifier.height(96.dp)) }
+                        Spacer(Modifier.height(8.dp))
                 }
             }
+            item { Spacer(Modifier.height(96.dp)) }
         }
     }
 
     if (showQueue) {
         QueueSheet(
-            queue = ui.queue,
-            currentIndex = ui.queueIndex,
-            onPlay = { index ->
-                viewModel.playQueueAt(index)
+            playback = playback,
+            playingPath = playingPath,
+            canPlay = ui.connected,
+            onPlay = { path ->
+                viewModel.playQueueItem(path)
                 showQueue = false
             },
             onRemove = viewModel::removeFromQueue,
@@ -324,7 +352,7 @@ fun MusicScreen(
 }
 
 @Composable
-private fun MusicHero(trackCount: Int, totalBytes: Long, onShuffle: () -> Unit) {
+private fun MusicHero(trackCount: Int, totalBytes: Long, canShuffle: Boolean, onShuffle: () -> Unit) {
     Card(
         shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
@@ -371,23 +399,10 @@ private fun MusicHero(trackCount: Int, totalBytes: Long, onShuffle: () -> Unit) 
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
                     )
-                    Text(
-                        stringResource(R.string.tap_a_track_to_play_it_through),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
-                    )
                 }
-                if (trackCount > 0) {
-                    FilledTonalButton(
-                        onClick = onShuffle,
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                            horizontal = 12.dp,
-                            vertical = 6.dp,
-                        ),
-                    ) {
-                        Icon(Icons.Default.Shuffle, null, Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.shuffle))
+                if (canShuffle) {
+                    IconButton(onClick = onShuffle) {
+                        Icon(Icons.Default.Shuffle, stringResource(R.string.shuffle), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
                 }
             }
@@ -396,22 +411,89 @@ private fun MusicHero(trackCount: Int, totalBytes: Long, onShuffle: () -> Unit) 
 }
 
 @Composable
+private fun UploadProgressCard(progress: MusicUploadProgress) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.music_upload_named, progress.name), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.upload_progress, progress.item, progress.total), style = MaterialTheme.typography.bodySmall)
+        val fraction = progress.fraction
+        if (fraction == null) {
+            Text(stringResource(R.string.music_reading_source))
+            if (!LocalReducedMotion.current) LinearProgressIndicator(Modifier.fillMaxWidth())
+        } else {
+            LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
+        }
+    }
+}
+
+@Composable
+private fun UploadSummaryCard(summary: MusicUploadSummary, onRetry: () -> Unit, onDismiss: () -> Unit) {
+    Card(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.tracks_uploaded, summary.uploaded, summary.total), style = MaterialTheme.typography.titleSmall)
+            if (summary.readFailures > 0) Text(stringResource(R.string.music_read_error))
+            if (summary.transferFailures > 0) Text(stringResource(R.string.music_send_error))
+            if (summary.connectionLost) Text(stringResource(R.string.music_connection_lost))
+            if (summary.uploaded < summary.total) TextButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
+        }
+    }
+}
+
+@Composable
+private fun MusicStatus(message: String, actionLabel: String? = null, onAction: () -> Unit = {}) {
+    Card(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Column(Modifier.padding(12.dp)) {
+            Text(message)
+            if (actionLabel != null) TextButton(onClick = onAction) { Text(actionLabel) }
+        }
+    }
+}
+
+private fun trackStatus(item: MusicItem, playback: PlaybackState, playingPath: String?): Int? {
+    val playing = playback.nowPlaying?.takeIf { item.path == playingPath }
+    return when {
+        playback.openingPath == item.path -> R.string.music_opening_track
+        playing?.isPlaying == true -> R.string.playing
+        playing != null -> R.string.paused
+        playback.current?.path == item.path -> R.string.music_opened_on_tv
+        playback.queue.any { it.path == item.path } -> R.string.music_track_queued
+        else -> null
+    }
+}
+
+@Composable
+private fun MusicLoading(message: String) {
+    if (LocalReducedMotion.current) {
+        Text(message, Modifier.padding(vertical = 12.dp), style = MaterialTheme.typography.bodyMedium)
+    } else {
+        LoadingRow(message)
+    }
+}
+
+@Composable
 private fun TrackRow(
     item: MusicItem,
+    status: Int?,
+    selected: Boolean,
+    enabled: Boolean,
+    canManage: Boolean,
     onPlay: () -> Unit,
+    onToggle: () -> Unit,
     onPlayNext: () -> Unit,
     onAddToQueue: () -> Unit,
     onDownload: () -> Unit,
     onDelete: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
+    val color = if (selected || status == R.string.playing) MaterialTheme.colorScheme.primaryContainer
+        else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f)
+    val animatedColor by animateColorAsState(color, tween(if (LocalReducedMotion.current) 0 else 180), label = "Track selection")
     Card(
         onClick = onPlay,
+        enabled = enabled,
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f),
-        ),
-        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = animatedColor),
+        modifier = Modifier.fillMaxWidth().semantics { this.selected = selected },
     ) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
@@ -455,12 +537,19 @@ private fun TrackRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                val indicator = status ?: R.string.music_track_selected.takeIf { selected }
+                if (indicator != null) Text(stringResource(indicator), style = MaterialTheme.typography.labelSmall)
             }
-            FilledIconButton(onClick = onPlay, modifier = Modifier.size(40.dp)) {
-                Icon(Icons.Default.PlayArrow, stringResource(R.string.play_on_tv))
+            val control = when (status) {
+                R.string.playing -> R.string.pause
+                R.string.paused -> R.string.play
+                else -> R.string.play_on_tv
+            }
+            FilledIconButton(onClick = if (control == R.string.play_on_tv) onPlay else onToggle, enabled = enabled) {
+                Icon(if (control == R.string.pause) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(control))
             }
             Box {
-                IconButton(onClick = { menuOpen = true }) {
+                IconButton(onClick = { menuOpen = true }, enabled = enabled) {
                     Icon(Icons.Default.MoreVert, stringResource(R.string.more))
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
@@ -481,11 +570,13 @@ private fun TrackRow(
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.download_to_phone)) },
+                        enabled = canManage,
                         leadingIcon = { Icon(Icons.Default.Download, null) },
                         onClick = { menuOpen = false; onDownload() },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.delete_from_tv)) },
+                        enabled = canManage,
                         leadingIcon = { Icon(Icons.Default.Delete, null) },
                         onClick = { menuOpen = false; onDelete() },
                     )
@@ -523,13 +614,16 @@ private fun TrackCover(item: MusicItem, size: Int) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun QueueSheet(
-    queue: List<MusicItem>,
-    currentIndex: Int,
-    onPlay: (Int) -> Unit,
-    onRemove: (Int) -> Unit,
+    playback: PlaybackState,
+    playingPath: String?,
+    canPlay: Boolean,
+    onPlay: (String) -> Unit,
+    onRemove: (String) -> Unit,
     onClear: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val queue = playback.queue
+    val reducedMotion = LocalReducedMotion.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -571,10 +665,11 @@ private fun QueueSheet(
                 )
             } else {
                 LazyColumn(Modifier.fillMaxWidth()) {
-                    itemsIndexed(queue) { index, item ->
-                        val current = index == currentIndex
+                    itemsIndexed(queue, key = { _, item -> item.path }) { index, item ->
+                        val status = trackStatus(item, playback, playingPath)
+                        val current = playback.current?.path == item.path || playback.openingPath == item.path
                         Row(
-                            modifier = Modifier
+                            modifier = (if (reducedMotion) Modifier else Modifier.animateItem())
                                 .fillMaxWidth()
                                 .padding(vertical = 2.dp)
                                 .clip(RoundedCornerShape(12.dp))
@@ -582,7 +677,7 @@ private fun QueueSheet(
                                     if (current) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
                                     else androidx.compose.ui.graphics.Color.Transparent
                                 )
-                                .clickable { onPlay(index) }
+                                .clickable(enabled = canPlay) { onPlay(item.path) }
                                 .padding(horizontal = 10.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -601,15 +696,15 @@ private fun QueueSheet(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
-                                    if (current) stringResource(R.string.playing) else
-                                        item.artist.ifBlank { item.folder.ifBlank { formatBytes(item.size) } },
+                                    status?.let { stringResource(it) }
+                                        ?: item.artist.ifBlank { item.folder.ifBlank { formatBytes(item.size) } },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
-                            IconButton(onClick = { onRemove(index) }) {
+                            IconButton(onClick = { onRemove(item.path) }) {
                                 Icon(Icons.Default.Close, stringResource(R.string.remove_from_queue))
                             }
                         }

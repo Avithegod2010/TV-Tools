@@ -98,13 +98,14 @@ internal class ConnectionRecovery(
         }
     }
 
-    suspend fun reconnectManually(): TvDevice? {
+    suspend fun reconnectManually(expectedPreferencesHost: String? = null): TvDevice? {
         val lan = networks.current.value
         if (lan == null) {
             _status.value = ConnectionStatus.NO_NETWORK
             return null
         }
         val target = target() ?: return null
+        if (expectedPreferencesHost != null && target.host != expectedPreferencesHost) return null
         return target.takeIf { recover(it, lan, automatically = false, wakeOnWifi = false) }
     }
 

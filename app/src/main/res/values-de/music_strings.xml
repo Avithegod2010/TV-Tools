@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_connection_lost">Der ausgewählte Fernseher ist offline. Aktiviere das Debugging, prüfe, ob beide Geräte im selben Netzwerk sind, und versuche es erneut.</string>
+    <string name="music_reconnecting">Die Verbindung zum ausgewählten Fernseher wird wiederhergestellt …</string>
+    <string name="music_scan_error">Die Musikliste des Fernsehers konnte nicht geladen werden. Suche erneut.</string>
+    <string name="music_play_error">Der Fernseher konnte diesen Titel nicht öffnen. Prüfe, ob auf dem Fernseher eine passende App für dieses Audioformat installiert ist.</string>
+    <string name="music_upload_named">%1$s wird hochgeladen</string>
+    <string name="music_reading_source">Die ausgewählte Datei wird gelesen …</string>
+    <string name="music_read_error">Einige Dateien konnten auf diesem Smartphone nicht gelesen werden. Prüfe, ob sie verfügbar sind, und wähle sie bei Bedarf erneut aus.</string>
+    <string name="music_send_error">Der Fernseher konnte einige Dateien nicht speichern. Prüfe den freien Speicherplatz und versuche es erneut.</string>
+    <string name="music_opening_track">Wird auf dem Fernseher geöffnet …</string>
+    <string name="music_opened_on_tv">Auf dem Fernseher geöffnet</string>
+    <string name="music_track_queued">In der Warteschlange</string>
+    <string name="music_track_selected">Ausgewählt</string>
+    <string name="music_delete_error">Der Fernseher konnte den ausgewählten Titel nicht entfernen.</string>
+</resources>

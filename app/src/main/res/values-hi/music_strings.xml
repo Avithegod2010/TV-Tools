@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_connection_lost">चुना गया टीवी ऑफ़लाइन है। डीबगिंग चालू करें, देखें कि दोनों डिवाइस एक ही नेटवर्क पर हैं, फिर दोबारा कोशिश करें।</string>
+    <string name="music_reconnecting">चुने गए टीवी से दोबारा कनेक्ट हो रहा है…</string>
+    <string name="music_scan_error">टीवी की संगीत सूची नहीं पढ़ी जा सकी। दोबारा स्कैन करें।</string>
+    <string name="music_play_error">टीवी इस ट्रैक को नहीं खोल सका। देखें कि टीवी पर इस ऑडियो फ़ॉर्मैट के लिए कोई ऐप है।</string>
+    <string name="music_upload_named">%1$s अपलोड हो रहा है</string>
+    <string name="music_reading_source">चुनी गई फ़ाइल पढ़ी जा रही है…</string>
+    <string name="music_read_error">फ़ोन पर कुछ फ़ाइलें नहीं पढ़ी जा सकीं। देखें कि वे उपलब्ध हैं और ज़रूरत पड़े तो उन्हें फिर से चुनें।</string>
+    <string name="music_send_error">टीवी पर कुछ फ़ाइलें सेव नहीं हो सकीं। टीवी में खाली जगह देखें और दोबारा कोशिश करें।</string>
+    <string name="music_opening_track">टीवी पर खुल रहा है…</string>
+    <string name="music_opened_on_tv">टीवी पर खुल चुका है</string>
+    <string name="music_track_queued">कतार में</string>
+    <string name="music_track_selected">चुना गया</string>
+    <string name="music_delete_error">टीवी चुने गए ट्रैक को मिटा नहीं सका।</string>
+</resources>
