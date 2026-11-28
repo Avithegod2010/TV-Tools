@@ -14,6 +14,8 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -104,6 +106,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -115,6 +118,7 @@ import com.tvtools.app.AppServices
 import com.tvtools.app.R
 import com.tvtools.app.adb.AdbClient
 import com.tvtools.app.ui.common.rememberHaptics
+import com.tvtools.app.ui.connect.localizedRoomName
 import com.tvtools.app.util.Wol
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -146,6 +150,8 @@ internal fun NumberPadDialog(onDismiss: () -> Unit, onKey: (Int) -> Unit) {
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
     )
 }
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun LiveKeyboardDialog(
     onDismiss: () -> Unit,
@@ -153,10 +159,11 @@ internal fun LiveKeyboardDialog(
     onKey: (Int) -> Unit,
     onCombo: (List<Int>) -> Unit,
 ) {
+    val context = LocalContext.current
     var text by remember { mutableStateOf("") }
     var ctrl by remember { mutableStateOf(false) }
     var alt by remember { mutableStateOf(false) }
-    var voiceError by remember { mutableStateOf<String?>(null) }
+    var voiceError by remember { mutableStateOf<Int?>(null) }
 
     val voiceLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
@@ -171,7 +178,7 @@ internal fun LiveKeyboardDialog(
             onText(chunk)
             voiceError = null
         } else if (result.resultCode == android.app.Activity.RESULT_OK) {
-            voiceError = "No speech recognized — try again."
+            voiceError = R.string.voice_recognition_no_speech
         }
     }
 
@@ -181,12 +188,15 @@ internal fun LiveKeyboardDialog(
                 android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                 android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
             )
-            putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Speak — text goes to the TV")
+            putExtra(
+                android.speech.RecognizerIntent.EXTRA_PROMPT,
+                context.getString(R.string.voice_recognition_prompt),
+            )
         }
         try {
             voiceLauncher.launch(intent)
         } catch (_: Exception) {
-            voiceError = "No speech recognition app on this phone."
+            voiceError = R.string.voice_recognition_unavailable
         }
     }
 
@@ -194,7 +204,10 @@ internal fun LiveKeyboardDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.live_keyboard)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { next ->
@@ -236,22 +249,22 @@ internal fun LiveKeyboardDialog(
                 }
                 voiceError?.let {
                     Text(
-                        it,
+                        stringResource(it),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(selected = ctrl, onClick = { ctrl = !ctrl }, label = { Text("Ctrl") })
                     FilterChip(selected = alt, onClick = { alt = !alt }, label = { Text("Alt") })
-                    AssistChip(onClick = { onKey(111) }, label = { Text("Esc") })
+                    AssistChip(onClick = { onKey(111) }, label = { Text(stringResource(R.string.remote_key_esc)) })
                     AssistChip(onClick = { onKey(61) }, label = { Text("Tab") })
-                    AssistChip(onClick = { onKey(66) }, label = { Text("Enter") })
-                    AssistChip(onClick = { onKey(67) }, label = { Text("Del") })
+                    AssistChip(onClick = { onKey(66) }, label = { Text(stringResource(R.string.remote_key_enter)) })
+                    AssistChip(onClick = { onKey(67) }, label = { Text(stringResource(R.string.remote_key_backspace)) })
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     AssistChip(onClick = { onKey(19) }, label = { Text("↑") })
                     AssistChip(onClick = { onKey(20) }, label = { Text("↓") })
                     AssistChip(onClick = { onKey(21) }, label = { Text("←") })
@@ -421,13 +434,16 @@ internal fun BroadcastDialog(
                 Spacer(Modifier.height(6.dp))
                 BroadcastRow(stringResource(R.string.off_this_tv_only), selected == null) { onSelect(null) }
                 if (devices.isNotEmpty()) {
-                    BroadcastRow("All TVs (${devices.size})", selected == ALL_BROADCAST) {
+                    BroadcastRow(
+                        stringResource(R.string.broadcast_all_tvs_count, devices.size),
+                        selected == ALL_BROADCAST,
+                    ) {
                         onSelect(ALL_BROADCAST)
                     }
                 }
                 roomNames.forEach { room ->
                     val count = devices.count { rooms[it.host] == room }
-                    BroadcastRow("$room ($count)", selected == room) { onSelect(room) }
+                    BroadcastRow("${localizedRoomName(room)} ($count)", selected == room) { onSelect(room) }
                 }
                 if (devices.isEmpty()) {
                     Text(
@@ -636,11 +652,11 @@ internal fun NowPlayingBlock(
             TextButton(
                 onClick = { onSeek(-10_000) },
                 contentPadding = PaddingValues(horizontal = 8.dp),
-            ) { Text("−10s") }
+            ) { Text(stringResource(R.string.remote_seek_back, 10)) }
             TextButton(
                 onClick = { onSeek(10_000) },
                 contentPadding = PaddingValues(horizontal = 8.dp),
-            ) { Text("+10s") }
+            ) { Text(stringResource(R.string.remote_seek_forward, 10)) }
             Spacer(Modifier.weight(1f))
             TextButton(onClick = onPlayPause) {
                 Text(if (track.isPlaying) stringResource(R.string.pause) else stringResource(R.string.play))

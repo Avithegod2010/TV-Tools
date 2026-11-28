@@ -667,7 +667,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     private suspend fun <T> withSync(block: (AdbSync) -> T): T {
         val stream = openStream("sync:")
         try {
-            return AdbSync(stream).let(block)
+            return AdbSync(stream, appContext).let(block)
         } finally {
             try {
                 stream.close()
@@ -901,7 +901,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
      */
     suspend fun installSplitApk(apks: List<File>, onProgress: ((Long) -> Unit)? = null): String =
         onSession {
-            require(apks.isNotEmpty()) { "No APK files" }
+            require(apks.isNotEmpty()) { appContext.getString(R.string.no_apk_files) }
             val remotePaths = ArrayList<String>()
             try {
                 var pushed = 0L
@@ -1011,7 +1011,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         } catch (_: Exception) {
             return null
         }
-        return com.tvtools.app.data.parseMediaSession(dump)
+        return com.tvtools.app.data.parseMediaSession(dump, appContext.getString(R.string.unknown_media))
     }
 
     /** Best-effort seek: players move in ~10 s steps for FF/rewind key events. */

@@ -3,6 +3,7 @@ package com.tvtools.app.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tvtools.app.AppServices
+import com.tvtools.app.R
 import com.tvtools.app.TvToolsApp
 import com.tvtools.app.adb.AdbClient
 import com.tvtools.app.data.DeviceProto
@@ -56,6 +57,7 @@ enum class BatchState { CHECKING, ONLINE, OFFLINE }
 
 class HomeViewModel : ViewModel() {
 
+    private val context get() = TvToolsApp.instance
     private val adb = AppServices.adb
     private val prefs = AppServices.prefs
     private val discovery = AppServices.discovery
@@ -151,10 +153,10 @@ class HomeViewModel : ViewModel() {
                 if (switched) {
                     val connected = adb.connect(device.host, device.port)
                     if (connected != AdbClient.ConnectResult.Success) {
-                        error("The TV is offline — wake it and retry.")
+                        error(context.getString(R.string.home_tv_offline))
                     }
                 }
-                val file = thumbFile(device.host) ?: error("No cache folder")
+                val file = thumbFile(device.host) ?: error(context.getString(R.string.home_preview_cache_unavailable))
                 adb.screencap(file)
                 val track = runCatching { adb.nowPlaying() }.getOrNull()
                 file to track
@@ -170,7 +172,8 @@ class HomeViewModel : ViewModel() {
                 )
             }.onFailure { error ->
                 _ui.value = _ui.value.copy(previewBusy = false)
-                _events.emit(HomeEvent.Error("Preview failed: ${error.message}"))
+                val detail = error.message ?: context.getString(R.string.unknown_result)
+                _events.emit(HomeEvent.Error(context.getString(R.string.home_preview_failed, detail)))
             }
         }
     }
@@ -179,7 +182,7 @@ class HomeViewModel : ViewModel() {
     fun runMacro(macro: Macro) {
         viewModelScope.launch {
             if (!adb.isConnected) {
-                _events.emit(HomeEvent.Error("Connect to a TV first, then tap the macro."))
+                _events.emit(HomeEvent.Error(context.getString(R.string.connect_before_running_macro)))
                 return@launch
             }
             runCatching {
@@ -188,9 +191,10 @@ class HomeViewModel : ViewModel() {
                     adb.keyEventExact(step.keyCode)
                 }
             }.onSuccess {
-                _events.emit(HomeEvent.Message("Ran \"${macro.name}\""))
+                _events.emit(HomeEvent.Message(context.getString(R.string.home_macro_ran, macro.name)))
             }.onFailure {
-                _events.emit(HomeEvent.Error("Macro failed: ${it.message}"))
+                val detail = it.message ?: context.getString(R.string.unknown_result)
+                _events.emit(HomeEvent.Error(context.getString(R.string.home_macro_failed, detail)))
             }
         }
     }
@@ -201,7 +205,7 @@ class HomeViewModel : ViewModel() {
         viewModelScope.launch {
             val last = prefs.loadLastDevice()
             if (last == null) {
-                _events.emit(HomeEvent.Error("No TV saved yet — connect once first."))
+                _events.emit(HomeEvent.Error(context.getString(R.string.home_connect_once)))
                 return@launch
             }
             val mac = prefs.loadLastMac()
@@ -226,14 +230,14 @@ class HomeViewModel : ViewModel() {
                     }
                     AdbClient.ConnectResult.PairingRequired -> {
                         _ui.value = _ui.value.copy(connectingTo = null)
-                        _events.emit(HomeEvent.Error("The TV needs pairing again. Tap the TV to pair."))
+                        _events.emit(HomeEvent.Error(context.getString(R.string.home_pair_again)))
                         return@launch
                     }
                     is AdbClient.ConnectResult.Error -> Unit
                 }
             }
             _ui.value = _ui.value.copy(connectingTo = null)
-            _events.emit(HomeEvent.Error("Couldn't reach the TV. Make sure it's on and ADB/Wireless debugging is enabled."))
+            _events.emit(HomeEvent.Error(context.getString(R.string.network_tv_unreachable)))
         }
     }
 
@@ -242,14 +246,14 @@ class HomeViewModel : ViewModel() {
         viewModelScope.launch {
             val mac = prefs.loadLastMac()
             if (mac == null) {
-                _events.emit(HomeEvent.Error("No TV MAC saved yet — connect to the TV once first."))
+                _events.emit(HomeEvent.Error(context.getString(R.string.no_mac_saved_yet_connect_to_the)))
                 return@launch
             }
             val ok = com.tvtools.app.util.Wol.send(mac)
             _events.emit(
                 HomeEvent.Error(
-                    if (ok) "Wake packet sent to $mac — give the TV a few seconds, then tap it."
-                    else "Couldn't send the wake packet (is Wi-Fi on?)"
+                    if (ok) context.getString(R.string.home_wake_packet_sent, mac)
+                    else context.getString(R.string.home_wake_packet_failed)
                 )
             )
         }
@@ -336,7 +340,7 @@ class HomeViewModel : ViewModel() {
     fun connectAllSaved() {
         val devices = _ui.value.savedDevices
         if (devices.isEmpty()) {
-            _events.tryEmit(HomeEvent.Error("No saved TVs yet — connect to one first."))
+            _events.tryEmit(HomeEvent.Error(context.getString(R.string.home_connect_once)))
             return
         }
         viewModelScope.launch {
@@ -371,10 +375,10 @@ class HomeViewModel : ViewModel() {
                     )
                 }
             }
-            val text = when {
-                lastOnline == null -> "No saved TV answered. Check that the TVs are on and on this Wi-Fi."
-                online == 1 -> "1 TV online — connected to ${lastOnline.name}."
-                else -> "$online TVs online — currently connected to ${lastOnline.name}."
+            val text = if (lastOnline == null) {
+                context.getString(R.string.home_no_saved_tv_answered)
+            } else {
+                context.getString(R.string.home_tv_connection_summary, online, lastOnline.name)
             }
             _events.emit(HomeEvent.Message(text))
         }
@@ -402,12 +406,8 @@ class HomeViewModel : ViewModel() {
             val pairResult = adb.pair(host, pairingPort, code)
             if (pairResult.isFailure) {
                 _ui.value = _ui.value.copy(connectingTo = null)
-                _events.emit(
-                    HomeEvent.Error(
-                        "Pairing failed: ${pairResult.exceptionOrNull()?.message ?: "wrong code?"}\n\n" +
-                            "On the TV: Developer options → Wireless debugging → \"Pair device with pairing code\"."
-                    )
-                )
+                val detail = pairResult.exceptionOrNull()?.message ?: context.getString(R.string.wrong_pairing_code)
+                _events.emit(HomeEvent.Error(context.getString(R.string.home_pairing_failed, detail)))
                 return@launch
             }
             // Paired! Remember the port so re-pairing is one tap next time.
@@ -422,7 +422,7 @@ class HomeViewModel : ViewModel() {
             }
             if (target == null) {
                 _ui.value = _ui.value.copy(connectingTo = null)
-                _events.emit(HomeEvent.Error("Paired, but the TV didn't advertise a connection port. Pull to refresh and connect again."))
+                _events.emit(HomeEvent.Error(context.getString(R.string.home_paired_no_connection_port)))
                 return@launch
             }
             when (val result = adb.connect(target.host, target.port)) {
@@ -439,7 +439,7 @@ class HomeViewModel : ViewModel() {
                 }
                 else -> {
                     _ui.value = _ui.value.copy(connectingTo = null)
-                    _events.emit(HomeEvent.Error("Paired successfully but connecting failed. Try tapping the device again."))
+                    _events.emit(HomeEvent.Error(context.getString(R.string.home_paired_connect_failed)))
                 }
             }
         }

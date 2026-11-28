@@ -171,7 +171,7 @@ fun MirrorScreen(
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    (if (quality == ui.quality) "✓ " else "") + quality.label,
+                                    (if (quality == ui.quality) "✓ " else "") + stringResource(quality.labelRes),
                                 )
                             },
                             onClick = {

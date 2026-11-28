@@ -245,7 +245,7 @@ private fun shareFile(context: android.content.Context, file: java.io.File) {
             addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         context.startActivity(
-            android.content.Intent.createChooser(intent, "Save encrypted backup").apply {
+            android.content.Intent.createChooser(intent, context.getString(R.string.save_encrypted_backup)).apply {
                 addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
             }
         )

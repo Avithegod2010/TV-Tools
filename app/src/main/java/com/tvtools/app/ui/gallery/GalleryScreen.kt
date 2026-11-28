@@ -104,7 +104,8 @@ fun GalleryScreen(onBack: () -> Unit) {
             TopAppBar(
                 title = {
                     Text(
-                        if (selected.isEmpty()) "Screenshots" else "${selected.size} selected",
+                        if (selected.isEmpty()) stringResource(R.string.screenshots)
+                        else stringResource(R.string.items_selected, selected.size),
                         fontWeight = FontWeight.SemiBold,
                     )
                 },
@@ -115,7 +116,7 @@ fun GalleryScreen(onBack: () -> Unit) {
                         Icon(
                             if (selected.isEmpty()) Icons.AutoMirrored.Filled.ArrowBack
                             else Icons.Default.Close,
-                            if (selected.isEmpty()) "Back" else "Clear selection",
+                            stringResource(if (selected.isEmpty()) R.string.back else R.string.clear_selection),
                         )
                     }
                 },
@@ -160,7 +161,7 @@ fun GalleryScreen(onBack: () -> Unit) {
                             onClick = { filter = name; selected = emptySet() },
                             label = {
                                 Text(
-                                    if (name == ScreenshotStore.UNSORTED) "Unsorted" else name,
+                                    if (name == ScreenshotStore.UNSORTED) stringResource(R.string.gallery_unsorted) else name,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -233,7 +234,7 @@ fun GalleryScreen(onBack: () -> Unit) {
             onDismissRequest = { preview = null },
             title = {
                 Text(
-                    file.parentFile?.name?.takeIf { it != ScreenshotStore.UNSORTED } ?: "Screenshot",
+                    file.parentFile?.name?.takeIf { it != ScreenshotStore.UNSORTED } ?: stringResource(R.string.screenshot),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -366,7 +367,7 @@ private fun ShotCard(
                 ) {
                     if (selected) {
                         Icon(
-                            Icons.Default.CheckCircle, "Selected",
+                            Icons.Default.CheckCircle, stringResource(R.string.item_selected_state),
                             tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(20.dp),
                         )
@@ -402,7 +403,7 @@ private fun shareFiles(context: android.content.Context, files: List<File>) {
                 uris.drop(1).forEach { addItem(ClipData.Item(it)) }
             }
         }
-        context.startActivity(Intent.createChooser(intent, "Share screenshots"))
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.share_screenshots)))
     } catch (_: Exception) {
     }
 }
@@ -425,7 +426,7 @@ private fun showOnTv(context: android.content.Context, file: File) {
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                 android.widget.Toast.makeText(
                     context,
-                    "Couldn't open on the TV: ${e.message}",
+                    context.getString(R.string.gallery_open_on_tv_failed, e.message.orEmpty()),
                     android.widget.Toast.LENGTH_SHORT,
                 ).show()
             }

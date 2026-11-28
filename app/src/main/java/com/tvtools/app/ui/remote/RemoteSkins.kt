@@ -123,9 +123,9 @@ internal fun PhysicalRemotePad(onSend: (Int) -> Unit) {
             ClassicPad(onSend = onSend)
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                CircleKey(Icons.Default.KeyboardArrowLeft, "Back") { onSend(KEY_BACK) }
-                CircleKey(Icons.Default.Home, "Home") { onSend(KEY_HOME) }
-                CircleKey(Icons.Default.Menu, "Menu") { onSend(KEY_MENU) }
+                CircleKey(Icons.Default.KeyboardArrowLeft, stringResource(R.string.back)) { onSend(KEY_BACK) }
+                CircleKey(Icons.Default.Home, stringResource(R.string.home)) { onSend(KEY_HOME) }
+                CircleKey(Icons.Default.Menu, stringResource(R.string.menu)) { onSend(KEY_MENU) }
             }
         }
     }
@@ -158,7 +158,7 @@ internal fun MediaFirstPad(
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = track?.title?.takeIf { it.isNotBlank() } ?: "Nothing playing",
+                text = track?.title?.takeIf { it.isNotBlank() } ?: stringResource(R.string.now_playing_nothing),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -214,7 +214,7 @@ internal fun MediaFirstPad(
                 ) {
                     Icon(
                         if (playing) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        if (playing) "Pause" else "Play",
+                        stringResource(if (playing) R.string.pause else R.string.play),
                         modifier = Modifier.size(34.dp),
                     )
                 }
@@ -245,9 +245,9 @@ internal fun MediaFirstPad(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                NavPill(Icons.Default.PlayArrow, "Select") { onSend(KEY_DPAD_CENTER) }
+                NavPill(Icons.Default.PlayArrow, stringResource(R.string.remote_select)) { onSend(KEY_DPAD_CENTER) }
                 Spacer(Modifier.width(12.dp))
-                NavPill(Icons.Default.KeyboardArrowLeft, "Back") { onSend(KEY_BACK) }
+                NavPill(Icons.Default.KeyboardArrowLeft, stringResource(R.string.back)) { onSend(KEY_BACK) }
             }
         }
     }

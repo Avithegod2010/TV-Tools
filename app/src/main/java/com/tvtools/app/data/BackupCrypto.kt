@@ -16,6 +16,8 @@ import javax.crypto.spec.SecretKeySpec
  * File layout: MAGIC(4) + salt(16) + iv(12) + AES-GCM ciphertext (zip).
  */
 object BackupCrypto {
+    internal class InvalidBackupException : IllegalArgumentException("Not a TV Tools backup")
+
     private val MAGIC = byteArrayOf('T'.code.toByte(), 'V'.code.toByte(), 'T'.code.toByte(), '1'.code.toByte())
     private const val ITERATIONS = 120_000
 
@@ -50,7 +52,9 @@ object BackupCrypto {
     /** Restores into [backupsRoot]; returns number of files written. */
     fun import(input: File, backupsRoot: File, passphrase: CharArray): Int {
         val data = input.readBytes()
-        require(data.size > 4 + 16 + 12 && data.copyOfRange(0, 4).contentEquals(MAGIC)) { "Not a TV Tools backup" }
+        if (data.size <= 4 + 16 + 12 || !data.copyOfRange(0, 4).contentEquals(MAGIC)) {
+            throw InvalidBackupException()
+        }
         val salt = data.copyOfRange(4, 20)
         val iv = data.copyOfRange(20, 32)
         val ciphertext = data.copyOfRange(32, data.size)

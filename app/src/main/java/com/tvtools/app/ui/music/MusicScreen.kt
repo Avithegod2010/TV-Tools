@@ -203,14 +203,14 @@ fun MusicScreen(
                     FilterChip(
                         selected = ui.sort == sort,
                         onClick = { viewModel.setSort(sort) },
-                        label = { Text(sort.label) },
+                        label = { Text(stringResource(sort.labelRes)) },
                         modifier = Modifier.padding(end = 6.dp),
                     )
                 }
                 Spacer(Modifier.weight(1f))
                 Text(
-                    if (ui.query.isBlank()) "${ui.items.size} tracks"
-                    else "${ui.visibleItems.size} of ${ui.items.size}",
+                    if (ui.query.isBlank()) stringResource(R.string.music_track_count, ui.items.size)
+                    else stringResource(R.string.music_track_filter_count, ui.visibleItems.size, ui.items.size),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -367,7 +367,7 @@ private fun MusicHero(trackCount: Int, totalBytes: Long, onShuffle: () -> Unit) 
                     )
                     Text(
                         if (trackCount == 0) stringResource(R.string.nothing_found_yet)
-                        else "$trackCount tracks · ${formatBytes(totalBytes)}",
+                        else stringResource(R.string.music_track_summary, trackCount, formatBytes(totalBytes)),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
                     )
@@ -552,7 +552,7 @@ private fun QueueSheet(
                     )
                     Text(
                         if (queue.isEmpty()) stringResource(R.string.nothing_queued)
-                        else "${queue.size} tracks · tap one to play",
+                        else stringResource(R.string.music_queue_summary, queue.size),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

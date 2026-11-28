@@ -95,6 +95,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -402,7 +403,7 @@ internal fun GesturePad(onSend: (Int) -> Unit) {
     val accessibilityLabel = stringResource(R.string.gesture_pad_accessibility)
     val haptics = rememberHaptics()
     var dragTotal by remember { mutableStateOf(Offset.Zero) }
-    var lastAction by remember { mutableStateOf("Swipe in a direction") }
+    var lastAction by remember { mutableIntStateOf(R.string.swipe_in_a_direction) }
 
     Box(
         modifier = Modifier
@@ -422,7 +423,7 @@ internal fun GesturePad(onSend: (Int) -> Unit) {
             .pointerInput(Unit) {
                 detectTapGestures(onTap = {
                     haptics()
-                    lastAction = "OK"
+                    lastAction = R.string.ok
                     onSend(KEY_DPAD_CENTER)
                 })
             }
@@ -438,24 +439,24 @@ internal fun GesturePad(onSend: (Int) -> Unit) {
                         val dx = dragTotal.x
                         val dy = dragTotal.y
                         if (abs(dx) < threshold && abs(dy) < threshold) {
-                            lastAction = "Too short — swipe further"
+                            lastAction = R.string.swipe_further
                             return@detectDragGestures
                         }
                         haptics()
                         if (abs(dx) > abs(dy)) {
                             if (dx > 0) {
-                                lastAction = "Menu"
+                                lastAction = R.string.menu
                                 onSend(KEY_MENU)
                             } else {
-                                lastAction = "Back"
+                                lastAction = R.string.back
                                 onSend(KEY_BACK)
                             }
                         } else {
                             if (dy < 0) {
-                                lastAction = "Volume +"
+                                lastAction = R.string.volume
                                 onSend(KEY_VOL_UP)
                             } else {
-                                lastAction = "Home"
+                                lastAction = R.string.home
                                 onSend(KEY_HOME)
                             }
                         }
@@ -502,7 +503,7 @@ internal fun GesturePad(onSend: (Int) -> Unit) {
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                lastAction,
+                stringResource(lastAction),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -658,10 +659,10 @@ internal fun ClassicPad(onSend: (Int) -> Unit) {
 internal fun MinimalPad(onSend: (Int) -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NavPill(Icons.Default.KeyboardArrowLeft, "Left") { onSend(KEY_DPAD_LEFT) }
-            NavPill(Icons.Default.KeyboardArrowUp, "Up") { onSend(KEY_DPAD_UP) }
-            NavPill(Icons.Default.KeyboardArrowDown, "Down") { onSend(KEY_DPAD_DOWN) }
-            NavPill(Icons.Default.KeyboardArrowRight, "Right") { onSend(KEY_DPAD_RIGHT) }
+            NavPill(Icons.Default.KeyboardArrowLeft, stringResource(R.string.left)) { onSend(KEY_DPAD_LEFT) }
+            NavPill(Icons.Default.KeyboardArrowUp, stringResource(R.string.up)) { onSend(KEY_DPAD_UP) }
+            NavPill(Icons.Default.KeyboardArrowDown, stringResource(R.string.down)) { onSend(KEY_DPAD_DOWN) }
+            NavPill(Icons.Default.KeyboardArrowRight, stringResource(R.string.right)) { onSend(KEY_DPAD_RIGHT) }
         }
         Spacer(Modifier.height(10.dp))
         Button(onClick = { onSend(KEY_DPAD_CENTER) }, shape = CircleShape, modifier = Modifier.size(84.dp)) {
@@ -711,8 +712,8 @@ internal fun GamepadPad(onSend: (Int) -> Unit) {
         }
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            NavPill(Icons.Default.KeyboardArrowLeft, "Select") { onSend(KEY_GAMEPAD_SELECT) }
-            NavPill(Icons.Default.KeyboardArrowRight, "Start") { onSend(KEY_GAMEPAD_START) }
+            NavPill(Icons.Default.KeyboardArrowLeft, stringResource(R.string.remote_select)) { onSend(KEY_GAMEPAD_SELECT) }
+            NavPill(Icons.Default.KeyboardArrowRight, stringResource(R.string.start)) { onSend(KEY_GAMEPAD_START) }
         }
         Spacer(Modifier.height(6.dp))
         Text(

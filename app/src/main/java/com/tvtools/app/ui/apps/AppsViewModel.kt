@@ -291,7 +291,9 @@ class AppsViewModel : ViewModel() {
         viewModelScope.launch {
             var ok = 0
             apps.forEachIndexed { index, app ->
-                _ui.value = _ui.value.copy(busyLabel = "Backing up ${index + 1}/${apps.size}: ${app.label ?: app.packageName}")
+                _ui.value = _ui.value.copy(
+                    busyLabel = context.getString(R.string.backing_up_app_progress, index + 1, apps.size, app.label ?: app.packageName),
+                )
                 try {
                     backupManager.create(AppServices.adb, app)
                     ok++
@@ -316,7 +318,9 @@ class AppsViewModel : ViewModel() {
         viewModelScope.launch {
             var ok = 0
             apps.forEachIndexed { i, app ->
-                _ui.value = _ui.value.copy(busyLabel = "Data ${i + 1}/${apps.size}: ${app.label ?: app.packageName}")
+                _ui.value = _ui.value.copy(
+                    busyLabel = context.getString(R.string.app_data_backup_progress, i + 1, apps.size, app.label ?: app.packageName),
+                )
                 try {
                     if (backupManager.createDataBackup(adb, app.packageName)) ok++
                 } catch (_: Exception) {
@@ -334,7 +338,9 @@ class AppsViewModel : ViewModel() {
         if (apps.isEmpty() || _ui.value.busyLabel != null) return
         viewModelScope.launch {
             apps.forEachIndexed { i, app ->
-                _ui.value = _ui.value.copy(busyLabel = "Uninstalling ${i + 1}/${apps.size}: ${app.label ?: app.packageName}")
+                _ui.value = _ui.value.copy(
+                    busyLabel = context.getString(R.string.apps_uninstalling_progress, i + 1, apps.size, app.label ?: app.packageName),
+                )
                 try {
                     adb.uninstallApp(app.packageName)
                     _ui.value = _ui.value.copy(apps = _ui.value.apps.filterNot { it.packageName == app.packageName })
@@ -350,7 +356,9 @@ class AppsViewModel : ViewModel() {
         if (apps.isEmpty() || _ui.value.busyLabel != null) return
         viewModelScope.launch {
             apps.forEachIndexed { i, app ->
-                _ui.value = _ui.value.copy(busyLabel = "Stopping ${i + 1}/${apps.size}: ${app.label ?: app.packageName}")
+                _ui.value = _ui.value.copy(
+                    busyLabel = context.getString(R.string.apps_stopping_progress, i + 1, apps.size, app.label ?: app.packageName),
+                )
                 try { adb.forceStopApp(app.packageName) } catch (_: Exception) {}
             }
             loadRunningPkgs()
@@ -364,7 +372,9 @@ class AppsViewModel : ViewModel() {
         if (apps.isEmpty() || _ui.value.busyLabel != null) return
         viewModelScope.launch {
             apps.forEachIndexed { i, app ->
-                _ui.value = _ui.value.copy(busyLabel = "Clearing ${i + 1}/${apps.size}: ${app.label ?: app.packageName}")
+                _ui.value = _ui.value.copy(
+                    busyLabel = context.getString(R.string.apps_clearing_progress, i + 1, apps.size, app.label ?: app.packageName),
+                )
                 try { adb.clearAppData(app.packageName) } catch (_: Exception) {}
             }
             _ui.value = _ui.value.copy(busyLabel = null)
@@ -377,7 +387,9 @@ class AppsViewModel : ViewModel() {
         if (apps.isEmpty() || _ui.value.busyLabel != null) return
         viewModelScope.launch {
             apps.forEachIndexed { i, app ->
-                _ui.value = _ui.value.copy(busyLabel = "Disabling ${i + 1}/${apps.size}: ${app.label ?: app.packageName}")
+                _ui.value = _ui.value.copy(
+                    busyLabel = context.getString(R.string.apps_disabling_progress, i + 1, apps.size, app.label ?: app.packageName),
+                )
                 try {
                     adb.disableApp(app.packageName)
                     updateApp(app.packageName) { it.copy(enabled = false) }
@@ -395,7 +407,9 @@ class AppsViewModel : ViewModel() {
         viewModelScope.launch {
             val dir = File(context.getExternalFilesDir(null), "apks").apply { mkdirs() }
             apps.forEachIndexed { i, app ->
-                _ui.value = _ui.value.copy(busyLabel = "Extracting ${i + 1}/${apps.size}: ${app.label ?: app.packageName}")
+                _ui.value = _ui.value.copy(
+                    busyLabel = context.getString(R.string.apps_extracting_progress, i + 1, apps.size, app.label ?: app.packageName),
+                )
                 try {
                     val safe = (app.label ?: app.packageName).replace(Regex("[^A-Za-z0-9._-]"), "_")
                     val out = File(dir, "$safe.apk")
@@ -431,43 +445,44 @@ class AppsViewModel : ViewModel() {
 
     fun launch(app: TvApp) = withBusy(app.packageName) {
         adb.launchApp(app.packageName)
-        "Launching ${app.label ?: app.packageName} on the TV…"
+        context.getString(R.string.launching_named_app, app.label ?: app.packageName)
     }
 
     fun uninstall(app: TvApp) = withBusy(app.packageName) {
         val out = adb.uninstallApp(app.packageName)
         if (out.contains("Success", true)) {
             _ui.value = _ui.value.copy(apps = _ui.value.apps.filterNot { it.packageName == app.packageName })
-            "✅ ${app.label ?: app.packageName} uninstalled"
-        } else out.trim().ifBlank { "Uninstall failed" }
+            context.getString(R.string.uninstalled_named_app, app.label ?: app.packageName)
+        } else out.trim().ifBlank { context.getString(R.string.uninstall_failed) }
     }
 
     fun forceStop(app: TvApp) = withBusy(app.packageName) {
         adb.forceStopApp(app.packageName)
         loadRunningPkgs()
-        "Force-stopped ${app.label ?: app.packageName}"
+        context.getString(R.string.force_stopped_named_app, app.label ?: app.packageName)
     }
 
     fun clearData(app: TvApp) = withBusy(app.packageName) {
         val out = adb.clearAppData(app.packageName)
-        if (out.contains("Success", true)) "✅ Data cleared" else out.trim().ifBlank { "Clear data failed" }
+        if (out.contains("Success", true)) context.getString(R.string.data_cleared)
+        else out.trim().ifBlank { context.getString(R.string.clear_app_data_failed) }
     }
 
     fun toggleEnabled(app: TvApp) = withBusy(app.packageName) {
         if (app.enabled) {
             adb.disableApp(app.packageName)
             updateApp(app.packageName) { it.copy(enabled = false) }
-            "Disabled ${app.label ?: app.packageName}"
+            context.getString(R.string.disabled_named_app, app.label ?: app.packageName)
         } else {
             adb.enableApp(app.packageName)
             updateApp(app.packageName) { it.copy(enabled = true) }
-            "Enabled ${app.label ?: app.packageName}"
+            context.getString(R.string.enabled_named_app, app.label ?: app.packageName)
         }
     }
 
     fun openOnTv(app: TvApp) = withBusy(app.packageName) {
         adb.openAppSettingsOnTv(app.packageName)
-        "Opened app info on the TV"
+        context.getString(R.string.opened_app_info_on_tv)
     }
 
     /** Pull the APK to the phone's app-specific Download dir and share its path. */
@@ -476,7 +491,7 @@ class AppsViewModel : ViewModel() {
         val safeName = (app.label ?: app.packageName).replace(Regex("[^A-Za-z0-9._-]"), "_")
         val out = File(dir, "$safeName.apk")
         withContext(Dispatchers.IO) { adb.pullFile(app.apkPath, out) }
-        "✅ Saved: ${out.absolutePath}"
+        context.getString(R.string.apk_saved_path, out.absolutePath)
     }
 
     fun apkFileFor(app: TvApp): File {

@@ -807,7 +807,7 @@ fun RemoteControlSheet(
     powerMessage?.let { msg ->
         AlertDialog(
             onDismissRequest = { powerMessage = null },
-            confirmButton = { TextButton(onClick = { powerMessage = null }) { Text("OK") } },
+            confirmButton = { TextButton(onClick = { powerMessage = null }) { Text(stringResource(R.string.ok)) } },
             text = { Text(msg) },
         )
     }

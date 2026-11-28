@@ -26,7 +26,7 @@ data class NowPlaying(
  * slightly different layouts, so this scans line by line and keeps the session
  * that is actually playing (or the first one with metadata).
  */
-fun parseMediaSession(dump: String): NowPlaying? {
+fun parseMediaSession(dump: String, unknownTitle: String = "Unknown media"): NowPlaying? {
     val sessions = ArrayList<NowPlaying>()
     var packageName: String? = null
     var title = ""
@@ -42,7 +42,7 @@ fun parseMediaSession(dump: String): NowPlaying? {
         sessions.add(
             NowPlaying(
                 packageName = packageName,
-                title = title.ifBlank { packageName ?: "Unknown media" },
+                title = title.ifBlank { packageName ?: unknownTitle },
                 artist = artist,
                 state = state,
                 positionMs = position,

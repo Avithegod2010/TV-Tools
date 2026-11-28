@@ -111,7 +111,7 @@ fun PlaybackBar(
                     Modifier.weight(1f).clickable(onClick = onOpen),
                 ) {
                     Text(
-                        state.title.ifBlank { "Music on the TV" },
+                        state.title.ifBlank { stringResource(R.string.music_on_your_tv) },
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -124,7 +124,7 @@ fun PlaybackBar(
                                 if (isNotEmpty()) append(" · ")
                                 append("${state.index + 1}/${state.queue.size}")
                             }
-                            if (isEmpty()) append(if (state.isPlaying) "Playing on the TV" else "Paused")
+                            if (isEmpty()) append(stringResource(if (state.isPlaying) R.string.now_playing_on_tv else R.string.now_playing_paused))
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

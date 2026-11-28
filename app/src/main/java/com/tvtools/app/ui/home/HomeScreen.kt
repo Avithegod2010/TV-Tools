@@ -78,6 +78,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tvtools.app.R
 import com.tvtools.app.adb.ConnectionStatus
+import com.tvtools.app.data.DeviceProto
 import com.tvtools.app.data.TvDevice
 import com.tvtools.app.ui.common.BrandMark
 import com.tvtools.app.ui.common.rememberHaptics
@@ -704,11 +705,12 @@ private fun HeroDeviceCard(
                         fontWeight = FontWeight.Bold,
                         color = androidx.compose.ui.graphics.Color.White,
                     )
+                    val endpoint = formatEndpoint(device.host, device.port)
+                    val address = if (device.pairing) {
+                        "$endpoint  •  ${stringResource(R.string.home_pairing_device)}"
+                    } else endpoint
                     Text(
-                        buildString {
-                            append(formatEndpoint(device.host, device.port))
-                            if (device.pairing) append("  •  pairing")
-                        },
+                        address,
                         style = MaterialTheme.typography.bodySmall,
                         color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.82f),
                     )
@@ -890,12 +892,14 @@ private fun DeviceCard(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
+                val endpoint = formatEndpoint(device.host, device.port)
+                val connectionLabel = when {
+                    device.pairing -> stringResource(R.string.home_pairing_device)
+                    device.proto == DeviceProto.TLS -> stringResource(R.string.wireless_debugging)
+                    else -> null
+                }
                 Text(
-                    buildString {
-                        append(formatEndpoint(device.host, device.port))
-                        if (device.pairing) append("  •  pairing")
-                        else if (device.proto == com.tvtools.app.data.DeviceProto.TLS) append("  •  wireless debugging")
-                    },
+                    if (connectionLabel == null) endpoint else "$endpoint  •  $connectionLabel",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -967,7 +971,7 @@ private fun ManualConnectDialog(
                     value = host,
                     onValueChange = { host = it.trim() },
                     label = { Text(stringResource(R.string.ip_address)) },
-                    placeholder = { Text("192.168.1.50 or [fe80::1]:5555") },
+                    placeholder = { Text(stringResource(R.string.example_tv_address)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 )

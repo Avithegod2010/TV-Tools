@@ -118,7 +118,13 @@ class BackupsViewModel : ViewModel() {
                 _messages.emit(TvToolsApp.instance.getString(R.string.backup_imported_count, count))
                 refresh()
             } catch (e: Exception) {
-                _messages.emit(TvToolsApp.instance.getString(R.string.backup_import_error, e.message.orEmpty()))
+                val context = TvToolsApp.instance
+                val detail = if (e is com.tvtools.app.data.BackupCrypto.InvalidBackupException) {
+                    context.getString(R.string.backup_invalid_file)
+                } else {
+                    e.message.orEmpty()
+                }
+                _messages.emit(context.getString(R.string.backup_import_error, detail))
             } finally {
                 _ui.value = _ui.value.copy(busy = false)
             }

@@ -104,7 +104,7 @@ fun AppsTab(onOpenBackups: () -> Unit, guest: Boolean = false, viewModel: AppsVi
                     IconButton(onClick = onOpenBackups, enabled = !guest) {
                         Icon(
                             Icons.Default.Folder,
-                            contentDescription = if (guest) "Backups hidden in guest mode" else "App backups",
+                            contentDescription = stringResource(if (guest) R.string.guest_backups_hidden else R.string.app_backups),
                             tint = if (guest) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
                             else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -119,7 +119,7 @@ fun AppsTab(onOpenBackups: () -> Unit, guest: Boolean = false, viewModel: AppsVi
                 ) {
                     TextButton(onClick = viewModel::selectAll) { Text(stringResource(R.string.all)) }
                     TextButton(onClick = viewModel::backupSelected) { Text(stringResource(R.string.backup)) }
-                    TextButton(onClick = viewModel::downloadSelectedApks) { Text("APKs") }
+                    TextButton(onClick = viewModel::downloadSelectedApks) { Text(stringResource(R.string.download_apks)) }
                     TextButton(onClick = viewModel::backupDataSelected) { Text(stringResource(R.string.data)) }
                     TextButton(onClick = viewModel::forceStopSelected) { Text(stringResource(R.string.stop)) }
                     TextButton(onClick = viewModel::clearDataSelected) { Text(stringResource(R.string.clear_data)) }
@@ -172,7 +172,7 @@ fun AppsTab(onOpenBackups: () -> Unit, guest: Boolean = false, viewModel: AppsVi
             }
 
             when {
-                ui.loading -> com.tvtools.app.ui.common.LoadingRow("Loading apps…")
+                ui.loading -> com.tvtools.app.ui.common.LoadingRow(stringResource(R.string.loading_apps))
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                 ) {

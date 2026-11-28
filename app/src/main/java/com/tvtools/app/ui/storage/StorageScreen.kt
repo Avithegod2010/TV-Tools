@@ -82,7 +82,7 @@ fun StorageScreen(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         if (ui.loading) {
-            LoadingRow("Scanning TV storage…")
+            LoadingRow(stringResource(R.string.scanning_tv_storage))
         } else {
             LazyColumn(
                 Modifier.fillMaxSize().padding(padding),

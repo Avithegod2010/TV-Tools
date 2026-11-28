@@ -1,5 +1,7 @@
 package com.tvtools.app.adb
 
+import android.content.Context
+import com.tvtools.app.R
 import io.github.muntashirakon.adb.AdbStream
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
@@ -20,7 +22,7 @@ import java.io.OutputStream
  *  - RECV    : stream of (DATA,size,bytes) terminated by DONE, or FAIL
  *  - SEND    : DATA chunks (<= 64K), then DONE+mtime; answered by OKAY or FAIL
  */
-class AdbSync(private val stream: AdbStream) {
+class AdbSync(stream: AdbStream, private val context: Context) {
 
     private val input: InputStream = BufferedInputStream(stream.openInputStream(), 64 * 1024)
     private val output: OutputStream = BufferedOutputStream(stream.openOutputStream(), 64 * 1024)
@@ -50,7 +52,7 @@ class AdbSync(private val stream: AdbStream) {
                 skipFully(16) // 4 zero fields
                 break
             }
-            if (id != ID_DENT) throw IOException("Unexpected sync response: ${idString(id)}")
+            if (id != ID_DENT) throw IOException(context.getString(R.string.adb_sync_unexpected_response, idString(id)))
             val mode = readIntLe()
             val size = readIntLe()
             val mtime = readIntLe()
@@ -67,8 +69,8 @@ class AdbSync(private val stream: AdbStream) {
         sendRequest(ID_STAT, path)
         val id = readId()
         if (id != ID_STAT) {
-            if (id == ID_FAIL) throw IOException("stat failed: ${readFailMessage()}")
-            throw IOException("Unexpected sync response: ${idString(id)}")
+            if (id == ID_FAIL) throw IOException(context.getString(R.string.adb_sync_operation_failed, "stat", readFailMessage()))
+            throw IOException(context.getString(R.string.adb_sync_unexpected_response, idString(id)))
         }
         val mode = readIntLe()
         val size = readIntLe()
@@ -92,7 +94,7 @@ class AdbSync(private val stream: AdbStream) {
                         val buf = ByteArray(minOf(64 * 1024, remaining))
                         while (remaining > 0) {
                             val n = input.read(buf, 0, minOf(buf.size, remaining))
-                            if (n < 0) throw IOException("Unexpected EOF in sync DATA")
+                            if (n < 0) throw IOException(context.getString(R.string.adb_sync_data_ended_early))
                             fos.write(buf, 0, n)
                             remaining -= n
                             done += n
@@ -103,8 +105,8 @@ class AdbSync(private val stream: AdbStream) {
                         readIntLe() // length, should be 0
                         return
                     }
-                    ID_FAIL -> throw IOException("pull failed: ${readFailMessage()}")
-                    else -> throw IOException("Unexpected sync response: ${idString(id)}")
+                    ID_FAIL -> throw IOException(context.getString(R.string.adb_sync_operation_failed, "pull", readFailMessage()))
+                    else -> throw IOException(context.getString(R.string.adb_sync_unexpected_response, idString(id)))
                 }
             }
         }
@@ -137,8 +139,8 @@ class AdbSync(private val stream: AdbStream) {
         val id = readId()
         when (id) {
             ID_OKAY -> readIntLe() // length 0
-            ID_FAIL -> throw IOException("push failed: ${readFailMessage()}")
-            else -> throw IOException("Unexpected sync response: ${idString(id)}")
+            ID_FAIL -> throw IOException(context.getString(R.string.adb_sync_operation_failed, "push", readFailMessage()))
+            else -> throw IOException(context.getString(R.string.adb_sync_unexpected_response, idString(id)))
         }
     }
 
@@ -165,7 +167,7 @@ class AdbSync(private val stream: AdbStream) {
 
     private fun readIntLe(): Int {
         val b0 = input.read(); val b1 = input.read(); val b2 = input.read(); val b3 = input.read()
-        if (b3 < 0) throw IOException("Unexpected EOF in sync stream")
+        if (b3 < 0) throw IOException(context.getString(R.string.adb_sync_ended_early))
         return (b0 and 0xFF) or ((b1 and 0xFF) shl 8) or ((b2 and 0xFF) shl 16) or ((b3 and 0xFF) shl 24)
     }
 
@@ -174,7 +176,7 @@ class AdbSync(private val stream: AdbStream) {
         var off = 0
         while (off < n) {
             val r = input.read(out, off, n - off)
-            if (r < 0) throw IOException("Unexpected EOF in sync stream")
+            if (r < 0) throw IOException(context.getString(R.string.adb_sync_ended_early))
             off += r
         }
         return out
@@ -185,7 +187,7 @@ class AdbSync(private val stream: AdbStream) {
         while (left > 0) {
             val skipped = input.skip(left.toLong())
             if (skipped <= 0) {
-                if (input.read() < 0) throw IOException("Unexpected EOF in sync stream")
+                if (input.read() < 0) throw IOException(context.getString(R.string.adb_sync_ended_early))
                 left--
             } else left -= skipped.toInt()
         }

@@ -67,7 +67,21 @@ import com.tvtools.app.ui.labs.LabScaffold
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val ROOM_PRESETS = listOf("Living room", "Bedroom", "Kitchen", "Office", "Kids room", "Guest room")
+// Keep preset keys compatible with existing saved room names and sort order.
+private val ROOM_PRESETS = mapOf(
+    "Living room" to R.string.room_living,
+    "Bedroom" to R.string.room_bedroom,
+    "Kitchen" to R.string.room_kitchen,
+    "Office" to R.string.room_office,
+    "Kids room" to R.string.room_kids,
+    "Guest room" to R.string.room_guest,
+)
+
+@Composable
+internal fun localizedRoomName(room: String): String =
+    ROOM_PRESETS[room]?.let { stringResource(it) } ?: room
+
+private const val UNASSIGNED_ROOM = "Unassigned"
 
 /**
  * Rooms/groups: tag each saved TV with a room, then broadcast a key press to
@@ -94,7 +108,7 @@ fun RoomsScreen(onBack: () -> Unit) {
 
     LaunchedEffect(Unit) { reload() }
 
-    fun roomOf(device: TvDevice): String = rooms[device.host]?.takeIf { it.isNotBlank() } ?: "Unassigned"
+    fun roomOf(device: TvDevice): String = rooms[device.host]?.takeIf { it.isNotBlank() } ?: UNASSIGNED_ROOM
 
     fun moveRoom(room: String, delta: Int, ordered: List<String>) {
         val list = ordered.toMutableList()
@@ -107,11 +121,11 @@ fun RoomsScreen(onBack: () -> Unit) {
         scope.launch { AppServices.prefs.saveRoomOrder(list) }
     }
 
-    fun broadcast(room: String, key: Int, label: String) {
+    fun broadcast(room: String, roomLabel: String, key: Int, label: String) {
         if (busy) return
         val targets = if (room == ALL_ROOM) devices else devices.filter { roomOf(it) == room }
         if (targets.isEmpty()) {
-            status = context.getString(R.string.room_no_tvs, room)
+            status = context.getString(R.string.room_no_tvs, roomLabel)
             return
         }
         busy = true
@@ -161,6 +175,11 @@ fun RoomsScreen(onBack: () -> Unit) {
             orderedRooms.forEachIndexed { roomIndex, room ->
                 val list = grouped[room].orEmpty()
                 val selected = activeRoom == room
+                val roomLabel = if (room == UNASSIGNED_ROOM) {
+                    stringResource(R.string.room_unassigned)
+                } else {
+                    localizedRoomName(room)
+                }
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -176,7 +195,7 @@ fun RoomsScreen(onBack: () -> Unit) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    room,
+                                    roomLabel,
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold,
                                 )
@@ -190,13 +209,13 @@ fun RoomsScreen(onBack: () -> Unit) {
                                 onClick = { moveRoom(room, -1, orderedRooms) },
                                 enabled = roomIndex > 0,
                             ) {
-                                Icon(Icons.Default.KeyboardArrowUp, "Move $room up", Modifier.size(16.dp))
+                                Icon(Icons.Default.KeyboardArrowUp, stringResource(R.string.move_key_up, roomLabel), Modifier.size(16.dp))
                             }
                             IconButton(
                                 onClick = { moveRoom(room, 1, orderedRooms) },
                                 enabled = roomIndex < orderedRooms.lastIndex,
                             ) {
-                                Icon(Icons.Default.KeyboardArrowDown, "Move $room down", Modifier.size(16.dp))
+                                Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.move_key_down, roomLabel), Modifier.size(16.dp))
                             }
                             OutlinedButton(onClick = { activeRoom = if (selected) null else room }) {
                                 Text(if (selected) stringResource(R.string.hide_remote) else stringResource(R.string.group_remote))
@@ -234,9 +253,8 @@ fun RoomsScreen(onBack: () -> Unit) {
                         if (selected) {
                             Spacer(Modifier.height(10.dp))
                             GroupRemote(
-                                room = room,
                                 busy = busy,
-                                onKey = { key, label -> broadcast(room, key, label) },
+                                onKey = { key, label -> broadcast(room, roomLabel, key, label) },
                             )
                         }
                     }
@@ -253,10 +271,10 @@ fun RoomsScreen(onBack: () -> Unit) {
                 }
                 if (activeRoom == ALL_ROOM) {
                     Spacer(Modifier.height(10.dp))
+                    val allTvs = stringResource(R.string.all_tvs)
                     GroupRemote(
-                        room = ALL_ROOM,
                         busy = busy,
-                        onKey = { key, label -> broadcast(ALL_ROOM, key, label) },
+                        onKey = { key, label -> broadcast(ALL_ROOM, allTvs, key, label) },
                     )
                 }
             }
@@ -297,35 +315,36 @@ fun RoomsScreen(onBack: () -> Unit) {
 private const val ALL_ROOM = "All TVs"
 
 @Composable
-private fun GroupRemote(room: String, busy: Boolean, onKey: (Int, String) -> Unit) {
+private fun GroupRemote(busy: Boolean, onKey: (Int, String) -> Unit) {
+    val select = stringResource(R.string.ok)
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            RemoteKey(Icons.Default.KeyboardArrowUp, stringResource(R.string.up)) { onKey(19, "Up") }
-            RemoteKey(Icons.Default.KeyboardArrowDown, stringResource(R.string.down)) { onKey(20, "Down") }
-            RemoteKey(Icons.Default.KeyboardArrowLeft, stringResource(R.string.left)) { onKey(21, "Left") }
-            RemoteKey(Icons.Default.KeyboardArrowRight, stringResource(R.string.right)) { onKey(22, "Right") }
+            RemoteKey(Icons.Default.KeyboardArrowUp, stringResource(R.string.up)) { onKey(19, it) }
+            RemoteKey(Icons.Default.KeyboardArrowDown, stringResource(R.string.down)) { onKey(20, it) }
+            RemoteKey(Icons.Default.KeyboardArrowLeft, stringResource(R.string.left)) { onKey(21, it) }
+            RemoteKey(Icons.Default.KeyboardArrowRight, stringResource(R.string.right)) { onKey(22, it) }
         }
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            RemoteKey(Icons.Default.KeyboardArrowLeft, stringResource(R.string.back)) { onKey(4, "Back") }
+            RemoteKey(Icons.Default.KeyboardArrowLeft, stringResource(R.string.back)) { onKey(4, it) }
             Surface(
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
                     .size(48.dp)
-                    .clickable(enabled = !busy) { onKey(23, "OK") },
+                    .clickable(enabled = !busy) { onKey(23, select) },
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text("OK", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
                 }
             }
-            RemoteKey(Icons.Default.Home, stringResource(R.string.home)) { onKey(3, "Home") }
+            RemoteKey(Icons.Default.Home, stringResource(R.string.home)) { onKey(3, it) }
         }
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            RemoteKey(Icons.Default.VolumeDown, stringResource(R.string.volume_down)) { onKey(25, "Vol −") }
-            RemoteKey(Icons.Default.PlayArrow, stringResource(R.string.play_pause)) { onKey(85, "Play/pause") }
-            RemoteKey(Icons.Default.VolumeUp, stringResource(R.string.volume_up)) { onKey(24, "Vol +") }
+            RemoteKey(Icons.Default.VolumeDown, stringResource(R.string.volume_down)) { onKey(25, it) }
+            RemoteKey(Icons.Default.PlayArrow, stringResource(R.string.play_pause)) { onKey(85, it) }
+            RemoteKey(Icons.Default.VolumeUp, stringResource(R.string.volume_up)) { onKey(24, it) }
         }
         if (busy) {
             Spacer(Modifier.height(6.dp))
@@ -342,14 +361,14 @@ private fun GroupRemote(room: String, busy: Boolean, onKey: (Int, String) -> Uni
 private fun RemoteKey(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
-    onClick: () -> Unit,
+    onClick: (String) -> Unit,
 ) {
     Surface(
         shape = CircleShape,
         color = MaterialTheme.colorScheme.secondaryContainer,
         modifier = Modifier
             .size(44.dp)
-            .clickable(onClick = onClick),
+            .clickable { onClick(label) },
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = label, modifier = Modifier.size(20.dp))
@@ -364,7 +383,10 @@ private fun RoomDialog(
     onDismiss: () -> Unit,
     onSave: (String) -> Unit,
 ) {
-    var value by remember { mutableStateOf(current) }
+    val currentLabel = localizedRoomName(current)
+    var value by remember(currentLabel) { mutableStateOf(currentLabel) }
+    var selectedPreset by remember(current) { mutableStateOf(current.takeIf(ROOM_PRESETS::containsKey)) }
+    val presets = ROOM_PRESETS.entries.toList()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.room_for_device, device.name)) },
@@ -372,25 +394,32 @@ private fun RoomDialog(
             Column {
                 OutlinedTextField(
                     value = value,
-                    onValueChange = { value = it.take(30) },
+                    onValueChange = {
+                        value = it.take(30)
+                        selectedPreset = null
+                    },
                     label = { Text(stringResource(R.string.room_name)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                 )
                 Spacer(Modifier.height(10.dp))
                 androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(ROOM_PRESETS.size) { index ->
-                        val preset = ROOM_PRESETS[index]
+                    items(presets.size) { index ->
+                        val (preset, labelId) = presets[index]
+                        val label = stringResource(labelId)
                         AssistChip(
-                            onClick = { value = preset },
-                            label = { Text(preset) },
+                            onClick = {
+                                value = label
+                                selectedPreset = preset
+                            },
+                            label = { Text(label) },
                         )
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(value) }) { Text(stringResource(R.string.save)) }
+            TextButton(onClick = { onSave(selectedPreset ?: value) }) { Text(stringResource(R.string.save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )

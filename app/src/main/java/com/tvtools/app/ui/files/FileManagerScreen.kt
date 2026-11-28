@@ -152,7 +152,7 @@ fun FileManagerScreen(
                             )
                         }
                         IconButton(onClick = { showMkdir = true }) {
-                            Icon(Icons.Default.Create, "New folder")
+                            Icon(Icons.Default.Create, stringResource(R.string.new_folder))
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(

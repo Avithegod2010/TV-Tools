@@ -95,7 +95,7 @@ class ToolsViewModel : ViewModel() {
 
     private suspend fun captureWithReconnect() {
         if (!adb.isConnected && adb.reconnect() != AdbClient.ConnectResult.Success) {
-            throw java.io.IOException("The TV connection is offline")
+            throw java.io.IOException(context.getString(R.string.network_no_session))
         }
         try {
             withContext(Dispatchers.IO) { adb.screencap(screenshotFile) }

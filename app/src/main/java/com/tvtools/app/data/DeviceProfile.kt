@@ -1,5 +1,6 @@
 package com.tvtools.app.data
 
+import com.tvtools.app.R
 import java.net.URLDecoder
 import java.net.URLEncoder
 
@@ -131,11 +132,11 @@ data class RemoteLayout(
 ) {
     companion object {
         val sections = listOf(
-            "media" to "Now playing & media keys",
-            "quick" to "Quick key grid",
-            "nav" to "Back / Home / Menu / channels",
-            "app" to "App shortcuts",
-            "volume" to "Volume & power",
+            "media" to R.string.remote_section_media,
+            "quick" to R.string.quick_keys,
+            "nav" to R.string.remote_section_navigation,
+            "app" to R.string.remote_section_app_keys,
+            "volume" to R.string.remote_section_volume,
         )
     }
 }

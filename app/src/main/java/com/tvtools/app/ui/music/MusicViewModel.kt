@@ -2,6 +2,7 @@ package com.tvtools.app.ui.music
 
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tvtools.app.AppServices
@@ -20,7 +21,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-enum class MusicSort(val label: String) { NAME("Name"), SIZE("Size") }
+enum class MusicSort(@StringRes val labelRes: Int) {
+    NAME(R.string.name),
+    SIZE(R.string.sort_size),
+}
 
 data class MusicUiState(
     val items: List<MusicItem> = emptyList(),
@@ -248,7 +252,11 @@ class MusicViewModel : ViewModel() {
 
     fun download(item: MusicItem) {
         if (_ui.value.busy) return
-        _ui.value = _ui.value.copy(busy = true, busyLabel = "Downloading ${item.title}…", progress = -1f)
+        _ui.value = _ui.value.copy(
+            busy = true,
+            busyLabel = context.getString(R.string.sftp_downloading, item.title),
+            progress = -1f,
+        )
         viewModelScope.launch {
             try {
                 val dir = File(context.getExternalFilesDir(null), "Music").apply { mkdirs() }
@@ -265,7 +273,11 @@ class MusicViewModel : ViewModel() {
 
     fun delete(item: MusicItem) {
         if (_ui.value.busy) return
-        _ui.value = _ui.value.copy(busy = true, busyLabel = "Deleting ${item.title}…", progress = -1f)
+        _ui.value = _ui.value.copy(
+            busy = true,
+            busyLabel = context.getString(R.string.deleting_named_item, item.title),
+            progress = -1f,
+        )
         viewModelScope.launch {
             try {
                 adb.deleteFile(item.path)
@@ -283,7 +295,11 @@ class MusicViewModel : ViewModel() {
 
     fun upload(uris: List<Uri>) {
         if (uris.isEmpty() || _ui.value.busy) return
-        _ui.value = _ui.value.copy(busy = true, busyLabel = "Uploading music…", progress = 0f)
+        _ui.value = _ui.value.copy(
+            busy = true,
+            busyLabel = context.getString(R.string.uploading_music),
+            progress = 0f,
+        )
         viewModelScope.launch {
             var ok = 0
             val added = ArrayList<MusicItem>()
@@ -291,7 +307,7 @@ class MusicViewModel : ViewModel() {
                 adb.mkdir("/sdcard/Music")
                 uris.forEachIndexed { index, uri ->
                     _ui.value = _ui.value.copy(
-                        busyLabel = "Uploading ${index + 1}/${uris.size}…",
+                        busyLabel = context.getString(R.string.upload_progress, index + 1, uris.size),
                         progress = index.toFloat() / uris.size,
                     )
                     try {

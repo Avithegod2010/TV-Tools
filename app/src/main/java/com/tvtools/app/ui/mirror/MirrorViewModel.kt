@@ -128,7 +128,7 @@ class MirrorViewModel : ViewModel() {
         if (fastJob?.isActive == true) return
         slowJob?.cancel()
         slowJob = null
-        Log.e(TAG, "startFast quality=${_ui.value.quality.label}")
+        Log.e(TAG, "startFast quality=${_ui.value.quality.name}")
         _ui.value = _ui.value.copy(
             running = true,
             fastMode = true,
@@ -142,6 +142,7 @@ class MirrorViewModel : ViewModel() {
         fastJob = viewModelScope.launch(Dispatchers.IO) {
             while (wantRunning && _ui.value.fastMode) {
                 val stream = MirrorStream(
+                    context = TvToolsApp.instance,
                     adb = adb,
                     quality = _ui.value.quality,
                     surface = target,

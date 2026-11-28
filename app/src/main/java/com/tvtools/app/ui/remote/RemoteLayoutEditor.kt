@@ -135,21 +135,13 @@ internal fun RemoteLayoutEditorDialog(
                 RemoteLayout.sections.chunked(2).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                         row.forEach { (id, label) ->
-                            val shortLabel = when (id) {
-                                "media" -> "Media"
-                                "quick" -> "Quick keys"
-                                "nav" -> "Navigation"
-                                "app" -> "App keys"
-                                "volume" -> "Volume"
-                                else -> label.substringBefore(' ')
-                            }
                             FilterChip(
                                 selected = id !in draft.hidden,
                                 onClick = {
                                     val hidden = if (id in draft.hidden) draft.hidden - id else draft.hidden + id
                                     update(draft.copy(hidden = hidden))
                                 },
-                                label = { Text(shortLabel) },
+                                label = { Text(stringResource(label)) },
                                 modifier = Modifier.weight(1f),
                             )
                         }

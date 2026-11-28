@@ -3,6 +3,8 @@ package com.tvtools.app.ui.shell
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tvtools.app.AppServices
+import com.tvtools.app.R
+import com.tvtools.app.TvToolsApp
 import io.github.muntashirakon.adb.AdbStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +23,7 @@ data class ShellUiState(
 class ShellViewModel : ViewModel() {
 
     private val adb = AppServices.adb
+    private val context = TvToolsApp.instance
 
     private val _ui = MutableStateFlow(ShellUiState())
     val ui: StateFlow<ShellUiState> = _ui.asStateFlow()
@@ -39,7 +42,7 @@ class ShellViewModel : ViewModel() {
                 stream = s
                 writer = s.openOutputStream()
                 _ui.value = _ui.value.copy(connected = true)
-                append("Connected. Type a command and press Send.\n\n")
+                append(context.getString(R.string.shell_connected_hint) + "\n\n")
                 val input = s.openInputStream()
                 val buf = ByteArray(8 * 1024)
                 while (true) {
@@ -51,9 +54,10 @@ class ShellViewModel : ViewModel() {
                     if (n < 0) break
                     if (n > 0) append(String(buf, 0, n, Charsets.UTF_8))
                 }
-                append("\n[stream closed]\n")
+                append("\n[" + context.getString(R.string.shell_stream_closed) + "]\n")
             } catch (e: Exception) {
-                append("[shell error: ${e.message}]\n")
+                val detail = e.message ?: context.getString(R.string.unknown_result)
+                append("[" + context.getString(R.string.shell_error, detail) + "]\n")
             }
             _ui.value = _ui.value.copy(connected = false)
         }
@@ -78,7 +82,7 @@ class ShellViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             val w = writer
             if (w == null || stream?.isClosed == true) {
-                append("$ $cmd\n[not connected]\n")
+                append("$ $cmd\n[" + context.getString(R.string.shell_not_connected) + "]\n")
                 return@launch
             }
             try {
@@ -86,7 +90,8 @@ class ShellViewModel : ViewModel() {
                 w.write((cmd + "\n").toByteArray(Charsets.UTF_8))
                 w.flush()
             } catch (e: Exception) {
-                append("[write failed: ${e.message}]\n")
+                val detail = e.message ?: context.getString(R.string.unknown_result)
+                append("[" + context.getString(R.string.shell_write_failed, detail) + "]\n")
             }
         }
     }

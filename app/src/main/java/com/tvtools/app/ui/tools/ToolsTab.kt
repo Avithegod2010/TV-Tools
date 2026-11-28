@@ -313,15 +313,15 @@ fun ToolsTab(
                                 .clip(RoundedCornerShape(12.dp)),
                         )
                         Spacer(Modifier.height(12.dp))
-                        ActionButton("Update", { Icon(Icons.Default.Refresh, null, Modifier.size(18.dp)) }) {
+                        ActionButton(stringResource(R.string.refresh), { Icon(Icons.Default.Refresh, null, Modifier.size(18.dp)) }) {
                             viewModel.takeScreenshot()
                         }
                         Spacer(Modifier.height(8.dp))
-                        ActionButton("Share", { Icon(Icons.Default.Share, null, Modifier.size(18.dp)) }) {
+                        ActionButton(stringResource(R.string.share), { Icon(Icons.Default.Share, null, Modifier.size(18.dp)) }) {
                             shareScreenshot(context, viewModel)
                         }
                         Spacer(Modifier.height(8.dp))
-                        ActionButton("Download", { Icon(Icons.Default.Download, null, Modifier.size(18.dp)) }) {
+                        ActionButton(stringResource(R.string.download), { Icon(Icons.Default.Download, null, Modifier.size(18.dp)) }) {
                             viewModel.saveScreenshotToDownloads()
                         }
                     }
@@ -347,7 +347,7 @@ fun ToolsTab(
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         )
                         Spacer(Modifier.height(12.dp))
-                        ActionButton("Take screenshot", { Icon(Icons.Default.Refresh, null, Modifier.size(18.dp)) }) {
+                        ActionButton(stringResource(R.string.take_screenshot), { Icon(Icons.Default.Refresh, null, Modifier.size(18.dp)) }) {
                             viewModel.takeScreenshot()
                         }
                     }
@@ -585,7 +585,7 @@ private fun ToolRow(
         IconButton(onClick = onToggle) {
             Icon(
                 if (pinned) Icons.Default.Star else Icons.Default.StarBorder,
-                contentDescription = if (pinned) "Remove from Quick tools" else "Pin to Quick tools",
+                contentDescription = stringResource(if (pinned) R.string.unpin_quick_tool else R.string.pin_quick_tool),
                 tint = if (pinned) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -781,7 +781,7 @@ private fun shareScreenshot(context: android.content.Context, viewModel: ToolsVi
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(Intent.createChooser(intent, "Share screenshot"))
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.share_screenshot)))
     } catch (_: Exception) {
     }
 }

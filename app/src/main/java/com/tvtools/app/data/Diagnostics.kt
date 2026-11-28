@@ -2,6 +2,7 @@ package com.tvtools.app.data
 
 import android.content.Context
 import android.os.Build
+import com.tvtools.app.R
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -89,14 +90,13 @@ object Diagnostics {
     fun copyReport(context: Context): String {
         val crash = lastCrash(context)
         return buildString {
-            appendLine("== Environment ==")
+            appendLine("== ${context.getString(R.string.diagnostics_environment)} ==")
             appendLine(environment(context))
             appendLine()
+            appendLine("== ${context.getString(R.string.diagnostics_last_crash)} ==")
             if (crash == null) {
-                appendLine("== Last crash ==")
-                appendLine("No crash recorded.")
+                appendLine(context.getString(R.string.diagnostics_no_crash))
             } else {
-                appendLine("== Last crash ==")
                 append(crash)
             }
         }
