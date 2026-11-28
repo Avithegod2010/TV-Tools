@@ -25,6 +25,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.core.view.doOnPreDraw
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -159,6 +161,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AppNav(setupCompleted: Boolean) {
     val nav = rememberNavController()
+    val hostLifecycle = LocalLifecycleOwner.current.lifecycle
     val didCompleteSetup by rememberUpdatedState(setupCompleted)
     val pendingShare by AppServices.pendingShare.collectAsState()
     val reducedMotion = LocalReducedMotion.current
@@ -182,14 +185,20 @@ private fun AppNav(setupCompleted: Boolean) {
             else fadeOut(tween(200)) + slideOutHorizontally(tween(200)) { it / 10 }
         },
     ) {
-        composable("home") {
+        composable("home") { homeEntry ->
             if (didCompleteSetup) {
                 HomeScreen(
                     sharedScope = this@SharedTransitionLayout,
                     animatedScope = this,
                     onOpenTool = { route -> nav.navigate(route) },
                     onOpenSetup = { nav.navigate("setup") },
-                    onConnected = { device -> nav.navigate("device/${Uri.encode(device.name)}") },
+                    onConnected = { device ->
+                        if (hostLifecycle.currentState == Lifecycle.State.RESUMED &&
+                            nav.currentBackStackEntry === homeEntry
+                        ) {
+                            nav.navigate("device/${Uri.encode(device.name)}")
+                        }
+                    },
                 )
             } else {
                 OnboardingScreen(

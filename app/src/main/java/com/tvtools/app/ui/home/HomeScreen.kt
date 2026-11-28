@@ -64,6 +64,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -76,7 +77,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.flow.first
 import com.tvtools.app.R
 import com.tvtools.app.adb.ConnectionStatus
 import com.tvtools.app.data.DeviceProto
@@ -101,6 +106,8 @@ fun HomeScreen(
     val guestMode = settings.guestMode
     val snackbar = remember { SnackbarHostState() }
     val haptics = rememberHaptics()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val openConnectedDevice by rememberUpdatedState(onConnected)
 
     var pairingTarget by remember { mutableStateOf<TvDevice?>(null) }
     var showManualDialog by remember { mutableStateOf(false) }
@@ -109,7 +116,10 @@ fun HomeScreen(
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
             when (event) {
-                is HomeEvent.Connected -> onConnected(event.device)
+                is HomeEvent.Connected -> {
+                    lifecycle.currentStateFlow.first { it == Lifecycle.State.RESUMED }
+                    openConnectedDevice(event.device)
+                }
                 is HomeEvent.Error -> snackbar.showSnackbar(event.message)
                 is HomeEvent.Message -> snackbar.showSnackbar(event.text)
                 is HomeEvent.PairingRequested -> pairingTarget = event.device
@@ -122,9 +132,11 @@ fun HomeScreen(
         viewModel.refreshMacros()
     }
 
-    LaunchedEffect(viewModel) {
-        viewModel.initialConnection.collect { device ->
-            if (viewModel.acceptInitialConnection(device)) onConnected(device)
+    LaunchedEffect(viewModel, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            viewModel.initialConnection.collect { device ->
+                if (viewModel.acceptInitialConnection(device)) openConnectedDevice(device)
+            }
         }
     }
 
