@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_nav_preview">Navigation preview</string>
+    <string name="remote_nav_key_height">Navigation key height</string>
+    <string name="remote_nav_key_spacing">Spacing between navigation keys</string>
+    <string name="remote_other_key_columns">Columns for other keys</string>
+</resources>

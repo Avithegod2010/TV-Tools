@@ -3,6 +3,7 @@ package com.tvtools.app.ui.remote
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -14,6 +15,8 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -99,6 +102,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -109,7 +113,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -736,51 +746,76 @@ internal fun HoldKeyButton(
     size: Int = 64,
     content: @Composable () -> Unit,
 ) {
-    val haptics = rememberHaptics()
-    var pressed by remember { mutableStateOf(false) }
+    val haptics by rememberUpdatedState(rememberHaptics())
+    val action by rememberUpdatedState(onClick)
+    var held by remember { mutableStateOf(false) }
+    val interaction = remember { MutableInteractionSource() }
+    val clicked by interaction.collectIsPressedAsState()
+    val pressed = held || clicked
     val reduced = LocalReducedMotion.current
     val expressive = LocalExpressiveShapes.current
     val scale by animateFloatAsState(
-        targetValue = if (pressed && !reduced) 0.9f else 1f,
-        animationSpec = if (expressive) spring(dampingRatio = 0.45f, stiffness = 900f) else tween(90),
-        label = "press",
+        targetValue = if (pressed && !reduced) 0.86f else 1f,
+        animationSpec = when {
+            reduced -> snap()
+            expressive -> spring(dampingRatio = 0.55f, stiffness = 900f)
+            else -> tween(90)
+        },
+        label = "remote-key-press",
     )
 
-    LaunchedEffect(pressed) {
-        if (pressed && repeatable) {
-            while (pressed) {
-                delay(150)
-                onClick()
-            }
+    val performClick = { haptics(); action() }
+    LaunchedEffect(held) {
+        if (!held) return@LaunchedEffect
+        delay(240)
+        while (held) {
+            action()
+            delay(150)
         }
     }
-
-    Box(
-        modifier = modifier
-            .size(size.dp)
-            .scale(scale)
-            .background(container.copy(alpha = 0.95f), CircleShape)
+    val input = if (repeatable) {
+        Modifier
             .semantics(mergeDescendants = true) {
                 role = Role.Button
-                onClick {
-                    onClick()
+                onClick { performClick(); true }
+            }
+            .onKeyEvent { event ->
+                if (event.key != Key.Enter && event.key != Key.Spacebar) false
+                else {
+                    if (event.type == KeyEventType.KeyUp) performClick()
                     true
                 }
             }
+            .focusable()
             .pointerInput(Unit) {
                 detectTapGestures(onPress = {
-                    pressed = true
-                    haptics()
-                    onClick()
-                    tryAwaitRelease()
-                    pressed = false
+                    held = true
+                    try {
+                        performClick()
+                        tryAwaitRelease()
+                    } finally {
+                        held = false
+                    }
                 })
-            },
+            }
+    } else {
+        Modifier.clickable(
+            interactionSource = interaction,
+            indication = null,
+            role = Role.Button,
+            onClick = performClick,
+        )
+    }
+    val background = if (pressed) lerp(container, tint, 0.24f) else container
+    Box(
+        modifier = modifier.size(size.dp).background(background, CircleShape).then(input),
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.runtime.CompositionLocalProvider(
-            androidx.compose.material3.LocalContentColor provides tint
-        ) { content() }
+            androidx.compose.material3.LocalContentColor provides tint,
+        ) {
+            Box(Modifier.scale(scale), contentAlignment = Alignment.Center) { content() }
+        }
     }
 }
 
@@ -811,39 +846,12 @@ internal fun CircleKey(
     tint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSecondaryContainer,
     onClick: () -> Unit,
 ) {
-    val haptics = rememberHaptics()
-    var pressed by remember { mutableStateOf(false) }
-    val reduced = LocalReducedMotion.current
-    val expressive = LocalExpressiveShapes.current
-    val scale by animateFloatAsState(
-        targetValue = if (pressed && !reduced) 0.9f else 1f,
-        animationSpec = if (expressive) spring(dampingRatio = 0.45f, stiffness = 900f) else tween(90),
-        label = "circle-press",
-    )
-
-    LaunchedEffect(pressed) {
-        if (pressed && repeatable) {
-            while (pressed) {
-                delay(150)
-                onClick()
-            }
-        }
-    }
-
-    FilledIconButton(
-        onClick = { haptics(); onClick() },
-        modifier = Modifier
-            .size(52.dp)
-            .scale(scale)
-            .pointerInput(Unit) {
-                detectTapGestures(onPress = {
-                    pressed = true
-                    tryAwaitRelease()
-                    pressed = false
-                })
-            },
-        shape = CircleShape,
-        colors = IconButtonDefaults.filledIconButtonColors(containerColor = container, contentColor = tint),
+    HoldKeyButton(
+        onClick = onClick,
+        repeatable = repeatable,
+        container = container,
+        tint = tint,
+        size = 52,
     ) {
         Icon(icon, contentDescription = label)
     }

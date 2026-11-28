@@ -17,12 +17,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.FastRewind
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
@@ -121,12 +119,6 @@ internal fun PhysicalRemotePad(onSend: (Int) -> Unit) {
             }
             Spacer(Modifier.height(14.dp))
             ClassicPad(onSend = onSend)
-            Spacer(Modifier.height(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                CircleKey(Icons.Default.KeyboardArrowLeft, stringResource(R.string.back)) { onSend(KEY_BACK) }
-                CircleKey(Icons.Default.Home, stringResource(R.string.home)) { onSend(KEY_HOME) }
-                CircleKey(Icons.Default.Menu, stringResource(R.string.menu)) { onSend(KEY_MENU) }
-            }
         }
     }
 }
@@ -246,8 +238,6 @@ internal fun MediaFirstPad(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 NavPill(Icons.Default.PlayArrow, stringResource(R.string.remote_select)) { onSend(KEY_DPAD_CENTER) }
-                Spacer(Modifier.width(12.dp))
-                NavPill(Icons.Default.KeyboardArrowLeft, stringResource(R.string.back)) { onSend(KEY_BACK) }
             }
         }
     }

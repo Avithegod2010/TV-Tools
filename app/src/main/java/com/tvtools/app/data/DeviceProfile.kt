@@ -53,6 +53,8 @@ object DeviceProfileCodec {
             layout.expressive.toString(),
             enc(layout.hidden.joinToString(",")),
             enc(layout.quickOrder.joinToString(",")),
+            layout.navigationKeyHeight.toString(),
+            layout.navigationKeySpacing.toString(),
         ).joinToString("|")
 
         val fields = linkedMapOf(
@@ -90,7 +92,9 @@ object DeviceProfileCodec {
                 expressive = layoutParts[3].toBooleanStrictOrNull() ?: true,
                 hidden = dec(layoutParts[4]).split(',').filter { it.isNotBlank() }.toSet(),
                 quickOrder = dec(layoutParts[5]).split(',').filter { it.isNotBlank() }
-                    .ifEmpty { QuickKeys.defaultIds },
+                    .ifEmpty { if (layoutParts.size >= 8) emptyList() else QuickKeys.defaultIds },
+                navigationKeyHeight = layoutParts.getOrNull(6)?.toIntOrNull()?.coerceIn(48, 72) ?: 52,
+                navigationKeySpacing = layoutParts.getOrNull(7)?.toIntOrNull()?.coerceIn(4, 16) ?: 8,
             )
         } else RemoteLayout()
 
@@ -129,6 +133,8 @@ data class RemoteLayout(
     val expressive: Boolean = true,
     val hidden: Set<String> = emptySet(),
     val quickOrder: List<String> = QuickKeys.defaultIds,
+    val navigationKeyHeight: Int = 52,
+    val navigationKeySpacing: Int = 8,
 ) {
     companion object {
         val sections = listOf(

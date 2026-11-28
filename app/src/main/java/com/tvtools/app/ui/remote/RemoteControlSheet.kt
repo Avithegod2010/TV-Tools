@@ -13,6 +13,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -119,8 +120,11 @@ import com.tvtools.app.AppServices
 import com.tvtools.app.R
 import com.tvtools.app.adb.AdbClient
 import com.tvtools.app.ui.common.rememberHaptics
+import com.tvtools.app.ui.theme.LocalReducedMotion
 import com.tvtools.app.util.Wol
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -164,15 +168,16 @@ fun RemoteControlSheet(
     var replaying by remember { mutableStateOf<String?>(null) }
 
     // Quick-key strip
-    var quickKeys by remember { mutableStateOf<List<String>>(emptyList()) }
     var showQuickKeyEditor by remember { mutableStateOf(false) }
 
     // Per-TV remote layout (columns, D-pad size, hidden sections, quick order)
     var layout by remember { mutableStateOf(com.tvtools.app.data.RemoteLayout()) }
     var layoutHost by remember { mutableStateOf<String?>(null) }
+    val initialLayoutHost = remember { (adb.connectedDevice ?: adb.previousDevice)?.preferencesHost }
     var layoutBackup by remember { mutableStateOf(layout) }
     var showLayoutEditor by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
+    val reducedMotion = LocalReducedMotion.current
 
     // Multi-TV broadcast
     var savedDevices by remember { mutableStateOf<List<com.tvtools.app.data.TvDevice>>(emptyList()) }
@@ -214,18 +219,16 @@ fun RemoteControlSheet(
         macros = AppServices.prefs.loadMacros()
         savedDevices = AppServices.prefs.loadDevices()
         deviceRooms = AppServices.prefs.loadDeviceRooms()
+    }
+
+    LaunchedEffect(Unit) {
+        val host = initialLayoutHost ?: adb.connections.filterNotNull().first().preferencesHost
         val storedQuick = AppServices.prefs.loadQuickKeys()
-        var host = adb.connectedDevice?.preferencesHost
-        if (host == null) {
-            delay(600)
-            host = adb.connectedDevice?.preferencesHost
-        }
-        val profile = host?.let { AppServices.prefs.loadDeviceProfile(it) }
-        layoutHost = host
+        val profile = AppServices.prefs.loadDeviceProfile(host)
         layout = profile?.layout ?: com.tvtools.app.data.RemoteLayout(
             quickOrder = storedQuick ?: com.tvtools.app.data.QuickKeys.defaultIds,
         )
-        quickKeys = layout.quickOrder
+        layoutHost = host
     }
 
     // Single worker so broadcast presses queue instead of fighting over the ADB socket.
@@ -287,10 +290,10 @@ fun RemoteControlSheet(
     /** Apply a layout immediately and persist it on this TV's profile. */
     fun applyLayout(next: com.tvtools.app.data.RemoteLayout) {
         layout = next
-        quickKeys = next.quickOrder
+        val host = layoutHost
         scope.launch {
             AppServices.prefs.saveQuickKeys(next.quickOrder)
-            val host = adb.connectedDevice?.preferencesHost ?: layoutHost ?: return@launch
+            if (host == null) return@launch
             val profile = AppServices.prefs.loadDeviceProfile(host)
                 ?: AppServices.settings.currentProfile()
             AppServices.prefs.saveDeviceProfile(host, profile.copy(layout = next))
@@ -300,8 +303,12 @@ fun RemoteControlSheet(
     // One-handed mode lives at the bottom of the scroller; jump there on open.
     LaunchedEffect(layout.oneHanded) {
         if (layout.oneHanded) {
-            delay(350)
-            runCatching { scrollState.animateScrollTo(scrollState.maxValue) }
+            if (reducedMotion) {
+                scrollState.scrollTo(scrollState.maxValue)
+            } else {
+                delay(350)
+                scrollState.animateScrollTo(scrollState.maxValue)
+            }
         }
     }
 
@@ -366,25 +373,22 @@ fun RemoteControlSheet(
         }
     }
 
-    val padContent: @Composable () -> Unit = {
-        AnimatedContent(
-            targetState = mode,
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
-            label = "remote-mode",
-        ) { current ->
+    val renderPad: @Composable (RemoteMode) -> Unit = { current ->
+        BoxWithConstraints(contentAlignment = Alignment.Center) {
+            val dpadSize = minOf(layout.dpadSize.dp, maxWidth)
             when (current) {
                 RemoteMode.DPAD -> when (skin) {
                     com.tvtools.app.data.RemoteSkin.CLASSIC -> PhysicalRemotePad(onSend = ::send)
                     com.tvtools.app.data.RemoteSkin.MINIMAL -> MinimalPad(onSend = ::send)
                     com.tvtools.app.data.RemoteSkin.GLASS -> DPadPad(
                         onSend = ::send,
-                        size = layout.dpadSize.dp,
+                        size = dpadSize,
                         expressive = layout.expressive,
                         style = PadStyle.GLASS,
                     )
                     com.tvtools.app.data.RemoteSkin.NEON -> DPadPad(
                         onSend = ::send,
-                        size = layout.dpadSize.dp,
+                        size = dpadSize,
                         expressive = layout.expressive,
                         style = PadStyle.NEON,
                     )
@@ -394,7 +398,7 @@ fun RemoteControlSheet(
                     )
                     else -> DPadPad(
                         onSend = ::send,
-                        size = layout.dpadSize.dp,
+                        size = dpadSize,
                         expressive = layout.expressive,
                     )
                 }
@@ -403,6 +407,15 @@ fun RemoteControlSheet(
                 RemoteMode.GESTURE -> GestureMode(onSend = ::send)
             }
         }
+    }
+    val padContent: @Composable () -> Unit = {
+        if (reducedMotion) renderPad(mode)
+        else AnimatedContent(
+            targetState = mode,
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            label = "remote-mode",
+            content = { renderPad(it) },
+        )
     }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -439,14 +452,18 @@ fun RemoteControlSheet(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                TextButton(
+                    onClick = { layoutBackup = layout; showLayoutEditor = true },
+                    enabled = layoutHost != null,
+                ) {
+                    Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.layout))
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 IconButton(onClick = { showMacros = true }) {
                     Icon(Icons.Default.Bolt, contentDescription = stringResource(R.string.macros))
-                }
-                IconButton(onClick = {
-                    layoutBackup = layout
-                    showLayoutEditor = true
-                }) {
-                    Icon(Icons.Default.Tune, contentDescription = stringResource(R.string.customise_remote_layout))
                 }
                 IconButton(onClick = { showTextDialog = true }) {
                     Icon(Icons.Default.Keyboard, contentDescription = stringResource(R.string.send_text))
@@ -533,19 +550,10 @@ fun RemoteControlSheet(
                 Spacer(Modifier.height(12.dp))
             }
 
-            // Navigation + channel keys (column count is user-selectable)
+            // The three primary navigation keys always share a row.
             if ("nav" !in layout.hidden) {
                 Column(Modifier.fillMaxWidth()) {
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        maxItemsInEachRow = layout.columns,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        NavPill(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) { send(KEY_BACK) }
-                        NavPill(Icons.Default.Home, stringResource(R.string.home)) { send(KEY_HOME) }
-                        NavPill(Icons.Default.Menu, stringResource(R.string.menu)) { send(KEY_MENU) }
-                    }
+                    RemoteNavigationRow(layout, onSend = ::send)
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         maxItemsInEachRow = layout.columns,
@@ -566,6 +574,12 @@ fun RemoteControlSheet(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
+                    items(layout.quickOrder.size) { index ->
+                        val key = com.tvtools.app.data.QuickKeys.byId(layout.quickOrder[index])
+                        if (key != null) {
+                            AssistChip(onClick = { send(key.keyCode) }, label = { Text(stringResource(key.label)) })
+                        }
+                    }
                     item {
                         FilterChip(
                             selected = broadcastSelection != null,
@@ -581,27 +595,12 @@ fun RemoteControlSheet(
                             leadingIcon = { Icon(Icons.Default.History, null, Modifier.size(14.dp)) },
                         )
                     }
-                    items(quickKeys.size) { index ->
-                        val key = com.tvtools.app.data.QuickKeys.byId(quickKeys[index])
-                        if (key != null) {
-                            AssistChip(onClick = { send(key.keyCode) }, label = { Text(stringResource(key.label)) })
-                        }
-                    }
                     item {
                         AssistChip(
                             onClick = { showQuickKeyEditor = true },
+                            enabled = layoutHost != null,
                             label = { Text(stringResource(R.string.edit)) },
                             leadingIcon = { Icon(Icons.Default.Edit, null, Modifier.size(14.dp)) },
-                        )
-                    }
-                    item {
-                        AssistChip(
-                            onClick = {
-                                layoutBackup = layout
-                                showLayoutEditor = true
-                            },
-                            label = { Text(stringResource(R.string.layout)) },
-                            leadingIcon = { Icon(Icons.Default.Tune, null, Modifier.size(14.dp)) },
                         )
                     }
                 }
@@ -846,7 +845,7 @@ fun RemoteControlSheet(
 
     if (showQuickKeyEditor) {
         QuickKeyEditorDialog(
-            selected = quickKeys,
+            selected = layout.quickOrder,
             onDismiss = { showQuickKeyEditor = false },
             onSave = { ids ->
                 applyLayout(layout.copy(quickOrder = ids))
@@ -857,11 +856,10 @@ fun RemoteControlSheet(
 
     if (showLayoutEditor) {
         RemoteLayoutEditorDialog(
-            layout = layout,
+            layout = layoutBackup,
             onPreview = { layout = it },
             onDismiss = {
                 layout = layoutBackup
-                quickKeys = layoutBackup.quickOrder
                 showLayoutEditor = false
             },
             onSave = { next ->

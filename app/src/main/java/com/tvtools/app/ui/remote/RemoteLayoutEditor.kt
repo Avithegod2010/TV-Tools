@@ -92,7 +92,27 @@ internal fun RemoteLayoutEditorDialog(
                     .heightIn(max = 470.dp)
                     .verticalScroll(rememberScrollState()),
             ) {
-                Text(stringResource(R.string.columns), style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.remote_nav_preview), style = MaterialTheme.typography.labelLarge)
+                Spacer(Modifier.height(4.dp))
+                RemoteNavigationRow(draft, onSend = {})
+                Spacer(Modifier.height(8.dp))
+                LayoutSlider(
+                    title = stringResource(R.string.remote_nav_key_height),
+                    value = draft.navigationKeyHeight,
+                    range = 48..72,
+                    steps = 5,
+                    onChange = { update(draft.copy(navigationKeyHeight = it)) },
+                )
+                LayoutSlider(
+                    title = stringResource(R.string.remote_nav_key_spacing),
+                    value = draft.navigationKeySpacing,
+                    range = 4..16,
+                    steps = 5,
+                    onChange = { update(draft.copy(navigationKeySpacing = it)) },
+                )
+
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.remote_other_key_columns), style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(6.dp))
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     listOf(1, 2, 3).forEachIndexed { index, columns ->
@@ -105,15 +125,12 @@ internal fun RemoteLayoutEditorDialog(
                 }
 
                 Spacer(Modifier.height(16.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.d_pad_size), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-                    Text(stringResource(R.string.number_dp, draft.dpadSize), style = MaterialTheme.typography.labelMedium)
-                }
-                Slider(
-                    value = draft.dpadSize.toFloat(),
-                    onValueChange = { update(draft.copy(dpadSize = it.roundToInt())) },
-                    valueRange = 200f..340f,
+                LayoutSlider(
+                    title = stringResource(R.string.d_pad_size),
+                    value = draft.dpadSize,
+                    range = 200..340,
                     steps = 6,
+                    onChange = { update(draft.copy(dpadSize = it)) },
                 )
 
                 SettingSwitch(
@@ -235,15 +252,7 @@ internal fun RemoteLayoutEditorDialog(
 
                 Spacer(Modifier.height(8.dp))
                 TextButton(
-                    onClick = {
-                        update(
-                            RemoteLayout(
-                                columns = 2,
-                                dpadSize = 260,
-                                quickOrder = QuickKeys.defaultIds,
-                            ),
-                        )
-                    },
+                    onClick = { update(RemoteLayout()) },
                 ) {
                     Icon(Icons.Default.RestartAlt, null, Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
@@ -257,6 +266,22 @@ internal fun RemoteLayoutEditorDialog(
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
+    )
+}
+
+@Composable
+private fun LayoutSlider(title: String, value: Int, range: IntRange, steps: Int, onChange: (Int) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(title, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+        Spacer(Modifier.size(8.dp))
+        Text(stringResource(R.string.number_dp, value), style = MaterialTheme.typography.labelMedium)
+    }
+    Slider(
+        value = value.toFloat(),
+        onValueChange = { onChange(it.roundToInt()) },
+        valueRange = range.first.toFloat()..range.last.toFloat(),
+        steps = steps,
+        modifier = Modifier.semantics { contentDescription = title },
     )
 }
 

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_nav_preview">Предпросмотр навигации</string>
+    <string name="remote_nav_key_height">Высота кнопок навигации</string>
+    <string name="remote_nav_key_spacing">Расстояние между кнопками навигации</string>
+    <string name="remote_other_key_columns">Столбцы для остальных кнопок</string>
+</resources>
