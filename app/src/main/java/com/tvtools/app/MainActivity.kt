@@ -22,7 +22,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.core.view.doOnPreDraw
 import androidx.lifecycle.Lifecycle
@@ -55,6 +57,7 @@ import com.tvtools.app.ui.share.ShareToTvDialog
 import com.tvtools.app.ui.storage.StorageScreen
 import com.tvtools.app.ui.theme.TvToolsTheme
 import com.tvtools.app.ui.theme.LocalReducedMotion
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -162,6 +165,7 @@ class MainActivity : ComponentActivity() {
 private fun AppNav(setupCompleted: Boolean) {
     val nav = rememberNavController()
     val hostLifecycle = LocalLifecycleOwner.current.lifecycle
+    val navigationScope = rememberCoroutineScope()
     val didCompleteSetup by rememberUpdatedState(setupCompleted)
     val pendingShare by AppServices.pendingShare.collectAsState()
     val reducedMotion = LocalReducedMotion.current
@@ -193,10 +197,14 @@ private fun AppNav(setupCompleted: Boolean) {
                     onOpenTool = { route -> nav.navigate(route) },
                     onOpenSetup = { nav.navigate("setup") },
                     onConnected = { device ->
-                        if (hostLifecycle.currentState == Lifecycle.State.RESUMED &&
-                            nav.currentBackStackEntry === homeEntry
-                        ) {
-                            nav.navigate("device/${Uri.encode(device.name)}")
+                        navigationScope.launch {
+                            // A buffered connection can arrive while Navigation dispatches ON_RESUME.
+                            withFrameNanos { }
+                            if (hostLifecycle.currentState == Lifecycle.State.RESUMED &&
+                                nav.currentBackStackEntry === homeEntry
+                            ) {
+                                nav.navigate("device/${Uri.encode(device.name)}")
+                            }
                         }
                     },
                 )
