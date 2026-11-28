@@ -25,7 +25,20 @@ class LocalizationTest {
 
     @Test
     fun usesEnglishResourcesAsFallback() {
-        assertEquals("Settings", localeContext("fr").getString(R.string.settings))
+        assertEquals("Settings", localeContext("ja").getString(R.string.settings))
+    }
+
+    @Test
+    fun resolvesTheFourNewInterfaceLocales() {
+        val settingsByLanguage = mapOf(
+            "es" to "Ajustes",
+            "hi" to "सेटिंग",
+            "fr" to "Paramètres",
+            "de" to "Einstellungen",
+        )
+        for ((language, settings) in settingsByLanguage) {
+            assertEquals(language, settings, localeContext(language).getString(R.string.settings))
+        }
     }
 
     @Test
