@@ -55,6 +55,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,6 +85,7 @@ import com.tvtools.app.ui.tools.ToolsTab
 @Composable
 fun DeviceScreen(
     deviceName: String,
+    openRemoteOnStart: Boolean = false,
     sharedScope: androidx.compose.animation.SharedTransitionScope? = null,
     animatedScope: androidx.compose.animation.AnimatedContentScope? = null,
     onBack: () -> Unit,
@@ -94,13 +96,14 @@ fun DeviceScreen(
     onOpenMusic: () -> Unit,
     onOpenGallery: () -> Unit,
     onOpenLab: (String) -> Unit,
+    onOpenSetup: () -> Unit,
     viewModel: DeviceViewModel = viewModel(),
 ) {
     var selectedTab by remember {
         mutableIntStateOf(if (com.tvtools.app.AppServices.settings.state.value.guestMode) 1 else 0)
     }
-    var showRemote by remember { mutableStateOf(false) }
-    var showSettings by remember { mutableStateOf(false) }
+    var showRemote by rememberSaveable { mutableStateOf(openRemoteOnStart) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     var showExitGuest by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
     val haptics = rememberHaptics()
@@ -448,7 +451,13 @@ fun DeviceScreen(
     }
 
     if (showSettings) {
-        SettingsSheet(onDismiss = { showSettings = false })
+        SettingsSheet(
+            onDismiss = { showSettings = false },
+            onOpenSetup = {
+                showSettings = false
+                onOpenSetup()
+            },
+        )
     }
 
     if (showExitGuest) {

@@ -46,11 +46,13 @@ data class HomeUiState(
 
 sealed interface HomeEvent {
     data class Connected(val device: TvDevice) : HomeEvent
-    data class Error(val message: String) : HomeEvent
+    data class Error(val message: String, val connectionFailure: HomeConnectionFailure? = null) : HomeEvent
     data class Message(val text: String) : HomeEvent
     data class PairingRequested(val device: TvDevice) : HomeEvent
     data object PairSuccessConnect : HomeEvent
 }
+
+enum class HomeConnectionFailure { CONNECT, PAIR, PAIRED_NEEDS_PORT, PAIRED_CONNECT }
 
 /** Result of the last batch check for a saved TV. */
 enum class BatchState { CHECKING, ONLINE, OFFLINE }
@@ -67,6 +69,8 @@ class HomeViewModel : ViewModel() {
 
     private val _events = MutableSharedFlow<HomeEvent>(extraBufferCapacity = 4)
     val events: SharedFlow<HomeEvent> = _events.asSharedFlow()
+    private val _connectionOutcome = MutableStateFlow<HomeEvent?>(null)
+    internal val connectionOutcome = _connectionOutcome.asStateFlow()
 
     private var discoveryJob: Job? = null
     internal val connectionStatus = AppServices.recovery.status
@@ -296,38 +300,29 @@ class HomeViewModel : ViewModel() {
     fun connect(device: TvDevice) {
         if (_ui.value.connectingTo != null) return
         if (device.pairing) {
-            _events.tryEmit(HomeEvent.PairingRequested(device))
+            val request = HomeEvent.PairingRequested(device)
+            _connectionOutcome.value = request
+            _events.tryEmit(request)
             return
         }
         _ui.value = _ui.value.copy(connectingTo = device)
         viewModelScope.launch {
             when (val result = adb.connect(device.host, device.port)) {
-                AdbClient.ConnectResult.Success -> {
-                    val friendly = friendlyName(device)
-                    prefs.saveLastDevice(friendly)
-                    prefs.saveDevice(friendly)
-                    applyDeviceAccent(device.host)
-                    _ui.value = _ui.value.copy(
-                        connectingTo = null,
-                        lastConnected = friendly,
-                        savedDevices = prefs.loadDevices(),
-                    )
-                    _events.emit(HomeEvent.Connected(friendly))
-                }
+                AdbClient.ConnectResult.Success -> completeConnection(device)
                 AdbClient.ConnectResult.PairingRequired -> {
                     _ui.value = _ui.value.copy(connectingTo = null)
-                    _events.emit(HomeEvent.PairingRequested(findPairingAdvert(device.host) ?: device))
+                    publishConnectionOutcome(HomeEvent.PairingRequested(findPairingAdvert(device.host) ?: device))
                 }
                 is AdbClient.ConnectResult.Error -> {
                     _ui.value = _ui.value.copy(connectingTo = null)
-                    _events.emit(HomeEvent.Error(result.message))
+                    publishConnectionOutcome(HomeEvent.Error(result.message, HomeConnectionFailure.CONNECT))
                 }
             }
         }
     }
 
-    fun connectManual(host: String, port: Int) {
-        val device = TvDevice(name = host, host = host, port = port, proto = DeviceProto.TCP)
+    fun connectManual(host: String, port: Int, proto: DeviceProto = DeviceProto.TCP) {
+        val device = TvDevice(name = host, host = host, port = port, proto = proto)
         connect(device)
     }
 
@@ -399,7 +394,7 @@ class HomeViewModel : ViewModel() {
     fun findConnectAdvert(host: String): TvDevice? =
         _ui.value.devices.firstOrNull { it.host == host && !it.pairing && it.proto == DeviceProto.TLS }
 
-    fun pairThenConnect(host: String, pairingPort: Int, code: String) {
+    fun pairThenConnect(host: String, pairingPort: Int, code: String, connectionPort: Int? = null) {
         if (_ui.value.connectingTo != null) return
         _ui.value = _ui.value.copy(connectingTo = TvDevice(host, host, pairingPort, DeviceProto.TLS))
         viewModelScope.launch {
@@ -407,13 +402,20 @@ class HomeViewModel : ViewModel() {
             if (pairResult.isFailure) {
                 _ui.value = _ui.value.copy(connectingTo = null)
                 val detail = pairResult.exceptionOrNull()?.message ?: context.getString(R.string.wrong_pairing_code)
-                _events.emit(HomeEvent.Error(context.getString(R.string.home_pairing_failed, detail)))
+                publishConnectionOutcome(HomeEvent.Error(
+                    context.getString(R.string.home_pairing_failed, detail), HomeConnectionFailure.PAIR,
+                ))
                 return@launch
             }
             // Paired! Remember the port so re-pairing is one tap next time.
             prefs.savePairingPort(host, pairingPort)
             // Find the connect port via mDNS (may take a moment to appear).
-            var target = findConnectAdvert(host)
+            var target = if (connectionPort == null) {
+                findConnectAdvert(host)
+            } else {
+                findConnectAdvert(host)?.takeIf { it.port == connectionPort }
+                    ?: TvDevice(host, host, connectionPort, DeviceProto.TLS)
+            }
             var waited = 0
             while (target == null && waited < 6_000) {
                 kotlinx.coroutines.delay(500)
@@ -422,27 +424,52 @@ class HomeViewModel : ViewModel() {
             }
             if (target == null) {
                 _ui.value = _ui.value.copy(connectingTo = null)
-                _events.emit(HomeEvent.Error(context.getString(R.string.home_paired_no_connection_port)))
+                publishConnectionOutcome(HomeEvent.Error(
+                    context.getString(R.string.home_paired_no_connection_port),
+                    HomeConnectionFailure.PAIRED_NEEDS_PORT,
+                ))
                 return@launch
             }
             when (val result = adb.connect(target.host, target.port)) {
-                AdbClient.ConnectResult.Success -> {
-                    val friendly = friendlyName(target)
-                    prefs.saveLastDevice(friendly)
-                    prefs.saveDevice(friendly)
-                    _ui.value = _ui.value.copy(
-                        connectingTo = null,
-                        lastConnected = friendly,
-                        savedDevices = prefs.loadDevices(),
-                    )
-                    _events.emit(HomeEvent.Connected(friendly))
-                }
+                AdbClient.ConnectResult.Success -> completeConnection(target)
                 else -> {
                     _ui.value = _ui.value.copy(connectingTo = null)
-                    _events.emit(HomeEvent.Error(context.getString(R.string.home_paired_connect_failed)))
+                    publishConnectionOutcome(HomeEvent.Error(
+                        context.getString(R.string.home_paired_connect_failed),
+                        HomeConnectionFailure.PAIRED_CONNECT,
+                    ))
                 }
             }
         }
+    }
+
+    internal fun acknowledgeConnectionOutcome(event: HomeEvent) {
+        _connectionOutcome.compareAndSet(event, null)
+    }
+
+    private suspend fun publishConnectionOutcome(event: HomeEvent) {
+        _connectionOutcome.value = event
+        _events.emit(event)
+    }
+
+    private suspend fun completeConnection(device: TvDevice) {
+        val friendly = friendlyName(device)
+        if (adb.connectedDevice?.let { it.host == device.host && it.port == device.port } != true) {
+            _ui.value = _ui.value.copy(connectingTo = null)
+            publishConnectionOutcome(HomeEvent.Error(
+                context.getString(R.string.network_tv_unreachable), HomeConnectionFailure.CONNECT,
+            ))
+            return
+        }
+        prefs.saveLastDevice(friendly)
+        prefs.saveDevice(friendly)
+        applyDeviceAccent(device.host)
+        _ui.value = _ui.value.copy(
+            connectingTo = null,
+            lastConnected = friendly,
+            savedDevices = prefs.loadDevices(),
+        )
+        publishConnectionOutcome(HomeEvent.Connected(friendly))
     }
 
     private suspend fun applyDeviceAccent(host: String) {

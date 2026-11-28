@@ -18,6 +18,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
+import com.tvtools.app.AppLanguage
 import com.tvtools.app.MainActivity
 import com.tvtools.app.R
 
@@ -138,12 +139,13 @@ class OverlayBubbleService : Service() {
 
     private fun buildNotification(): Notification {
         val manager = getSystemService(NotificationManager::class.java)
+        val localized = AppLanguage.localizedContext(this)
         val channel = NotificationChannel(
             CHANNEL_ID,
-            getString(R.string.floating_remote),
+            localized.getString(R.string.floating_remote),
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = getString(R.string.draggable_tv_tools_bubble)
+            description = localized.getString(R.string.draggable_tv_tools_bubble)
             setShowBadge(false)
         }
         manager.createNotificationChannel(channel)
@@ -163,12 +165,12 @@ class OverlayBubbleService : Service() {
         )
 
         return Notification.Builder(this, CHANNEL_ID)
-            .setContentTitle(getString(R.string.tv_tools_bubble))
-            .setContentText(getString(R.string.tap_the_bubble_to_open_the_remote))
+            .setContentTitle(localized.getString(R.string.tv_tools_bubble))
+            .setContentText(localized.getString(R.string.tap_the_bubble_to_open_the_remote))
             .setSmallIcon(android.R.drawable.ic_menu_send)
             .setOngoing(true)
             .setContentIntent(openIntent)
-            .addAction(Notification.Action.Builder(null, "Stop", stopIntent).build())
+            .addAction(Notification.Action.Builder(null, localized.getString(R.string.stop), stopIntent).build())
             .build()
     }
 

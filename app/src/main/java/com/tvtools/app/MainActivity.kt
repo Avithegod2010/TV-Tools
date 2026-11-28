@@ -1,5 +1,6 @@
 package com.tvtools.app
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -21,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.core.view.doOnPreDraw
 import androidx.navigation.NavType
@@ -50,28 +52,33 @@ import com.tvtools.app.ui.onboarding.OnboardingScreen
 import com.tvtools.app.ui.share.ShareToTvDialog
 import com.tvtools.app.ui.storage.StorageScreen
 import com.tvtools.app.ui.theme.TvToolsTheme
+import com.tvtools.app.ui.theme.LocalReducedMotion
 
 class MainActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrapLegacyContext(newBase))
+    }
 
     private var frameCallback: Choreographer.FrameCallback? = null
     private var lastFrameNanos = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val processStart = Process.getStartUptimeMillis()
-        installSplashScreen()
+        val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         AppServices.init(applicationContext)
+        splash.setKeepOnScreenCondition { !AppServices.settings.loaded.value }
         handleShareIntent(intent)
         enableEdgeToEdge()
         setContent {
             val settings by AppServices.settings.state.collectAsState()
+            val settingsLoaded by AppServices.settings.loaded.collectAsState()
             TvToolsTheme(settings = settings) {
                 CompositionLocalProvider(LocalHapticsEnabled provides settings.haptics) {
                     Surface(modifier = Modifier.fillMaxSize()) {
-                        if (settings.onboardingDone) {
-                            AppNav()
-                        } else {
-                            OnboardingScreen(onDone = { AppServices.settings.setOnboardingDone() })
+                        if (settingsLoaded) {
+                            AppNav(setupCompleted = settings.onboardingDone)
                         }
                     }
                 }
@@ -150,40 +157,72 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
 @Composable
-private fun AppNav() {
+private fun AppNav(setupCompleted: Boolean) {
     val nav = rememberNavController()
+    val didCompleteSetup by rememberUpdatedState(setupCompleted)
     val pendingShare by AppServices.pendingShare.collectAsState()
+    val reducedMotion = LocalReducedMotion.current
 
     androidx.compose.animation.SharedTransitionLayout {
     NavHost(
         navController = nav,
         startDestination = "home",
         enterTransition = {
-            fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 10 }
+            if (reducedMotion) androidx.compose.animation.EnterTransition.None
+            else fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 10 }
         },
-        exitTransition = { fadeOut(tween(160)) },
-        popEnterTransition = { fadeIn(tween(160)) },
+        exitTransition = {
+            if (reducedMotion) androidx.compose.animation.ExitTransition.None else fadeOut(tween(160))
+        },
+        popEnterTransition = {
+            if (reducedMotion) androidx.compose.animation.EnterTransition.None else fadeIn(tween(160))
+        },
         popExitTransition = {
-            fadeOut(tween(200)) + slideOutHorizontally(tween(200)) { it / 10 }
+            if (reducedMotion) androidx.compose.animation.ExitTransition.None
+            else fadeOut(tween(200)) + slideOutHorizontally(tween(200)) { it / 10 }
         },
     ) {
         composable("home") {
-            HomeScreen(
-                sharedScope = this@SharedTransitionLayout,
-                animatedScope = this,
-                onOpenTool = { route -> nav.navigate(route) },
-                onConnected = { device ->
-                    nav.navigate("device/${Uri.encode(device.name)}")
+            if (didCompleteSetup) {
+                HomeScreen(
+                    sharedScope = this@SharedTransitionLayout,
+                    animatedScope = this,
+                    onOpenTool = { route -> nav.navigate(route) },
+                    onOpenSetup = { nav.navigate("setup") },
+                    onConnected = { device -> nav.navigate("device/${Uri.encode(device.name)}") },
+                )
+            } else {
+                OnboardingScreen(
+                    onSkip = { AppServices.settings.setOnboardingDone() },
+                    onOpenRemote = { name ->
+                        AppServices.settings.setOnboardingDone()
+                        nav.navigate("device/${Uri.encode(name)}?remote=true")
+                    },
+                )
+            }
+        }
+        composable("setup") {
+            OnboardingScreen(
+                onSkip = { nav.popBackStack() },
+                onOpenRemote = { name ->
+                    nav.navigate("device/${Uri.encode(name)}?remote=true") { popUpTo("home") }
                 },
             )
         }
         composable(
-            route = "device/{name}",
-            arguments = listOf(navArgument("name") { type = NavType.StringType }),
+            route = "device/{name}?remote={remote}",
+            arguments = listOf(
+                navArgument("name") { type = NavType.StringType },
+                navArgument("remote") {
+                    type = NavType.BoolType
+                    defaultValue = false
+                },
+            ),
         ) { backStackEntry ->
             val name = backStackEntry.arguments?.getString("name") ?: "Device"
             DeviceScreen(
                 deviceName = name,
+                openRemoteOnStart = backStackEntry.arguments?.getBoolean("remote") == true,
                 sharedScope = this@SharedTransitionLayout,
                 animatedScope = this,
                 onBack = { nav.popBackStack("home", inclusive = false) },
@@ -194,6 +233,7 @@ private fun AppNav() {
                 onOpenMusic = { nav.navigate("music") },
                 onOpenGallery = { nav.navigate("gallery") },
                 onOpenLab = { route -> nav.navigate(route) },
+                onOpenSetup = { nav.navigate("setup") },
             )
         }
         composable("files") {
@@ -267,7 +307,7 @@ private fun AppNav() {
     }
     } // SharedTransitionLayout
 
-    pendingShare?.let { (uri, mime) ->
+    pendingShare?.takeIf { setupCompleted }?.let { (uri, mime) ->
         ShareToTvDialog(
             uri = uri,
             mime = mime,

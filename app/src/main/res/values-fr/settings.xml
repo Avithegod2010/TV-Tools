@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_app_language">Langue</string>
+    <string name="settings_system_default">Langue du système</string>
+    <string name="settings_accessibility">Accessibilité</string>
+    <string name="settings_advanced">Avancé</string>
+    <string name="settings_appearance_advanced_summary">Couleur d’accentuation, icône, thème enfant et apparences TV</string>
+    <string name="settings_accessibility_advanced_summary">Densité, contraste élevé et réglages pour le daltonisme</string>
+    <string name="settings_remote_advanced_summary">Retours tactiles et sonores, mode invité, télécommande flottante et notification multimédia</string>
+    <string name="settings_maintenance_advanced_summary">Captures d’écran, performances et diagnostics</string>
+    <string name="settings_open_setup">Guide de configuration du téléviseur</string>
+    <string name="settings_remote_style">Style de la télécommande</string>
+    <string name="settings_app_version">TV Tools · v%1$s</string>
+    <string name="settings_text_size_percent">%1$d %%</string>
+    <string name="settings_tv_icon">TV</string>
+    <string name="settings_haptic_strength">Intensité des vibrations</string>
+    <string name="settings_expand">Développer</string>
+    <string name="settings_collapse">Réduire</string>
+</resources>

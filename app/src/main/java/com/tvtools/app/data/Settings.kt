@@ -125,6 +125,8 @@ class SettingsRepository(private val context: Context) {
 
     private val _state = MutableStateFlow(AppSettings())
     val state: StateFlow<AppSettings> = _state.asStateFlow()
+    private val _loaded = MutableStateFlow(false)
+    val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
 
     private val scope = CoroutineScope(Dispatchers.IO)
 
@@ -166,6 +168,7 @@ class SettingsRepository(private val context: Context) {
                     .getOrDefault(SoundPack.SOFT),
                 kidsTheme = p[KEY_KIDS_THEME] ?: false,
             )
+            _loaded.value = true
             if (_state.value.wakeEnabled) {
                 AutomationScheduler.setWake(true, _state.value.wakeMinutes)
             }

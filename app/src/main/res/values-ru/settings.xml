@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_app_language">Язык</string>
+    <string name="settings_system_default">Как в системе</string>
+    <string name="settings_accessibility">Специальные возможности</string>
+    <string name="settings_advanced">Дополнительно</string>
+    <string name="settings_appearance_advanced_summary">Цвет акцента, значок приложения, детская тема и оформление ТВ</string>
+    <string name="settings_accessibility_advanced_summary">Плотность, высокий контраст и настройки цветового восприятия</string>
+    <string name="settings_remote_advanced_summary">Обратная связь, гостевой режим, плавающий пульт и уведомление о воспроизведении</string>
+    <string name="settings_maintenance_advanced_summary">Снимки экрана, производительность и диагностика</string>
+    <string name="settings_open_setup">Руководство по подключению ТВ</string>
+    <string name="settings_remote_style">Стиль пульта</string>
+    <string name="settings_app_version">TV Tools · версия %1$s</string>
+    <string name="settings_text_size_percent">%1$d %%</string>
+    <string name="settings_tv_icon">ТВ</string>
+    <string name="settings_haptic_strength">Сила вибрации</string>
+    <string name="settings_expand">Развернуть</string>
+    <string name="settings_collapse">Свернуть</string>
+</resources>

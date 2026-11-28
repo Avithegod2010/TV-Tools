@@ -12,6 +12,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.tvtools.app.AppLanguage
 import com.tvtools.app.MainActivity
 import com.tvtools.app.R
 
@@ -41,32 +42,32 @@ object MediaNotificationController {
     private const val REQ_NEXT = 43
     private const val REQ_OPEN = 44
 
-    @Volatile
-    private var active = false
+    private var activeSnapshot: NowPlayingSnapshot? = null
 
     /** Show the ongoing notification using the last cached now-playing state. */
     fun start(context: Context) {
         val app = context.applicationContext
-        active = true
         val snapshot = TvMedia.snapshot(app)
-        post(app, snapshot.title, snapshot.artist, snapshot.playing)
+        start(app, snapshot.title, snapshot.artist, snapshot.playing)
     }
 
     /** Show the ongoing notification for a freshly read media session. */
+    @Synchronized
     fun start(context: Context, title: String, artist: String, playing: Boolean) {
-        active = true
-        post(context.applicationContext, title, artist, playing)
+        val snapshot = NowPlayingSnapshot(title = title, artist = artist, playing = playing)
+        activeSnapshot = snapshot
+        post(context.applicationContext, snapshot)
     }
 
     /** Refresh the visible notification. Safe to call often; it only alerts once. */
     fun update(context: Context, title: String, artist: String, playing: Boolean) {
-        if (!active) return
-        post(context.applicationContext, title, artist, playing)
+        show(context, NowPlayingSnapshot(title = title, artist = artist, playing = playing))
     }
 
     /** Remove the notification and stop mirroring until the next [start]. */
+    @Synchronized
     fun stop(context: Context) {
-        active = false
+        activeSnapshot = null
         runCatching {
             NotificationManagerCompat.from(context.applicationContext).cancel(NOTIFICATION_ID)
         }
@@ -76,14 +77,27 @@ object MediaNotificationController {
      * Repaint after a widget / notification action, but only when the
      * notification is already showing. Called from the shared receivers.
      */
+    @Synchronized
     internal fun show(context: Context, snapshot: NowPlayingSnapshot) {
-        if (!active) return
-        post(context.applicationContext, snapshot.title, snapshot.artist, snapshot.playing)
+        if (activeSnapshot == null) return
+        activeSnapshot = snapshot
+        post(context.applicationContext, snapshot)
     }
 
-    private fun post(context: Context, title: String, artist: String, playing: Boolean) {
-        val manager = NotificationManagerCompat.from(context)
-        if (!canPost(context, manager)) return
+    @Synchronized
+    internal fun refreshLanguage(context: Context) {
+        activeSnapshot?.let { post(context.applicationContext, it) }
+    }
+
+    private fun post(app: Context, snapshot: NowPlayingSnapshot) {
+        val (title, artist, playing) = snapshot
+        val manager = NotificationManagerCompat.from(app)
+        if (!manager.areNotificationsEnabled()) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+
+        val context = AppLanguage.localizedContext(app)
         ensureChannel(context)
 
         val safeTitle = title.ifBlank { context.getString(R.string.now_playing_nothing) }
@@ -128,32 +142,20 @@ object MediaNotificationController {
         runCatching { manager.notify(NOTIFICATION_ID, builder.build()) }
     }
 
-    private fun canPost(context: Context, manager: NotificationManagerCompat): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS,
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            return false
-        }
-        return manager.areNotificationsEnabled()
-    }
-
     private fun ensureChannel(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        if (manager.getNotificationChannel(CHANNEL_ID) != null) return
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            context.getString(R.string.media_channel_name),
-            NotificationManager.IMPORTANCE_LOW,
-        ).apply {
-            description = context.getString(R.string.media_channel_description)
+        val name = context.getString(R.string.media_channel_name)
+        val description = context.getString(R.string.media_channel_description)
+        val existing = manager.getNotificationChannel(CHANNEL_ID)
+        if (existing != null && existing.name == name && existing.description == description) return
+        val channel = existing ?: NotificationChannel(CHANNEL_ID, name, NotificationManager.IMPORTANCE_LOW).apply {
             setShowBadge(false)
             setSound(null, null)
             enableVibration(false)
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
+        channel.name = name
+        channel.description = description
         manager.createNotificationChannel(channel)
     }
 

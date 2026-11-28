@@ -64,6 +64,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -89,6 +90,7 @@ import com.tvtools.app.ui.settings.SettingsSheet
 fun HomeScreen(
     onConnected: (TvDevice) -> Unit,
     onOpenTool: (String) -> Unit = {},
+    onOpenSetup: () -> Unit = {},
     sharedScope: androidx.compose.animation.SharedTransitionScope? = null,
     animatedScope: androidx.compose.animation.AnimatedContentScope? = null,
     viewModel: HomeViewModel = viewModel(),
@@ -102,8 +104,7 @@ fun HomeScreen(
 
     var pairingTarget by remember { mutableStateOf<TvDevice?>(null) }
     var showManualDialog by remember { mutableStateOf(false) }
-    var showAboutDialog by remember { mutableStateOf(false) }
-    var showSettings by remember { mutableStateOf(false) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
@@ -471,9 +472,9 @@ fun HomeScreen(
                             onClick = { menuOpen = false; showSettings = true },
                         )
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.how_to_enable_adb_on_my_tv)) },
+                            text = { Text(stringResource(R.string.setup_guide_title)) },
                             leadingIcon = { Icon(Icons.Default.Info, null) },
-                            onClick = { menuOpen = false; showAboutDialog = true },
+                            onClick = { menuOpen = false; onOpenSetup() },
                         )
                     }
                 }
@@ -503,18 +504,11 @@ fun HomeScreen(
     }
 
     if (showSettings) {
-        SettingsSheet(onDismiss = { showSettings = false })
-    }
-
-    if (showAboutDialog) {
-        AlertDialog(
-            onDismissRequest = { showAboutDialog = false },
-            confirmButton = { TextButton(onClick = { showAboutDialog = false }) { Text(stringResource(R.string.got_it)) } },
-            title = { Text(stringResource(R.string.enable_adb_on_your_tv)) },
-            text = {
-                Text(
-                    stringResource(R.string.adb_setup_instructions)
-                )
+        SettingsSheet(
+            onDismiss = { showSettings = false },
+            onOpenSetup = {
+                showSettings = false
+                onOpenSetup()
             },
         )
     }

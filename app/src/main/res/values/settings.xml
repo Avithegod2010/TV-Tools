@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_app_language">Language</string>
+    <string name="settings_system_default">System default</string>
+    <string name="settings_accessibility">Accessibility</string>
+    <string name="settings_advanced">Advanced</string>
+    <string name="settings_appearance_advanced_summary">Accent color, launcher icon, kids theme, and TV looks</string>
+    <string name="settings_accessibility_advanced_summary">Density, high contrast, and color-blind settings</string>
+    <string name="settings_remote_advanced_summary">Feedback, guest mode, floating remote, and media notification</string>
+    <string name="settings_maintenance_advanced_summary">Screenshots, performance, and diagnostics</string>
+    <string name="settings_open_setup">TV setup guide</string>
+    <string name="settings_remote_style">Remote style</string>
+    <string name="settings_app_version">TV Tools · v%1$s</string>
+    <string name="settings_text_size_percent">%1$d%%</string>
+    <string name="settings_tv_icon">TV</string>
+    <string name="settings_haptic_strength">Vibration strength</string>
+    <string name="settings_expand">Expand</string>
+    <string name="settings_collapse">Collapse</string>
+</resources>
