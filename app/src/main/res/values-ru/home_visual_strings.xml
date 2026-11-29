@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_menu_app">Приложение</string>
+    <string name="home_menu_tvs">Управление ТВ</string>
+    <string name="home_menu_network">Сетевые инструменты</string>
+    <string name="home_menu_expanded">Меню открыто</string>
+    <string name="home_menu_collapsed">Меню закрыто</string>
+    <string name="home_preview_title">Предпросмотр ТВ на главном экране</string>
+    <string name="home_preview_description">Показывать изображение экрана закреплённого или последнего подключённого ТВ.</string>
+</resources>

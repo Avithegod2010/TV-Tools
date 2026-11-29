@@ -1,12 +1,10 @@
 package com.tvtools.app.ui.settings
 
 import android.Manifest
-import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -32,7 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -42,7 +39,7 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.Language
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -52,7 +49,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -100,7 +96,10 @@ import com.tvtools.app.data.ThemePack
 import com.tvtools.app.data.TvDevice
 import com.tvtools.app.data.UiDensity
 import com.tvtools.app.service.OverlayBubbleService
+import com.tvtools.app.ui.common.AppLanguagePicker
 import com.tvtools.app.ui.common.TvPalette
+import com.tvtools.app.ui.common.displayLabel
+import com.tvtools.app.ui.common.findActivity
 import com.tvtools.app.ui.common.rememberHaptics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -116,7 +115,7 @@ private val accentColors = mapOf(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsSheet(onDismiss: () -> Unit, onOpenSetup: () -> Unit) {
+fun SettingsSheet(onDismiss: () -> Unit, onOpenSetup: () -> Unit, onOpenSupport: () -> Unit) {
     val repo = AppServices.settings
     val settings by repo.state.collectAsState()
     val context = LocalContext.current
@@ -124,11 +123,6 @@ fun SettingsSheet(onDismiss: () -> Unit, onOpenSetup: () -> Unit) {
     var language by remember(context, configuration) { mutableStateOf(AppLanguage.selected(context)) }
     var languagePicker by remember { mutableStateOf(false) }
     val haptics = rememberHaptics()
-    val version = remember(context) {
-        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
-            .getOrNull().orEmpty()
-    }
-
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
@@ -150,7 +144,7 @@ fun SettingsSheet(onDismiss: () -> Unit, onOpenSetup: () -> Unit) {
             ) {
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.settings_app_language)) },
-                    supportingContent = { Text(language.label()) },
+                    supportingContent = { Text(language.displayLabel()) },
                     leadingContent = { Icon(Icons.Filled.Language, contentDescription = null) },
                     trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -169,12 +163,33 @@ fun SettingsSheet(onDismiss: () -> Unit, onOpenSetup: () -> Unit) {
                 }
             }
             SettingsSection(R.string.appearance) {
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = MaterialTheme.shapes.large,
+                ) {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.preview)) },
+                        supportingContent = {
+                            Text(stringResource(settings.themeMode.labelRes) + " · " + stringResource(settings.accent.labelRes))
+                        },
+                        leadingContent = { Icon(Icons.Filled.Palette, contentDescription = null) },
+                        colors = ListItemDefaults.colors(
+                            containerColor = Color.Transparent,
+                            headlineColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            supportingColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            leadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ),
+                    )
+                }
                 ChoiceChips(ThemeMode.entries, settings.themeMode, { it.labelRes }, repo::setThemeMode)
                 when (settings.themeMode) {
                     ThemeMode.AMOLED -> SettingNote(R.string.pure_black_surfaces_for_oled_screens)
                     ThemeMode.AUTO -> SettingNote(R.string.light_7_00_19_00_dark_at)
                     else -> Unit
                 }
+                AccentChoices(settings, repo::setAccent)
+                SettingSwitch(R.string.home_preview_title, R.string.home_preview_description,
+                    settings.homePreview, repo::setHomePreview)
                 AdvancedSection(R.string.settings_appearance_advanced_summary) {
                     AppearanceOptions(settings)
                     LookProfiles()
@@ -215,72 +230,36 @@ fun SettingsSheet(onDismiss: () -> Unit, onOpenSetup: () -> Unit) {
                 AdvancedSection(R.string.settings_remote_advanced_summary) { RemoteOptions(settings) }
             }
             AdvancedSection(R.string.settings_maintenance_advanced_summary) { MaintenanceOptions(settings) }
-            if (version.isNotEmpty()) {
-                Text(
-                    stringResource(R.string.settings_app_version, version),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 8.dp),
+            Surface(
+                onClick = { haptics(); onOpenSupport() },
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.secondaryContainer,
+            ) {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.about_support_title)) },
+                    supportingContent = { Text(stringResource(R.string.about_support_summary)) },
+                    leadingContent = { Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null) },
+                    trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                 )
             }
         }
     }
 
     if (languagePicker) {
-        LanguagePicker(
+        AppLanguagePicker(
             selected = language,
             onDismiss = { languagePicker = false },
             onSelect = { choice ->
                 languagePicker = false
                 haptics()
-                context.activity()?.let {
+                context.findActivity()?.let {
                     AppLanguage.set(it, choice)
                     language = choice
                 }
             },
         )
     }
-}
-
-@Composable
-private fun AppLanguage.label(): String =
-    if (this == AppLanguage.SYSTEM) stringResource(R.string.settings_system_default) else nativeName()
-
-@Composable
-private fun LanguagePicker(
-    selected: AppLanguage,
-    onDismiss: () -> Unit,
-    onSelect: (AppLanguage) -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_app_language)) },
-        text = {
-            Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState()).selectableGroup()) {
-                AppLanguage.entries.forEach { choice ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 52.dp)
-                            .clip(MaterialTheme.shapes.medium)
-                            .selectable(
-                                selected = choice == selected,
-                                onClick = { onSelect(choice) },
-                                role = Role.RadioButton,
-                            )
-                            .padding(horizontal = 4.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(selected = choice == selected, onClick = null)
-                        Text(choice.label())
-                    }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
 }
 
 @Composable
@@ -376,20 +355,17 @@ private fun <T> ChoiceChips(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AppearanceOptions(settings: AppSettings) {
-    val context = LocalContext.current
-    val repo = AppServices.settings
-    val scope = rememberCoroutineScope()
+private fun AccentChoices(settings: AppSettings, onSelect: (Accent) -> Unit) {
     val haptics = rememberHaptics()
-    var matchStatus by remember { mutableStateOf<Int?>(null) }
+    val accents = Accent.entries.filter { it != Accent.DYNAMIC || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
     Text(stringResource(R.string.accent_color), style = MaterialTheme.typography.titleSmall)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Accent.entries.forEach { accent ->
+        accents.forEach { accent ->
             val selected = settings.accent == accent
             val label = stringResource(accent.labelRes)
             Box(
                 modifier = Modifier.size(48.dp).clip(CircleShape)
-                    .selectable(selected, role = Role.RadioButton) { haptics(); repo.setAccent(accent) }
+                    .selectable(selected, role = Role.RadioButton) { haptics(); onSelect(accent) }
                     .semantics { contentDescription = label },
                 contentAlignment = Alignment.Center,
             ) {
@@ -408,7 +384,15 @@ private fun AppearanceOptions(settings: AppSettings) {
             }
         }
     }
-    SettingNote(settings.accent.labelRes)
+}
+
+@Composable
+private fun AppearanceOptions(settings: AppSettings) {
+    val context = LocalContext.current
+    val repo = AppServices.settings
+    val scope = rememberCoroutineScope()
+    val haptics = rememberHaptics()
+    var matchStatus by remember { mutableStateOf<Int?>(null) }
     OutlinedButton(onClick = {
         haptics()
         scope.launch {
@@ -655,12 +639,6 @@ private fun MaintenanceOptions(settings: AppSettings) {
             }) { Text(stringResource(R.string.clear_crash)) }
         }
     }
-}
-
-private tailrec fun Context.activity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.activity()
-    else -> null
 }
 
 private fun shareTheme(context: Context, profile: DeviceProfile) {

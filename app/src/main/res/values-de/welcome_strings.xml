@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_title">Willkommen bei TV Tools</string>
+    <string name="welcome_description">Wähle Sprache und Erscheinungsbild, bevor du deinen Fernseher verbindest. Beides kannst du später in den Einstellungen ändern.</string>
+    <string name="welcome_theme">Design</string>
+    <string name="welcome_set_up_tv">Meinen Fernseher einrichten</string>
+    <string name="welcome_reset_appearance">Erscheinungsbild zurücksetzen</string>
+</resources>

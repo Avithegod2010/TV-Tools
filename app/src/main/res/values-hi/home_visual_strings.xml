@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_menu_app">ऐप</string>
+    <string name="home_menu_tvs">टीवी नियंत्रण</string>
+    <string name="home_menu_network">नेटवर्क टूल</string>
+    <string name="home_menu_expanded">मेनू खुला है</string>
+    <string name="home_menu_collapsed">मेनू बंद है</string>
+    <string name="home_preview_title">होम पर टीवी की झलक</string>
+    <string name="home_preview_description">पिन किए गए या पिछली बार जुड़े टीवी की स्क्रीन की झलक दिखाएँ।</string>
+</resources>

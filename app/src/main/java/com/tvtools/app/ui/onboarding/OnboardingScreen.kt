@@ -97,6 +97,7 @@ private enum class ConnectionForm { DISCOVERY, ADDRESS, PAIR }
 fun OnboardingScreen(
     onSkip: () -> Unit,
     onOpenRemote: (String) -> Unit,
+    onBackToWelcome: (() -> Unit)? = null,
     viewModel: HomeViewModel = viewModel(key = "guided-setup"),
 ) {
     var step by rememberSaveable { mutableStateOf(SetupStep.DEVICE) }
@@ -218,8 +219,13 @@ fun OnboardingScreen(
         modifier = Modifier.fillMaxSize().systemBarsPadding().imePadding().padding(horizontal = 20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (step != SetupStep.DEVICE) {
-                IconButton(onClick = ::goBack, enabled = !connecting) {
+            if (step != SetupStep.DEVICE || onBackToWelcome != null) {
+                IconButton(
+                    onClick = {
+                        if (step == SetupStep.DEVICE) onBackToWelcome?.invoke() else goBack()
+                    },
+                    enabled = !connecting,
+                ) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                 }
             }

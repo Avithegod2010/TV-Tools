@@ -97,6 +97,7 @@ fun DeviceScreen(
     onOpenGallery: () -> Unit,
     onOpenLab: (String) -> Unit,
     onOpenSetup: () -> Unit,
+    onOpenSupport: () -> Unit,
     viewModel: DeviceViewModel = viewModel(),
 ) {
     var selectedTab by remember {
@@ -456,6 +457,10 @@ fun DeviceScreen(
             onOpenSetup = {
                 showSettings = false
                 onOpenSetup()
+            },
+            onOpenSupport = {
+                showSettings = false
+                onOpenSupport()
             },
         )
     }

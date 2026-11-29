@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_title">TV Tools में आपका स्वागत है</string>
+    <string name="welcome_description">टीवी कनेक्ट करने से पहले भाषा और रंग-रूप चुनें। बाद में सेटिंग में दोनों बदल सकते हैं।</string>
+    <string name="welcome_theme">थीम</string>
+    <string name="welcome_set_up_tv">मेरा टीवी सेट अप करें</string>
+    <string name="welcome_reset_appearance">रंग-रूप रीसेट करें</string>
+</resources>

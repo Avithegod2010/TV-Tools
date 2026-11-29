@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_support_title">Support und weitere Projekte</string>
+    <string name="about_support_summary">Feedback, Versionshinweise und Projekte des Entwicklers</string>
+    <string name="about_release_notes_title">Versionshinweise</string>
+    <string name="about_release_notes_summary">Neuigkeiten und Beta-Verlauf</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_whats_new">Neuigkeiten</string>
+    <string name="about_beta_warning">Beta-Version. Einige Funktionen können Fehler enthalten.</string>
+    <string name="about_beta_timeline">Beta-Verlauf</string>
+    <string name="about_beta_version">%1$s Beta</string>
+    <string name="about_planned_version">%1$s geplant</string>
+    <string name="about_public_version">%1$s öffentliche Version</string>
+    <string name="about_timeline_beta">Geführte TV-Einrichtung, Sprachauswahl, anpassbare Fernbedienung und verbesserte Musikübertragung.</string>
+    <string name="about_timeline_current_beta">Derzeit im Test. Melde Auffälligkeiten über GitHub Issues.</string>
+    <string name="about_timeline_planned">Die nächste geplante öffentliche Version.</string>
+    <string name="about_timeline_public">Als öffentliche Version verfügbar.</string>
+    <string name="about_note_setup">Geführte Einrichtung und Sprache</string>
+    <string name="about_note_setup_detail">Verbinde deinen Fernseher Schritt für Schritt und wechsle die Sprache in den Einstellungen.</string>
+    <string name="about_note_remote">Eine anpassbare Fernbedienung</string>
+    <string name="about_note_remote_detail">Zurück, Home und Menü liegen in einer Reihe. Sieh dir Tastengröße und Abstände in der Vorschau an.</string>
+    <string name="about_note_music">Musikübertragung und Warteschlange</string>
+    <string name="about_note_music_detail">Verfolge Uploads und die Warteschlange. Die Dateien gehen an den ausgewählten Fernseher.</string>
+    <string name="about_public_notes">Versionshinweise auf GitHub lesen</string>
+    <string name="about_public_notes_detail">Öffne die Versionsliste für Änderungen und Downloads.</string>
+    <string name="about_developer">Entwickler</string>
+    <string name="about_developer_detail">Unabhängiger Entwickler von TV Tools und weiteren Android-Projekten. GitHub-Profil ansehen.</string>
+    <string name="about_feedback">Feedback geben</string>
+    <string name="about_feedback_hint">Das Formular öffnet sich auf GitHub. Melde dich dort an, um es abzusenden.</string>
+    <string name="about_bug">Fehler melden</string>
+    <string name="about_feature">Funktion vorschlagen</string>
+    <string name="about_improvement">Verbesserung vorschlagen</string>
+    <string name="about_source">TV Tools auf GitHub</string>
+    <string name="about_other_projects">Weitere Projekte</string>
+    <string name="about_mu_weather">Wettervorhersage, Radar und Widgets</string>
+    <string name="about_peek">Öffentliche Instagram-Profile ansehen</string>
+    <string name="about_photogram">Fotos im eigenen Telegram-Konto sichern</string>
+    <string name="about_photogram_bot">Fotos und Videos mit einem Bot in Telegram sichern</string>
+    <string name="about_opens_github">Öffnet GitHub</string>
+    <string name="about_link_error">Keine App konnte diesen Link öffnen.</string>
+    <string name="about_beta_badge">Beta</string>
+    <string name="about_note_appearance">Gestalte die App nach deinem Geschmack</string>
+    <string name="about_note_appearance_detail">Wähle vor dem Verbinden Sprache und Aussehen. Im neuen Startmenü findest du Einrichtung und Feedback leichter.</string>
+</resources>

@@ -1,5 +1,9 @@
 package com.tvtools.app.ui.home
 
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,7 +13,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.animation.core.animateFloat
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,17 +32,24 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material.icons.filled.WifiTethering
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -69,6 +81,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.draw.clip
@@ -82,13 +95,16 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.first
+import com.tvtools.app.BuildConfig
 import com.tvtools.app.R
 import com.tvtools.app.adb.ConnectionStatus
 import com.tvtools.app.data.DeviceProto
+import com.tvtools.app.data.NowPlaying
 import com.tvtools.app.data.TvDevice
 import com.tvtools.app.ui.common.BrandMark
 import com.tvtools.app.ui.common.rememberHaptics
 import com.tvtools.app.ui.settings.SettingsSheet
+import com.tvtools.app.ui.theme.LocalReducedMotion
 
 @OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
 @Composable
@@ -104,6 +120,7 @@ fun HomeScreen(
     val connectionStatus by viewModel.connectionStatus.collectAsState()
     val settings by com.tvtools.app.AppServices.settings.state.collectAsState()
     val guestMode = settings.guestMode
+    val reducedMotion = LocalReducedMotion.current
     val snackbar = remember { SnackbarHostState() }
     val haptics = rememberHaptics()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -148,6 +165,65 @@ fun HomeScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            if (!guestMode) {
+                Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .padding(horizontal = 20.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.weight(1f)) {
+                            TextButton(
+                                onClick = { haptics(); showManualDialog = true },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Icon(Icons.Default.Add, null, Modifier.size(18.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text(stringResource(R.string.add_ip))
+                            }
+                        }
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                            HomeActionsMenu(
+                                groups = listOf(
+                                    HomeMenuGroup(
+                                        R.string.home_menu_app,
+                                        listOf(
+                                            HomeMenuAction(R.string.settings, Icons.Default.Settings) { showSettings = true },
+                                            HomeMenuAction(R.string.setup_guide_title, Icons.Default.HelpOutline, onOpenSetup),
+                                            HomeMenuAction(R.string.about_release_notes_title, Icons.Default.History) { onOpenTool("release-notes") },
+                                        ),
+                                    ),
+                                    HomeMenuGroup(
+                                        R.string.home_menu_tvs,
+                                        listOf(
+                                            HomeMenuAction(R.string.add_device_by_ip, Icons.Default.Add) { showManualDialog = true },
+                                            HomeMenuAction(R.string.rooms_groups, Icons.Default.Home) { onOpenTool("rooms") },
+                                            HomeMenuAction(R.string.wake_reconnect, Icons.Default.PowerSettingsNew) { viewModel.wakeAndReconnect() },
+                                            HomeMenuAction(R.string.wake_last_tv_wol_only, Icons.Default.PowerSettingsNew) { viewModel.wakeLastTv() },
+                                            HomeMenuAction(R.string.connect_all_saved_tvs, Icons.Default.Refresh) { viewModel.connectAllSaved() },
+                                            HomeMenuAction(R.string.share_tv_via_qr, Icons.Default.Share) { onOpenTool("qr") },
+                                        ),
+                                    ),
+                                    HomeMenuGroup(
+                                        R.string.home_menu_network,
+                                        listOf(
+                                            HomeMenuAction(R.string.connection_doctor, Icons.Default.Info) { onOpenTool("doctor") },
+                                            HomeMenuAction(R.string.network_map, Icons.Default.Hub) { onOpenTool("netmap") },
+                                            HomeMenuAction(R.string.mdns_service_browser, Icons.Default.Dns) { onOpenTool("mdns") },
+                                            HomeMenuAction(R.string.hotspot_mode_no_router, Icons.Default.WifiTethering) { onOpenTool("hotspot") },
+                                        ),
+                                    ),
+                                ),
+                                onPress = { haptics() },
+                            )
+                        }
+                    }
+                }
+            }
+        },
     ) { padding ->
         Column(
             modifier = Modifier
@@ -160,9 +236,9 @@ fun HomeScreen(
             // Logo (animated in)
             var logoVisible by remember { mutableStateOf(false) }
             LaunchedEffect(Unit) { logoVisible = true }
-            val logoScale by androidx.compose.animation.core.animateFloatAsState(
-                targetValue = if (logoVisible) 1f else 0.75f,
-                animationSpec = androidx.compose.animation.core.tween(450),
+            val logoScale by animateFloatAsState(
+                targetValue = if (logoVisible || reducedMotion) 1f else 0.75f,
+                animationSpec = if (reducedMotion) snap() else tween(450),
                 label = "logo-scale",
             )
             Row(
@@ -178,11 +254,34 @@ fun HomeScreen(
             ) {
                 BrandMark(size = 40.dp)
                 Spacer(Modifier.width(12.dp))
-                Text(
-                    stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                )
+                Column {
+                    Text(
+                        stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    if (BuildConfig.IS_BETA) {
+                        if (guestMode) {
+                            Text(
+                                stringResource(R.string.about_beta_badge),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                        } else {
+                            AssistChip(
+                                onClick = { haptics(); onOpenTool("release-notes") },
+                                label = { Text(stringResource(R.string.about_beta_badge)) },
+                                leadingIcon = { Icon(Icons.Default.Science, null, Modifier.size(16.dp)) },
+                                border = null,
+                                colors = AssistChipDefaults.assistChipColors(
+                                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                    labelColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    leadingIconContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                                ),
+                            )
+                        }
+                    }
+                }
             }
 
             Spacer(Modifier.height(24.dp))
@@ -228,9 +327,10 @@ fun HomeScreen(
                     device = hero,
                     connecting = ui.connectingTo?.host == hero.host,
                     pinned = ui.pinnedHost == hero.host,
-                    thumbPath = viewModel.thumbFile(hero.host)
-                        ?.takeIf { file -> file.exists() }
-                        ?.absolutePath,
+                    showPreview = settings.homePreview,
+                    thumbPath = if (settings.homePreview) {
+                        viewModel.thumbFile(hero.host)?.takeIf { it.exists() }?.absolutePath
+                    } else null,
                     previewBusy = ui.previewBusy,
                     nowPlaying = ui.nowPlaying,
                     titleModifier = titleModifier,
@@ -327,7 +427,16 @@ fun HomeScreen(
                     modifier = Modifier.weight(1f),
                 )
                 if (ui.scanning) {
-                    RadarScan(Modifier.size(22.dp))
+                    if (reducedMotion) {
+                        Icon(
+                            Icons.Default.WifiTethering,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    } else {
+                        RadarScan(Modifier.size(22.dp))
+                    }
                     Spacer(Modifier.width(10.dp))
                 }
                 IconButton(onClick = { viewModel.startDiscovery() }) {
@@ -403,94 +512,6 @@ fun HomeScreen(
                 item { Spacer(Modifier.height(8.dp)) }
             }
 
-            // Bottom bar: manual add + More (hidden in guest mode)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (!guestMode) {
-                TextButton(onClick = { showManualDialog = true }) {
-                    Icon(Icons.Default.Add, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(stringResource(R.string.add_ip))
-                }
-                }
-                Spacer(Modifier.weight(1f))
-                var menuOpen by remember { mutableStateOf(false) }
-                Box {
-                    if (!guestMode) {
-                    TextButton(onClick = { menuOpen = true }) {
-                        Icon(Icons.Default.MoreVert, null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(stringResource(R.string.more))
-                    }
-                    }
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.add_device_by_ip)) },
-                            leadingIcon = { Icon(Icons.Default.Add, null) },
-                            onClick = { menuOpen = false; showManualDialog = true },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.wake_reconnect)) },
-                            leadingIcon = { Icon(Icons.Default.PowerSettingsNew, null) },
-                            onClick = { menuOpen = false; viewModel.wakeAndReconnect() },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.wake_last_tv_wol_only)) },
-                            leadingIcon = { Icon(Icons.Default.PowerSettingsNew, null) },
-                            onClick = { menuOpen = false; viewModel.wakeLastTv() },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.share_tv_via_qr)) },
-                            leadingIcon = { Icon(Icons.Default.Share, null) },
-                            onClick = { menuOpen = false; onOpenTool("qr") },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.network_map)) },
-                            leadingIcon = { Icon(Icons.Default.Info, null) },
-                            onClick = { menuOpen = false; onOpenTool("netmap") },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.connect_all_saved_tvs)) },
-                            leadingIcon = { Icon(Icons.Default.Refresh, null) },
-                            onClick = { menuOpen = false; viewModel.connectAllSaved() },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.rooms_groups)) },
-                            leadingIcon = { Icon(Icons.Default.Home, null) },
-                            onClick = { menuOpen = false; onOpenTool("rooms") },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.connection_doctor)) },
-                            leadingIcon = { Icon(Icons.Default.Refresh, null) },
-                            onClick = { menuOpen = false; onOpenTool("doctor") },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.mdns_service_browser)) },
-                            leadingIcon = { Icon(Icons.Default.Info, null) },
-                            onClick = { menuOpen = false; onOpenTool("mdns") },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.hotspot_mode_no_router)) },
-                            leadingIcon = { Icon(Icons.Default.Info, null) },
-                            onClick = { menuOpen = false; onOpenTool("hotspot") },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.settings)) },
-                            leadingIcon = { Icon(Icons.Default.Settings, null) },
-                            onClick = { menuOpen = false; showSettings = true },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.setup_guide_title)) },
-                            leadingIcon = { Icon(Icons.Default.Info, null) },
-                            onClick = { menuOpen = false; onOpenSetup() },
-                        )
-                    }
-                }
-            }
         }
     }
 
@@ -521,6 +542,10 @@ fun HomeScreen(
             onOpenSetup = {
                 showSettings = false
                 onOpenSetup()
+            },
+            onOpenSupport = {
+                showSettings = false
+                onOpenTool("support")
             },
         )
     }
@@ -635,9 +660,10 @@ private fun HeroDeviceCard(
     device: TvDevice,
     connecting: Boolean,
     pinned: Boolean,
+    showPreview: Boolean,
     thumbPath: String?,
     previewBusy: Boolean,
-    nowPlaying: com.tvtools.app.data.NowPlaying?,
+    nowPlaying: NowPlaying?,
     titleModifier: Modifier,
     onConnect: () -> Unit,
     onRefresh: () -> Unit,
@@ -651,131 +677,124 @@ private fun HeroDeviceCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(184.dp)
-            ) {
-                val thumb = thumbPath?.let { path ->
-                    remember(path, java.io.File(path).lastModified()) {
-                        android.graphics.BitmapFactory.decodeFile(path)
+            if (showPreview) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 184.dp)
+                ) {
+                    val thumb = thumbPath?.let { path ->
+                        remember(path, java.io.File(path).lastModified()) {
+                            android.graphics.BitmapFactory.decodeFile(path)
+                        }
+                    }
+                    if (thumb != null) {
+                        androidx.compose.foundation.Image(
+                            bitmap = thumb.asImageBitmap(),
+                            contentDescription = stringResource(R.string.live_preview_of_device, device.name),
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                            modifier = Modifier.matchParentSize(),
+                        )
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .background(
+                                    androidx.compose.ui.graphics.Brush.linearGradient(
+                                        listOf(
+                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+                                            MaterialTheme.colorScheme.secondaryContainer,
+                                        )
+                                    )
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Default.Tv,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                                modifier = Modifier.size(64.dp),
+                            )
+                        }
+                    }
+                    Box(
+                        Modifier
+                            .matchParentSize()
+                            .background(
+                                androidx.compose.ui.graphics.Brush.verticalGradient(
+                                    listOf(androidx.compose.ui.graphics.Color.Transparent, androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.68f))
+                                )
+                            )
+                    )
+                    HeroDeviceDetails(
+                        device = device,
+                        nowPlaying = nowPlaying,
+                        titleModifier = titleModifier,
+                        titleColor = Color.White,
+                        detailColor = Color.White.copy(alpha = .82f),
+                        modifier = Modifier.align(Alignment.BottomStart).padding(16.dp),
+                    )
+                    if (pinned) {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.45f),
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(10.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    Icons.Default.PushPin,
+                                    contentDescription = null,
+                                    tint = androidx.compose.ui.graphics.Color.White,
+                                    modifier = Modifier.size(13.dp),
+                                )
+                                Spacer(Modifier.width(4.dp))
+                                Text(
+                                    stringResource(R.string.pinned),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = androidx.compose.ui.graphics.Color.White,
+                                )
+                            }
+                        }
+                    }
+                    if (previewBusy) {
+                        CircularProgressIndicator(
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .size(30.dp),
+                            strokeWidth = 2.5.dp,
+                            color = androidx.compose.ui.graphics.Color.White,
+                        )
                     }
                 }
-                if (thumb != null) {
-                    androidx.compose.foundation.Image(
-                        bitmap = thumb.asImageBitmap(),
-                        contentDescription = stringResource(R.string.live_preview_of_device, device.name),
-                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                androidx.compose.ui.graphics.Brush.linearGradient(
-                                    listOf(
-                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-                                        MaterialTheme.colorScheme.secondaryContainer,
-                                    )
-                                )
-                            ),
-                        contentAlignment = Alignment.Center,
+            } else {
+                Row(
+                    modifier = Modifier.padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer,
                     ) {
                         Icon(
                             Icons.Default.Tv,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
-                            modifier = Modifier.size(64.dp),
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.size(44.dp).padding(10.dp),
                         )
                     }
-                }
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(
-                            androidx.compose.ui.graphics.Brush.verticalGradient(
-                                listOf(androidx.compose.ui.graphics.Color.Transparent, androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.68f))
-                            )
-                        )
-                )
-                Column(
-                    Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(16.dp)
-                ) {
-                    Text(
-                        device.name,
-                        modifier = titleModifier,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = androidx.compose.ui.graphics.Color.White,
-                    )
-                    val endpoint = formatEndpoint(device.host, device.port)
-                    val address = if (device.pairing) {
-                        "$endpoint  •  ${stringResource(R.string.home_pairing_device)}"
-                    } else endpoint
-                    Text(
-                        address,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.82f),
-                    )
-                    val track = nowPlaying
-                    if (track != null && track.title.isNotBlank()) {
-                        Spacer(Modifier.height(4.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                Icons.Default.PlayArrow,
-                                contentDescription = null,
-                                tint = androidx.compose.ui.graphics.Color.White,
-                                modifier = Modifier.size(14.dp),
-                            )
-                            Spacer(Modifier.width(4.dp))
-                            Text(
-                                listOfNotNull(track.title, track.artist.takeIf { it.isNotBlank() })
-                                    .joinToString(" — "),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = androidx.compose.ui.graphics.Color.White,
-                                maxLines = 1,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                }
-                if (pinned) {
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.45f),
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(10.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                Icons.Default.PushPin,
-                                contentDescription = null,
-                                tint = androidx.compose.ui.graphics.Color.White,
-                                modifier = Modifier.size(13.dp),
-                            )
-                            Spacer(Modifier.width(4.dp))
-                            Text(
-                                stringResource(R.string.pinned),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = androidx.compose.ui.graphics.Color.White,
-                            )
-                        }
-                    }
-                }
-                if (previewBusy) {
-                    CircularProgressIndicator(
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .size(30.dp),
-                        strokeWidth = 2.5.dp,
-                        color = androidx.compose.ui.graphics.Color.White,
+                    HeroDeviceDetails(
+                        device = device,
+                        nowPlaying = nowPlaying,
+                        titleModifier = titleModifier,
+                        titleColor = MaterialTheme.colorScheme.onSurface,
+                        detailColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
                     )
                 }
             }
@@ -795,10 +814,12 @@ private fun HeroDeviceCard(
                     Text(stringResource(R.string.connect))
                 }
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = onRefresh, enabled = !previewBusy) {
-                    Icon(Icons.Default.Refresh, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(if (previewBusy) stringResource(R.string.refreshing) else stringResource(R.string.preview))
+                if (showPreview) {
+                    TextButton(onClick = onRefresh, enabled = !previewBusy) {
+                        Icon(Icons.Default.Refresh, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (previewBusy) stringResource(R.string.refreshing) else stringResource(R.string.preview))
+                    }
                 }
                 IconButton(onClick = onTogglePin) {
                     Icon(
@@ -808,6 +829,51 @@ private fun HeroDeviceCard(
                         else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroDeviceDetails(
+    device: TvDevice,
+    nowPlaying: NowPlaying?,
+    titleModifier: Modifier,
+    titleColor: Color,
+    detailColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier) {
+        Text(
+            device.name,
+            modifier = titleModifier,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = titleColor,
+        )
+        val endpoint = formatEndpoint(device.host, device.port)
+        val address = if (device.pairing) {
+            "$endpoint  •  ${stringResource(R.string.home_pairing_device)}"
+        } else endpoint
+        Text(address, style = MaterialTheme.typography.bodySmall, color = detailColor)
+        if (nowPlaying != null && nowPlaying.title.isNotBlank()) {
+            Spacer(Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Default.PlayArrow,
+                    contentDescription = null,
+                    tint = detailColor,
+                    modifier = Modifier.size(14.dp),
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    listOfNotNull(nowPlaying.title, nowPlaying.artist.takeIf { it.isNotBlank() })
+                        .joinToString(" — "),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = detailColor,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
             }
         }
     }

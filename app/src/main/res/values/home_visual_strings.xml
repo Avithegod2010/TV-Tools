@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_menu_app">App</string>
+    <string name="home_menu_tvs">TV actions</string>
+    <string name="home_menu_network">Network tools</string>
+    <string name="home_menu_expanded">Menu open</string>
+    <string name="home_menu_collapsed">Menu closed</string>
+    <string name="home_preview_title">TV preview on Home</string>
+    <string name="home_preview_description">Show a screen preview for the pinned or last-connected TV.</string>
+</resources>

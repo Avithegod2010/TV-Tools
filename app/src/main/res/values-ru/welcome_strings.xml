@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_title">Добро пожаловать в TV Tools</string>
+    <string name="welcome_description">Выберите язык и оформление перед подключением телевизора. Их можно изменить позже в настройках.</string>
+    <string name="welcome_theme">Тема</string>
+    <string name="welcome_set_up_tv">Настроить телевизор</string>
+    <string name="welcome_reset_appearance">Сбросить оформление</string>
+</resources>

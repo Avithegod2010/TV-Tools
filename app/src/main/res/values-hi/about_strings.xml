@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_support_title">सहायता और अन्य प्रोजेक्ट</string>
+    <string name="about_support_summary">फ़ीडबैक, रिलीज़ नोट और डेवलपर के अन्य प्रोजेक्ट</string>
+    <string name="about_release_notes_title">रिलीज़ नोट</string>
+    <string name="about_release_notes_summary">नया क्या है और बीटा की समयरेखा</string>
+    <string name="about_version">वर्शन %1$s</string>
+    <string name="about_whats_new">नया क्या है</string>
+    <string name="about_beta_warning">बीटा बिल्ड। कुछ सुविधाओं में गड़बड़ियाँ हो सकती हैं।</string>
+    <string name="about_beta_timeline">बीटा की समयरेखा</string>
+    <string name="about_beta_version">%1$s बीटा</string>
+    <string name="about_planned_version">%1$s की योजना</string>
+    <string name="about_public_version">%1$s सार्वजनिक रिलीज़</string>
+    <string name="about_timeline_beta">टीवी सेटअप की गाइड, ऐप में भाषा का चुनाव, रिमोट में बदलाव और बेहतर संगीत ट्रांसफ़र।</string>
+    <string name="about_timeline_current_beta">अभी इसकी टेस्टिंग चल रही है। किसी समस्या के बारे में GitHub Issues पर बताएँ।</string>
+    <string name="about_timeline_planned">अगली नियोजित सार्वजनिक रिलीज़।</string>
+    <string name="about_timeline_public">सार्वजनिक रिलीज़ के रूप में उपलब्ध।</string>
+    <string name="about_note_setup">सेटअप गाइड और भाषा</string>
+    <string name="about_note_setup_detail">टीवी को चरण दर चरण कनेक्ट करें और सेटिंग में भाषा बदलें।</string>
+    <string name="about_note_remote">अपनी पसंद का रिमोट</string>
+    <string name="about_note_remote_detail">वापस, होम और मेनू एक पंक्ति में हैं। बटन का आकार और उनके बीच की दूरी पहले देखकर बदलें।</string>
+    <string name="about_note_music">संगीत ट्रांसफ़र और प्ले कतार</string>
+    <string name="about_note_music_detail">अपलोड की प्रगति और कतार के गाने देखें। फ़ाइलें चुने हुए टीवी पर ही जाएँगी।</string>
+    <string name="about_public_notes">GitHub पर रिलीज़ नोट पढ़ें</string>
+    <string name="about_public_notes_detail">बदलावों और डाउनलोड के लिए रिलीज़ की सूची खोलें।</string>
+    <string name="about_developer">डेवलपर</string>
+    <string name="about_developer_detail">TV Tools और अन्य Android प्रोजेक्ट के स्वतंत्र डेवलपर। GitHub प्रोफ़ाइल देखें।</string>
+    <string name="about_feedback">फ़ीडबैक भेजें</string>
+    <string name="about_feedback_hint">फ़ॉर्म GitHub पर खुलेगा। उसे भेजने के लिए वहाँ साइन इन करें।</string>
+    <string name="about_bug">गड़बड़ी की रिपोर्ट करें</string>
+    <string name="about_feature">नई सुविधा का अनुरोध करें</string>
+    <string name="about_improvement">सुधार का सुझाव दें</string>
+    <string name="about_source">GitHub पर TV Tools</string>
+    <string name="about_other_projects">अन्य प्रोजेक्ट</string>
+    <string name="about_mu_weather">मौसम का पूर्वानुमान, रडार और विजेट</string>
+    <string name="about_peek">सार्वजनिक Instagram प्रोफ़ाइल देखें</string>
+    <string name="about_photogram">फ़ोटो का बैकअप अपने Telegram खाते में लें</string>
+    <string name="about_photogram_bot">बॉट की मदद से फ़ोटो और वीडियो का बैकअप Telegram में लें</string>
+    <string name="about_opens_github">GitHub खोलेगा</string>
+    <string name="about_link_error">इस लिंक को कोई ऐप नहीं खोल सका।</string>
+    <string name="about_beta_badge">बीटा</string>
+    <string name="about_note_appearance">ऐप को अपना रूप दें</string>
+    <string name="about_note_appearance_detail">कनेक्ट करने से पहले भाषा और रूप चुनें। होम के नए मेनू में सेटअप और फ़ीडबैक ढूँढना आसान है।</string>
+</resources>

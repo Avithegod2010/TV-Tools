@@ -34,6 +34,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.tvtools.app.ui.about.PublicReleaseNotesSheet
+import com.tvtools.app.ui.about.ReleaseHistory
+import com.tvtools.app.ui.about.ReleaseNotesScreen
+import com.tvtools.app.ui.about.SupportScreen
 import com.tvtools.app.ui.common.LocalHapticsEnabled
 import com.tvtools.app.ui.device.DeviceScreen
 import com.tvtools.app.ui.files.FileManagerScreen
@@ -53,6 +57,7 @@ import com.tvtools.app.ui.labs.UsersScreen
 import com.tvtools.app.ui.mirror.MirrorScreen
 import com.tvtools.app.ui.music.MusicScreen
 import com.tvtools.app.ui.onboarding.OnboardingScreen
+import com.tvtools.app.ui.onboarding.WelcomeScreen
 import com.tvtools.app.ui.share.ShareToTvDialog
 import com.tvtools.app.ui.storage.StorageScreen
 import com.tvtools.app.ui.theme.TvToolsTheme
@@ -83,7 +88,10 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalHapticsEnabled provides settings.haptics) {
                     Surface(modifier = Modifier.fillMaxSize()) {
                         if (settingsLoaded) {
-                            AppNav(setupCompleted = settings.onboardingDone)
+                            AppNav(
+                                setupCompleted = settings.onboardingDone,
+                                lastSeenPublicNotesVersion = settings.lastSeenPublicNotesVersion,
+                            )
                         }
                     }
                 }
@@ -162,7 +170,7 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
 @Composable
-private fun AppNav(setupCompleted: Boolean) {
+private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?) {
     val nav = rememberNavController()
     val hostLifecycle = LocalLifecycleOwner.current.lifecycle
     val navigationScope = rememberCoroutineScope()
@@ -209,14 +217,21 @@ private fun AppNav(setupCompleted: Boolean) {
                     },
                 )
             } else {
-                OnboardingScreen(
-                    onSkip = { AppServices.settings.setOnboardingDone() },
-                    onOpenRemote = { name ->
-                        AppServices.settings.setOnboardingDone()
-                        nav.navigate("device/${Uri.encode(name)}?remote=true")
-                    },
-                )
+                WelcomeScreen(onContinue = { nav.navigate("initial-setup") { launchSingleTop = true } })
             }
+        }
+        composable("initial-setup") {
+            OnboardingScreen(
+                onSkip = {
+                    AppServices.settings.setOnboardingDone()
+                    nav.popBackStack("home", inclusive = false)
+                },
+                onOpenRemote = { name ->
+                    AppServices.settings.setOnboardingDone()
+                    nav.navigate("device/${Uri.encode(name)}?remote=true") { popUpTo("home") }
+                },
+                onBackToWelcome = { nav.popBackStack() },
+            )
         }
         composable("setup") {
             OnboardingScreen(
@@ -251,7 +266,17 @@ private fun AppNav(setupCompleted: Boolean) {
                 onOpenGallery = { nav.navigate("gallery") },
                 onOpenLab = { route -> nav.navigate(route) },
                 onOpenSetup = { nav.navigate("setup") },
+                onOpenSupport = { nav.navigate("support") },
             )
+        }
+        composable("support") {
+            SupportScreen(
+                onBack = { nav.popBackStack() },
+                onOpenReleaseNotes = { nav.navigate("release-notes") },
+            )
+        }
+        composable("release-notes") {
+            ReleaseNotesScreen(onBack = { nav.popBackStack() })
         }
         composable("files") {
             FileManagerScreen(onBack = { nav.popBackStack() })
@@ -323,6 +348,14 @@ private fun AppNav(setupCompleted: Boolean) {
         }
     }
     } // SharedTransitionLayout
+
+    ReleaseHistory.currentPublicVersion
+        ?.takeIf { setupCompleted && pendingShare == null && it != lastSeenPublicNotesVersion }
+        ?.let { version ->
+            PublicReleaseNotesSheet(
+                onDismiss = { AppServices.settings.acknowledgePublicReleaseNotes(version) },
+            )
+        }
 
     pendingShare?.takeIf { setupCompleted }?.let { (uri, mime) ->
         ShareToTvDialog(

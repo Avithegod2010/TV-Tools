@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_support_title">Поддержка и другие проекты</string>
+    <string name="about_support_summary">Отзывы, примечания к версиям и другие проекты разработчика</string>
+    <string name="about_release_notes_title">Примечания к версиям</string>
+    <string name="about_release_notes_summary">Что нового и этапы бета-тестирования</string>
+    <string name="about_version">Версия %1$s</string>
+    <string name="about_whats_new">Что нового</string>
+    <string name="about_beta_warning">Бета-версия. В некоторых функциях возможны ошибки.</string>
+    <string name="about_beta_timeline">Этапы бета-тестирования</string>
+    <string name="about_beta_version">Бета %1$s</string>
+    <string name="about_planned_version">Планируется %1$s</string>
+    <string name="about_public_version">Публичная версия %1$s</string>
+    <string name="about_timeline_beta">Мастер подключения ТВ, выбор языка, настройка пульта и улучшенная передача музыки.</string>
+    <string name="about_timeline_current_beta">Сейчас эта версия тестируется. О проблемах можно сообщать в разделе Issues на GitHub.</string>
+    <string name="about_timeline_planned">Следующая запланированная публичная версия.</string>
+    <string name="about_timeline_public">Доступна как публичная версия.</string>
+    <string name="about_note_setup">Мастер настройки и выбор языка</string>
+    <string name="about_note_setup_detail">Подключите ТВ по шагам и выберите язык в настройках.</string>
+    <string name="about_note_remote">Настраиваемый пульт</string>
+    <string name="about_note_remote_detail">Кнопки «Назад», «Домой» и «Меню» в одном ряду. Размер и интервалы можно оценить в предпросмотре.</string>
+    <string name="about_note_music">Передача музыки и очередь</string>
+    <string name="about_note_music_detail">Следите за передачей и очередью треков. Файлы отправляются на выбранный ТВ.</string>
+    <string name="about_public_notes">Примечания к версиям на GitHub</string>
+    <string name="about_public_notes_detail">Откройте список версий, чтобы посмотреть изменения и загрузки.</string>
+    <string name="about_developer">Разработчик</string>
+    <string name="about_developer_detail">Независимый разработчик TV Tools и других проектов для Android. Открыть профиль на GitHub.</string>
+    <string name="about_feedback">Обратная связь</string>
+    <string name="about_feedback_hint">Форма откроется на GitHub. Чтобы отправить её, войдите в аккаунт.</string>
+    <string name="about_bug">Сообщить об ошибке</string>
+    <string name="about_feature">Предложить функцию</string>
+    <string name="about_improvement">Предложить улучшение</string>
+    <string name="about_source">TV Tools на GitHub</string>
+    <string name="about_other_projects">Другие проекты</string>
+    <string name="about_mu_weather">Прогноз погоды, радар и виджеты</string>
+    <string name="about_peek">Просмотр открытых профилей Instagram</string>
+    <string name="about_photogram">Резервное копирование фото в свой аккаунт Telegram</string>
+    <string name="about_photogram_bot">Резервное копирование фото и видео в Telegram через бота</string>
+    <string name="about_opens_github">Открывает GitHub</string>
+    <string name="about_link_error">Не удалось открыть ссылку. Нет подходящего приложения.</string>
+    <string name="about_beta_badge">Бета</string>
+    <string name="about_note_appearance">Оформите приложение по своему вкусу</string>
+    <string name="about_note_appearance_detail">Перед подключением выберите язык и оформление. В новом меню главного экрана проще найти настройку и обратную связь.</string>
+</resources>

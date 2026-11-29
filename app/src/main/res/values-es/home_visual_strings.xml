@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_menu_app">Aplicación</string>
+    <string name="home_menu_tvs">Acciones de TV</string>
+    <string name="home_menu_network">Herramientas de red</string>
+    <string name="home_menu_expanded">Menú abierto</string>
+    <string name="home_menu_collapsed">Menú cerrado</string>
+    <string name="home_preview_title">Vista previa de la TV en Inicio</string>
+    <string name="home_preview_description">Muestra una vista previa de la pantalla de la TV fijada o de la última TV conectada.</string>
+</resources>

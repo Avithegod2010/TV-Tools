@@ -2,6 +2,12 @@
 
 Releases are signed APKs attached to a GitHub release. The signing key lives outside the repo.
 
+## Beta builds before 2.00
+
+The 1.95 development build is beta. Keep `BuildConfig.IS_BETA` set to `true` in
+`app/build.gradle.kts` for beta builds. A beta can use either build type. The next planned
+public release is 2.00. Leave GitHub publication and store submission for that release.
+
 ## Prerequisites
 
 - JDK 17 and Android SDK 35.
@@ -26,9 +32,11 @@ Expected SHA-256 fingerprint:
 ## 1. Prepare
 
 1. Pick the next `versionCode` (monotonically increasing) and `versionName`.
-2. Update `app/build.gradle.kts`.
-3. Move the `[Unreleased]` entries in `CHANGELOG.md` into the new version heading.
-4. Update the version badge and feature table in `README.md` if needed.
+2. Update `app/build.gradle.kts`. Set `IS_BETA` to `false` when preparing the public build.
+3. Add the public version's highlights to `ReleaseHistory` with the exact version name and
+   translate the new copy in the existing six complete catalogs.
+4. Move the `[Unreleased]` entries in `CHANGELOG.md` into the new version heading.
+5. Update the version badge and feature table in `README.md` if needed.
 
 ## 2. Verify
 
@@ -40,6 +48,11 @@ Expected SHA-256 fingerprint:
 All tests must pass. CI runs the unit tests and debug build on every push, plus an unsigned
 release build and a non-blocking lint job. The emulator instrumentation smoke test runs manually
 or weekly — see `docs/CI.md`.
+
+For a public build, update an existing install to the new version. Check that **What's New**
+appears the first time you open it, that the feedback links lead to GitHub, and that a second
+launch leaves the notice closed. Find it again in **Settings → Support & other projects**.
+On a fresh install, confirm the notice waits until after setup.
 
 ## 3. Build and sign
 

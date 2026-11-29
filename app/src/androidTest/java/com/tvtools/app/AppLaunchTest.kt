@@ -12,7 +12,7 @@ import org.junit.runner.RunWith
 /**
  * Launch smoke test.
  *
- * A fresh install shows guided setup. A returning user can land on Home or
+ * A fresh install shows welcome and personalization. A returning user can land on Home or
  * the controls for their automatically reconnected TV.
  */
 @RunWith(AndroidJUnit4::class)
@@ -32,13 +32,17 @@ class AppLaunchTest {
         composeRule.waitUntil(timeoutMillis = 20_000) { launchScreenVisible() }
 
         assertTrue(
-            "Expected guided setup, Home, or the connected device controls to be visible",
+            "Expected welcome, guided setup, Home, or the connected device controls to be visible",
             launchScreenVisible(),
         )
     }
 
     private fun launchScreenVisible() =
-        onboardingNodes().isNotEmpty() || homeNodes().isNotEmpty() || connectedDeviceNodes().isNotEmpty()
+        welcomeNodes().isNotEmpty() || onboardingNodes().isNotEmpty() ||
+            homeNodes().isNotEmpty() || connectedDeviceNodes().isNotEmpty()
+
+    private fun welcomeNodes() =
+        composeRule.onAllNodesWithText(composeRule.activity.getString(R.string.welcome_title)).fetchSemanticsNodes()
 
     private fun onboardingNodes() =
         composeRule.onAllNodesWithText(composeRule.activity.getString(R.string.skip)).fetchSemanticsNodes()

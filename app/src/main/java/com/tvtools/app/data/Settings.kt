@@ -92,6 +92,8 @@ data class AppSettings(
     val expressiveShapes: Boolean = true,
     val soundPack: SoundPack = SoundPack.SOFT,
     val kidsTheme: Boolean = false,
+    val homePreview: Boolean = true,
+    val lastSeenPublicNotesVersion: String? = null,
 )
 
 class SettingsRepository(private val context: Context) {
@@ -122,6 +124,8 @@ class SettingsRepository(private val context: Context) {
     private val KEY_EXPRESSIVE = booleanPreferencesKey("expressive_shapes")
     private val KEY_SOUND_PACK = stringPreferencesKey("sound_pack")
     private val KEY_KIDS_THEME = booleanPreferencesKey("kids_theme")
+    private val KEY_HOME_PREVIEW = booleanPreferencesKey("home_preview")
+    private val KEY_PUBLIC_RELEASE_NOTES = stringPreferencesKey("last_seen_public_notes_version")
 
     private val _state = MutableStateFlow(AppSettings())
     val state: StateFlow<AppSettings> = _state.asStateFlow()
@@ -167,6 +171,8 @@ class SettingsRepository(private val context: Context) {
                 soundPack = runCatching { SoundPack.valueOf(p[KEY_SOUND_PACK] ?: "SOFT") }
                     .getOrDefault(SoundPack.SOFT),
                 kidsTheme = p[KEY_KIDS_THEME] ?: false,
+                homePreview = p[KEY_HOME_PREVIEW] ?: true,
+                lastSeenPublicNotesVersion = p[KEY_PUBLIC_RELEASE_NOTES],
             )
             _loaded.value = true
             if (_state.value.wakeEnabled) {
@@ -183,6 +189,16 @@ class SettingsRepository(private val context: Context) {
     fun setAccent(accent: Accent) {
         _state.value = _state.value.copy(accent = accent)
         scope.launch { context.settingsStore.edit { it[KEY_ACCENT] = accent.name } }
+    }
+
+    fun setHomePreview(enabled: Boolean) {
+        _state.value = _state.value.copy(homePreview = enabled)
+        scope.launch { context.settingsStore.edit { it[KEY_HOME_PREVIEW] = enabled } }
+    }
+
+    fun acknowledgePublicReleaseNotes(version: String) {
+        _state.value = _state.value.copy(lastSeenPublicNotesVersion = version)
+        scope.launch { context.settingsStore.edit { it[KEY_PUBLIC_RELEASE_NOTES] = version } }
     }
 
     fun setHaptics(enabled: Boolean) {
