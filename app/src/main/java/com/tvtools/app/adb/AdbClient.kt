@@ -851,22 +851,51 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         local.inputStream().use { input ->
             withFileTransferStream("exec:$command") { stream, progress ->
                 val reader = stream.openInputStream().bufferedReader()
+                val ready = awaitTransferReply(30_000, progress) {
+                    runInterruptible { reader.readLine() }
+                }
+                if (ready != FILE_UPLOAD_READY) {
+                    throw IOException(message(R.string.network_transfer_size_mismatch))
+                }
+                progress()
                 runInterruptible {
-                    if (reader.readLine() != FILE_UPLOAD_READY) {
-                        throw IOException(message(R.string.network_transfer_size_mismatch))
-                    }
-                    progress()
                     copyAdbFilePayload(input, stream.openOutputStream(), size, maxPayload) { done ->
                         progress()
                         onProgress?.invoke(done)
                     }
-                    when (reader.readLine()) {
-                        FILE_UPLOAD_SAVED -> remotePath
-                        FILE_UPLOAD_SAVED_FALLBACK -> fallbackPath
-                        else -> null
-                    }
-                } ?: throw IOException(message(R.string.network_transfer_size_mismatch))
+                }
+                // Finalising a large file on a slow TV can take much longer than the shell
+                // start-up. Bound the acknowledgement explicitly and keep the idle watchdog
+                // fed while waiting, so a progressing transfer is never mistaken for a stall.
+                val saved = awaitTransferReply(120_000, progress) {
+                    runInterruptible { reader.readLine() }
+                }
+                when (saved) {
+                    FILE_UPLOAD_SAVED -> remotePath
+                    FILE_UPLOAD_SAVED_FALLBACK -> fallbackPath
+                        ?: throw IOException(message(R.string.network_transfer_size_mismatch))
+                    else -> throw IOException(message(R.string.network_transfer_size_mismatch))
+                }
             }
+        }
+    }
+
+    /** Keep a transfer's idle window alive while the TV prepares or finalises a file. */
+    private suspend fun <T> awaitTransferReply(
+        timeoutMs: Long,
+        progress: () -> Unit,
+        read: suspend () -> T?,
+    ): T? = coroutineScope {
+        val ticker = launch {
+            while (isActive) {
+                delay(10_000)
+                progress()
+            }
+        }
+        try {
+            withTimeoutOrNull(timeoutMs) { read() }
+        } finally {
+            ticker.cancel()
         }
     }
 
@@ -879,6 +908,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
             return withAdbFileTransferTimeout(
                 60_000,
                 onUnresponsive = { detach(active)?.let { closeTransport(it.transport) } },
+                onCancel = {},
             ) { progress ->
                 val stream = openStream(destination, detachOnTimeout = false)
                 try {

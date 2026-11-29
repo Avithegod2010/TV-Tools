@@ -115,10 +115,8 @@ class AdbSync internal constructor(
                     }
                     ID_DONE -> {
                         readIntLe() // RECV's terminal length is unused by the sync v1 protocol.
-                        // File listings use unsigned 32-bit sizes in sync v1. Preserve downloads
-                        // over 4 GiB when the original size field has wrapped.
-                        val reportedSize = if (expectedSize <= 0xFFFFFFFFL) done and 0xFFFFFFFFL else done
-                        if (expectedSize >= 0 && reportedSize != expectedSize) {
+                        // `done` counts real bytes read; only listing/stat sizes are 32-bit.
+                        if (expectedSize >= 0 && done != expectedSize) {
                             throw IOException(message(R.string.adb_sync_data_ended_early))
                         }
                         return

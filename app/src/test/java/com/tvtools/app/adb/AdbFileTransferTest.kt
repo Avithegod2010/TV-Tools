@@ -14,6 +14,7 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -99,6 +100,33 @@ class AdbFileTransferTest {
         }
 
         assertTrue(released.isCompleted)
+    }
+
+    @Test fun `external cancellation keeps the session when a dedicated cancel hook is supplied`() = runBlocking<Unit> {
+        val entered = CompletableDeferred<Unit>()
+        val cancelCalled = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        var transportClosed = false
+        withTimeout(5_000) {
+            val transfer = launch {
+                withAdbFileTransferTimeout(
+                    60_000, 50,
+                    onUnresponsive = { transportClosed = true },
+                    onCancel = { cancelCalled.complete(Unit) },
+                ) {
+                    withContext(NonCancellable) {
+                        entered.complete(Unit)
+                        release.await()
+                    }
+                }
+            }
+            entered.await()
+            transfer.cancel()
+            cancelCalled.await()
+            assertFalse(transportClosed)
+            release.complete(Unit)
+            transfer.join()
+        }
     }
 
     @Test fun `a short download cannot report success when the daemon sends DONE`() {

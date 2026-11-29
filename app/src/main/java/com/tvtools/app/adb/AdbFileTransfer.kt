@@ -80,7 +80,8 @@ private class AdbFileTransferIdleCancellation : CancellationException("ADB file 
 internal suspend fun <T> withAdbFileTransferTimeout(
     idleTimeoutMs: Long,
     cancellationGraceMs: Long = 3_000,
-    onUnresponsive: () -> Unit = {},
+    onUnresponsive: suspend () -> Unit = {},
+    onCancel: suspend () -> Unit = onUnresponsive,
     operation: suspend (progress: () -> Unit) -> T,
 ): T = coroutineScope {
     val activity = Channel<Unit>(Channel.CONFLATED)
@@ -111,7 +112,9 @@ internal suspend fun <T> withAdbFileTransferTimeout(
         }
         // Navigation can cancel this scope while a socket write ignores thread interruption.
         withContext(NonCancellable) {
-            if (withTimeoutOrNull(cancellationGraceMs) { work.join(); true } != true) onUnresponsive()
+            // Cancellation by navigation is not a stalled TV. Closing the stream is handled by
+            // the operation's own finally block, so keep the shared session usable.
+            if (withTimeoutOrNull(cancellationGraceMs) { work.join(); true } != true) onCancel()
         }
         throw failure
     } finally {
