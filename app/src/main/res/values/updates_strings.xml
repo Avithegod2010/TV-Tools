@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_beta_app_name">TV Tools Beta</string>
+    <string name="updates_title">App updates</string>
+    <string name="updates_row_summary">Check for a new version on GitHub</string>
+    <string name="updates_installed">Installed · %1$s</string>
+    <string name="updates_beta_channel">Beta channel</string>
+    <string name="updates_stable_channel">Stable channel</string>
+    <string name="updates_github_explanation">Check GitHub for updates on this channel. Downloads start when you choose an update.</string>
+    <string name="updates_unavailable">In-app updates are unavailable in this build.</string>
+    <string name="updates_check">Check for updates</string>
+    <string name="updates_checking">Checking GitHub</string>
+    <string name="updates_current">You’re up to date</string>
+    <string name="updates_check_again">Check again</string>
+    <string name="updates_available">Update available</string>
+    <string name="updates_download">Download · %1$s</string>
+    <string name="updates_downloading">Downloading update</string>
+    <string name="updates_progress">%1$s of %2$s</string>
+    <string name="updates_ready">Ready to install</string>
+    <string name="updates_ready_summary">The download was verified. Android will ask you to confirm the installation.</string>
+    <string name="updates_install">Install update</string>
+    <string name="updates_failed">Update couldn’t be completed</string>
+    <string name="updates_try_again">Try again</string>
+    <string name="updates_permission_title">Allow this app to install updates</string>
+    <string name="updates_permission_body">Allow installs from TV Tools in Android Settings, then return here and tap Install update again.</string>
+    <string name="updates_open_settings">Open Android Settings</string>
+    <string name="updates_view_release">View release on GitHub</string>
+    <string name="updates_open_failure">Android couldn’t open this action.</string>
+    <string name="updates_network_error">GitHub couldn’t be reached. Check your internet connection and try again.</string>
+    <string name="updates_metadata_error">The update details are incomplete or invalid. Try again later.</string>
+    <string name="updates_storage_error">The update couldn’t be saved. Check available storage and try again.</string>
+    <string name="updates_integrity_error">The downloaded file couldn’t be verified. Download the update again.</string>
+</resources>

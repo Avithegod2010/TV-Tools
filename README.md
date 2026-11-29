@@ -102,6 +102,8 @@
 
 TV Tools talks to your TV over your local network. The ADB key stays on your phone, and the app uses no analytics or cloud account. Enable debugging only on TVs you trust. [Security policy](SECURITY.md)
 
+GitHub builds contact GitHub when you choose **Check for updates** or download an update. Android asks you to confirm the installation. [Stable and beta releases](docs/RELEASING.md)
+
 <a name="-build-from-source"></a>
 
 <a name="build-from-source"></a>

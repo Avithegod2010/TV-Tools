@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.SmartToy
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.WbSunny
@@ -74,13 +75,19 @@ private const val FeatureRequest = "$Project/issues/new?template=feature_request
 private const val Improvement = "$FeatureRequest&title=%5Bimprovement%5D%20"
 
 @Composable
-fun SupportScreen(onBack: () -> Unit, onOpenReleaseNotes: () -> Unit) {
+fun SupportScreen(onBack: () -> Unit, onOpenReleaseNotes: () -> Unit, onOpenUpdates: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     val openLink = rememberOpenLink(snackbar)
     AboutPage(R.string.about_support_title, onBack, snackbar) {
         VersionCard(
             title = stringResource(R.string.app_name),
             subtitle = stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
+        )
+        AboutRow(
+            title = stringResource(R.string.updates_title),
+            detail = stringResource(R.string.updates_row_summary),
+            icon = Icons.Default.SystemUpdate,
+            onClick = onOpenUpdates,
         )
         AboutRow(
             title = stringResource(R.string.about_release_notes_title),

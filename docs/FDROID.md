@@ -32,11 +32,11 @@ feature graphic is optional and can be added later as `images/featureGraphic.png
 
 ## Build recipe
 
-F-Droid builds the app from source; it does not reuse the GitHub release APK. The build
-command is the same one used locally:
+F-Droid builds the app from source and handles updates itself. Disable the GitHub updater
+when building for that channel.
 
 ```bash
-./gradlew assembleRelease
+./gradlew assembleRelease -PdisableGithubUpdater
 ```
 
 In `fdroiddata`, a minimal build entry looks like this (replace the commit with the release

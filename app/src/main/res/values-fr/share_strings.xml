@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_confirm_destination">Envoyer ce fichier à %1$s ?</string>
+    <string name="share_destination_changed">Le téléviseur sélectionné a changé ou a été déconnecté. Reconnectez-le et partagez à nouveau le fichier.</string>
+</resources>

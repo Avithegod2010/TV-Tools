@@ -14,14 +14,17 @@ val keystoreProps = Properties().apply {
 android {
     namespace = "com.tvtools.app"
     compileSdk = 35
+    val githubUpdates = !project.hasProperty("disableGithubUpdater")
 
     defaultConfig {
         applicationId = "com.tvtools.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 14
+        versionCode = 15
         versionName = "1.95"
-        buildConfigField("boolean", "IS_BETA", "true")
+        buildConfigField("boolean", "IS_BETA", "false")
+        buildConfigField("boolean", "GITHUB_UPDATES", "false")
+        manifestPlaceholders["launcherLabel"] = "@string/app_name"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -45,10 +48,26 @@ android {
             if (keystoreProps.isNotEmpty()) {
                 signingConfig = signingConfigs.getByName("release")
             }
+            buildConfigField("boolean", "GITHUB_UPDATES", githubUpdates.toString())
+        }
+        create("beta") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".beta"
+            isDebuggable = false
+            isMinifyEnabled = false
+            isShrinkResources = false
+            buildConfigField("boolean", "IS_BETA", "true")
+            manifestPlaceholders["launcherLabel"] = "@string/updates_beta_app_name"
         }
         debug {
             applicationIdSuffix = ".debug"
+            buildConfigField("boolean", "IS_BETA", "true")
         }
+    }
+
+    if (githubUpdates) {
+        sourceSets.getByName("release").manifest.srcFile("src/github/AndroidManifest.xml")
+        sourceSets.getByName("beta").manifest.srcFile("src/github/AndroidManifest.xml")
     }
 
     compileOptions {

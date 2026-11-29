@@ -26,6 +26,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.core.content.IntentCompat
 import androidx.core.view.doOnPreDraw
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -38,6 +39,7 @@ import com.tvtools.app.ui.about.PublicReleaseNotesSheet
 import com.tvtools.app.ui.about.ReleaseHistory
 import com.tvtools.app.ui.about.ReleaseNotesScreen
 import com.tvtools.app.ui.about.SupportScreen
+import com.tvtools.app.ui.about.UpdatesScreen
 import com.tvtools.app.ui.common.LocalHapticsEnabled
 import com.tvtools.app.ui.device.DeviceScreen
 import com.tvtools.app.ui.files.FileManagerScreen
@@ -153,17 +155,14 @@ class MainActivity : ComponentActivity() {
 
     private fun handleShareIntent(intent: Intent?) {
         if (intent?.action != Intent.ACTION_SEND) return
-        val extra: Uri? = if (android.os.Build.VERSION.SDK_INT >= 33) {
-            intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
-        } else {
-            @Suppress("DEPRECATION")
-            intent.getParcelableExtra(Intent.EXTRA_STREAM)
+        val extra = try {
+            IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
+        } catch (_: RuntimeException) {
+            null
         }
-        // Some apps put the file in the intent data instead of EXTRA_STREAM.
-        val uri = extra ?: intent.data
-        if (uri != null) {
-            AppServices.pendingShare.value = uri to intent.type
-        }
+        val uri = extra?.takeIf { it.scheme == "content" }
+            ?: intent.data?.takeIf { it.scheme == "content" } ?: return
+        AppServices.pendingShare.value = uri to intent.type
     }
 
 }
@@ -273,8 +272,10 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?)
             SupportScreen(
                 onBack = { nav.popBackStack() },
                 onOpenReleaseNotes = { nav.navigate("release-notes") },
+                onOpenUpdates = { nav.navigate("updates") },
             )
         }
+        composable("updates") { UpdatesScreen(onBack = { nav.popBackStack() }) }
         composable("release-notes") {
             ReleaseNotesScreen(onBack = { nav.popBackStack() })
         }
