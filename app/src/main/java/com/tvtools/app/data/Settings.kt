@@ -61,6 +61,13 @@ enum class SoundPack(@StringRes val labelRes: Int) {
     TV_BEEP(R.string.tv_beep),
 }
 
+/** Strength of the soft key click: how pronounced the tap sounds. */
+enum class SoundIntensity(@StringRes val labelRes: Int) {
+    LIGHT(R.string.haptic_light),
+    MEDIUM(R.string.medium),
+    STRONG(R.string.strong),
+}
+
 enum class ColorBlindMode(@StringRes val labelRes: Int) {
     OFF(R.string.off),
     DEUTERANOPIA(R.string.deuteranopia),
@@ -96,6 +103,10 @@ data class AppSettings(
     val reducedMotion: Boolean = false,
     val expressiveShapes: Boolean = true,
     val soundPack: SoundPack = SoundPack.SOFT,
+    /** How pronounced each soft key click is. */
+    val soundIntensity: SoundIntensity = SoundIntensity.MEDIUM,
+    /** Loudness of the soft key click, 0–100 percent. */
+    val soundVolume: Int = 55,
     val kidsTheme: Boolean = false,
     val homePreview: Boolean = true,
     val lastSeenPublicNotesVersion: String? = null,
@@ -128,6 +139,8 @@ class SettingsRepository(private val context: Context) {
     private val KEY_REDUCED_MOTION = booleanPreferencesKey("reduced_motion")
     private val KEY_EXPRESSIVE = booleanPreferencesKey("expressive_shapes")
     private val KEY_SOUND_PACK = stringPreferencesKey("sound_pack")
+    private val KEY_SOUND_INTENSITY = stringPreferencesKey("sound_intensity")
+    private val KEY_SOUND_VOLUME = androidx.datastore.preferences.core.intPreferencesKey("sound_volume")
     private val KEY_KIDS_THEME = booleanPreferencesKey("kids_theme")
     private val KEY_HOME_PREVIEW = booleanPreferencesKey("home_preview")
     private val KEY_PUBLIC_RELEASE_NOTES = stringPreferencesKey("last_seen_public_notes_version")
@@ -176,6 +189,9 @@ class SettingsRepository(private val context: Context) {
                 expressiveShapes = p[KEY_EXPRESSIVE] ?: true,
                 soundPack = runCatching { SoundPack.valueOf(p[KEY_SOUND_PACK] ?: "SOFT") }
                     .getOrDefault(SoundPack.SOFT),
+                soundIntensity = runCatching { SoundIntensity.valueOf(p[KEY_SOUND_INTENSITY] ?: "MEDIUM") }
+                    .getOrDefault(SoundIntensity.MEDIUM),
+                soundVolume = (p[KEY_SOUND_VOLUME] ?: 55).coerceIn(0, 100),
                 kidsTheme = p[KEY_KIDS_THEME] ?: false,
                 homePreview = p[KEY_HOME_PREVIEW] ?: true,
                 lastSeenPublicNotesVersion = p[KEY_PUBLIC_RELEASE_NOTES],
@@ -351,6 +367,17 @@ class SettingsRepository(private val context: Context) {
     fun setSoundPack(pack: SoundPack) {
         _state.value = _state.value.copy(soundPack = pack)
         scope.launch { context.settingsStore.edit { it[KEY_SOUND_PACK] = pack.name } }
+    }
+
+    fun setSoundIntensity(intensity: SoundIntensity) {
+        _state.value = _state.value.copy(soundIntensity = intensity)
+        scope.launch { context.settingsStore.edit { it[KEY_SOUND_INTENSITY] = intensity.name } }
+    }
+
+    fun setSoundVolume(volume: Int) {
+        val safe = volume.coerceIn(0, 100)
+        _state.value = _state.value.copy(soundVolume = safe)
+        scope.launch { context.settingsStore.edit { it[KEY_SOUND_VOLUME] = safe } }
     }
 
     fun setKidsTheme(enabled: Boolean) {

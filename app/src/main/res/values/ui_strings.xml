@@ -322,8 +322,11 @@
     <string name="motion_shapes">Motion &amp; shapes</string>
     <string name="reduced_motion">Reduced motion</string>
     <string name="no_press_scaling_or_springy_movement">No press scaling or springy movement</string>
-    <string name="scalloped_d_pad_dial_and_soft_spring">Scalloped D-pad dial and soft spring feedback</string>
+    <string name="scalloped_d_pad_dial_and_soft_spring">Soft spring feedback on press</string>
     <string name="sound_pack">Sound pack</string>
+    <string name="sound_intensity">Sound intensity</string>
+    <string name="sound_volume">Sound volume</string>
+    <string name="settings_sound_volume_percent">Sound volume: %1$d%%</string>
     <string name="media_notification">Media notification</string>
     <string name="shows_what_is_playing_on_the_tv">Shows what is playing on the TV with previous / play-pause / next, outside the app.</string>
     <string name="allow_media_notification">Allow media notification</string>

@@ -322,8 +322,11 @@
     <string name="motion_shapes">Movimiento y formas</string>
     <string name="reduced_motion">Movimiento reducido</string>
     <string name="no_press_scaling_or_springy_movement">Sin cambios de tamaño ni rebotes al pulsar</string>
-    <string name="scalloped_d_pad_dial_and_soft_spring">Cruceta con borde ondulado y animación suave al pulsar</string>
+    <string name="scalloped_d_pad_dial_and_soft_spring">Animación suave al pulsar</string>
     <string name="sound_pack">Paquete de sonidos</string>
+    <string name="sound_intensity">Intensidad del sonido</string>
+    <string name="sound_volume">Volumen del sonido</string>
+    <string name="settings_sound_volume_percent">Volumen del sonido: %1$d%%</string>
     <string name="media_notification">Notificación multimedia</string>
     <string name="shows_what_is_playing_on_the_tv">Muestra lo que se reproduce en el TV y permite retroceder a la pista anterior, reproducir, pausar y pasar a la siguiente desde fuera de la app.</string>
     <string name="allow_media_notification">Permitir notificación multimedia</string>

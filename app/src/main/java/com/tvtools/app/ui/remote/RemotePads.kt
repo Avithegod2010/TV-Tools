@@ -155,7 +155,8 @@ internal fun DPadPad(
     expressive: Boolean = true,
     style: PadStyle = PadStyle.SOLID,
 ) {
-    val dialShape: Shape = if (expressive) remember { CookieShape() } else CircleShape
+    // Always a true circle: a scalloped dial looks uneven next to the square key grid.
+    val dialShape: Shape = CircleShape
     val keySize = (size.value * 0.235f).roundToInt().coerceAtLeast(48)
     val okSize = (size.value * 0.335f).roundToInt().coerceAtLeast(62)
     val iconSize = (size.value * 0.13f).dp

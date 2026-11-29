@@ -322,8 +322,11 @@
     <string name="motion_shapes">Animations et formes</string>
     <string name="reduced_motion">Réduire les animations</string>
     <string name="no_press_scaling_or_springy_movement">Désactive le changement de taille à l’appui et l’effet de ressort</string>
-    <string name="scalloped_d_pad_dial_and_soft_spring">Molette festonnée et animation douce à l’appui</string>
+    <string name="scalloped_d_pad_dial_and_soft_spring">Animation douce à l’appui</string>
     <string name="sound_pack">Pack de sons</string>
+    <string name="sound_intensity">Intensité du son</string>
+    <string name="sound_volume">Volume du son</string>
+    <string name="settings_sound_volume_percent">Volume du son : %1$d%%</string>
     <string name="media_notification">Notification multimédia</string>
     <string name="shows_what_is_playing_on_the_tv">Affiche le contenu en cours sur le téléviseur avec les commandes Précédent, Lecture/Pause et Suivant, même hors de l’application.</string>
     <string name="allow_media_notification">Autoriser les notifications multimédias</string>

@@ -322,8 +322,11 @@
     <string name="motion_shapes">Animationen und Formen</string>
     <string name="reduced_motion">Weniger Animationen</string>
     <string name="no_press_scaling_or_springy_movement">Tasten ändern beim Drücken weder ihre Größe noch federn sie.</string>
-    <string name="scalloped_d_pad_dial_and_soft_spring">Wellenförmiger Ring am Steuerkreuz und sanft federnde Tasten</string>
+    <string name="scalloped_d_pad_dial_and_soft_spring">Sanft federnde Tasten</string>
     <string name="sound_pack">Tonpaket</string>
+    <string name="sound_intensity">Klangintensität</string>
+    <string name="sound_volume">Lautstärke</string>
+    <string name="settings_sound_volume_percent">Lautstärke: %1$d%%</string>
     <string name="media_notification">Medienbenachrichtigung</string>
     <string name="shows_what_is_playing_on_the_tv">Zeigt die TV-Wiedergabe auch außerhalb der App mit den Tasten Zurück, Wiedergabe/Pause und Weiter.</string>
     <string name="allow_media_notification">Medienbenachrichtigung zulassen</string>

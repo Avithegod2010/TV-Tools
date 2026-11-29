@@ -556,15 +556,25 @@ fun RemoteControlSheet(
             if ("nav" !in layout.hidden) {
                 Column(Modifier.fillMaxWidth()) {
                     RemoteNavigationRow(layout, onSend = ::send)
-                    FlowRow(
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        maxItemsInEachRow = layout.columns,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        TextButton(onClick = { send(KEY_CH_DOWN) }) { Text(stringResource(R.string.ch)) }
-                        TextButton(onClick = { send(KEY_CH_UP) }) { Text(stringResource(R.string.ch_2)) }
-                        TextButton(onClick = { showNumberPad = true }) { Text("0–9") }
+                        TextButton(
+                            onClick = { send(KEY_CH_DOWN) },
+                            modifier = Modifier.height(40.dp).weight(1f),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                        ) { Text(stringResource(R.string.ch), fontSize = 13.sp) }
+                        TextButton(
+                            onClick = { send(KEY_CH_UP) },
+                            modifier = Modifier.height(40.dp).weight(1f),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                        ) { Text(stringResource(R.string.ch_2), fontSize = 13.sp) }
+                        TextButton(
+                            onClick = { showNumberPad = true },
+                            modifier = Modifier.height(40.dp).weight(1f),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                        ) { Text("0–9", fontSize = 13.sp) }
                     }
                 }
                 Spacer(Modifier.height(4.dp))

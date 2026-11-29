@@ -87,6 +87,7 @@ import com.tvtools.app.data.Performance
 import com.tvtools.app.data.RemoteLayout
 import com.tvtools.app.data.RemoteSkin
 import com.tvtools.app.data.ScreenshotStore
+import com.tvtools.app.data.SoundIntensity
 import com.tvtools.app.data.SoundPack
 import com.tvtools.app.data.ThemeMode
 import com.tvtools.app.data.ThemePack
@@ -103,6 +104,7 @@ import com.tvtools.app.ui.theme.AppearancePicker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -472,6 +474,20 @@ private fun RemoteOptions(settings: AppSettings) {
     ChoiceChips(HapticStrength.entries, settings.hapticStrength, { it.labelRes }, repo::setHapticStrength)
     Text(stringResource(R.string.sound_pack), style = MaterialTheme.typography.titleSmall)
     ChoiceChips(SoundPack.entries, settings.soundPack, { it.labelRes }, repo::setSoundPack)
+    Text(stringResource(R.string.sound_intensity), style = MaterialTheme.typography.titleSmall)
+    ChoiceChips(SoundIntensity.entries, settings.soundIntensity, { it.labelRes }, repo::setSoundIntensity)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.sound_volume), modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.settings_sound_volume_percent, settings.soundVolume))
+    }
+    val soundVolumeLabel = stringResource(R.string.sound_volume)
+    Slider(
+        value = settings.soundVolume.toFloat(),
+        onValueChange = { repo.setSoundVolume(it.roundToInt()) },
+        valueRange = 0f..100f,
+        steps = 9,
+        modifier = Modifier.semantics { contentDescription = soundVolumeLabel },
+    )
     SettingNote(if (settings.sounds) R.string.used_by_key_sounds else R.string.turn_on_key_sounds_above_to_hear)
     SettingSwitch(R.string.expressive_shapes, R.string.scalloped_d_pad_dial_and_soft_spring,
         settings.expressiveShapes, repo::setExpressiveShapes)

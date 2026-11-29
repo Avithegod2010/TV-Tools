@@ -12,6 +12,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalView
 import com.tvtools.app.AppServices
 import com.tvtools.app.data.HapticStrength
+import com.tvtools.app.data.SoundIntensity
 import com.tvtools.app.data.SoundPack
 
 /** Global switch mirroring the user's haptics preference. */
@@ -28,10 +29,11 @@ fun rememberHaptics(): () -> Unit {
     val strength = settings.hapticStrength
     val sounds = settings.sounds
     val soundPack = settings.soundPack
+    val intensity = settings.soundIntensity
+    val volume = settings.soundVolume
     val view: View = LocalView.current
-    val audio = remember(view) { view.context.getSystemService(AudioManager::class.java) }
 
-    return remember(enabled, strength, sounds, soundPack, view) {
+    return remember(enabled, strength, sounds, soundPack, intensity, volume, view) {
         {
             if (enabled) {
                 val constant = when (strength) {
@@ -41,26 +43,38 @@ fun rememberHaptics(): () -> Unit {
                 }
                 view.performHapticFeedback(constant)
             }
-            if (sounds) {
-                try {
-                    when (soundPack) {
-                        SoundPack.SOFT -> audio?.playSoundEffect(AudioManager.FX_KEY_CLICK)
-                        SoundPack.MECHANICAL -> audio?.playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD)
-                        SoundPack.TV_BEEP -> SoundPlayer.tvBeep()
-                    }
-                } catch (_: Exception) {
-                }
+            if (sounds && volume > 0) {
+                runCatching { SoundPlayer.play(soundPack, intensity, volume) }
             }
         }
     }
 }
 
 private object SoundPlayer {
-    private val tone: ToneGenerator? by lazy {
-        runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 55) }.getOrNull()
-    }
+    @Volatile private var cachedVolume = -1
+    @Volatile private var tone: ToneGenerator? = null
 
-    fun tvBeep() {
-        runCatching { tone?.startTone(ToneGenerator.TONE_PROP_BEEP, 45) }
+    /** Rebuild only when the loudness changes; a key click must not allocate on every press. */
+    @Synchronized
+    fun play(pack: SoundPack, intensity: SoundIntensity, volume: Int) {
+        val level = volume.coerceIn(1, 100)
+        val generator = if (cachedVolume == level) tone else {
+            tone?.release()
+            val created = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, level) }.getOrNull()
+            cachedVolume = level
+            tone = created
+            created
+        } ?: return
+        val toneType = when (pack) {
+            SoundPack.SOFT -> ToneGenerator.TONE_PROP_ACK
+            SoundPack.MECHANICAL -> ToneGenerator.TONE_PROP_BEEP2
+            SoundPack.TV_BEEP -> ToneGenerator.TONE_PROP_BEEP
+        }
+        val durationMs = when (intensity) {
+            SoundIntensity.LIGHT -> 20
+            SoundIntensity.MEDIUM -> 40
+            SoundIntensity.STRONG -> 70
+        }
+        runCatching { generator.startTone(toneType, durationMs) }
     }
 }
