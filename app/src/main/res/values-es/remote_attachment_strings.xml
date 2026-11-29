@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_attachment_contents">El archivo de diseño incluye el tamaño de los botones, las secciones visibles y el orden de los botones rápidos.</string>
+    <string name="remote_attachment_save_file">Exportar archivo de diseño</string>
+    <string name="remote_attachment_add_to_report">Adjuntar el borrador a un informe</string>
+    <string name="remote_attachment_draft_note">Al adjuntar se cierra el editor. Usa Guardar para aplicar los cambios a este televisor.</string>
+    <string name="remote_attachment_saved">Archivo de diseño guardado.</string>
+    <string name="remote_attachment_save_failed">No se pudo guardar el archivo de diseño.</string>
+</resources>

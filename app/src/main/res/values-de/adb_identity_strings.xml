@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adb_identity_unavailable">TV Tools konnte die gespeicherte TV-Identität nicht öffnen. Entsperre dein Smartphone und versuche es erneut. Wenn der Fehler weiterhin auftritt, wende dich an den Support.</string>
+</resources>

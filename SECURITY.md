@@ -2,7 +2,8 @@
 
 ## Supported versions
 
-Only the latest release receives fixes. At the time of writing that is **v1.6**.
+Security fixes target the latest stable release and the active beta. See the
+[release list](https://github.com/Avithegod2010/TV-Tools/releases) for the current versions.
 
 ## Reporting a vulnerability
 
@@ -25,7 +26,7 @@ unless you prefer to stay anonymous.
 
 TV Tools speaks the ADB protocol to TVs on the user's local network. In scope:
 
-- ADB key or certificate leakage (the key pair lives in app-private storage),
+- ADB key or certificate leakage (the private key uses Android Keystore-backed encryption),
 - command injection through file names, package names, host/port input or shell execution,
 - path traversal in the file manager, sync protocol or backup import,
 - intent/IPC exposure through exported components or the share-sheet receiver,
@@ -44,6 +45,13 @@ Out of scope / by design:
 
 ## Privacy
 
-The app has no analytics, telemetry, ads or cloud services. Crash reports are written to
-app-private storage and only leave the device if the user taps **Copy diagnostics** or shares the
-text themselves.
+The app has no analytics, telemetry, or ads. Crash records use app-private storage excluded
+from Android backup and device transfer.
+The diagnostic report includes the app and Android versions, phone model, exception types,
+and stack frames with ordinary source filenames. New crash records capture these fields
+directly. Exception messages and thread names are excluded. Older raw crash files stay
+private and can be cleared in Settings. Users can preview the report before saving a ZIP.
+**Copy diagnostics** copies the same summary.
+Files users select are included as supplied. The optional remote layout export describes controls
+without the TV identity.
+TV Tools saves the ZIP where the user chooses. Publishing it is a separate action.

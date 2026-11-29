@@ -74,6 +74,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import com.tvtools.app.ui.info.InfoTab
 import com.tvtools.app.ui.remote.RemoteControlSheet
+import com.tvtools.app.data.RemoteLayout
 import com.tvtools.app.ui.shell.ShellTab
 import com.tvtools.app.ui.tools.ToolsTab
 
@@ -96,6 +97,7 @@ fun DeviceScreen(
     onOpenGallery: () -> Unit,
     onOpenLab: (String) -> Unit,
     onOpenSettings: () -> Unit,
+    onAttachToDiagnostics: (RemoteLayout) -> Unit,
     viewModel: DeviceViewModel = viewModel(),
 ) {
     var selectedTab by remember {
@@ -425,7 +427,7 @@ fun DeviceScreen(
                                 onOpenGallery = onOpenGallery,
                                 onOpenLab = onOpenLab,
                             )
-                            1 -> AppsTab(onOpenBackups = onOpenBackups, guest = guest)
+                            1 -> AppsTab(deviceName = deviceName, onOpenBackups = onOpenBackups, guest = guest)
                             2 -> ShellTab()
                             3 -> InfoTab(viewModel = viewModel)
                         }
@@ -437,6 +439,7 @@ fun DeviceScreen(
                         deviceName = deviceName,
                         onDismiss = { showRemote = false },
                         onOpenMirror = onOpenMirror,
+                        onAttachToDiagnostics = onAttachToDiagnostics,
                         inline = true,
                         modifier = Modifier
                             .weight(0.9f)
@@ -469,6 +472,7 @@ fun DeviceScreen(
         RemoteControlSheet(
             deviceName = deviceName,
             onDismiss = { showRemote = false },
+            onAttachToDiagnostics = onAttachToDiagnostics,
             onOpenMirror = {
                 showRemote = false
                 onOpenMirror()

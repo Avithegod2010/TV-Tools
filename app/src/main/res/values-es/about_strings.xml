@@ -39,4 +39,10 @@
     <string name="about_beta_badge">Beta</string>
     <string name="about_note_appearance">Dale tu toque</string>
     <string name="about_note_appearance_detail">Elige el idioma y el aspecto antes de conectar. El nuevo menú de Inicio facilita encontrar la configuración y enviar comentarios.</string>
+    <string name="about_note_security">Comandos de TV más seguros</string>
+    <string name="about_note_security_detail">Al borrar datos, desactivar o desinstalar una app, TV Tools muestra el televisor de destino y solicita confirmación. Android Keystore protege la identidad ADB.</string>
+    <string name="about_note_diagnostics">Informes de diagnóstico para compartir</string>
+    <string name="about_note_diagnostics_detail">Revisa un informe local, añade archivos o el diseño del mando y expórtalo como ZIP.</string>
+    <string name="about_note_updates">Buscar actualizaciones de la app</string>
+    <string name="about_note_updates_detail">Las versiones de GitHub buscan actualizaciones al iniciarse. Tú decides cuándo descargarlas e instalarlas.</string>
 </resources>

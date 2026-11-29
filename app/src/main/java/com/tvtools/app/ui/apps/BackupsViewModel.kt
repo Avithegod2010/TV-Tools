@@ -83,12 +83,11 @@ class BackupsViewModel : ViewModel() {
         viewModelScope.launch {
             _ui.value = _ui.value.copy(busy = true, busyLabel = TvToolsApp.instance.getString(R.string.encrypting_backups))
             try {
-                val out = java.io.File(
-                    com.tvtools.app.TvToolsApp.instance.cacheDir,
-                    "tv-tools-backup-${System.currentTimeMillis()}.tvtools"
-                )
-                withContext(Dispatchers.IO) {
-                    com.tvtools.app.data.BackupCrypto.export(manager.rootDir(), out, passphrase.toCharArray())
+                val out = withContext(Dispatchers.IO) {
+                    val folder = java.io.File(TvToolsApp.instance.cacheDir, "share/backup-export").apply { mkdirs() }
+                    val file = java.io.File(folder, "tv-tools-backup-${System.currentTimeMillis()}.tvtools")
+                    com.tvtools.app.data.BackupCrypto.export(manager.rootDir(), file, passphrase.toCharArray())
+                    file
                 }
                 _messages.emit(TvToolsApp.instance.getString(R.string.encrypted_backup_created))
                 share(out)

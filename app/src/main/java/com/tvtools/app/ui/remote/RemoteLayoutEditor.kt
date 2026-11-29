@@ -1,5 +1,13 @@
 package com.tvtools.app.ui.remote
 
+import android.content.ActivityNotFoundException
+import android.content.ContentResolver
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Process
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,14 +23,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,9 +49,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -49,6 +63,11 @@ import androidx.compose.ui.unit.dp
 import com.tvtools.app.R
 import com.tvtools.app.data.QuickKeys
 import com.tvtools.app.data.RemoteLayout
+import com.tvtools.app.data.RemoteLayoutAttachment
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /**
@@ -64,6 +83,8 @@ internal fun RemoteLayoutEditorDialog(
     onPreview: (RemoteLayout) -> Unit,
     onDismiss: () -> Unit,
     onSave: (RemoteLayout) -> Unit,
+    onAttachToDiagnostics: ((RemoteLayout) -> Unit)? = null,
+    allowAttachmentActions: Boolean = true,
 ) {
     var draft by remember { mutableStateOf(layout) }
     var addMenuOpen by remember { mutableStateOf(false) }
@@ -258,6 +279,9 @@ internal fun RemoteLayoutEditorDialog(
                     Spacer(Modifier.size(6.dp))
                     Text(stringResource(R.string.reset_to_default))
                 }
+
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                if (allowAttachmentActions) LayoutAttachmentActions(draft, onAttachToDiagnostics)
             }
         },
         confirmButton = {
@@ -267,6 +291,95 @@ internal fun RemoteLayoutEditorDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
+}
+
+@Composable
+private fun LayoutAttachmentActions(
+    draft: RemoteLayout,
+    onAttachToDiagnostics: ((RemoteLayout) -> Unit)?,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var pendingExport by rememberSaveable { mutableStateOf<String?>(null) }
+    var writing by remember { mutableStateOf(false) }
+    val createDocument = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        val snapshot = pendingExport
+        pendingExport = null
+        if (uri != null && snapshot != null) {
+            writing = true
+            scope.launch {
+                val saved = withContext(Dispatchers.IO) {
+                    if (uri.scheme != ContentResolver.SCHEME_CONTENT) return@withContext false
+                    try {
+                        val authority = uri.authority?.substringAfterLast('@') ?: return@withContext false
+                        if (authority.equals("${context.packageName}.fileprovider", ignoreCase = true) ||
+                            authority.equals("${context.packageName}.update-files", ignoreCase = true) ||
+                            context.checkUriPermission(
+                                uri,
+                                Process.myPid(),
+                                Process.myUid(),
+                                Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                            ) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            return@withContext false
+                        }
+                        context.contentResolver.openOutputStream(uri, "wt")?.use { output ->
+                            output.write(snapshot.toByteArray(Charsets.UTF_8))
+                        } != null
+                    } catch (_: IOException) {
+                        false
+                    } catch (_: SecurityException) {
+                        false
+                    } catch (_: IllegalArgumentException) {
+                        false
+                    }
+                }
+                writing = false
+                val message = if (saved) R.string.remote_attachment_saved else R.string.remote_attachment_save_failed
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    val available = pendingExport == null && !writing
+
+    Text(
+        stringResource(R.string.remote_attachment_contents),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    TextButton(
+        enabled = available,
+        onClick = {
+            pendingExport = RemoteLayoutAttachment.encode(draft)
+            try {
+                createDocument.launch(RemoteLayoutAttachment.FILE_NAME)
+            } catch (_: ActivityNotFoundException) {
+                pendingExport = null
+                Toast.makeText(context, R.string.remote_attachment_save_failed, Toast.LENGTH_SHORT).show()
+            }
+        },
+    ) {
+        Icon(Icons.Default.Save, null, Modifier.size(18.dp))
+        Spacer(Modifier.size(6.dp))
+        Text(stringResource(R.string.remote_attachment_save_file))
+    }
+    if (onAttachToDiagnostics != null) {
+        Text(
+            stringResource(R.string.remote_attachment_draft_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(
+            enabled = available,
+            onClick = { onAttachToDiagnostics(draft) },
+        ) {
+            Icon(Icons.Default.AttachFile, null, Modifier.size(18.dp))
+            Spacer(Modifier.size(6.dp))
+            Text(stringResource(R.string.remote_attachment_add_to_report))
+        }
+    }
 }
 
 @Composable

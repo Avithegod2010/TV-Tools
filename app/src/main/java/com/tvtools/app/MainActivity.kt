@@ -41,6 +41,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.tvtools.app.data.RemoteLayoutAttachment
 import com.tvtools.app.ui.about.PublicReleaseNotesSheet
 import com.tvtools.app.ui.about.ReleaseHistory
 import com.tvtools.app.ui.about.ReleaseNotesScreen
@@ -49,6 +50,7 @@ import com.tvtools.app.ui.about.SupportScreen
 import com.tvtools.app.ui.about.UpdatesScreen
 import com.tvtools.app.ui.common.LocalHapticsEnabled
 import com.tvtools.app.ui.device.DeviceScreen
+import com.tvtools.app.ui.diagnostics.DiagnosticReportScreen
 import com.tvtools.app.ui.files.FileManagerScreen
 import com.tvtools.app.ui.apps.BackupsScreen
 import com.tvtools.app.ui.home.HomeScreen
@@ -297,6 +299,10 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?,
                 onOpenGallery = { nav.navigate("gallery") },
                 onOpenLab = { route -> nav.navigate(route) },
                 onOpenSettings = { nav.navigate("settings") },
+                onAttachToDiagnostics = { layout ->
+                    val snapshot = Uri.encode(RemoteLayoutAttachment.encode(layout))
+                    nav.navigate("diagnostics?layout=$snapshot") { launchSingleTop = true }
+                },
             )
         }
         composable("settings") {
@@ -304,6 +310,7 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?,
                 onBack = { nav.popBackStack() },
                 onOpenSetup = { nav.navigate("setup") },
                 onOpenSupport = { nav.navigate("support") },
+                onOpenDiagnostics = { nav.navigate("diagnostics") },
             )
         }
         composable("support") {
@@ -311,6 +318,20 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?,
                 onBack = { nav.popBackStack() },
                 onOpenReleaseNotes = { nav.navigate("release-notes") },
                 onOpenUpdates = { nav.navigate("updates") },
+                onOpenDiagnostics = { nav.navigate("diagnostics") },
+            )
+        }
+        composable(
+            route = "diagnostics?layout={layout}",
+            arguments = listOf(navArgument("layout") {
+                type = NavType.StringType
+                nullable = true
+                defaultValue = null
+            }),
+        ) { entry ->
+            DiagnosticReportScreen(
+                onBack = { nav.popBackStack() },
+                layoutSnapshot = entry.arguments?.getString("layout"),
             )
         }
         composable("updates") { UpdatesScreen(onBack = { nav.popBackStack() }) }

@@ -39,4 +39,10 @@
     <string name="about_beta_badge">Beta</string>
     <string name="about_note_appearance">Gestalte die App nach deinem Geschmack</string>
     <string name="about_note_appearance_detail">Wähle vor dem Verbinden Sprache und Aussehen. Im neuen Startmenü findest du Einrichtung und Feedback leichter.</string>
+    <string name="about_note_security">Sicherere TV-Befehle</string>
+    <string name="about_note_security_detail">Beim Löschen von Daten, Deaktivieren oder Deinstallieren zeigt TV Tools den betreffenden Fernseher an und bittet um Bestätigung. Der Android-Schlüsselspeicher schützt die ADB-Identität.</string>
+    <string name="about_note_diagnostics">Diagnoseberichte zum Teilen</string>
+    <string name="about_note_diagnostics_detail">Sieh dir den lokalen Bericht an, füge Dateien oder dein Fernbedienungslayout hinzu und exportiere ihn als ZIP.</string>
+    <string name="about_note_updates">Nach App-Updates suchen</string>
+    <string name="about_note_updates_detail">Die GitHub-Version prüft beim Start auf neue Versionen. Du entscheidest, wann du sie herunterlädst und installierst.</string>
 </resources>

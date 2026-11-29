@@ -91,18 +91,24 @@ class ToolsViewModel : ViewModel() {
     }
 
     val screenshotFile: File
-        get() = File(context.cacheDir, "tv_screenshot.png")
+        get() = File(File(context.cacheDir, "share/screenshot"), "tv_screenshot.png")
+
+    private suspend fun captureScreenshotFile() {
+        val file = screenshotFile
+        file.parentFile?.mkdirs()
+        adb.screencap(file)
+    }
 
     private suspend fun captureWithReconnect() {
         if (!adb.isConnected && adb.reconnect() != AdbClient.ConnectResult.Success) {
             throw java.io.IOException(context.getString(R.string.network_no_session))
         }
         try {
-            withContext(Dispatchers.IO) { adb.screencap(screenshotFile) }
+            withContext(Dispatchers.IO) { captureScreenshotFile() }
         } catch (e: Exception) {
             // A silent drop can surface as "connect() must be called first"; retry once.
             if (adb.reconnect() != AdbClient.ConnectResult.Success) throw e
-            withContext(Dispatchers.IO) { adb.screencap(screenshotFile) }
+            withContext(Dispatchers.IO) { captureScreenshotFile() }
         }
     }
 

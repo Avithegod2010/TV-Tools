@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -64,9 +65,15 @@ import com.tvtools.app.data.TvApp
 import com.tvtools.app.ui.common.formatBytes
 
 @Composable
-fun AppsTab(onOpenBackups: () -> Unit, guest: Boolean = false, viewModel: AppsViewModel = viewModel()) {
+fun AppsTab(
+    deviceName: String,
+    onOpenBackups: () -> Unit,
+    guest: Boolean = false,
+    viewModel: AppsViewModel = viewModel(),
+) {
     val ui by viewModel.ui.collectAsState()
     val snackbar = remember { SnackbarHostState() }
+    var pendingAction by remember(deviceName, guest) { mutableStateOf<DestructiveAppRequest?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.messages.collect { snackbar.showSnackbar(it) }
@@ -122,9 +129,11 @@ fun AppsTab(onOpenBackups: () -> Unit, guest: Boolean = false, viewModel: AppsVi
                     TextButton(onClick = viewModel::downloadSelectedApks) { Text(stringResource(R.string.download_apks)) }
                     TextButton(onClick = viewModel::backupDataSelected) { Text(stringResource(R.string.data)) }
                     TextButton(onClick = viewModel::forceStopSelected) { Text(stringResource(R.string.stop)) }
-                    TextButton(onClick = viewModel::clearDataSelected) { Text(stringResource(R.string.clear_data)) }
-                    TextButton(onClick = viewModel::disableSelected) { Text(stringResource(R.string.disable)) }
-                    TextButton(onClick = viewModel::uninstallSelected) { Text(stringResource(R.string.uninstall)) }
+                    DestructiveAppAction.entries.forEach { action ->
+                        TextButton(onClick = { pendingAction = viewModel.prepareDestructiveAction(action) }) {
+                            Text(stringResource(action.label))
+                        }
+                    }
                 }
             }
 
@@ -187,7 +196,19 @@ fun AppsTab(onOpenBackups: () -> Unit, guest: Boolean = false, viewModel: AppsVi
                                 else viewModel.launch(app)
                             },
                             onLongClick = { if (!guest) viewModel.toggleSelection(app.packageName) },
-                            onAction = { action -> handleAction(action, app, viewModel) },
+                            onAction = { action ->
+                                val destructive = when (action) {
+                                    AppAction.UNINSTALL -> DestructiveAppAction.Uninstall
+                                    AppAction.CLEAR_DATA -> DestructiveAppAction.ClearData
+                                    AppAction.TOGGLE -> DestructiveAppAction.Disable.takeIf { app.enabled }
+                                    else -> null
+                                }
+                                if (destructive != null) {
+                                    if (!guest) pendingAction = viewModel.prepareDestructiveAction(destructive, app)
+                                } else {
+                                    handleAction(action, app, viewModel)
+                                }
+                            },
                             onVisible = { viewModel.ensureDetails(app) },
                             guest = guest,
                         )
@@ -202,6 +223,35 @@ fun AppsTab(onOpenBackups: () -> Unit, guest: Boolean = false, viewModel: AppsVi
 
         SnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
     }
+
+    pendingAction?.let { request ->
+        val target = request.selection.device
+        val address = if (':' in target.host) "[${target.host}]:${target.port}" else "${target.host}:${target.port}"
+        val app = request.apps.singleOrNull()
+        AlertDialog(
+            onDismissRequest = { pendingAction = null },
+            title = { Text(stringResource(request.action.label)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.app_action_tv_target, deviceName.ifBlank { target.host }))
+                    Text(address)
+                    Text(app?.let { it.label ?: it.packageName } ?: stringResource(R.string.items_selected, request.apps.size))
+                    if (request.action == DestructiveAppAction.ClearData) {
+                        Text(stringResource(R.string.app_action_clear_data_effect))
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingAction = null
+                    viewModel.confirmDestructiveAction(request)
+                }) { Text(stringResource(request.action.label)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingAction = null }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
 }
 
 private enum class AppAction { LAUNCH, UNINSTALL, DOWNLOAD, FORCE_STOP, CLEAR_DATA, PERMISSIONS, TOGGLE, LOAD_ICON }
@@ -209,13 +259,12 @@ private enum class AppAction { LAUNCH, UNINSTALL, DOWNLOAD, FORCE_STOP, CLEAR_DA
 private fun handleAction(action: AppAction, app: TvApp, vm: AppsViewModel) {
     when (action) {
         AppAction.LAUNCH -> vm.launch(app)
-        AppAction.UNINSTALL -> vm.uninstall(app)
         AppAction.DOWNLOAD -> vm.downloadApk(app)
         AppAction.FORCE_STOP -> vm.forceStop(app)
-        AppAction.CLEAR_DATA -> vm.clearData(app)
         AppAction.PERMISSIONS -> vm.openOnTv(app)
-        AppAction.TOGGLE -> vm.toggleEnabled(app)
+        AppAction.TOGGLE -> vm.enable(app)
         AppAction.LOAD_ICON -> vm.loadIconNow(app)
+        AppAction.UNINSTALL, AppAction.CLEAR_DATA -> Unit
     }
 }
 

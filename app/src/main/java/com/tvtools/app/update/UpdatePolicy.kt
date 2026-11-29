@@ -97,13 +97,16 @@ internal object UpdatePolicy {
         installedCode: Long,
     ): AppUpdate? {
         if (release.draft || release.prerelease != channel.prerelease) return null
+        val expectedTag = when (channel) {
+            UpdateChannel.STABLE -> "v${manifest.versionName}"
+            UpdateChannel.BETA -> "v${manifest.versionName}-beta.${manifest.versionCode}"
+        }
         if (manifest.schema != 1L || manifest.channel != channel.metadataName ||
             manifest.versionCode <= 0L ||
             manifest.versionName.isBlank() || manifest.versionName.length > 64 ||
             manifest.versionName.any(Char::isISOControl) ||
             manifest.packageId != packageId ||
-            (channel == UpdateChannel.BETA &&
-                release.tag != "v${manifest.versionName}-beta.${manifest.versionCode}") ||
+            release.tag != expectedTag ||
             !safeSegment.matches(manifest.apk) || !manifest.apk.endsWith(".apk") ||
             !sha256Pattern.matches(manifest.sha256)
         ) {

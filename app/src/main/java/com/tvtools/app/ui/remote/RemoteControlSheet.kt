@@ -119,6 +119,7 @@ import androidx.compose.ui.unit.sp
 import com.tvtools.app.AppServices
 import com.tvtools.app.R
 import com.tvtools.app.adb.AdbClient
+import com.tvtools.app.data.RemoteLayout
 import com.tvtools.app.ui.common.rememberHaptics
 import com.tvtools.app.ui.theme.LocalReducedMotion
 import com.tvtools.app.util.Wol
@@ -137,6 +138,7 @@ fun RemoteControlSheet(
     onOpenMirror: () -> Unit,
     inline: Boolean = false,
     modifier: Modifier = Modifier,
+    onAttachToDiagnostics: ((RemoteLayout) -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val adb = AppServices.adb
@@ -857,6 +859,7 @@ fun RemoteControlSheet(
     if (showLayoutEditor) {
         RemoteLayoutEditorDialog(
             layout = layoutBackup,
+            allowAttachmentActions = !settings.guestMode,
             onPreview = { layout = it },
             onDismiss = {
                 layout = layoutBackup
@@ -865,6 +868,14 @@ fun RemoteControlSheet(
             onSave = { next ->
                 applyLayout(next)
                 showLayoutEditor = false
+            },
+            onAttachToDiagnostics = onAttachToDiagnostics?.let { openDiagnostics ->
+                { draft ->
+                    layout = layoutBackup
+                    showLayoutEditor = false
+                    if (!inline) onDismiss()
+                    openDiagnostics(draft)
+                }
             },
         )
     }

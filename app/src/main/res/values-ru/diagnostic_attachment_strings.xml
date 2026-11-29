@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostic_attachment_report_title">Отчёт диагностики</string>
+    <string name="diagnostic_attachment_local_help">Проверьте отчёт и выбранные файлы перед отправкой. Сохраните ZIP и прикрепите его к обращению на GitHub.</string>
+    <string name="diagnostic_attachment_preview">Просмотр отчёта</string>
+    <string name="diagnostic_attachment_report_unavailable">Не удалось загрузить отчёт диагностики.</string>
+    <string name="diagnostic_attachment_include_layout">Добавить раскладку пульта</string>
+    <string name="diagnostic_attachment_files">Вложения</string>
+    <string name="diagnostic_attachment_limits">До 5 файлов, по 10 МБ на файл и 20 МБ всего.</string>
+    <string name="diagnostic_attachment_remove">Убрать %1$s</string>
+    <string name="diagnostic_attachment_add">Добавить вложения</string>
+    <string name="diagnostic_attachment_working">Подготовка отчёта…</string>
+    <string name="diagnostic_attachment_save">Сохранить отчёт в ZIP</string>
+    <string name="diagnostic_attachment_open_issue">Открыть форму ошибки на GitHub</string>
+    <string name="diagnostic_attachment_limit_reached">К отчёту можно добавить до 5 вложений.</string>
+    <string name="diagnostic_attachment_unavailable">Не удалось добавить некоторые выбранные файлы.</string>
+    <string name="diagnostic_attachment_prepare_failed">Не удалось подготовить ZIP. Проверьте выбранные файлы и свободное место.</string>
+    <string name="diagnostic_attachment_too_large">Вложение превышает допустимый размер файла или общий лимит.</string>
+    <string name="diagnostic_attachment_picker_failed">Android не смог открыть выбор файлов.</string>
+    <string name="diagnostic_attachment_saved">Отчёт ZIP сохранён. Прикрепите его к обращению на GitHub.</string>
+    <string name="diagnostic_attachment_save_failed">Не удалось сохранить ZIP. Выберите другое место и повторите попытку.</string>
+    <string name="diagnostic_attachment_unnamed">Вложение</string>
+    <string name="diagnostic_attachment_browser_failed">Android не смог открыть GitHub.</string>
+    <string name="diagnostic_attachment_no_public_crash_details">Нет данных о сбое, которыми можно поделиться.</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sftp_host_key_label">Huella SHA-256 del servidor</string>
+    <string name="sftp_host_key_help">Pide la huella al administrador del servidor la primera vez o tras un cambio de clave verificado. Deja el campo en blanco para usar la huella guardada.</string>
+    <string name="sftp_host_key_required">Introduce la huella SHA256: de confianza del servidor antes de conectarte.</string>
+    <string name="sftp_host_key_invalid">Introduce una huella SHA256: en formato OpenSSH.</string>
+    <string name="sftp_host_key_mismatch">La huella del servidor no coincide. TV Tools bloqueó la conexión antes de enviar tu contraseña. Comprueba la huella con el administrador del servidor.</string>
+    <string name="sftp_host_key_replace_title">¿Sustituir la huella guardada?</string>
+    <string name="sftp_host_key_replace_help">Continúa solo si el administrador del servidor ha confirmado esta huella. TV Tools la guardará cuando se conecte correctamente.</string>
+    <string name="sftp_host_key_replace_action">Verificar y conectar</string>
+    <string name="sftp_host_key_save_failed">No se pudo guardar la huella del servidor. Intenta conectarte de nuevo.</string>
+    <string name="sftp_host_key_retry">La huella guardada ha cambiado. Compruébala e intenta conectarte de nuevo.</string>
+    <string name="sftp_invalid_port">Introduce un puerto entre 1 y 65535.</string>
+    <string name="sftp_connection_failed">No se pudo conectar al servidor SFTP. Comprueba la dirección, el servidor y las credenciales.</string>
+    <string name="sftp_tv_connection_lost">El televisor seleccionado se desconectó o cambió. Vuelve a conectarte e inténtalo de nuevo.</string>
+</resources>

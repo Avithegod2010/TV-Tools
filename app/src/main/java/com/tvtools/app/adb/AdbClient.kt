@@ -58,7 +58,10 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
 
     data class ConnectedDevice(val host: String, val port: Int, val preferencesHost: String = host)
 
+    internal class DeviceSelection(val device: ConnectedDevice)
+
     private class Session(val device: ConnectedDevice, val network: LanNetwork?, val transport: AdbConnection) {
+        val selection = DeviceSelection(device)
         // libadb's stream ID allocator is not thread-safe.
         val opening = Mutex()
         @Volatile var screenSize: Pair<Int, Int>? = null
@@ -121,6 +124,8 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         } catch (e: CancellationException) {
             currentCoroutineContext().ensureActive()
             Result.failure(IOException(message(R.string.network_changed)))
+        } catch (_: AdbIdentityUnavailableException) {
+            Result.failure(IOException(message(R.string.adb_identity_unavailable)))
         } catch (e: Exception) {
             Result.failure(e)
         } finally {
@@ -200,6 +205,8 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
                 ConnectResult.PairingRequired
             } catch (_: AdbAuthenticationFailedException) {
                 ConnectResult.PairingRequired
+            } catch (_: AdbIdentityUnavailableException) {
+                ConnectResult.Error(message(R.string.adb_identity_unavailable))
             } catch (_: Exception) {
                 ConnectResult.Error(message(R.string.network_tv_unreachable))
             } finally {
@@ -270,10 +277,22 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
 
     internal class SelectedSessionLost : IOException()
 
+    internal val deviceSelection: DeviceSelection? get() = currentSession()?.selection
+
+    /** Use the same transport the user saw when confirming an action. */
+    internal suspend fun <T> withDeviceSession(selection: DeviceSelection, operation: suspend () -> T): T {
+        val active = currentSession()?.takeIf { it.selection === selection } ?: throw SelectedSessionLost()
+        return onSelectedSession(active, operation)
+    }
+
     /** Pin a compound action to the current transport of a chosen saved TV. */
     internal suspend fun <T> withDeviceSession(preferencesHost: String, operation: suspend () -> T): T {
         val active = currentSession()?.takeIf { it.device.preferencesHost == preferencesHost }
             ?: throw SelectedSessionLost()
+        return onSelectedSession(active, operation)
+    }
+
+    private suspend fun <T> onSelectedSession(active: Session, operation: suspend () -> T): T {
         val expected = currentCoroutineContext()[OperationSession]?.session
         if (expected != null && expected !== active) throw SelectedSessionLost()
         return withContext(Dispatchers.IO + OperationSession(active)) {

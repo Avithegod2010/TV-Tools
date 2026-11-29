@@ -39,4 +39,10 @@
     <string name="about_beta_badge">Bêta</string>
     <string name="about_note_appearance">Personnalisez l’application</string>
     <string name="about_note_appearance_detail">Choisissez une langue et une apparence avant de connecter votre téléviseur. Le menu d’accueil repensé facilite l’accès à la configuration et aux avis.</string>
+    <string name="about_note_security">Commandes TV plus sûres</string>
+    <string name="about_note_security_detail">Pour effacer des données, désactiver ou désinstaller une appli, TV Tools affiche le téléviseur concerné et demande une confirmation. Le Keystore Android protège son identité ADB.</string>
+    <string name="about_note_diagnostics">Rapports de diagnostic à partager</string>
+    <string name="about_note_diagnostics_detail">Prévisualisez un rapport local, ajoutez des pièces jointes ou la disposition de votre télécommande, puis exportez-le au format ZIP.</string>
+    <string name="about_note_updates">Rechercher des mises à jour</string>
+    <string name="about_note_updates_detail">Les versions GitHub recherchent les mises à jour au lancement. Vous choisissez quand les télécharger et les installer.</string>
 </resources>

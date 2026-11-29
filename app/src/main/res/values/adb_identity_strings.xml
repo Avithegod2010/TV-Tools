@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adb_identity_unavailable">TV Tools couldn’t open its saved TV identity. Unlock your phone and try again. If the error persists, contact support.</string>
+</resources>

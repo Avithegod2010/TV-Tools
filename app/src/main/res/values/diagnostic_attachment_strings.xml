@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostic_attachment_report_title">Diagnostic report</string>
+    <string name="diagnostic_attachment_local_help">Review the report and the files you select before sharing. Save the ZIP, then attach it to the GitHub issue.</string>
+    <string name="diagnostic_attachment_preview">Report preview</string>
+    <string name="diagnostic_attachment_report_unavailable">Couldn’t load the diagnostic report.</string>
+    <string name="diagnostic_attachment_include_layout">Include the remote layout</string>
+    <string name="diagnostic_attachment_files">Attachments</string>
+    <string name="diagnostic_attachment_limits">Up to 5 files, 10 MB each and 20 MB total.</string>
+    <string name="diagnostic_attachment_remove">Remove %1$s</string>
+    <string name="diagnostic_attachment_add">Add attachments</string>
+    <string name="diagnostic_attachment_working">Preparing the report…</string>
+    <string name="diagnostic_attachment_save">Save report ZIP</string>
+    <string name="diagnostic_attachment_open_issue">Open GitHub bug report</string>
+    <string name="diagnostic_attachment_limit_reached">The report can include up to 5 attachments.</string>
+    <string name="diagnostic_attachment_unavailable">Some selected files couldn’t be added.</string>
+    <string name="diagnostic_attachment_prepare_failed">Couldn’t prepare the ZIP. Check the selected files and available storage.</string>
+    <string name="diagnostic_attachment_too_large">An attachment exceeds the file or total size limit.</string>
+    <string name="diagnostic_attachment_picker_failed">Android couldn’t open the file picker.</string>
+    <string name="diagnostic_attachment_saved">Report ZIP saved. Attach it to the GitHub issue.</string>
+    <string name="diagnostic_attachment_save_failed">Couldn’t save the ZIP. Choose another location and try again.</string>
+    <string name="diagnostic_attachment_unnamed">Attachment</string>
+    <string name="diagnostic_attachment_browser_failed">Android couldn’t open GitHub.</string>
+    <string name="diagnostic_attachment_no_public_crash_details">No crash details are available to share.</string>
+</resources>

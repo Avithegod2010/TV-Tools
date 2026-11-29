@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostic_attachment_report_title">Diagnosebericht</string>
+    <string name="diagnostic_attachment_local_help">Prüfe den Bericht und die ausgewählten Dateien vor dem Teilen. Speichere die ZIP-Datei und hänge sie an den GitHub-Issue an.</string>
+    <string name="diagnostic_attachment_preview">Berichtsvorschau</string>
+    <string name="diagnostic_attachment_report_unavailable">Der Diagnosebericht konnte nicht geladen werden.</string>
+    <string name="diagnostic_attachment_include_layout">Fernbedienungslayout hinzufügen</string>
+    <string name="diagnostic_attachment_files">Anhänge</string>
+    <string name="diagnostic_attachment_limits">Bis zu 5 Dateien mit je 10 MB, insgesamt 20 MB.</string>
+    <string name="diagnostic_attachment_remove">%1$s entfernen</string>
+    <string name="diagnostic_attachment_add">Anhänge hinzufügen</string>
+    <string name="diagnostic_attachment_working">Bericht wird vorbereitet…</string>
+    <string name="diagnostic_attachment_save">Bericht als ZIP speichern</string>
+    <string name="diagnostic_attachment_open_issue">Fehlermeldung auf GitHub öffnen</string>
+    <string name="diagnostic_attachment_limit_reached">Ein Bericht kann bis zu 5 Anhänge enthalten.</string>
+    <string name="diagnostic_attachment_unavailable">Einige ausgewählte Dateien konnten nicht hinzugefügt werden.</string>
+    <string name="diagnostic_attachment_prepare_failed">Die ZIP-Datei konnte nicht erstellt werden. Prüfe die gewählten Dateien und den freien Speicher.</string>
+    <string name="diagnostic_attachment_too_large">Ein Anhang überschreitet das Datei- oder Gesamtlimit.</string>
+    <string name="diagnostic_attachment_picker_failed">Android konnte die Dateiauswahl nicht öffnen.</string>
+    <string name="diagnostic_attachment_saved">Bericht als ZIP gespeichert. Hänge die Datei an den GitHub-Issue an.</string>
+    <string name="diagnostic_attachment_save_failed">Die ZIP-Datei konnte nicht gespeichert werden. Wähle einen anderen Speicherort und versuche es erneut.</string>
+    <string name="diagnostic_attachment_unnamed">Anhang</string>
+    <string name="diagnostic_attachment_browser_failed">Android konnte GitHub nicht öffnen.</string>
+    <string name="diagnostic_attachment_no_public_crash_details">Es sind keine Absturzdetails zum Teilen verfügbar.</string>
+</resources>

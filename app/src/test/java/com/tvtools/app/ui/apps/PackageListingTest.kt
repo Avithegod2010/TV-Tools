@@ -45,6 +45,9 @@ class PackageListingTest {
             package:=com.missing.path
             package:/data/app/base.apk=com.good
             package:/data/app/other.apk=
+            package:/data/app/other.apk=bad package
+            package:/data/app/other.apk=com..broken
+            package:/data/app/other.apk=../outside
         """.trimIndent()
 
         val entries = parsePackageListing(output)

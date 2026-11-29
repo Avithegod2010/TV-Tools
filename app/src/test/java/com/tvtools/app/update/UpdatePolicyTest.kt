@@ -48,6 +48,24 @@ class UpdatePolicyTest {
     }
 
     @Test
+    fun stableUpgradeMustMatchTheTaggedVersionAndIncreaseTheInstalledCode() {
+        val stableTag = "v2.00"
+        val stablePackage = "com.tvtools.app"
+        val entry = release(apk.copy(url = apk.url.replace("/$tag/", "/$stableTag/")))
+            .copy(tag = stableTag, prerelease = false)
+        val metadata = manifest.copy(
+            channel = "stable", packageId = stablePackage, versionName = "2.00", versionCode = 17L,
+        )
+        assertEquals(17L, UpdatePolicy.candidate(entry, metadata, UpdateChannel.STABLE, stablePackage, 16L)?.versionCode)
+        assertNull(UpdatePolicy.candidate(entry, metadata, UpdateChannel.STABLE, stablePackage, 17L))
+        expectMetadataFailure {
+            UpdatePolicy.candidate(
+                entry, metadata.copy(versionName = "2.01"), UpdateChannel.STABLE, stablePackage, 16L,
+            )
+        }
+    }
+
+    @Test
     fun metadataMustNameExactlyOneUploadedApkFromTheSameTagAndRepo() {
         val otherUrls = listOf(
             apk.url.replace("/$tag/", "/v1.95-beta.999/"),

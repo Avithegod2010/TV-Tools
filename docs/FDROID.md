@@ -27,8 +27,8 @@ fastlane/metadata/android/en-US/
   All features, Music, Settings and Remote). They match the README gallery and contain no IP
   addresses, device names or TV content.
 
-The app icon comes from the APK (`@mipmap/ic_launcher`); no `images/icon.png` is required. A
-feature graphic is optional and can be added later as `images/featureGraphic.png`.
+The existing launcher icon is supplied as `images/icon.png`, a 512 × 512 PNG. A feature graphic
+is optional and can be added later as `images/featureGraphic.png`.
 
 ## Build recipe
 
@@ -39,8 +39,8 @@ when building for that channel.
 ./gradlew assembleRelease -PdisableGithubUpdater
 ```
 
-In `fdroiddata`, a minimal build entry looks like this (replace the commit with the release
-tag once it exists):
+In `fdroiddata`, use the following candidate template. Replace the example version, version code,
+and tag with the exact values from the reviewed stable release before submitting it.
 
 ```yaml
 Categories:
@@ -50,20 +50,24 @@ AuthorName: TV Tools contributors
 SourceCode: https://github.com/Avithegod2010/TV-Tools
 IssueTracker: https://github.com/Avithegod2010/TV-Tools/issues
 AutoUpdateMode: Version
-UpdateCheckMode: Tags
-CurrentVersion: 1.9.0
-CurrentVersionCode: 13
+UpdateCheckMode: Tags ^v[0-9]+(\.[0-9]+)+$
+CurrentVersion: '2.00'
+CurrentVersionCode: 17
 Builds:
-  - versionName: 1.9.0
-    versionCode: 13
-    commit: v1.9.0
-    subdir: .
+  - versionName: '2.00'
+    versionCode: 17
+    commit: v2.00
+    subdir: app
     gradle:
-      - assembleRelease
+      - 'yes'
+    gradleprops:
+      - disableGithubUpdater
 ```
 
 Notes:
 
+- The property removes the GitHub installer permission and update file provider.
+  [F-Droid build metadata reference](https://f-droid.org/en/docs/Build_Metadata_Reference/)
 - The project uses the Gradle wrapper and JDK 17. `compileSdk` is 35, `minSdk` is 26.
 - `keystore.properties` is git-ignored and is **not** present on the build server. Gradle then
   produces an unsigned APK, which F-Droid signs with its own key.
@@ -72,11 +76,10 @@ Notes:
 
 ## Anti-features and dependencies
 
-The app has **no anti-features**: no advertising, no tracking or analytics, no accounts, no
-network calls other than ADB to the user's own TV on the local network. Nothing is uploaded
-to a third party, so the "NonFreeNet" and "Tracking" anti-features do not apply.
+TV Tools includes no advertising, tracking, analytics or cloud accounts. The store build leaves
+update checks to F-Droid. App features connect to the user's chosen TV or server on demand.
 
-All dependencies are open source and F-Droid-compatible:
+Key runtime dependencies include:
 
 - `androidx.*`, `com.google.zxing:core` (Apache-2.0)
 - `com.github.MuntashirAkon:libadb-android` and `sun-security-android` (Apache-2.0)
@@ -108,5 +111,7 @@ After the app is accepted, update `CurrentVersion`/`CurrentVersionCode` (or let
 ## Reproducible builds (optional)
 
 F-Droid can compare its build against the developer APK. To make that possible, publish the
-release APK built from the same tag and keep the signing key stable. The expected certificate
-fingerprint is documented in `docs/RELEASING.md`.
+release APK built from the same tag with `-PdisableGithubUpdater` as the reference binary. Keep
+the signing key stable. The expected certificate fingerprint is in [Releasing TV Tools](RELEASING.md).
+Check package and certificate before attempting to update an existing install from a different
+distribution channel.

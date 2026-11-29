@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adb_identity_unavailable">TV Tools टीवी के लिए सेव की गई पहचान नहीं खोल सका। अपना फ़ोन अनलॉक करके फिर कोशिश करें। समस्या बनी रहे तो सहायता टीम से संपर्क करें।</string>
+</resources>

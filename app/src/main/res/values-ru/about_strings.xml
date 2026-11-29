@@ -39,4 +39,10 @@
     <string name="about_beta_badge">Бета</string>
     <string name="about_note_appearance">Оформите приложение по своему вкусу</string>
     <string name="about_note_appearance_detail">Перед подключением выберите язык и оформление. В новом меню главного экрана проще найти настройку и обратную связь.</string>
+    <string name="about_note_security">Более безопасные команды для ТВ</string>
+    <string name="about_note_security_detail">Перед очисткой данных, отключением или удалением приложения TV Tools показывает выбранный телевизор и запрашивает подтверждение. Хранилище ключей Android защищает его ADB-идентификатор.</string>
+    <string name="about_note_diagnostics">Диагностика, которой можно поделиться</string>
+    <string name="about_note_diagnostics_detail">Просмотрите локальный отчёт, добавьте файлы или раскладку пульта и экспортируйте отчёт в ZIP.</string>
+    <string name="about_note_updates">Проверка обновлений</string>
+    <string name="about_note_updates_detail">Версии с GitHub проверяют наличие обновлений при запуске. Вы сами выбираете, когда их скачать и установить.</string>
 </resources>

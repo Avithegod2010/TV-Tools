@@ -129,7 +129,8 @@ fun QrHandoffScreen(onBack: () -> Unit, onConnected: (String) -> Unit) {
 
     fun scanWithCamera() {
         try {
-            val file = File(context.cacheDir, "qr_${System.currentTimeMillis()}.jpg")
+            val directory = File(context.cacheDir, "share/qr-camera").apply { mkdirs() }
+            val file = File(directory, "qr_${System.currentTimeMillis()}.jpg")
             pendingFile = file
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
             takePicture.launch(uri)

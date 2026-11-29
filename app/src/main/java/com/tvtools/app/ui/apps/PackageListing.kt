@@ -1,5 +1,7 @@
 package com.tvtools.app.ui.apps
 
+private val packageName = Regex("[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z][A-Za-z0-9_]*)*")
+
 /**
  * Parses `pm list packages -f` output.
  *
@@ -15,7 +17,7 @@ internal fun parsePackageListing(output: String): List<Pair<String, String>> =
             val rest = line.removePrefix("package:")
             val path = rest.substringBeforeLast('=', "").trim()
             val pkg = rest.substringAfterLast('=').trim()
-            if (pkg.isBlank() || path.isBlank()) null else pkg to path
+            if (!packageName.matches(pkg) || path.isBlank()) null else pkg to path
         }
         .distinctBy { it.first }
         .toList()

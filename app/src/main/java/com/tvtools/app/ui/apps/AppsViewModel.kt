@@ -3,15 +3,19 @@ package com.tvtools.app.ui.apps
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
+import androidx.annotation.StringRes
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tvtools.app.AppServices
 import com.tvtools.app.R
 import com.tvtools.app.TvToolsApp
+import com.tvtools.app.adb.AdbClient
 import com.tvtools.app.data.BackupManager
 import com.tvtools.app.data.TvApp
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -25,6 +29,18 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 enum class AppSort { NAME, SIZE }
+
+internal enum class DestructiveAppAction(@StringRes val label: Int) {
+    Uninstall(R.string.uninstall),
+    ClearData(R.string.clear_data),
+    Disable(R.string.disable),
+}
+
+internal data class DestructiveAppRequest(
+    val action: DestructiveAppAction,
+    val selection: AdbClient.DeviceSelection,
+    val apps: List<TvApp>,
+)
 
 data class AppsUiState(
     val apps: List<TvApp> = emptyList(),
@@ -71,6 +87,9 @@ class AppsViewModel : ViewModel() {
     private val iconDir = File(context.cacheDir, "app_icons").apply { mkdirs() }
     private val apkTmpDir = File(context.cacheDir, "apk_tmp").apply { mkdirs() }
 
+    private var listedOn: AdbClient.DeviceSelection? = null
+    private var listJob: Job? = null
+
     /** In-memory decoded icons: pkg -> (iconFile, mtime) */
     private val iconIndex = HashMap<String, Pair<File, Long>>()
     private val versionLookups = HashSet<String>()
@@ -79,20 +98,34 @@ class AppsViewModel : ViewModel() {
     private val autoIconSizeLimit = 60L * 1024 * 1024
 
     init {
-        loadApps()
+        viewModelScope.launch {
+            adb.connections.collect { loadApps() }
+        }
     }
 
-    fun loadApps() {
-        viewModelScope.launch {
-            _ui.value = _ui.value.copy(loading = true)
+    private fun loadApps() {
+        listJob?.cancel()
+        val selection = adb.deviceSelection
+        listedOn = null
+        _ui.value = _ui.value.copy(
+            apps = emptyList(),
+            loading = selection != null,
+            selection = emptySet(),
+        )
+        if (selection == null) return
+        listJob = viewModelScope.launch {
             try {
                 // NOTE: APK paths on modern Android contain '=' chars (/data/app/~~xxx==/...),
                 // so parse in Kotlin and split at the LAST '=' — never in shell.
-                val listing = adb.exec("pm list packages -f", timeoutMs = 60_000)
+                val listing = adb.withDeviceSession(selection) {
+                    adb.exec("pm list packages -f", timeoutMs = 60_000)
+                }
                 val entries = parsePackageListing(listing)
 
                 // Batch-stat all APKs in a single shell roundtrip.
-                val sizes = fetchSizes(entries.map { it.second })
+                val sizes = adb.withDeviceSession(selection) {
+                    fetchSizes(entries.map { it.second }).also { adb.requireDeviceSession() }
+                }
 
                 val apps = entries.map { (pkg, path) ->
                     val system = isSystemApkPath(path)
@@ -113,9 +146,12 @@ class AppsViewModel : ViewModel() {
                     iconsLoaded = withCachedIcons.count { it.iconPath != null },
                     iconsTotal = withCachedIcons.size,
                 )
+                listedOn = selection
                 _ui.value = _ui.value.copy(apps = withCachedIcons, loading = false)
                 loadRunningPkgs()
                 autoLoadIcons(withCachedIcons)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _ui.value = _ui.value.copy(loading = false)
                 _messages.emit(context.getString(R.string.load_apps_failed, e.message.orEmpty()))
@@ -333,24 +369,6 @@ class AppsViewModel : ViewModel() {
 
     private fun selectedApps(): List<TvApp> = _ui.value.apps.filter { it.packageName in _ui.value.selection }
 
-    fun uninstallSelected() {
-        val apps = selectedApps().filter { !it.isSystemApp }
-        if (apps.isEmpty() || _ui.value.busyLabel != null) return
-        viewModelScope.launch {
-            apps.forEachIndexed { i, app ->
-                _ui.value = _ui.value.copy(
-                    busyLabel = context.getString(R.string.apps_uninstalling_progress, i + 1, apps.size, app.label ?: app.packageName),
-                )
-                try {
-                    adb.uninstallApp(app.packageName)
-                    _ui.value = _ui.value.copy(apps = _ui.value.apps.filterNot { it.packageName == app.packageName })
-                } catch (_: Exception) {
-                }
-            }
-            _ui.value = _ui.value.copy(busyLabel = null, selection = emptySet())
-        }
-    }
-
     fun forceStopSelected() {
         val apps = selectedApps()
         if (apps.isEmpty() || _ui.value.busyLabel != null) return
@@ -364,40 +382,6 @@ class AppsViewModel : ViewModel() {
             loadRunningPkgs()
             _ui.value = _ui.value.copy(busyLabel = null)
             _messages.emit(context.getString(R.string.apps_force_stopped, apps.size))
-        }
-    }
-
-    fun clearDataSelected() {
-        val apps = selectedApps()
-        if (apps.isEmpty() || _ui.value.busyLabel != null) return
-        viewModelScope.launch {
-            apps.forEachIndexed { i, app ->
-                _ui.value = _ui.value.copy(
-                    busyLabel = context.getString(R.string.apps_clearing_progress, i + 1, apps.size, app.label ?: app.packageName),
-                )
-                try { adb.clearAppData(app.packageName) } catch (_: Exception) {}
-            }
-            _ui.value = _ui.value.copy(busyLabel = null)
-            _messages.emit(context.getString(R.string.app_data_cleared, apps.size))
-        }
-    }
-
-    fun disableSelected() {
-        val apps = selectedApps().filter { !it.isSystemApp }
-        if (apps.isEmpty() || _ui.value.busyLabel != null) return
-        viewModelScope.launch {
-            apps.forEachIndexed { i, app ->
-                _ui.value = _ui.value.copy(
-                    busyLabel = context.getString(R.string.apps_disabling_progress, i + 1, apps.size, app.label ?: app.packageName),
-                )
-                try {
-                    adb.disableApp(app.packageName)
-                    updateApp(app.packageName) { it.copy(enabled = false) }
-                } catch (_: Exception) {
-                }
-            }
-            _ui.value = _ui.value.copy(busyLabel = null)
-            _messages.emit(context.getString(R.string.apps_disabled, apps.size))
         }
     }
 
@@ -429,7 +413,7 @@ class AppsViewModel : ViewModel() {
     // ---------------- actions ----------------
 
     private fun withBusy(pkg: String, block: suspend () -> String) {
-        if (_ui.value.busyPkg != null) return
+        if (_ui.value.busyPkg != null || _ui.value.busyLabel != null) return
         _ui.value = _ui.value.copy(busyPkg = pkg)
         viewModelScope.launch {
             try {
@@ -448,36 +432,100 @@ class AppsViewModel : ViewModel() {
         context.getString(R.string.launching_named_app, app.label ?: app.packageName)
     }
 
-    fun uninstall(app: TvApp) = withBusy(app.packageName) {
-        val out = adb.uninstallApp(app.packageName)
-        if (out.contains("Success", true)) {
-            _ui.value = _ui.value.copy(apps = _ui.value.apps.filterNot { it.packageName == app.packageName })
-            context.getString(R.string.uninstalled_named_app, app.label ?: app.packageName)
-        } else out.trim().ifBlank { context.getString(R.string.uninstall_failed) }
-    }
-
     fun forceStop(app: TvApp) = withBusy(app.packageName) {
         adb.forceStopApp(app.packageName)
         loadRunningPkgs()
         context.getString(R.string.force_stopped_named_app, app.label ?: app.packageName)
     }
 
-    fun clearData(app: TvApp) = withBusy(app.packageName) {
-        val out = adb.clearAppData(app.packageName)
-        if (out.contains("Success", true)) context.getString(R.string.data_cleared)
-        else out.trim().ifBlank { context.getString(R.string.clear_app_data_failed) }
+    internal fun prepareDestructiveAction(action: DestructiveAppAction, app: TvApp? = null): DestructiveAppRequest? {
+        val selection = adb.deviceSelection
+        if (_ui.value.busyLabel != null || _ui.value.busyPkg != null) return null
+        if (selection == null || selection !== listedOn) {
+            _messages.tryEmit(context.getString(R.string.network_changed))
+            if (selection != null && !_ui.value.loading) loadApps()
+            return null
+        }
+        val candidates = if (app == null) selectedApps() else listOf(app)
+        val eligible = candidates.filter {
+            !it.isSystemApp || action == DestructiveAppAction.ClearData ||
+                (app != null && action == DestructiveAppAction.Disable)
+        }
+        if (eligible.isEmpty()) return null
+        return DestructiveAppRequest(action, selection, eligible)
     }
 
-    fun toggleEnabled(app: TvApp) = withBusy(app.packageName) {
-        if (app.enabled) {
-            adb.disableApp(app.packageName)
-            updateApp(app.packageName) { it.copy(enabled = false) }
-            context.getString(R.string.disabled_named_app, app.label ?: app.packageName)
-        } else {
-            adb.enableApp(app.packageName)
-            updateApp(app.packageName) { it.copy(enabled = true) }
-            context.getString(R.string.enabled_named_app, app.label ?: app.packageName)
+    internal fun confirmDestructiveAction(request: DestructiveAppRequest) {
+        if (_ui.value.busyLabel != null || _ui.value.busyPkg != null) return
+        if (request.selection !== adb.deviceSelection || request.selection !== listedOn) {
+            _messages.tryEmit(context.getString(R.string.network_changed))
+            return
         }
+        viewModelScope.launch {
+            var successes = 0
+            try {
+                for ((index, app) in request.apps.withIndex()) {
+                    val progress = when (request.action) {
+                        DestructiveAppAction.Uninstall -> R.string.apps_uninstalling_progress
+                        DestructiveAppAction.ClearData -> R.string.apps_clearing_progress
+                        DestructiveAppAction.Disable -> R.string.apps_disabling_progress
+                    }
+                    _ui.value = _ui.value.copy(busyLabel = context.getString(
+                        progress, index + 1, request.apps.size, app.label ?: app.packageName,
+                    ))
+                    val successful = adb.withDeviceSession(request.selection) {
+                        val output = when (request.action) {
+                            DestructiveAppAction.Uninstall -> adb.uninstallApp(app.packageName)
+                            DestructiveAppAction.ClearData -> adb.clearAppData(app.packageName)
+                            DestructiveAppAction.Disable -> adb.disableApp(app.packageName)
+                        }.trim()
+                        when (request.action) {
+                            DestructiveAppAction.Disable -> output.endsWith("new state: disabled-user")
+                            else -> output.equals("Success", ignoreCase = true)
+                        }
+                    }
+                    if (!successful) continue
+                    successes++
+                    if (listedOn !== request.selection) continue
+                    when (request.action) {
+                        DestructiveAppAction.Uninstall -> {
+                            _ui.value = _ui.value.copy(
+                                apps = _ui.value.apps.filterNot { it.packageName == app.packageName },
+                                selection = _ui.value.selection - app.packageName,
+                            )
+                        }
+                        DestructiveAppAction.Disable -> updateApp(app.packageName) { it.copy(enabled = false) }
+                        DestructiveAppAction.ClearData -> Unit
+                    }
+                }
+                val result = when {
+                    successes != request.apps.size -> R.string.app_action_incomplete
+                    request.action == DestructiveAppAction.Uninstall -> R.string.apps_uninstalled_count
+                    request.action == DestructiveAppAction.ClearData -> R.string.app_data_cleared
+                    else -> R.string.apps_disabled
+                }
+                val message = if (result == R.string.app_action_incomplete) {
+                    context.getString(result, successes, request.apps.size)
+                } else {
+                    context.getString(result, successes)
+                }
+                _messages.emit(message)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: AdbClient.SelectedSessionLost) {
+                _messages.emit(context.getString(R.string.network_changed))
+            } catch (_: Exception) {
+                _messages.emit(context.getString(R.string.app_action_incomplete, successes, request.apps.size))
+            } finally {
+                _ui.value = _ui.value.copy(busyLabel = null)
+            }
+        }
+    }
+
+    fun enable(app: TvApp) = withBusy(app.packageName) {
+        adb.enableApp(app.packageName)
+        updateApp(app.packageName) { it.copy(enabled = true) }
+        context.getString(R.string.enabled_named_app, app.label ?: app.packageName)
     }
 
     fun openOnTv(app: TvApp) = withBusy(app.packageName) {

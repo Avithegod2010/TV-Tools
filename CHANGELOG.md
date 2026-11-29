@@ -7,17 +7,30 @@ Versions before 1.2 were development milestones and were not published as signed
 
 ## [Unreleased]
 
+## [2.0.0] — 2026-11-29
+
 ### Added
 
-- Russian translations for the app interface. Use Android's app language settings where available.
+- Guided TV setup with help for discovery, manual connection, and wireless pairing. First launch also offers language, theme, accent, and motion preferences.
+- In-app language selection for English, Russian, Spanish, Hindi, French, and German.
 - Install APK remembers the last location across launches when the Android document provider can reopen it.
+- Local diagnostic ZIPs with a preview, selected attachments, and an optional remote layout. The remote editor can also export a layout as JSON.
+- In-app release notes and GitHub release checks on startup for GitHub builds.
+
+### Changed
+
+- The remote groups Back, Home, and Menu together. Key size, spacing, appearance, and Home previews can be adjusted.
+- TV commands that clear data, disable apps, or uninstall apps show the destination TV and expire if the connection changes.
+- SFTP verifies the server’s trusted SHA-256 fingerprint before sending credentials. Android Keystore protects the ADB identity at rest.
+- VersionCode 17 / versionName 2.0.0.
 
 ### Fixed
 
 - Refresh discovery and invalidate stale TV connections when the local network changes, while keeping saved TVs and settings.
 - Recover interrupted ADB sessions while the app is in use with bounded retries and a manual reconnect option.
+- Keep music uploads and playback attached to the selected TV while showing transfer progress.
 
-Thanks to [Zidar05](https://github.com/Avithegod2010/TV-Tools/issues/11) for daily testing and reporting all four improvements.
+Thanks to [Zidar05](https://github.com/Avithegod2010/TV-Tools/issues/11) for daily testing and reporting connection, installer, and localization improvements.
 
 ## [1.9.0] — 2026-11-15
 

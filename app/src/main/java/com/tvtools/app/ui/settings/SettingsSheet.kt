@@ -106,7 +106,12 @@ import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onOpenSetup: () -> Unit, onOpenSupport: () -> Unit) {
+fun SettingsScreen(
+    onBack: () -> Unit,
+    onOpenSetup: () -> Unit,
+    onOpenSupport: () -> Unit,
+    onOpenDiagnostics: () -> Unit,
+) {
     val repo = AppServices.settings
     val settings by repo.state.collectAsState()
     val context = LocalContext.current
@@ -213,7 +218,9 @@ fun SettingsScreen(onBack: () -> Unit, onOpenSetup: () -> Unit, onOpenSupport: (
                     settings.sounds, repo::setSounds)
                 AdvancedSection(R.string.settings_remote_advanced_summary) { RemoteOptions(settings) }
             }
-            AdvancedSection(R.string.settings_maintenance_advanced_summary) { MaintenanceOptions(settings) }
+            AdvancedSection(R.string.settings_maintenance_advanced_summary) {
+                MaintenanceOptions(settings, onOpenDiagnostics)
+            }
             SupportSettingsEntry(onClick = { haptics(); onOpenSupport() })
         }
         }
@@ -499,7 +506,7 @@ private fun RemoteOptions(settings: AppSettings) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MaintenanceOptions(settings: AppSettings) {
+private fun MaintenanceOptions(settings: AppSettings, onOpenDiagnostics: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val haptics = rememberHaptics()
@@ -552,29 +559,32 @@ private fun MaintenanceOptions(settings: AppSettings) {
 
     HorizontalDivider()
     Text(stringResource(R.string.diagnostics), style = MaterialTheme.typography.titleSmall)
-    var lastCrash by remember { mutableStateOf<String?>(null) }
+    var hasCrash by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        lastCrash = withContext(Dispatchers.IO) { Diagnostics.lastCrash(context) }
+        hasCrash = withContext(Dispatchers.IO) { Diagnostics.hasSavedCrash(context) }
     }
-    SettingNote(if (lastCrash == null) R.string.no_crashes_recorded_reports_stay_on_this
+    SettingNote(if (!hasCrash) R.string.no_crashes_recorded_reports_stay_on_this
         else R.string.a_crash_report_was_saved_locally_copy)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = { haptics(); onOpenDiagnostics() }) {
+            Text(stringResource(R.string.diagnostic_attachment_report_title))
+        }
         OutlinedButton(onClick = {
             haptics()
             scope.launch {
-                val report = withContext(Dispatchers.IO) { Diagnostics.copyReport(context) }
+                val report = withContext(Dispatchers.IO) { Diagnostics.publicReport(context) }
                 context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(
                     ClipData.newPlainText(context.getString(R.string.tv_tools_diagnostics), report),
                 )
                 Toast.makeText(context, R.string.diagnostics_copied_nothing_was_uploaded, Toast.LENGTH_SHORT).show()
             }
         }) { Text(stringResource(R.string.copy_diagnostics)) }
-        if (lastCrash != null) {
+        if (hasCrash) {
             TextButton(onClick = {
                 haptics()
                 scope.launch {
                     withContext(Dispatchers.IO) { Diagnostics.clear(context) }
-                    lastCrash = null
+                    hasCrash = withContext(Dispatchers.IO) { Diagnostics.hasSavedCrash(context) }
                 }
             }) { Text(stringResource(R.string.clear_crash)) }
         }

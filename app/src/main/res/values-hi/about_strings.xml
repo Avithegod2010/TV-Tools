@@ -39,4 +39,10 @@
     <string name="about_beta_badge">बीटा</string>
     <string name="about_note_appearance">ऐप को अपना रूप दें</string>
     <string name="about_note_appearance_detail">कनेक्ट करने से पहले भाषा और रूप चुनें। होम के नए मेनू में सेटअप और फ़ीडबैक ढूँढना आसान है।</string>
+    <string name="about_note_security">टीवी के लिए ज़्यादा सुरक्षित कमांड</string>
+    <string name="about_note_security_detail">डेटा मिटाने, ऐप बंद करने या अनइंस्टॉल करने से पहले TV Tools चुना हुआ टीवी दिखाता है और पुष्टि माँगता है। Android Keystore इसकी ADB पहचान सुरक्षित रखता है।</string>
+    <string name="about_note_diagnostics">शेयर करने के लिए डायग्नोस्टिक रिपोर्ट</string>
+    <string name="about_note_diagnostics_detail">लोकल रिपोर्ट का प्रीव्यू देखें, फ़ाइलें या अपना रिमोट लेआउट जोड़ें और उसे ZIP में एक्सपोर्ट करें।</string>
+    <string name="about_note_updates">ऐप के अपडेट देखें</string>
+    <string name="about_note_updates_detail">GitHub से मिले ऐप खुलते ही नए वर्शन की जाँच करते हैं। डाउनलोड और इंस्टॉल करने का समय आप चुनते हैं।</string>
 </resources>

@@ -108,7 +108,12 @@ fun SupportSettingsEntry(onClick: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun SupportScreen(onBack: () -> Unit, onOpenReleaseNotes: () -> Unit, onOpenUpdates: () -> Unit) {
+fun SupportScreen(
+    onBack: () -> Unit,
+    onOpenReleaseNotes: () -> Unit,
+    onOpenUpdates: () -> Unit,
+    onOpenDiagnostics: () -> Unit,
+) {
     val snackbar = remember { SnackbarHostState() }
     val openLink = rememberOpenLink(snackbar)
     AboutPage(R.string.about_support_title, onBack, snackbar) {
@@ -137,7 +142,7 @@ fun SupportScreen(onBack: () -> Unit, onOpenReleaseNotes: () -> Unit, onOpenUpda
             onClick = { openLink(Project) },
         )
 
-        FeedbackLinks(openLink, showProjectLink = false)
+        FeedbackLinks(openLink, showProjectLink = false, onReportBug = onOpenDiagnostics)
 
         SectionTitle(R.string.about_other_projects)
         AboutRow("MU Weather", stringResource(R.string.about_mu_weather), Icons.Default.WbSunny, true) {
@@ -364,15 +369,19 @@ private fun TimelineEntry(
 }
 
 @Composable
-private fun FeedbackLinks(openLink: (String) -> Unit, showProjectLink: Boolean = true) {
+private fun FeedbackLinks(
+    openLink: (String) -> Unit,
+    showProjectLink: Boolean = true,
+    onReportBug: (() -> Unit)? = null,
+) {
     SectionTitle(R.string.about_feedback)
     Text(
         stringResource(R.string.about_feedback_hint),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    AboutRow(stringResource(R.string.about_bug), null, Icons.Default.BugReport, true) {
-        openLink(BugReport)
+    AboutRow(stringResource(R.string.about_bug), null, Icons.Default.BugReport, external = onReportBug == null) {
+        if (onReportBug == null) openLink(BugReport) else onReportBug()
     }
     AboutRow(stringResource(R.string.about_feature), null, Icons.Default.Lightbulb, true) {
         openLink(FeatureRequest)

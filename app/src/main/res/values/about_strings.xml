@@ -39,4 +39,10 @@
     <string name="about_beta_badge">Beta</string>
     <string name="about_note_appearance">Make it yours</string>
     <string name="about_note_appearance_detail">Choose a language and look before connecting. The redesigned Home menu makes setup and feedback easier to find.</string>
+    <string name="about_note_security">Safer TV commands</string>
+    <string name="about_note_security_detail">Clear data, disable, and uninstall actions ask for confirmation and show the target TV. TV Tools protects its ADB identity with Android Keystore.</string>
+    <string name="about_note_diagnostics">Diagnostics you can share</string>
+    <string name="about_note_diagnostics_detail">Preview a local report, add attachments or your remote layout, and export it as a ZIP.</string>
+    <string name="about_note_updates">Check for app updates</string>
+    <string name="about_note_updates_detail">GitHub builds check for newer releases on launch. You choose when to download and install.</string>
 </resources>
