@@ -6,6 +6,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import com.tvtools.app.TvToolsApp
 import com.tvtools.app.adb.AdbClient
 import com.tvtools.app.media.MediaNotificationController
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -22,12 +23,17 @@ import kotlinx.coroutines.launch
  * sends VIEW intents for the next/previous track and mirrors the TV's media
  * session so the mini-player works on every screen while the device is open.
  */
+enum class MusicPlaybackIssue { CONNECTION, OPEN }
+
 data class PlaybackState(
     val current: MusicItem? = null,
     val nowPlaying: NowPlaying? = null,
     val queue: List<MusicItem> = emptyList(),
     val index: Int = -1,
     val active: Boolean = false,
+    val preferencesHost: String? = null,
+    val openingPath: String? = null,
+    val issue: MusicPlaybackIssue? = null,
 ) {
     val title: String
         get() = nowPlaying?.title?.takeIf { it.isNotBlank() } ?: current?.title.orEmpty()
@@ -53,9 +59,25 @@ class PlaybackController(private val adb: AdbClient) {
     val state = _state.asStateFlow()
 
     private var pollJob: Job? = null
+    private var playJob: Job? = null
     private var foreground = true
 
     init {
+        scope.launch {
+            adb.connections.collect { device ->
+                val current = _state.value
+                if (current.preferencesHost == null) return@collect
+                if (device == null) {
+                    stopPolling()
+                    _state.value = current.copy(active = false, nowPlaying = null)
+                    MediaNotificationController.stop(TvToolsApp.instance)
+                } else if (device.preferencesHost != current.preferencesHost) {
+                    stop()
+                } else {
+                    refreshOnce()
+                }
+            }
+        }
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
                 foreground = true
@@ -70,21 +92,10 @@ class PlaybackController(private val adb: AdbClient) {
     }
 
     /** Play [item] and use [queue] for the next/previous buttons. */
-    fun play(item: MusicItem, queue: List<MusicItem>) {
-        val list = (queue.ifEmpty { listOf(item) }).distinctBy { it.path }
-        val index = list.indexOfFirst { it.path == item.path }.coerceAtLeast(0)
-        _state.value = _state.value.copy(
-            current = item,
-            queue = list,
-            index = index,
-            active = true,
-        )
-        scope.launch {
-            runCatching { adb.openFileOnTv(item.path, mimeOf(item)) }
-            delay(900)
-            refresh()
-        }
-        startPolling()
+    fun play(item: MusicItem, queue: List<MusicItem>, preferencesHost: String, replaceQueue: Boolean = false) {
+        val existing = _state.value.takeIf { it.preferencesHost == preferencesHost }?.queue.orEmpty()
+        val list = ((if (replaceQueue || existing.isEmpty()) queue else existing) + item).distinctBy { it.path }
+        openTrack(item, list, preferencesHost)
     }
 
     /** One query when the Music screen opens, so an already-playing TV is detected. */
@@ -96,84 +107,138 @@ class PlaybackController(private val adb: AdbClient) {
     }
 
     fun toggle() {
-        scope.launch {
-            adb.keyEvent(KEY_MEDIA_PLAY_PAUSE)
-            delay(450)
-            refresh()
-        }
+        _state.value.preferencesHost?.let(::toggle)
     }
 
-    fun seek(deltaMs: Long) {
-        scope.launch { adb.seekRelative(deltaMs) }
-    }
+    fun toggle(preferencesHost: String) = sendKeyAndRefresh(KEY_MEDIA_PLAY_PAUSE, preferencesHost)
 
     fun next() {
+        _state.value.preferencesHost?.let(::next)
+    }
+
+    fun next(preferencesHost: String) {
         val s = _state.value
-        if (s.queue.isNotEmpty() && s.index in 0 until s.queue.lastIndex) {
+        if (s.preferencesHost != preferencesHost) return
+        if (s.queue.isNotEmpty() && s.index < s.queue.lastIndex) {
             playAt(s.index + 1)
         } else {
-            sendKeyAndRefresh(KEY_MEDIA_NEXT)
+            sendKeyAndRefresh(KEY_MEDIA_NEXT, preferencesHost)
         }
     }
 
     fun previous() {
+        _state.value.preferencesHost?.let(::previous)
+    }
+
+    fun previous(preferencesHost: String) {
         val s = _state.value
+        if (s.preferencesHost != preferencesHost) return
         if (s.queue.isNotEmpty() && s.index > 0) {
             playAt(s.index - 1)
         } else {
-            sendKeyAndRefresh(KEY_MEDIA_PREV)
+            sendKeyAndRefresh(KEY_MEDIA_PREV, preferencesHost)
         }
     }
 
-    fun playAt(index: Int) {
+    private fun playAt(index: Int) {
         val s = _state.value
         val item = s.queue.getOrNull(index) ?: return
-        _state.value = s.copy(current = item, index = index, active = true)
-        scope.launch {
-            runCatching { adb.openFileOnTv(item.path, mimeOf(item)) }
-            delay(900)
-            refresh()
-        }
-        startPolling()
+        val target = s.preferencesHost ?: return
+        openTrack(item, s.queue, target)
     }
 
-    fun enqueue(item: MusicItem) {
+    fun playAtPath(path: String, preferencesHost: String) {
         val s = _state.value
+        if (s.preferencesHost == preferencesHost) playAt(s.queue.indexOfFirst { it.path == path })
+    }
+
+    private fun openTrack(item: MusicItem, queue: List<MusicItem>, preferencesHost: String) {
+        var current = _state.value
+        if (adb.connectedDevice?.preferencesHost != preferencesHost) {
+            if (current.preferencesHost == preferencesHost) {
+                _state.value = current.copy(issue = MusicPlaybackIssue.CONNECTION)
+            }
+            return
+        }
+        if (current.preferencesHost != preferencesHost) current = PlaybackState(preferencesHost = preferencesHost)
+        playJob?.cancel()
+        _state.value = current.copy(
+            queue = queue,
+            index = queue.indexOfFirst { it.path == current.current?.path },
+            openingPath = item.path,
+            issue = null,
+        )
+        playJob = scope.launch {
+            try {
+                adb.withDeviceSession(preferencesHost) { adb.playMusic(item.path, mimeOf(item)) }
+                val state = _state.value
+                _state.value = state.copy(
+                    current = item,
+                    nowPlaying = null,
+                    index = state.queue.indexOfFirst { it.path == item.path },
+                    active = true,
+                    openingPath = null,
+                )
+                delay(700)
+                refresh()
+                startPolling()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val issue = if (e is AdbClient.SelectedSessionLost) MusicPlaybackIssue.CONNECTION else MusicPlaybackIssue.OPEN
+                _state.value = _state.value.copy(openingPath = null, issue = issue)
+            }
+        }
+    }
+
+    fun enqueue(item: MusicItem, preferencesHost: String) {
+        if (adb.connectedDevice?.preferencesHost != preferencesHost) return
+        val s = _state.value.takeIf { it.preferencesHost == preferencesHost } ?: PlaybackState(preferencesHost = preferencesHost)
         if (s.queue.any { it.path == item.path }) return
         _state.value = s.copy(queue = s.queue + item)
     }
 
     /** Insert right after the currently playing track. */
-    fun playNext(item: MusicItem) {
-        val s = _state.value
-        if (s.queue.any { it.path == item.path }) return
-        val insertAt = if (s.queue.isEmpty()) 0 else (s.index + 1).coerceIn(0, s.queue.size)
-        val queue = s.queue.toMutableList().also { it.add(insertAt, item) }
-        _state.value = s.copy(queue = queue)
+    fun playNext(item: MusicItem, preferencesHost: String) {
+        if (adb.connectedDevice?.preferencesHost != preferencesHost) return
+        val s = _state.value.takeIf { it.preferencesHost == preferencesHost } ?: PlaybackState(preferencesHost = preferencesHost)
+        if (s.current?.path == item.path) return
+        val queue = s.queue.filterNot { it.path == item.path }.toMutableList()
+        val newIndex = queue.indexOfFirst { it.path == s.current?.path }
+        queue.add(newIndex + 1, item)
+        _state.value = s.copy(queue = queue, index = newIndex)
     }
 
-    fun removeFromQueue(index: Int) {
+    fun removeFromQueue(path: String, preferencesHost: String) {
         val s = _state.value
-        if (index !in s.queue.indices) return
+        if (s.preferencesHost != preferencesHost) return
+        val index = s.queue.indexOfFirst { it.path == path }
+        if (index < 0) return
         val queue = s.queue.toMutableList().also { it.removeAt(index) }
         val newIndex = when {
             queue.isEmpty() -> -1
             index < s.index -> s.index - 1
-            index == s.index -> s.index.coerceAtMost(queue.lastIndex)
+            index == s.index -> s.index - 1
             else -> s.index
         }
         _state.value = s.copy(queue = queue, index = newIndex)
     }
 
-    fun clearQueue() {
-        _state.value = _state.value.copy(queue = emptyList(), index = -1)
+    fun clearQueue(preferencesHost: String) {
+        val s = _state.value
+        if (s.preferencesHost == preferencesHost) _state.value = s.copy(queue = emptyList(), index = -1)
     }
 
     /** Hide the mini-player and stop polling. */
     fun stop() {
+        playJob?.cancel()
         stopPolling()
         _state.value = PlaybackState()
         MediaNotificationController.stop(TvToolsApp.instance)
+    }
+
+    fun stop(preferencesHost: String) {
+        if (_state.value.preferencesHost == preferencesHost) stop()
     }
 
     fun startTracking() {
@@ -184,11 +249,19 @@ class PlaybackController(private val adb: AdbClient) {
         stopPolling()
     }
 
-    private fun sendKeyAndRefresh(code: Int) {
+    private fun sendKeyAndRefresh(code: Int, preferencesHost: String) {
         scope.launch {
-            adb.keyEvent(code)
+            try {
+                adb.withDeviceSession(preferencesHost) {
+                    adb.exec("input keyevent $code", timeoutMs = 8_000, detachOnTimeout = false)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                return@launch
+            }
             delay(450)
-            refresh()
+            if (adb.connectedDevice?.preferencesHost == preferencesHost) refresh()
         }
     }
 
@@ -209,14 +282,26 @@ class PlaybackController(private val adb: AdbClient) {
     }
 
     private suspend fun refresh() {
-        val np = runCatching { adb.nowPlaying() }.getOrNull()
+        val host = adb.connectedDevice?.preferencesHost ?: return
+        if (_state.value.openingPath != null) return
+        val np = try {
+            adb.withDeviceSession(host) { adb.nowPlaying(detachOnTimeout = false) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return
+        }
         val s = _state.value
+        if (adb.connectedDevice?.preferencesHost != host || s.openingPath != null) return
         if (np != null) {
-            val match = s.queue.indexOfFirst { it.title.equals(np.title, ignoreCase = true) }
+            val current = s.current?.takeIf { it.matchesPlaybackTitle(np.title) }
+                ?: s.queue.filter { it.matchesPlaybackTitle(np.title) }.singleOrNull()
+            val match = s.queue.indexOfFirst { it.path == current?.path }
             _state.value = s.copy(
                 nowPlaying = np,
                 active = true,
-                current = if (match >= 0) s.queue[match] else s.current,
+                preferencesHost = host,
+                current = current ?: s.current,
                 index = if (match >= 0) match else s.index,
             )
             MediaNotificationController.start(
@@ -225,8 +310,8 @@ class PlaybackController(private val adb: AdbClient) {
                 np.artist,
                 np.isPlaying,
             )
-        } else if (s.nowPlaying != null) {
-            _state.value = s.copy(nowPlaying = null)
+        } else if (s.nowPlaying != null || !s.active && s.current != null) {
+            _state.value = s.copy(nowPlaying = null, active = s.current != null)
             MediaNotificationController.stop(TvToolsApp.instance)
         }
     }
@@ -248,3 +333,6 @@ class PlaybackController(private val adb: AdbClient) {
         const val KEY_MEDIA_PREV = 88
     }
 }
+
+internal fun MusicItem.matchesPlaybackTitle(title: String): Boolean =
+    title.isNotBlank() && (this.title.equals(title, true) || name.equals(title, true))

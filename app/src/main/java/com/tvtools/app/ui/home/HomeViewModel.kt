@@ -3,6 +3,7 @@ package com.tvtools.app.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tvtools.app.AppServices
+import com.tvtools.app.R
 import com.tvtools.app.TvToolsApp
 import com.tvtools.app.adb.AdbClient
 import com.tvtools.app.data.DeviceProto
@@ -45,17 +46,20 @@ data class HomeUiState(
 
 sealed interface HomeEvent {
     data class Connected(val device: TvDevice) : HomeEvent
-    data class Error(val message: String) : HomeEvent
+    data class Error(val message: String, val connectionFailure: HomeConnectionFailure? = null) : HomeEvent
     data class Message(val text: String) : HomeEvent
     data class PairingRequested(val device: TvDevice) : HomeEvent
     data object PairSuccessConnect : HomeEvent
 }
+
+enum class HomeConnectionFailure { CONNECT, PAIR, PAIRED_NEEDS_PORT, PAIRED_CONNECT }
 
 /** Result of the last batch check for a saved TV. */
 enum class BatchState { CHECKING, ONLINE, OFFLINE }
 
 class HomeViewModel : ViewModel() {
 
+    private val context get() = TvToolsApp.instance
     private val adb = AppServices.adb
     private val prefs = AppServices.prefs
     private val discovery = AppServices.discovery
@@ -65,13 +69,14 @@ class HomeViewModel : ViewModel() {
 
     private val _events = MutableSharedFlow<HomeEvent>(extraBufferCapacity = 4)
     val events: SharedFlow<HomeEvent> = _events.asSharedFlow()
+    private val _connectionOutcome = MutableStateFlow<HomeEvent?>(null)
+    internal val connectionOutcome = _connectionOutcome.asStateFlow()
 
     private var discoveryJob: Job? = null
-    private var networkCallback: android.net.ConnectivityManager.NetworkCallback? = null
-    private var autoConnectJob: Job? = null
+    internal val connectionStatus = AppServices.recovery.status
+    internal val initialConnection = AppServices.recovery.initialConnection
 
     init {
-        startDiscovery()
         viewModelScope.launch {
             val last = prefs.loadLastDevice()
             val saved = prefs.loadDevices()
@@ -84,96 +89,21 @@ class HomeViewModel : ViewModel() {
                 macros = prefs.loadMacros(),
                 lastThumbPath = hero?.let { thumbFile(it.host)?.takeIf { f -> f.exists() }?.absolutePath },
             )
-            // Auto-reconnect (opt-in): try the last TV twice so the app is usable immediately.
-            if (last != null && !adb.isConnected && AppServices.settings.state.value.autoConnect) {
-                _ui.value = _ui.value.copy(connectingTo = last)
-                var connected = false
-                for (attempt in 0..1) {
-                    kotlinx.coroutines.delay(if (attempt == 0) 800 else 1500)
-                    if (adb.isConnected) {
-                        connected = true
-                        break
-                    }
-                    if (attempt == 1 && AppServices.settings.state.value.wakeOnWifi) {
-                        prefs.loadLastMac()?.let { com.tvtools.app.util.Wol.send(it) }
-                    }
-                    when (adb.connect(last.host, last.port)) {
-                        AdbClient.ConnectResult.Success -> {
-                            connected = true
-                        }
-                        AdbClient.ConnectResult.PairingRequired -> break
-                        is AdbClient.ConnectResult.Error -> Unit
-                    }
-                    if (connected) break
-                }
-                if (connected) {
-                    val friendly = friendlyName(last)
-                    prefs.saveLastDevice(friendly)
-                    prefs.saveDevice(friendly)
-                    applyDeviceAccent(last.host)
-                    _ui.value = _ui.value.copy(
-                        connectingTo = null,
-                        lastConnected = friendly,
-                        savedDevices = prefs.loadDevices(),
-                    )
-                    _events.emit(HomeEvent.Connected(friendly))
-                } else {
-                    _ui.value = _ui.value.copy(connectingTo = null)
-                }
-            }
         }
-        // Learn the TV MAC so Wake-on-LAN works later.
-        viewModelScope.launch {
-            if (adb.isConnected) {
-                adb.getMacAddress()?.let { prefs.saveLastMac(it) }
-            }
-        }
-        registerNetworkWatcher()
     }
 
-    /**
-     * Reconnect silently when Wi-Fi comes back. The callback also fires when the
-     * app opens, so wait a moment and skip if a manual connect is already running.
-     */
-    private fun registerNetworkWatcher() {
-        try {
-            val cm = TvToolsApp.instance.getSystemService(android.net.ConnectivityManager::class.java) ?: return
-            val callback = object : android.net.ConnectivityManager.NetworkCallback() {
-                override fun onAvailable(network: android.net.Network) {
-                    if (!AppServices.settings.state.value.autoConnect) return
-                    if (adb.isConnected) return
-                    autoConnectJob?.cancel()
-                    autoConnectJob = viewModelScope.launch {
-                        kotlinx.coroutines.delay(2_500)
-                        if (adb.isConnected || _ui.value.connectingTo != null) return@launch
-                        val last = prefs.loadLastDevice() ?: return@launch
-                        var ok = adb.connect(last.host, last.port) == AdbClient.ConnectResult.Success
-                        if (!ok && AppServices.settings.state.value.wakeOnWifi) {
-                            // Back on the home Wi-Fi but the TV is asleep — send a wake packet and retry.
-                            val mac = prefs.loadLastMac()
-                            if (mac != null) {
-                                com.tvtools.app.util.Wol.send(mac)
-                                kotlinx.coroutines.delay(5_000)
-                                ok = adb.connect(last.host, last.port) == AdbClient.ConnectResult.Success
-                            }
-                        }
-                        if (ok) {
-                            val friendly = friendlyName(last)
-                            prefs.saveLastDevice(friendly)
-                            prefs.saveDevice(friendly)
-                            applyDeviceAccent(last.host)
-                            _ui.value = _ui.value.copy(
-                                lastConnected = friendly,
-                                savedDevices = prefs.loadDevices(),
-                            )
-                        }
-                    }
-                }
-            }
-            cm.registerDefaultNetworkCallback(callback)
-            networkCallback = callback
-        } catch (_: Exception) {
+    fun reconnectLast() {
+        if (_ui.value.connectingTo != null) return
+        viewModelScope.launch {
+            val device = AppServices.recovery.reconnectManually() ?: return@launch
+            if (acceptInitialConnection(device)) _events.emit(HomeEvent.Connected(device))
         }
+    }
+
+    internal suspend fun acceptInitialConnection(device: TvDevice): Boolean {
+        if (adb.connectedDevice?.preferencesHost != device.host) return false
+        applyDeviceAccent(device.host)
+        return adb.connectedDevice?.preferencesHost == device.host
     }
 
     /** Remove a saved TV from the dashboard (does not affect the last-connected card). */
@@ -227,10 +157,10 @@ class HomeViewModel : ViewModel() {
                 if (switched) {
                     val connected = adb.connect(device.host, device.port)
                     if (connected != AdbClient.ConnectResult.Success) {
-                        error("The TV is offline — wake it and retry.")
+                        error(context.getString(R.string.home_tv_offline))
                     }
                 }
-                val file = thumbFile(device.host) ?: error("No cache folder")
+                val file = thumbFile(device.host) ?: error(context.getString(R.string.home_preview_cache_unavailable))
                 adb.screencap(file)
                 val track = runCatching { adb.nowPlaying() }.getOrNull()
                 file to track
@@ -246,7 +176,8 @@ class HomeViewModel : ViewModel() {
                 )
             }.onFailure { error ->
                 _ui.value = _ui.value.copy(previewBusy = false)
-                _events.emit(HomeEvent.Error("Preview failed: ${error.message}"))
+                val detail = error.message ?: context.getString(R.string.unknown_result)
+                _events.emit(HomeEvent.Error(context.getString(R.string.home_preview_failed, detail)))
             }
         }
     }
@@ -255,7 +186,7 @@ class HomeViewModel : ViewModel() {
     fun runMacro(macro: Macro) {
         viewModelScope.launch {
             if (!adb.isConnected) {
-                _events.emit(HomeEvent.Error("Connect to a TV first, then tap the macro."))
+                _events.emit(HomeEvent.Error(context.getString(R.string.connect_before_running_macro)))
                 return@launch
             }
             runCatching {
@@ -264,19 +195,21 @@ class HomeViewModel : ViewModel() {
                     adb.keyEventExact(step.keyCode)
                 }
             }.onSuccess {
-                _events.emit(HomeEvent.Message("Ran \"${macro.name}\""))
+                _events.emit(HomeEvent.Message(context.getString(R.string.home_macro_ran, macro.name)))
             }.onFailure {
-                _events.emit(HomeEvent.Error("Macro failed: ${it.message}"))
+                val detail = it.message ?: context.getString(R.string.unknown_result)
+                _events.emit(HomeEvent.Error(context.getString(R.string.home_macro_failed, detail)))
             }
         }
     }
 
     /** Wake the TV (WOL if a MAC is stored) and retry connecting for ~25s. */
     fun wakeAndReconnect() {
+        if (_ui.value.connectingTo != null) return
         viewModelScope.launch {
             val last = prefs.loadLastDevice()
             if (last == null) {
-                _events.emit(HomeEvent.Error("No TV saved yet — connect once first."))
+                _events.emit(HomeEvent.Error(context.getString(R.string.home_connect_once)))
                 return@launch
             }
             val mac = prefs.loadLastMac()
@@ -301,14 +234,14 @@ class HomeViewModel : ViewModel() {
                     }
                     AdbClient.ConnectResult.PairingRequired -> {
                         _ui.value = _ui.value.copy(connectingTo = null)
-                        _events.emit(HomeEvent.Error("The TV needs pairing again. Tap the TV to pair."))
+                        _events.emit(HomeEvent.Error(context.getString(R.string.home_pair_again)))
                         return@launch
                     }
                     is AdbClient.ConnectResult.Error -> Unit
                 }
             }
             _ui.value = _ui.value.copy(connectingTo = null)
-            _events.emit(HomeEvent.Error("Couldn't reach the TV. Make sure it's on and ADB/Wireless debugging is enabled."))
+            _events.emit(HomeEvent.Error(context.getString(R.string.network_tv_unreachable)))
         }
     }
 
@@ -317,21 +250,24 @@ class HomeViewModel : ViewModel() {
         viewModelScope.launch {
             val mac = prefs.loadLastMac()
             if (mac == null) {
-                _events.emit(HomeEvent.Error("No TV MAC saved yet — connect to the TV once first."))
+                _events.emit(HomeEvent.Error(context.getString(R.string.no_mac_saved_yet_connect_to_the)))
                 return@launch
             }
             val ok = com.tvtools.app.util.Wol.send(mac)
             _events.emit(
                 HomeEvent.Error(
-                    if (ok) "Wake packet sent to $mac — give the TV a few seconds, then tap it."
-                    else "Couldn't send the wake packet (is Wi-Fi on?)"
+                    if (ok) context.getString(R.string.home_wake_packet_sent, mac)
+                    else context.getString(R.string.home_wake_packet_failed)
                 )
             )
         }
     }
 
     fun startDiscovery() {
-        discoveryJob?.cancel()
+        if (discoveryJob?.isActive == true) {
+            discovery.refreshSubnet()
+            return
+        }
         _ui.value = _ui.value.copy(devices = emptyList(), scanning = true)
         discoveryJob = viewModelScope.launch {
             discovery.discover(scanSubnetToo = true)
@@ -349,6 +285,12 @@ class HomeViewModel : ViewModel() {
         }
     }
 
+    fun stopDiscovery() {
+        discoveryJob?.cancel()
+        discoveryJob = null
+        _ui.value = _ui.value.copy(devices = emptyList(), scanning = false)
+    }
+
     private val pairingPortsSaved = mutableSetOf<String>()
 
     fun setShowAll(showAll: Boolean) {
@@ -356,44 +298,31 @@ class HomeViewModel : ViewModel() {
     }
 
     fun connect(device: TvDevice) {
+        if (_ui.value.connectingTo != null) return
         if (device.pairing) {
-            _events.tryEmit(HomeEvent.PairingRequested(device))
+            val request = HomeEvent.PairingRequested(device)
+            _connectionOutcome.value = request
+            _events.tryEmit(request)
             return
         }
         _ui.value = _ui.value.copy(connectingTo = device)
         viewModelScope.launch {
             when (val result = adb.connect(device.host, device.port)) {
-                AdbClient.ConnectResult.Success -> {
-                    val friendly = friendlyName(device)
-                    prefs.saveLastDevice(friendly)
-                    prefs.saveDevice(friendly)
-                    applyDeviceAccent(device.host)
-                    _ui.value = _ui.value.copy(
-                        connectingTo = null,
-                        lastConnected = friendly,
-                        savedDevices = prefs.loadDevices(),
-                    )
-                    _events.emit(HomeEvent.Connected(friendly))
-                }
+                AdbClient.ConnectResult.Success -> completeConnection(device)
                 AdbClient.ConnectResult.PairingRequired -> {
                     _ui.value = _ui.value.copy(connectingTo = null)
-                    _events.emit(HomeEvent.PairingRequested(findPairingAdvert(device.host) ?: device))
+                    publishConnectionOutcome(HomeEvent.PairingRequested(findPairingAdvert(device.host) ?: device))
                 }
                 is AdbClient.ConnectResult.Error -> {
                     _ui.value = _ui.value.copy(connectingTo = null)
-                    _events.emit(
-                        HomeEvent.Error(
-                            "Could not connect to ${device.host}:${device.port}\n${result.message}\n\n" +
-                                "Tip: check the TV for an \"Allow debugging\" prompt and try again."
-                        )
-                    )
+                    publishConnectionOutcome(HomeEvent.Error(result.message, HomeConnectionFailure.CONNECT))
                 }
             }
         }
     }
 
-    fun connectManual(host: String, port: Int) {
-        val device = TvDevice(name = host, host = host, port = port, proto = DeviceProto.TCP)
+    fun connectManual(host: String, port: Int, proto: DeviceProto = DeviceProto.TCP) {
+        val device = TvDevice(name = host, host = host, port = port, proto = proto)
         connect(device)
     }
 
@@ -406,7 +335,7 @@ class HomeViewModel : ViewModel() {
     fun connectAllSaved() {
         val devices = _ui.value.savedDevices
         if (devices.isEmpty()) {
-            _events.tryEmit(HomeEvent.Error("No saved TVs yet — connect to one first."))
+            _events.tryEmit(HomeEvent.Error(context.getString(R.string.home_connect_once)))
             return
         }
         viewModelScope.launch {
@@ -441,10 +370,10 @@ class HomeViewModel : ViewModel() {
                     )
                 }
             }
-            val text = when {
-                lastOnline == null -> "No saved TV answered. Check that the TVs are on and on this Wi-Fi."
-                online == 1 -> "1 TV online — connected to ${lastOnline.name}."
-                else -> "$online TVs online — currently connected to ${lastOnline.name}."
+            val text = if (lastOnline == null) {
+                context.getString(R.string.home_no_saved_tv_answered)
+            } else {
+                context.getString(R.string.home_tv_connection_summary, online, lastOnline.name)
             }
             _events.emit(HomeEvent.Message(text))
         }
@@ -465,24 +394,28 @@ class HomeViewModel : ViewModel() {
     fun findConnectAdvert(host: String): TvDevice? =
         _ui.value.devices.firstOrNull { it.host == host && !it.pairing && it.proto == DeviceProto.TLS }
 
-    fun pairThenConnect(host: String, pairingPort: Int, code: String) {
+    fun pairThenConnect(host: String, pairingPort: Int, code: String, connectionPort: Int? = null) {
+        if (_ui.value.connectingTo != null) return
         _ui.value = _ui.value.copy(connectingTo = TvDevice(host, host, pairingPort, DeviceProto.TLS))
         viewModelScope.launch {
             val pairResult = adb.pair(host, pairingPort, code)
             if (pairResult.isFailure) {
                 _ui.value = _ui.value.copy(connectingTo = null)
-                _events.emit(
-                    HomeEvent.Error(
-                        "Pairing failed: ${pairResult.exceptionOrNull()?.message ?: "wrong code?"}\n\n" +
-                            "On the TV: Developer options → Wireless debugging → \"Pair device with pairing code\"."
-                    )
-                )
+                val detail = pairResult.exceptionOrNull()?.message ?: context.getString(R.string.wrong_pairing_code)
+                publishConnectionOutcome(HomeEvent.Error(
+                    context.getString(R.string.home_pairing_failed, detail), HomeConnectionFailure.PAIR,
+                ))
                 return@launch
             }
             // Paired! Remember the port so re-pairing is one tap next time.
             prefs.savePairingPort(host, pairingPort)
             // Find the connect port via mDNS (may take a moment to appear).
-            var target = findConnectAdvert(host)
+            var target = if (connectionPort == null) {
+                findConnectAdvert(host)
+            } else {
+                findConnectAdvert(host)?.takeIf { it.port == connectionPort }
+                    ?: TvDevice(host, host, connectionPort, DeviceProto.TLS)
+            }
             var waited = 0
             while (target == null && waited < 6_000) {
                 kotlinx.coroutines.delay(500)
@@ -491,27 +424,52 @@ class HomeViewModel : ViewModel() {
             }
             if (target == null) {
                 _ui.value = _ui.value.copy(connectingTo = null)
-                _events.emit(HomeEvent.Error("Paired, but the TV didn't advertise a connection port. Pull to refresh and connect again."))
+                publishConnectionOutcome(HomeEvent.Error(
+                    context.getString(R.string.home_paired_no_connection_port),
+                    HomeConnectionFailure.PAIRED_NEEDS_PORT,
+                ))
                 return@launch
             }
             when (val result = adb.connect(target.host, target.port)) {
-                AdbClient.ConnectResult.Success -> {
-                    val friendly = friendlyName(target)
-                    prefs.saveLastDevice(friendly)
-                    prefs.saveDevice(friendly)
-                    _ui.value = _ui.value.copy(
-                        connectingTo = null,
-                        lastConnected = friendly,
-                        savedDevices = prefs.loadDevices(),
-                    )
-                    _events.emit(HomeEvent.Connected(friendly))
-                }
+                AdbClient.ConnectResult.Success -> completeConnection(target)
                 else -> {
                     _ui.value = _ui.value.copy(connectingTo = null)
-                    _events.emit(HomeEvent.Error("Paired successfully but connecting failed. Try tapping the device again."))
+                    publishConnectionOutcome(HomeEvent.Error(
+                        context.getString(R.string.home_paired_connect_failed),
+                        HomeConnectionFailure.PAIRED_CONNECT,
+                    ))
                 }
             }
         }
+    }
+
+    internal fun acknowledgeConnectionOutcome(event: HomeEvent) {
+        _connectionOutcome.compareAndSet(event, null)
+    }
+
+    private suspend fun publishConnectionOutcome(event: HomeEvent) {
+        _connectionOutcome.value = event
+        _events.emit(event)
+    }
+
+    private suspend fun completeConnection(device: TvDevice) {
+        val friendly = friendlyName(device)
+        if (adb.connectedDevice?.let { it.host == device.host && it.port == device.port } != true) {
+            _ui.value = _ui.value.copy(connectingTo = null)
+            publishConnectionOutcome(HomeEvent.Error(
+                context.getString(R.string.network_tv_unreachable), HomeConnectionFailure.CONNECT,
+            ))
+            return
+        }
+        prefs.saveLastDevice(friendly)
+        prefs.saveDevice(friendly)
+        applyDeviceAccent(device.host)
+        _ui.value = _ui.value.copy(
+            connectingTo = null,
+            lastConnected = friendly,
+            savedDevices = prefs.loadDevices(),
+        )
+        publishConnectionOutcome(HomeEvent.Connected(friendly))
     }
 
     private suspend fun applyDeviceAccent(host: String) {
@@ -533,24 +491,21 @@ class HomeViewModel : ViewModel() {
 
     /** Ask the freshly connected TV for its model name, e.g. "SmartTV". */
     private suspend fun friendlyName(device: TvDevice): TvDevice {
+        val identified = if (device.discoveryId == null) {
+            _ui.value.devices.firstOrNull {
+                !it.pairing && it.host == device.host && it.port == device.port && it.discoveryId != null
+            }?.let { device.copy(proto = it.proto, discoveryId = it.discoveryId) } ?: device
+        } else device
         val model = try {
             adb.exec("getprop ro.product.model", timeoutMs = 10_000).trim()
         } catch (_: Exception) {
             ""
         }
-        return if (model.isNotBlank() && model != "unknown") device.copy(name = model) else device
+        return if (model.isNotBlank() && model != "unknown") identified.copy(name = model) else identified
     }
 
     override fun onCleared() {
-        discoveryJob?.cancel()
-        autoConnectJob?.cancel()
-        try {
-            networkCallback?.let {
-                TvToolsApp.instance.getSystemService(android.net.ConnectivityManager::class.java)
-                    ?.unregisterNetworkCallback(it)
-            }
-        } catch (_: Exception) {
-        }
+        stopDiscovery()
         super.onCleared()
     }
 }

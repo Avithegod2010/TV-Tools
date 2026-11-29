@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_connection_lost">Выбранный телевизор не подключён. Включите отладку, проверьте, что оба устройства в одной сети, и повторите попытку.</string>
+    <string name="music_reconnecting">Подключение к выбранному телевизору…</string>
+    <string name="music_scan_error">Не удалось прочитать список музыки на телевизоре. Повторите поиск.</string>
+    <string name="music_play_error">Телевизор не смог открыть трек. Проверьте, установлено ли на нём приложение с поддержкой этого аудиоформата.</string>
+    <string name="music_upload_named">Отправка файла %1$s</string>
+    <string name="music_reading_source">Чтение выбранного файла…</string>
+    <string name="music_read_error">Некоторые файлы не удалось прочитать на телефоне. Проверьте, доступны ли они, и при необходимости выберите их снова.</string>
+    <string name="music_send_error">Телевизор не смог сохранить некоторые файлы. Проверьте свободное место на телевизоре и повторите попытку.</string>
+    <string name="music_opening_track">Открытие на телевизоре…</string>
+    <string name="music_opened_on_tv">Открыто на телевизоре</string>
+    <string name="music_track_queued">В очереди</string>
+    <string name="music_track_selected">Выбрано</string>
+    <string name="music_delete_error">Телевизор не смог удалить выбранный трек.</string>
+</resources>

@@ -1,5 +1,6 @@
 package com.tvtools.app.data
 
+import com.tvtools.app.R
 import java.net.URLDecoder
 import java.net.URLEncoder
 
@@ -52,6 +53,8 @@ object DeviceProfileCodec {
             layout.expressive.toString(),
             enc(layout.hidden.joinToString(",")),
             enc(layout.quickOrder.joinToString(",")),
+            layout.navigationKeyHeight.toString(),
+            layout.navigationKeySpacing.toString(),
         ).joinToString("|")
 
         val fields = linkedMapOf(
@@ -89,7 +92,9 @@ object DeviceProfileCodec {
                 expressive = layoutParts[3].toBooleanStrictOrNull() ?: true,
                 hidden = dec(layoutParts[4]).split(',').filter { it.isNotBlank() }.toSet(),
                 quickOrder = dec(layoutParts[5]).split(',').filter { it.isNotBlank() }
-                    .ifEmpty { QuickKeys.defaultIds },
+                    .ifEmpty { if (layoutParts.size >= 8) emptyList() else QuickKeys.defaultIds },
+                navigationKeyHeight = layoutParts.getOrNull(6)?.toIntOrNull()?.coerceIn(48, 72) ?: 52,
+                navigationKeySpacing = layoutParts.getOrNull(7)?.toIntOrNull()?.coerceIn(4, 16) ?: 8,
             )
         } else RemoteLayout()
 
@@ -128,14 +133,16 @@ data class RemoteLayout(
     val expressive: Boolean = true,
     val hidden: Set<String> = emptySet(),
     val quickOrder: List<String> = QuickKeys.defaultIds,
+    val navigationKeyHeight: Int = 52,
+    val navigationKeySpacing: Int = 8,
 ) {
     companion object {
         val sections = listOf(
-            "media" to "Now playing & media keys",
-            "quick" to "Quick key grid",
-            "nav" to "Back / Home / Menu / channels",
-            "app" to "App shortcuts",
-            "volume" to "Volume & power",
+            "media" to R.string.remote_section_media,
+            "quick" to R.string.quick_keys,
+            "nav" to R.string.remote_section_navigation,
+            "app" to R.string.remote_section_app_keys,
+            "volume" to R.string.remote_section_volume,
         )
     }
 }

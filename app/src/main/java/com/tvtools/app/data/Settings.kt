@@ -1,61 +1,71 @@
 package com.tvtools.app.data
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.tvtools.app.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 private val Context.settingsStore by preferencesDataStore(name = "settings")
 
-enum class ThemeMode { SYSTEM, LIGHT, DARK, AMOLED, AUTO }
-
-enum class Accent(val label: String) {
-    GREEN("Green"),
-    BLUE("Blue"),
-    VIOLET("Violet"),
-    ORANGE("Orange"),
-    DYNAMIC("Dynamic"),
-    TV("Match TV"),
+enum class ThemeMode(@StringRes val labelRes: Int) {
+    SYSTEM(R.string.system), LIGHT(R.string.light), DARK(R.string.dark),
+    AMOLED(R.string.theme_amoled), AUTO(R.string.auto),
 }
 
-enum class HapticStrength(val label: String) { LIGHT("Light"), MEDIUM("Medium"), STRONG("Strong") }
-
-enum class RemoteSkin(val label: String) {
-    CLASSIC("Classic remote"),
-    CIRCULAR("Circular"),
-    MINIMAL("Minimal"),
-    GAMEPAD("Gamepad-first"),
-    GLASS("Glass"),
-    NEON("Neon"),
-    MEDIA("Media first"),
+enum class Accent(val label: String, @StringRes val labelRes: Int) {
+    GREEN("Green", R.string.green),
+    BLUE("Blue", R.string.blue),
+    VIOLET("Violet", R.string.violet),
+    ORANGE("Orange", R.string.orange),
+    DYNAMIC("Dynamic", R.string.dynamic),
+    TV("Match TV", R.string.match_tv),
 }
 
-enum class UiDensity(val label: String, val scale: Float) {
-    COMPACT("Compact", 0.9f),
-    COMFORTABLE("Comfortable", 1f),
-    SPACIOUS("Spacious", 1.1f),
+enum class HapticStrength(@StringRes val labelRes: Int) { LIGHT(R.string.haptic_light), MEDIUM(R.string.medium), STRONG(R.string.strong) }
+
+enum class RemoteSkin(val label: String, @StringRes val labelRes: Int) {
+    CLASSIC("Classic remote", R.string.classic_remote),
+    CIRCULAR("Circular", R.string.circular),
+    MINIMAL("Minimal", R.string.minimal),
+    GAMEPAD("Gamepad-first", R.string.gamepad_first),
+    GLASS("Glass", R.string.glass),
+    NEON("Neon", R.string.neon),
+    MEDIA("Media first", R.string.media_first),
 }
 
-enum class SoundPack(val label: String) {
-    SOFT("Soft"),
-    MECHANICAL("Mechanical"),
-    TV_BEEP("TV beep"),
+enum class UiDensity(@StringRes val labelRes: Int, val scale: Float) {
+    COMPACT(R.string.compact, 0.9f),
+    COMFORTABLE(R.string.comfortable, 1f),
+    SPACIOUS(R.string.spacious, 1.1f),
 }
 
-enum class ColorBlindMode(val label: String) {
-    OFF("Off"),
-    DEUTERANOPIA("Deuteranopia"),
-    PROTANOPIA("Protanopia"),
-    TRITANOPIA("Tritanopia"),
+enum class SoundPack(@StringRes val labelRes: Int) {
+    SOFT(R.string.soft),
+    MECHANICAL(R.string.mechanical),
+    TV_BEEP(R.string.tv_beep),
+}
+
+enum class ColorBlindMode(@StringRes val labelRes: Int) {
+    OFF(R.string.off),
+    DEUTERANOPIA(R.string.deuteranopia),
+    PROTANOPIA(R.string.protanopia),
+    TRITANOPIA(R.string.tritanopia),
 }
 
 data class AppSettings(
@@ -87,6 +97,8 @@ data class AppSettings(
     val expressiveShapes: Boolean = true,
     val soundPack: SoundPack = SoundPack.SOFT,
     val kidsTheme: Boolean = false,
+    val homePreview: Boolean = true,
+    val lastSeenPublicNotesVersion: String? = null,
 )
 
 class SettingsRepository(private val context: Context) {
@@ -117,11 +129,16 @@ class SettingsRepository(private val context: Context) {
     private val KEY_EXPRESSIVE = booleanPreferencesKey("expressive_shapes")
     private val KEY_SOUND_PACK = stringPreferencesKey("sound_pack")
     private val KEY_KIDS_THEME = booleanPreferencesKey("kids_theme")
+    private val KEY_HOME_PREVIEW = booleanPreferencesKey("home_preview")
+    private val KEY_PUBLIC_RELEASE_NOTES = stringPreferencesKey("last_seen_public_notes_version")
 
     private val _state = MutableStateFlow(AppSettings())
     val state: StateFlow<AppSettings> = _state.asStateFlow()
+    private val _loaded = MutableStateFlow(false)
+    val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
 
     private val scope = CoroutineScope(Dispatchers.IO)
+    private val appearanceWrite = Mutex()
 
     init {
         scope.launch {
@@ -160,7 +177,10 @@ class SettingsRepository(private val context: Context) {
                 soundPack = runCatching { SoundPack.valueOf(p[KEY_SOUND_PACK] ?: "SOFT") }
                     .getOrDefault(SoundPack.SOFT),
                 kidsTheme = p[KEY_KIDS_THEME] ?: false,
+                homePreview = p[KEY_HOME_PREVIEW] ?: true,
+                lastSeenPublicNotesVersion = p[KEY_PUBLIC_RELEASE_NOTES],
             )
+            _loaded.value = true
             if (_state.value.wakeEnabled) {
                 AutomationScheduler.setWake(true, _state.value.wakeMinutes)
             }
@@ -168,13 +188,38 @@ class SettingsRepository(private val context: Context) {
     }
 
     fun setThemeMode(mode: ThemeMode) {
-        _state.value = _state.value.copy(themeMode = mode)
-        scope.launch { context.settingsStore.edit { it[KEY_MODE] = mode.name } }
+        _state.update { it.copy(themeMode = mode) }
+        saveAppearance { it[KEY_MODE] = mode.name }
     }
 
     fun setAccent(accent: Accent) {
-        _state.value = _state.value.copy(accent = accent)
-        scope.launch { context.settingsStore.edit { it[KEY_ACCENT] = accent.name } }
+        _state.update { it.copy(accent = accent) }
+        saveAppearance { it[KEY_ACCENT] = accent.name }
+    }
+
+    fun setAppearance(mode: ThemeMode, accent: Accent) {
+        _state.update { it.copy(themeMode = mode, accent = accent) }
+        saveAppearance {
+            it[KEY_MODE] = mode.name
+            it[KEY_ACCENT] = accent.name
+        }
+    }
+
+    private fun saveAppearance(write: (MutablePreferences) -> Unit) {
+        // Acquire or queue the lock before dispatching so rapid appearance taps persist in order.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            appearanceWrite.withLock { context.settingsStore.edit { write(it) } }
+        }
+    }
+
+    fun setHomePreview(enabled: Boolean) {
+        _state.value = _state.value.copy(homePreview = enabled)
+        scope.launch { context.settingsStore.edit { it[KEY_HOME_PREVIEW] = enabled } }
+    }
+
+    fun acknowledgePublicReleaseNotes(version: String) {
+        _state.value = _state.value.copy(lastSeenPublicNotesVersion = version)
+        scope.launch { context.settingsStore.edit { it[KEY_PUBLIC_RELEASE_NOTES] = version } }
     }
 
     fun setHaptics(enabled: Boolean) {
@@ -221,11 +266,9 @@ class SettingsRepository(private val context: Context) {
 
     fun setTvColor(argb: Int) {
         _state.value = _state.value.copy(tvColor = argb, accent = Accent.TV)
-        scope.launch {
-            context.settingsStore.edit {
-                it[KEY_TV_COLOR] = argb
-                it[KEY_ACCENT] = Accent.TV.name
-            }
+        saveAppearance {
+            it[KEY_TV_COLOR] = argb
+            it[KEY_ACCENT] = Accent.TV.name
         }
     }
 
@@ -318,15 +361,14 @@ class SettingsRepository(private val context: Context) {
             fontScale = if (enabled) _state.value.fontScale.coerceAtLeast(1.15f) else _state.value.fontScale,
             expressiveShapes = if (enabled) true else _state.value.expressiveShapes,
         )
-        scope.launch {
-            context.settingsStore.edit {
-                it[KEY_KIDS_THEME] = enabled
-                it[KEY_GUEST] = enabled
-                if (enabled) {
-                    it[KEY_ACCENT] = Accent.ORANGE.name
-                    it[KEY_FONT_SCALE] = _state.value.fontScale
-                    it[KEY_EXPRESSIVE] = true
-                }
+        val fontScale = _state.value.fontScale
+        saveAppearance {
+            it[KEY_KIDS_THEME] = enabled
+            it[KEY_GUEST] = enabled
+            if (enabled) {
+                it[KEY_ACCENT] = Accent.ORANGE.name
+                it[KEY_FONT_SCALE] = fontScale
+                it[KEY_EXPRESSIVE] = true
             }
         }
     }
@@ -353,22 +395,20 @@ class SettingsRepository(private val context: Context) {
             guestMode = profile.kidsTheme || _state.value.guestMode,
         )
         _state.value = state
-        scope.launch {
-            context.settingsStore.edit {
-                it[KEY_ACCENT] = state.accent.name
-                it[KEY_MODE] = state.themeMode.name
-                it[KEY_SKIN] = state.remoteSkin.name
-                it[KEY_FONT_SCALE] = state.fontScale
-                it[KEY_DENSITY] = state.uiDensity.name
-                it[KEY_CONTRAST] = state.highContrast
-                it[KEY_COLOR_BLIND] = state.colorBlind.name
-                it[KEY_REDUCED_MOTION] = state.reducedMotion
-                it[KEY_EXPRESSIVE] = state.expressiveShapes
-                it[KEY_SOUND_PACK] = state.soundPack.name
-                it[KEY_HAPTIC_STRENGTH] = state.hapticStrength.name
-                it[KEY_KIDS_THEME] = state.kidsTheme
-                it[KEY_GUEST] = state.guestMode
-            }
+        saveAppearance {
+            it[KEY_ACCENT] = state.accent.name
+            it[KEY_MODE] = state.themeMode.name
+            it[KEY_SKIN] = state.remoteSkin.name
+            it[KEY_FONT_SCALE] = state.fontScale
+            it[KEY_DENSITY] = state.uiDensity.name
+            it[KEY_CONTRAST] = state.highContrast
+            it[KEY_COLOR_BLIND] = state.colorBlind.name
+            it[KEY_REDUCED_MOTION] = state.reducedMotion
+            it[KEY_EXPRESSIVE] = state.expressiveShapes
+            it[KEY_SOUND_PACK] = state.soundPack.name
+            it[KEY_HAPTIC_STRENGTH] = state.hapticStrength.name
+            it[KEY_KIDS_THEME] = state.kidsTheme
+            it[KEY_GUEST] = state.guestMode
         }
     }
 }

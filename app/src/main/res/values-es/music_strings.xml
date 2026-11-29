@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_connection_lost">El televisor seleccionado está desconectado. Activa la depuración, comprueba que ambos dispositivos estén en la misma red y vuelve a intentarlo.</string>
+    <string name="music_reconnecting">Reconectando con el televisor seleccionado…</string>
+    <string name="music_scan_error">No se pudo leer la música del televisor. Vuelve a buscarla.</string>
+    <string name="music_play_error">El televisor no pudo abrir esta pista. Comprueba que tenga una aplicación compatible con este formato de audio.</string>
+    <string name="music_upload_named">Subiendo %1$s</string>
+    <string name="music_reading_source">Leyendo el archivo seleccionado…</string>
+    <string name="music_read_error">No se pudieron leer algunos archivos en el teléfono. Comprueba que estén disponibles y vuelve a seleccionarlos si hace falta.</string>
+    <string name="music_send_error">El televisor no pudo guardar algunos archivos. Comprueba el espacio libre del televisor y vuelve a intentarlo.</string>
+    <string name="music_opening_track">Abriendo en el televisor…</string>
+    <string name="music_opened_on_tv">Abierta en el televisor</string>
+    <string name="music_track_queued">En cola</string>
+    <string name="music_track_selected">Seleccionada</string>
+    <string name="music_delete_error">El televisor no pudo borrar la pista seleccionada.</string>
+</resources>

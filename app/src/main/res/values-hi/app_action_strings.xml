@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_action_tv_target">टीवी: %1$s</string>
+    <string name="app_action_clear_data_effect">डेटा मिटाने से इस टीवी पर ऐप की सेटिंग और सेव किया गया डेटा हट जाएगा।</string>
+    <string name="app_action_incomplete">%2$d में से %1$d ऐप के लिए पूरा हुआ।</string>
+    <string name="apps_uninstalled_count">अनइंस्टॉल किए गए ऐप: %1$d</string>
+</resources>

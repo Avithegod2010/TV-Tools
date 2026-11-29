@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_default_tv_name">Android TV</string>
+    <string name="network_busy">Eine Verbindung zum Fernseher wird bereits hergestellt.</string>
+    <string name="network_pairing_rejected">Der Fernseher hat die Kopplung abgelehnt.</string>
+    <string name="network_changed">Das Netzwerk oder die aktive Verbindung hat sich geändert. Versuche es erneut.</string>
+    <string name="network_handshake_timeout">Die Verbindung zum Fernseher wurde nicht rechtzeitig hergestellt. Prüfe die Debugging-Abfrage auf dem Fernseher und versuche es erneut.</string>
+    <string name="network_tv_unreachable">Der Fernseher ist nicht erreichbar. Prüfe, ob er eingeschaltet und Debugging aktiviert ist.</string>
+    <string name="network_no_session">Keine aktive TV-Verbindung.</string>
+    <string name="network_stream_timeout">Der Fernseher reagiert nicht mehr. Stelle die Verbindung wieder her und versuche es erneut.</string>
+    <string name="network_command_timeout">Der TV-Befehl hat nach %1$d s das Zeitlimit überschritten.</string>
+    <string name="network_no_lan">Verbinde dein Smartphone und deinen Fernseher mit demselben WLAN oder lokalen Netzwerk.</string>
+    <string name="network_reconnecting">TV-Verbindung wird wiederhergestellt …</string>
+    <string name="network_reconnect">Erneut verbinden</string>
+    <string name="network_reconnected">TV-Verbindung wiederhergestellt</string>
+    <string name="network_authorization_needed">Prüfe die Debugging-Autorisierung auf dem Fernseher. Wähle ihn auf der Startseite aus, um die Verbindung zu autorisieren oder ihn zu koppeln.</string>
+    <string name="network_tv_disconnected">Die TV-Verbindung wurde unterbrochen.</string>
+    <string name="network_map_adb_tv">Android TV / ADB</string>
+    <string name="network_map_adb_connect">ADB über das Netzwerk · Zum Verbinden tippen</string>
+    <string name="network_map_emulator">Android TV / Emulator</string>
+    <string name="network_map_adb_open">ADB-Port offen</string>
+    <string name="network_map_cast_device">Chromecast / Google TV</string>
+    <string name="network_map_cast_open">Cast-Ports offen</string>
+    <string name="network_map_airplay_device">AirPlay-Gerät</string>
+    <string name="network_map_airplay_open">AirPlay-Port offen</string>
+    <string name="network_map_printer">Drucker</string>
+    <string name="network_map_print_open">JetDirect-Port offen</string>
+    <string name="network_map_ssh_host">SSH-Host</string>
+    <string name="network_map_ssh_open">Port 22 offen</string>
+    <string name="network_map_web_device">Webgerät</string>
+    <string name="network_map_web_open">HTTP(S) offen</string>
+    <string name="network_map_device">Gerät</string>
+    <string name="network_map_ports_open">Offene Ports</string>
+</resources>

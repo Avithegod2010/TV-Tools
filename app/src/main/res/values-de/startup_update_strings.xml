@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="startup_update_description">Version %1$s steht zum Download bereit.</string>
+    <string name="startup_update_view">Update ansehen</string>
+    <string name="startup_update_dismiss">Updatehinweis schließen</string>
+</resources>

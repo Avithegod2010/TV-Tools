@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance_quick_looks">Designvorlagen</string>
+    <string name="appearance_forest_light">Heller Wald</string>
+    <string name="appearance_cinema_blue">Kinoblau</string>
+    <string name="appearance_oled_violet">OLED-Violett</string>
+</resources>

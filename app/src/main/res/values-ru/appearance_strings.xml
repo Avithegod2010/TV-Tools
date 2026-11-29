@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance_quick_looks">Готовые темы</string>
+    <string name="appearance_forest_light">Светлый лес</string>
+    <string name="appearance_cinema_blue">Синий кинотеатр</string>
+    <string name="appearance_oled_violet">Фиолетовый OLED</string>
+</resources>

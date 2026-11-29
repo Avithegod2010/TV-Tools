@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_connection_lost">Le téléviseur sélectionné est hors ligne. Activez le débogage, vérifiez que les deux appareils sont sur le même réseau et réessayez.</string>
+    <string name="music_reconnecting">Reconnexion au téléviseur sélectionné…</string>
+    <string name="music_scan_error">Impossible de lire la liste des morceaux du téléviseur. Relancez la recherche.</string>
+    <string name="music_play_error">Le téléviseur ne peut pas ouvrir ce morceau. Vérifiez qu’une application compatible avec ce format audio est installée.</string>
+    <string name="music_upload_named">Envoi de %1$s</string>
+    <string name="music_reading_source">Lecture du fichier sélectionné…</string>
+    <string name="music_read_error">Certains fichiers n’ont pas pu être lus sur ce téléphone. Vérifiez qu’ils sont disponibles et sélectionnez-les à nouveau si nécessaire.</string>
+    <string name="music_send_error">Le téléviseur n’a pas pu enregistrer certains fichiers. Vérifiez l’espace disponible sur le téléviseur et réessayez.</string>
+    <string name="music_opening_track">Ouverture sur le téléviseur…</string>
+    <string name="music_opened_on_tv">Ouvert sur le téléviseur</string>
+    <string name="music_track_queued">Dans la file d’attente</string>
+    <string name="music_track_selected">Sélectionné</string>
+    <string name="music_delete_error">Le téléviseur n’a pas pu supprimer le morceau sélectionné.</string>
+</resources>

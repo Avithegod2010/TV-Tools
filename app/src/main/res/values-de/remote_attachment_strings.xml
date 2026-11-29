@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_attachment_contents">Die Layoutdatei enthält Tastengrößen, sichtbare Bereiche und die Reihenfolge der Schnelltasten.</string>
+    <string name="remote_attachment_save_file">Layoutdatei exportieren</string>
+    <string name="remote_attachment_add_to_report">Entwurf an einen Bericht anhängen</string>
+    <string name="remote_attachment_draft_note">Beim Anhängen schließt sich der Editor. Wähle Speichern, um die Änderungen für diesen Fernseher zu übernehmen.</string>
+    <string name="remote_attachment_saved">Layoutdatei gespeichert.</string>
+    <string name="remote_attachment_save_failed">Die Layoutdatei konnte nicht gespeichert werden.</string>
+</resources>

@@ -1,6 +1,7 @@
 package com.tvtools.app.data
 
 import android.content.Context
+import com.tvtools.app.R
 import com.tvtools.app.adb.AdbClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -18,7 +19,7 @@ data class AppBackup(
 }
 
 /** Stores app backups (base APK + splits + metadata) in app-specific external storage. */
-class BackupManager(context: Context) {
+class BackupManager(private val context: Context) {
 
     private val root = File(context.getExternalFilesDir(null), "backups").apply { mkdirs() }
 
@@ -56,7 +57,7 @@ class BackupManager(context: Context) {
         onProgress: ((Long, Long) -> Unit)? = null,
     ): AppBackup = withContext(Dispatchers.IO) {
         val paths = adb.getPackagePaths(app.packageName)
-        require(paths.isNotEmpty()) { "No APK paths for ${app.packageName}" }
+        require(paths.isNotEmpty()) { context.getString(R.string.backup_no_apk_paths, app.packageName) }
 
         val dir = File(root, app.packageName)
         if (dir.exists()) dir.deleteRecursively()

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sftp_host_key_label">Empreinte SHA-256 du serveur</string>
+    <string name="sftp_host_key_help">Demandez l’empreinte à l’administrateur du serveur lors de la première connexion ou après un changement de clé vérifié. Laissez ce champ vide pour réutiliser l’empreinte enregistrée.</string>
+    <string name="sftp_host_key_required">Saisissez l’empreinte SHA256: de confiance du serveur avant de vous connecter.</string>
+    <string name="sftp_host_key_invalid">Saisissez une empreinte SHA256: au format OpenSSH.</string>
+    <string name="sftp_host_key_mismatch">L’empreinte du serveur ne correspond pas. TV Tools a bloqué la connexion avant d’envoyer votre mot de passe. Vérifiez l’empreinte auprès de l’administrateur du serveur.</string>
+    <string name="sftp_host_key_replace_title">Remplacer l’empreinte enregistrée ?</string>
+    <string name="sftp_host_key_replace_help">Continuez uniquement si l’administrateur du serveur a confirmé cette empreinte. TV Tools l’enregistrera après une connexion réussie.</string>
+    <string name="sftp_host_key_replace_action">Vérifier et se connecter</string>
+    <string name="sftp_host_key_save_failed">Impossible d’enregistrer l’empreinte du serveur. Réessayez de vous connecter.</string>
+    <string name="sftp_host_key_retry">L’empreinte enregistrée a changé. Vérifiez-la et réessayez de vous connecter.</string>
+    <string name="sftp_invalid_port">Saisissez un port compris entre 1 et 65535.</string>
+    <string name="sftp_connection_failed">Impossible de se connecter au serveur SFTP. Vérifiez l’adresse, le serveur et les identifiants.</string>
+    <string name="sftp_tv_connection_lost">Le téléviseur sélectionné a changé ou s’est déconnecté. Reconnectez-vous et réessayez.</string>
+</resources>

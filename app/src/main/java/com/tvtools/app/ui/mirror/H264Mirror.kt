@@ -1,9 +1,12 @@
 package com.tvtools.app.ui.mirror
 
+import android.content.Context
 import android.media.MediaCodec
 import android.media.MediaFormat
 import android.util.Log
 import android.view.Surface
+import androidx.annotation.StringRes
+import com.tvtools.app.R
 import com.tvtools.app.adb.AdbClient
 import io.github.muntashirakon.adb.AdbStream
 import kotlinx.coroutines.CancellationException
@@ -24,10 +27,10 @@ import java.io.InputStream
 import java.nio.ByteBuffer
 
 /** Size/bitrate presets. Lower is smoother on cheap TV Wi-Fi. */
-enum class MirrorQuality(val label: String, val width: Int, val height: Int, val bitRate: Int) {
-    FAST("Fast · 360p", 640, 360, 800_000),
-    BALANCED("Balanced · 480p", 854, 480, 1_200_000),
-    SHARP("Sharp · 720p", 1280, 720, 2_000_000),
+enum class MirrorQuality(@StringRes val labelRes: Int, val width: Int, val height: Int, val bitRate: Int) {
+    FAST(R.string.mirror_quality_fast, 640, 360, 800_000),
+    BALANCED(R.string.mirror_quality_balanced, 854, 480, 1_200_000),
+    SHARP(R.string.mirror_quality_sharp, 1280, 720, 2_000_000),
 }
 
 /**
@@ -38,6 +41,7 @@ enum class MirrorQuality(val label: String, val width: Int, val height: Int, val
  * screencap/PNG path with a low-resolution video stream.
  */
 internal class MirrorStream(
+    private val context: Context,
     private val adb: AdbClient,
     private val quality: MirrorQuality,
     private val surface: Surface,
@@ -82,7 +86,7 @@ internal class MirrorStream(
                     withContext(Dispatchers.IO) { readHeader(reader) }
                 }
             }
-            val parsed = header ?: throw IOException("No H.264 header (screenrecord unavailable)")
+            val parsed = header ?: throw IOException(context.getString(R.string.mirror_missing_header))
             Log.e(
                 TAG,
                 "header sps=${parsed.sps.size} pps=${parsed.pps.size} idr=${parsed.firstIdr.size}",
@@ -114,7 +118,8 @@ internal class MirrorStream(
                     // Teardown can also throw while the codec is being released;
                     // only report a real decoder failure before that.
                     if (!stopped) {
-                        onError("Decoder: ${e.message ?: "failed"}")
+                        val detail = e.message ?: context.getString(R.string.unknown_result)
+                        onError(context.getString(R.string.mirror_decoder_error, detail))
                         stop()
                     }
                 }
@@ -127,7 +132,7 @@ internal class MirrorStream(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            if (!stopped) onError(e.message ?: "Mirror stream failed")
+            if (!stopped) onError(e.message ?: context.getString(R.string.mirror_stream_failed))
             false
         } finally {
             stop()
@@ -138,7 +143,7 @@ internal class MirrorStream(
         var sps: ByteArray? = null
         var pps: ByteArray? = null
         while (true) {
-            val nal = reader.next() ?: throw IOException("Stream ended before SPS/PPS")
+            val nal = reader.next() ?: throw IOException(context.getString(R.string.mirror_ended_before_sps_pps))
             if (nal.size < 5) continue
             when (nal[4].toInt() and 0x1F) {
                 7 -> sps = nal

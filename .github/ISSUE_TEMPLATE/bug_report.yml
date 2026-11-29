@@ -66,14 +66,16 @@ body:
     id: actual
     attributes:
       label: What actually happened
-      description: Screenshots are welcome. If the app crashed, paste Copy diagnostics below.
+      description: Screenshots are welcome. You can also attach a diagnostic report ZIP below.
     validations:
       required: true
   - type: textarea
     id: diagnostics
     attributes:
       label: Diagnostics (optional)
-      description: Settings → Diagnostics → Copy diagnostics, then paste here.
+      description: >-
+        Open Settings → Advanced → Diagnostics to save a diagnostic report ZIP or copy the
+        diagnostics text. Review any files before attaching them to this public issue.
       render: text
     validations:
       required: false

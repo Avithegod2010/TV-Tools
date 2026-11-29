@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adb_identity_unavailable">TV Tools не удалось открыть сохранённые данные для подключения к телевизору. Разблокируйте телефон и повторите попытку. Если ошибка повторится, обратитесь в службу поддержки.</string>
+</resources>

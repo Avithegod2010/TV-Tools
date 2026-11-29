@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_attachment_contents">The layout file includes button sizes, visible sections, and quick-key order.</string>
+    <string name="remote_attachment_save_file">Export layout file</string>
+    <string name="remote_attachment_add_to_report">Attach draft to a report</string>
+    <string name="remote_attachment_draft_note">Attaching closes the editor. Use Save to apply changes to this TV.</string>
+    <string name="remote_attachment_saved">Layout file saved.</string>
+    <string name="remote_attachment_save_failed">Couldn’t save the layout file.</string>
+</resources>

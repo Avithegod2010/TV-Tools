@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
+import com.tvtools.app.AppLanguage
 import com.tvtools.app.AppServices
 import com.tvtools.app.R
 import kotlinx.coroutines.CoroutineScope
@@ -17,8 +18,9 @@ import kotlinx.coroutines.launch
 open class RemoteWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        val views = buildViews(AppLanguage.localizedContext(context))
         appWidgetIds.forEach { id ->
-            appWidgetManager.updateAppWidget(id, buildViews(context))
+            appWidgetManager.updateAppWidget(id, views)
         }
     }
 
@@ -47,6 +49,15 @@ open class RemoteWidgetProvider : AppWidgetProvider() {
 
     private fun buildViews(context: Context): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_remote)
+        views.setTextViewText(R.id.w_open, context.getString(R.string.remote_widget_title))
+        views.setContentDescription(R.id.w_up, context.getString(R.string.up))
+        views.setContentDescription(R.id.w_down, context.getString(R.string.down))
+        views.setContentDescription(R.id.w_left, context.getString(R.string.left))
+        views.setContentDescription(R.id.w_right, context.getString(R.string.right))
+        views.setContentDescription(R.id.w_ok, context.getString(R.string.ok))
+        views.setContentDescription(R.id.w_back, context.getString(R.string.back))
+        views.setContentDescription(R.id.w_home, context.getString(R.string.home))
+        views.setContentDescription(R.id.w_power, context.getString(R.string.power))
         views.setOnClickPendingIntent(R.id.w_up, keyPending(context, 19))
         views.setOnClickPendingIntent(R.id.w_down, keyPending(context, 20))
         views.setOnClickPendingIntent(R.id.w_left, keyPending(context, 21))
@@ -85,16 +96,17 @@ open class RemoteWidgetProvider : AppWidgetProvider() {
         const val EXTRA_TOKEN = "token"
 
         fun refresh(context: Context) {
-
             val manager = AppWidgetManager.getInstance(context)
-            val component = ComponentName(context, RemoteWidgetProvider::class.java)
-            val ids = manager.getAppWidgetIds(component)
-            if (ids.isEmpty()) return
-            val intent = Intent(context, RemoteWidgetProvider::class.java).apply {
-                action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+            val providers = listOf(RemoteWidgetProvider::class.java, CompactRemoteWidgetProvider::class.java)
+            providers.forEach { provider ->
+                val ids = manager.getAppWidgetIds(ComponentName(context, provider))
+                if (ids.isNotEmpty()) {
+                    context.sendBroadcast(Intent(context, provider).apply {
+                        action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                        putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+                    })
+                }
             }
-            context.sendBroadcast(intent)
         }
     }
 }
@@ -102,13 +114,18 @@ open class RemoteWidgetProvider : AppWidgetProvider() {
 /** Compact 2×1 widget: back / home / OK / power. */
 class CompactRemoteWidgetProvider : RemoteWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        val localized = AppLanguage.localizedContext(context)
+        val views = RemoteViews(context.packageName, R.layout.widget_compact)
+        views.setContentDescription(R.id.wc_back, localized.getString(R.string.back))
+        views.setContentDescription(R.id.wc_home, localized.getString(R.string.home))
+        views.setContentDescription(R.id.wc_ok, localized.getString(R.string.ok))
+        views.setContentDescription(R.id.wc_power, localized.getString(R.string.power))
+        views.setOnClickPendingIntent(R.id.wc_back, keyPending(context, 4))
+        views.setOnClickPendingIntent(R.id.wc_home, keyPending(context, 3))
+        views.setOnClickPendingIntent(R.id.wc_ok, keyPending(context, 23))
+        views.setOnClickPendingIntent(R.id.wc_power, keyPending(context, 26))
+        views.setOnClickPendingIntent(R.id.wc_open, openAppPending(context))
         appWidgetIds.forEach { id ->
-            val views = RemoteViews(context.packageName, R.layout.widget_compact)
-            views.setOnClickPendingIntent(R.id.wc_back, keyPending(context, 4))
-            views.setOnClickPendingIntent(R.id.wc_home, keyPending(context, 3))
-            views.setOnClickPendingIntent(R.id.wc_ok, keyPending(context, 23))
-            views.setOnClickPendingIntent(R.id.wc_power, keyPending(context, 26))
-            views.setOnClickPendingIntent(R.id.wc_open, openAppPending(context))
             appWidgetManager.updateAppWidget(id, views)
         }
     }

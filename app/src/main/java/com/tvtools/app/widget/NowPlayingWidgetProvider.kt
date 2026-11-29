@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
+import com.tvtools.app.AppLanguage
 import com.tvtools.app.MainActivity
 import com.tvtools.app.R
 import com.tvtools.app.media.MediaNotificationController
@@ -115,7 +116,8 @@ class NowPlayingWidgetProvider : AppWidgetProvider() {
             CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { block() }
         }
 
-        private fun buildViews(context: Context, snapshot: NowPlayingSnapshot): RemoteViews {
+        private fun buildViews(app: Context, snapshot: NowPlayingSnapshot): RemoteViews {
+            val context = AppLanguage.localizedContext(app)
             val views = RemoteViews(context.packageName, R.layout.widget_now_playing)
             val hasMedia = snapshot.hasMedia
 
@@ -133,10 +135,12 @@ class NowPlayingWidgetProvider : AppWidgetProvider() {
                 },
             )
             views.setTextViewText(R.id.np_toggle, if (snapshot.playing) "❚❚" else "▶")
+            views.setContentDescription(R.id.np_prev, context.getString(R.string.media_previous))
             views.setContentDescription(
                 R.id.np_toggle,
                 context.getString(if (snapshot.playing) R.string.media_pause else R.string.media_play),
             )
+            views.setContentDescription(R.id.np_next, context.getString(R.string.media_next))
 
             views.setOnClickPendingIntent(R.id.np_prev, keyPending(context, KEY_MEDIA_PREVIOUS))
             views.setOnClickPendingIntent(R.id.np_toggle, keyPending(context, KEY_MEDIA_PLAY_PAUSE))

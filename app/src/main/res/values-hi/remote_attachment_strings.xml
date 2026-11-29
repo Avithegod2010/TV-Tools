@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_attachment_contents">लेआउट फ़ाइल में बटन के आकार, दिखाई देने वाले सेक्शन और क्विक बटन का क्रम होता है।</string>
+    <string name="remote_attachment_save_file">लेआउट फ़ाइल एक्सपोर्ट करें</string>
+    <string name="remote_attachment_add_to_report">ड्राफ़्ट को रिपोर्ट से अटैच करें</string>
+    <string name="remote_attachment_draft_note">अटैच करने पर एडिटर बंद हो जाएगा। इस टीवी पर बदलाव लागू करने के लिए सेव करें।</string>
+    <string name="remote_attachment_saved">लेआउट फ़ाइल सेव हो गई।</string>
+    <string name="remote_attachment_save_failed">लेआउट फ़ाइल सेव नहीं हो सकी।</string>
+</resources>

@@ -1,6 +1,7 @@
 package com.tvtools.app
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertTrue
@@ -11,9 +12,8 @@ import org.junit.runner.RunWith
 /**
  * Launch smoke test.
  *
- * A fresh install shows the onboarding pager ("Skip"); once onboarding has been
- * completed the home screen ("TV Tools") is shown instead. The test accepts
- * either state so it is stable across emulator snapshots and local reruns.
+ * A fresh install shows welcome and personalization. A returning user can land on Home or
+ * the controls for their automatically reconnected TV.
  */
 @RunWith(AndroidJUnit4::class)
 class AppLaunchTest {
@@ -22,24 +22,35 @@ class AppLaunchTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun launchesToOnboardingOrHome() {
-        composeRule.waitUntil(timeoutMillis = 20_000) {
-            runCatching { onboardingNodes().isNotEmpty() || homeNodes().isNotEmpty() }
-                .getOrDefault(false)
-        }
+    fun launchesToSetupHomeOrConnectedDevice() {
+        assertLaunchScreen()
+        composeRule.activityRule.scenario.recreate()
+        assertLaunchScreen()
+    }
 
-        val onboarding = runCatching { onboardingNodes() }.getOrDefault(emptyList())
-        val home = runCatching { homeNodes() }.getOrDefault(emptyList())
+    private fun assertLaunchScreen() {
+        composeRule.waitUntil(timeoutMillis = 20_000) { launchScreenVisible() }
 
         assertTrue(
-            "Expected onboarding (\"Skip\") or home (\"TV Tools\") to be visible after launch",
-            onboarding.isNotEmpty() || home.isNotEmpty(),
+            "Expected welcome, guided setup, Home, or the connected device controls to be visible",
+            launchScreenVisible(),
         )
     }
 
+    private fun launchScreenVisible() =
+        welcomeNodes().isNotEmpty() || onboardingNodes().isNotEmpty() ||
+            homeNodes().isNotEmpty() || connectedDeviceNodes().isNotEmpty()
+
+    private fun welcomeNodes() =
+        composeRule.onAllNodesWithText(composeRule.activity.getString(R.string.welcome_title)).fetchSemanticsNodes()
+
     private fun onboardingNodes() =
-        composeRule.onAllNodesWithText("Skip").fetchSemanticsNodes()
+        composeRule.onAllNodesWithText(composeRule.activity.getString(R.string.skip)).fetchSemanticsNodes()
 
     private fun homeNodes() =
-        composeRule.onAllNodesWithText("TV Tools").fetchSemanticsNodes()
+        composeRule.onAllNodesWithText(composeRule.activity.getString(R.string.app_name)).fetchSemanticsNodes()
+
+    private fun connectedDeviceNodes() = composeRule
+        .onAllNodesWithContentDescription(composeRule.activity.getString(R.string.remote_control))
+        .fetchSemanticsNodes()
 }

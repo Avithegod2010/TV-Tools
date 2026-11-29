@@ -1,5 +1,8 @@
 # Releasing TV Tools
 
+For v2.0.0 device, upgrade, signing recovery, and store checks, use
+[Release readiness](V2-RELEASE-READINESS.md).
+
 GitHub Releases hosts both channels. The stable release stays under **Latest**. Beta APKs appear as
 **Pre-release** entries. The app checks only the channel for its installed package.
 
@@ -8,8 +11,19 @@ GitHub Releases hosts both channels. The stable release stays under **Latest**. 
 | Beta | `assembleBeta` | `com.tvtools.app.beta` | `v<versionName>-beta.<versionCode>` |
 | Stable | `assembleRelease` | `com.tvtools.app` | `v<versionName>` |
 
-The first planned beta tag is `v1.95-beta.15`. The next planned stable version is 2.00. Debug builds
+The first published beta tag is `v1.95-beta.15`. Debug builds
 use `com.tvtools.app.debug` for local development. Beta and stable can be installed side by side.
+
+## Helping people with older installs update
+
+GitHub builds with the updater check once per fresh app launch and show an offer only when a
+newer APK exists on the installed channel. The check runs while the app opens. The offer waits
+until setup is complete. Users choose when to download and install.
+
+For a GitHub APK from before the updater, users need to install a newer signed APK of the same
+package once. They can opt in to GitHub notifications with **Watch → Custom → Releases**.
+GitHub's release subscription covers the repository's releases. Android app stores handle
+updates for builds that they distribute. [GitHub notification settings](https://docs.github.com/en/subscriptions-and-notifications/get-started/configuring-notifications)
 
 ## Prepare and sign
 
@@ -41,7 +55,9 @@ pwsh -NoProfile -File scripts/release/prepare_android_release.ps1 `
 
 The helper verifies the release certificate, package identity, non-debuggable status, full version,
 tag convention, and APK checksum. For stable use `-Channel stable`, the release APK, and its stable
-tag. The updater manifest describes the exact APK attached to that release.
+tag. Stable APKs use `TV-Tools-<tag>-release.apk`, and beta APKs use `TV-Tools-<tag>.apk`.
+Use `-release.apk` as the manual Orion Store release keyword for stable APKs. The updater
+manifest describes the exact APK attached to that release.
 
 ## Publish via GitHub Actions
 
@@ -75,7 +91,8 @@ gh workflow run release-beta.yml --repo "$REPO" --ref main \
   -f "tag=$TAG" -f "source_sha=$SHA" -f "staging_release_id=$stage_id"
 ```
 
-For stable, use its tag and APK and dispatch `release-stable.yml`. The dedicated input draft is
+For stable, set `APK="dist/$TAG/TV-Tools-$TAG-release.apk"` and dispatch `release-stable.yml`.
+The dedicated input draft is
 read-only for the workflow. The workflow verifies both its full source SHA and the Git tag,
 checks the attached APK, prepares the updater metadata, and publishes a separate destination
 release. The destination tag must be unused by any release or draft. It then downloads the two

@@ -3,6 +3,7 @@ package com.tvtools.app.ui.remote
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -14,6 +15,8 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -95,9 +98,11 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -108,8 +113,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -122,6 +134,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tvtools.app.AppServices
+import com.tvtools.app.R
 import com.tvtools.app.adb.AdbClient
 import com.tvtools.app.ui.common.rememberHaptics
 import com.tvtools.app.ui.theme.LocalExpressiveShapes
@@ -201,7 +214,7 @@ internal fun DPadPad(
             container = keyColor,
             tint = keyTint,
             size = keySize,
-        ) { Icon(Icons.Default.KeyboardArrowUp, "Up", Modifier.size(iconSize)) }
+        ) { Icon(Icons.Default.KeyboardArrowUp, stringResource(R.string.up), Modifier.size(iconSize)) }
 
         HoldKeyButton(
             modifier = Modifier
@@ -212,7 +225,7 @@ internal fun DPadPad(
             container = keyColor,
             tint = keyTint,
             size = keySize,
-        ) { Icon(Icons.Default.KeyboardArrowDown, "Down", Modifier.size(iconSize)) }
+        ) { Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.down), Modifier.size(iconSize)) }
 
         HoldKeyButton(
             modifier = Modifier
@@ -223,7 +236,7 @@ internal fun DPadPad(
             container = keyColor,
             tint = keyTint,
             size = keySize,
-        ) { Icon(Icons.Default.KeyboardArrowLeft, "Left", Modifier.size(iconSize)) }
+        ) { Icon(Icons.Default.KeyboardArrowLeft, stringResource(R.string.left), Modifier.size(iconSize)) }
 
         HoldKeyButton(
             modifier = Modifier
@@ -234,7 +247,7 @@ internal fun DPadPad(
             container = keyColor,
             tint = keyTint,
             size = keySize,
-        ) { Icon(Icons.Default.KeyboardArrowRight, "Right", Modifier.size(iconSize)) }
+        ) { Icon(Icons.Default.KeyboardArrowRight, stringResource(R.string.right), Modifier.size(iconSize)) }
 
         HoldKeyButton(
             modifier = Modifier.align(Alignment.Center),
@@ -250,6 +263,7 @@ internal fun DPadPad(
 
 @Composable
 internal fun TouchPad(onSend: (Int) -> Unit) {
+    val accessibilityLabel = stringResource(R.string.touchpad_accessibility)
     val haptics = rememberHaptics()
 
     Box(
@@ -261,7 +275,7 @@ internal fun TouchPad(onSend: (Int) -> Unit) {
                 RoundedCornerShape(28.dp),
             )
             .semantics {
-                contentDescription = "Touchpad. Drag to navigate, tap to select."
+                contentDescription = accessibilityLabel
                 role = Role.Button
                 onClick {
                     onSend(KEY_DPAD_CENTER)
@@ -370,20 +384,20 @@ internal fun TouchPad(onSend: (Int) -> Unit) {
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                "Drag to navigate · Tap to select",
+                stringResource(R.string.drag_to_navigate_tap_to_select),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                "2 fingers: scroll · pinch: volume",
+                stringResource(R.string.text_2_fingers_scroll_pinch_volume),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
             Text(
-                "2-finger tap: back · 3-finger tap: home",
+                stringResource(R.string.text_2_finger_tap_back_3_finger_tap),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -396,9 +410,10 @@ internal fun TouchPad(onSend: (Int) -> Unit) {
 
 @Composable
 internal fun GesturePad(onSend: (Int) -> Unit) {
+    val accessibilityLabel = stringResource(R.string.gesture_pad_accessibility)
     val haptics = rememberHaptics()
     var dragTotal by remember { mutableStateOf(Offset.Zero) }
-    var lastAction by remember { mutableStateOf("Swipe in a direction") }
+    var lastAction by remember { mutableIntStateOf(R.string.swipe_in_a_direction) }
 
     Box(
         modifier = Modifier
@@ -408,7 +423,7 @@ internal fun GesturePad(onSend: (Int) -> Unit) {
                 CircleShape,
             )
             .semantics {
-                contentDescription = "Gesture pad. Tap for OK. Swipe up for volume, down for home, left for back, right for menu."
+                contentDescription = accessibilityLabel
                 role = Role.Button
                 onClick {
                     onSend(KEY_DPAD_CENTER)
@@ -418,7 +433,7 @@ internal fun GesturePad(onSend: (Int) -> Unit) {
             .pointerInput(Unit) {
                 detectTapGestures(onTap = {
                     haptics()
-                    lastAction = "OK"
+                    lastAction = R.string.ok
                     onSend(KEY_DPAD_CENTER)
                 })
             }
@@ -434,24 +449,24 @@ internal fun GesturePad(onSend: (Int) -> Unit) {
                         val dx = dragTotal.x
                         val dy = dragTotal.y
                         if (abs(dx) < threshold && abs(dy) < threshold) {
-                            lastAction = "Too short — swipe further"
+                            lastAction = R.string.swipe_further
                             return@detectDragGestures
                         }
                         haptics()
                         if (abs(dx) > abs(dy)) {
                             if (dx > 0) {
-                                lastAction = "Menu"
+                                lastAction = R.string.menu
                                 onSend(KEY_MENU)
                             } else {
-                                lastAction = "Back"
+                                lastAction = R.string.back
                                 onSend(KEY_BACK)
                             }
                         } else {
                             if (dy < 0) {
-                                lastAction = "Volume +"
+                                lastAction = R.string.volume
                                 onSend(KEY_VOL_UP)
                             } else {
-                                lastAction = "Home"
+                                lastAction = R.string.home
                                 onSend(KEY_HOME)
                             }
                         }
@@ -461,25 +476,25 @@ internal fun GesturePad(onSend: (Int) -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            "Volume +",
+            stringResource(R.string.volume),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.align(Alignment.TopCenter).padding(top = 22.dp),
         )
         Text(
-            "Home",
+            stringResource(R.string.home),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp),
         )
         Text(
-            "Back",
+            stringResource(R.string.back),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.align(Alignment.CenterStart).padding(start = 22.dp),
         )
         Text(
-            "Menu",
+            stringResource(R.string.menu),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.align(Alignment.CenterEnd).padding(end = 22.dp),
@@ -493,12 +508,12 @@ internal fun GesturePad(onSend: (Int) -> Unit) {
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                "Tap = OK",
+                stringResource(R.string.tap_ok),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                lastAction,
+                stringResource(lastAction),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -588,7 +603,7 @@ internal fun GestureMode(onSend: (Int) -> Unit) {
             FilterChip(
                 selected = airMouse,
                 onClick = { airMouse = !airMouse },
-                label = { Text("Air mouse") },
+                label = { Text(stringResource(R.string.air_mouse)) },
             )
             if (airMouse) {
                 OutlinedButton(onClick = {
@@ -601,9 +616,9 @@ internal fun GestureMode(onSend: (Int) -> Unit) {
                             adb.mouseUp(x, y)
                         }
                     }
-                }) { Text("Click") }
+                }) { Text(stringResource(R.string.click)) }
                 Text(
-                    "Tilt the phone",
+                    stringResource(R.string.tilt_the_phone),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -611,7 +626,7 @@ internal fun GestureMode(onSend: (Int) -> Unit) {
         }
         if (!sensorReady) {
             Text(
-                "This phone has no motion sensor for air mouse.",
+                stringResource(R.string.this_phone_has_no_motion_sensor_for),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.error,
             )
@@ -626,11 +641,11 @@ internal fun ClassicPad(onSend: (Int) -> Unit) {
     val square = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         HoldKeyButton(onClick = { onSend(KEY_DPAD_UP) }, repeatable = true, container = square) {
-            Icon(Icons.Default.KeyboardArrowUp, "Up", Modifier.size(30.dp))
+            Icon(Icons.Default.KeyboardArrowUp, stringResource(R.string.up), Modifier.size(30.dp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             HoldKeyButton(onClick = { onSend(KEY_DPAD_LEFT) }, repeatable = true, container = square) {
-                Icon(Icons.Default.KeyboardArrowLeft, "Left", Modifier.size(30.dp))
+                Icon(Icons.Default.KeyboardArrowLeft, stringResource(R.string.left), Modifier.size(30.dp))
             }
             HoldKeyButton(
                 onClick = { onSend(KEY_DPAD_CENTER) },
@@ -639,11 +654,11 @@ internal fun ClassicPad(onSend: (Int) -> Unit) {
                 size = 76,
             ) { Text("OK", fontWeight = FontWeight.Bold) }
             HoldKeyButton(onClick = { onSend(KEY_DPAD_RIGHT) }, repeatable = true, container = square) {
-                Icon(Icons.Default.KeyboardArrowRight, "Right", Modifier.size(30.dp))
+                Icon(Icons.Default.KeyboardArrowRight, stringResource(R.string.right), Modifier.size(30.dp))
             }
         }
         HoldKeyButton(onClick = { onSend(KEY_DPAD_DOWN) }, repeatable = true, container = square) {
-            Icon(Icons.Default.KeyboardArrowDown, "Down", Modifier.size(30.dp))
+            Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.down), Modifier.size(30.dp))
         }
     }
 }
@@ -654,10 +669,10 @@ internal fun ClassicPad(onSend: (Int) -> Unit) {
 internal fun MinimalPad(onSend: (Int) -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NavPill(Icons.Default.KeyboardArrowLeft, "Left") { onSend(KEY_DPAD_LEFT) }
-            NavPill(Icons.Default.KeyboardArrowUp, "Up") { onSend(KEY_DPAD_UP) }
-            NavPill(Icons.Default.KeyboardArrowDown, "Down") { onSend(KEY_DPAD_DOWN) }
-            NavPill(Icons.Default.KeyboardArrowRight, "Right") { onSend(KEY_DPAD_RIGHT) }
+            NavPill(Icons.Default.KeyboardArrowLeft, stringResource(R.string.left)) { onSend(KEY_DPAD_LEFT) }
+            NavPill(Icons.Default.KeyboardArrowUp, stringResource(R.string.up)) { onSend(KEY_DPAD_UP) }
+            NavPill(Icons.Default.KeyboardArrowDown, stringResource(R.string.down)) { onSend(KEY_DPAD_DOWN) }
+            NavPill(Icons.Default.KeyboardArrowRight, stringResource(R.string.right)) { onSend(KEY_DPAD_RIGHT) }
         }
         Spacer(Modifier.height(10.dp))
         Button(onClick = { onSend(KEY_DPAD_CENTER) }, shape = CircleShape, modifier = Modifier.size(84.dp)) {
@@ -707,12 +722,12 @@ internal fun GamepadPad(onSend: (Int) -> Unit) {
         }
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            NavPill(Icons.Default.KeyboardArrowLeft, "Select") { onSend(KEY_GAMEPAD_SELECT) }
-            NavPill(Icons.Default.KeyboardArrowRight, "Start") { onSend(KEY_GAMEPAD_START) }
+            NavPill(Icons.Default.KeyboardArrowLeft, stringResource(R.string.remote_select)) { onSend(KEY_GAMEPAD_SELECT) }
+            NavPill(Icons.Default.KeyboardArrowRight, stringResource(R.string.start)) { onSend(KEY_GAMEPAD_START) }
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            "Physical controller: A = OK · B = back · X = menu · Y = home",
+            stringResource(R.string.physical_controller_a_ok_b_back_x),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -731,51 +746,76 @@ internal fun HoldKeyButton(
     size: Int = 64,
     content: @Composable () -> Unit,
 ) {
-    val haptics = rememberHaptics()
-    var pressed by remember { mutableStateOf(false) }
+    val haptics by rememberUpdatedState(rememberHaptics())
+    val action by rememberUpdatedState(onClick)
+    var held by remember { mutableStateOf(false) }
+    val interaction = remember { MutableInteractionSource() }
+    val clicked by interaction.collectIsPressedAsState()
+    val pressed = held || clicked
     val reduced = LocalReducedMotion.current
     val expressive = LocalExpressiveShapes.current
     val scale by animateFloatAsState(
-        targetValue = if (pressed && !reduced) 0.9f else 1f,
-        animationSpec = if (expressive) spring(dampingRatio = 0.45f, stiffness = 900f) else tween(90),
-        label = "press",
+        targetValue = if (pressed && !reduced) 0.86f else 1f,
+        animationSpec = when {
+            reduced -> snap()
+            expressive -> spring(dampingRatio = 0.55f, stiffness = 900f)
+            else -> tween(90)
+        },
+        label = "remote-key-press",
     )
 
-    LaunchedEffect(pressed) {
-        if (pressed && repeatable) {
-            while (pressed) {
-                delay(150)
-                onClick()
-            }
+    val performClick = { haptics(); action() }
+    LaunchedEffect(held) {
+        if (!held) return@LaunchedEffect
+        delay(240)
+        while (held) {
+            action()
+            delay(150)
         }
     }
-
-    Box(
-        modifier = modifier
-            .size(size.dp)
-            .scale(scale)
-            .background(container.copy(alpha = 0.95f), CircleShape)
+    val input = if (repeatable) {
+        Modifier
             .semantics(mergeDescendants = true) {
                 role = Role.Button
-                onClick {
-                    onClick()
+                onClick { performClick(); true }
+            }
+            .onKeyEvent { event ->
+                if (event.key != Key.Enter && event.key != Key.Spacebar) false
+                else {
+                    if (event.type == KeyEventType.KeyUp) performClick()
                     true
                 }
             }
+            .focusable()
             .pointerInput(Unit) {
                 detectTapGestures(onPress = {
-                    pressed = true
-                    haptics()
-                    onClick()
-                    tryAwaitRelease()
-                    pressed = false
+                    held = true
+                    try {
+                        performClick()
+                        tryAwaitRelease()
+                    } finally {
+                        held = false
+                    }
                 })
-            },
+            }
+    } else {
+        Modifier.clickable(
+            interactionSource = interaction,
+            indication = null,
+            role = Role.Button,
+            onClick = performClick,
+        )
+    }
+    val background = if (pressed) lerp(container, tint, 0.24f) else container
+    Box(
+        modifier = modifier.size(size.dp).background(background, CircleShape).then(input),
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.runtime.CompositionLocalProvider(
-            androidx.compose.material3.LocalContentColor provides tint
-        ) { content() }
+            androidx.compose.material3.LocalContentColor provides tint,
+        ) {
+            Box(Modifier.scale(scale), contentAlignment = Alignment.Center) { content() }
+        }
     }
 }
 
@@ -806,39 +846,12 @@ internal fun CircleKey(
     tint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSecondaryContainer,
     onClick: () -> Unit,
 ) {
-    val haptics = rememberHaptics()
-    var pressed by remember { mutableStateOf(false) }
-    val reduced = LocalReducedMotion.current
-    val expressive = LocalExpressiveShapes.current
-    val scale by animateFloatAsState(
-        targetValue = if (pressed && !reduced) 0.9f else 1f,
-        animationSpec = if (expressive) spring(dampingRatio = 0.45f, stiffness = 900f) else tween(90),
-        label = "circle-press",
-    )
-
-    LaunchedEffect(pressed) {
-        if (pressed && repeatable) {
-            while (pressed) {
-                delay(150)
-                onClick()
-            }
-        }
-    }
-
-    FilledIconButton(
-        onClick = { haptics(); onClick() },
-        modifier = Modifier
-            .size(52.dp)
-            .scale(scale)
-            .pointerInput(Unit) {
-                detectTapGestures(onPress = {
-                    pressed = true
-                    tryAwaitRelease()
-                    pressed = false
-                })
-            },
-        shape = CircleShape,
-        colors = IconButtonDefaults.filledIconButtonColors(containerColor = container, contentColor = tint),
+    HoldKeyButton(
+        onClick = onClick,
+        repeatable = repeatable,
+        container = container,
+        tint = tint,
+        size = 52,
     ) {
         Icon(icon, contentDescription = label)
     }

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adb_identity_unavailable">TV Tools no pudo abrir la identidad guardada para el televisor. Desbloquea el teléfono e inténtalo de nuevo. Si el error persiste, contacta con el soporte.</string>
+</resources>

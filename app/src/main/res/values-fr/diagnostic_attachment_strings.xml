@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostic_attachment_report_title">Rapport de diagnostic</string>
+    <string name="diagnostic_attachment_local_help">Vérifiez le rapport et les fichiers sélectionnés avant de les partager. Enregistrez le ZIP, puis joignez-le au ticket GitHub.</string>
+    <string name="diagnostic_attachment_preview">Aperçu du rapport</string>
+    <string name="diagnostic_attachment_report_unavailable">Impossible de charger le rapport de diagnostic.</string>
+    <string name="diagnostic_attachment_include_layout">Inclure la disposition de la télécommande</string>
+    <string name="diagnostic_attachment_files">Pièces jointes</string>
+    <string name="diagnostic_attachment_limits">Jusqu’à 5 fichiers, 10 Mo par fichier et 20 Mo au total.</string>
+    <string name="diagnostic_attachment_remove">Retirer %1$s</string>
+    <string name="diagnostic_attachment_add">Ajouter des pièces jointes</string>
+    <string name="diagnostic_attachment_working">Préparation du rapport…</string>
+    <string name="diagnostic_attachment_save">Enregistrer le rapport ZIP</string>
+    <string name="diagnostic_attachment_open_issue">Ouvrir le signalement sur GitHub</string>
+    <string name="diagnostic_attachment_limit_reached">Le rapport peut contenir jusqu’à 5 pièces jointes.</string>
+    <string name="diagnostic_attachment_unavailable">Certains fichiers sélectionnés n’ont pas pu être ajoutés.</string>
+    <string name="diagnostic_attachment_prepare_failed">Impossible de préparer le ZIP. Vérifiez les fichiers sélectionnés et l’espace disponible.</string>
+    <string name="diagnostic_attachment_too_large">Une pièce jointe dépasse la taille maximale par fichier ou au total.</string>
+    <string name="diagnostic_attachment_picker_failed">Android n’a pas pu ouvrir le sélecteur de fichiers.</string>
+    <string name="diagnostic_attachment_saved">Rapport ZIP enregistré. Joignez-le au ticket GitHub.</string>
+    <string name="diagnostic_attachment_save_failed">Impossible d’enregistrer le ZIP. Choisissez un autre emplacement et réessayez.</string>
+    <string name="diagnostic_attachment_unnamed">Pièce jointe</string>
+    <string name="diagnostic_attachment_browser_failed">Android n’a pas pu ouvrir GitHub.</string>
+    <string name="diagnostic_attachment_no_public_crash_details">Aucune information de plantage à partager.</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostic_attachment_report_title">जाँच रिपोर्ट</string>
+    <string name="diagnostic_attachment_local_help">साझा करने से पहले रिपोर्ट और चुनी हुई फ़ाइलें देखें। ZIP सेव करें और उसे GitHub समस्या में जोड़ें।</string>
+    <string name="diagnostic_attachment_preview">रिपोर्ट का पूर्वावलोकन</string>
+    <string name="diagnostic_attachment_report_unavailable">जाँच रिपोर्ट लोड नहीं हुई।</string>
+    <string name="diagnostic_attachment_include_layout">रिमोट का लेआउट शामिल करें</string>
+    <string name="diagnostic_attachment_files">अटैचमेंट</string>
+    <string name="diagnostic_attachment_limits">अधिकतम 5 फ़ाइलें, हर फ़ाइल 10 MB तक और कुल 20 MB तक।</string>
+    <string name="diagnostic_attachment_remove">%1$s हटाएँ</string>
+    <string name="diagnostic_attachment_add">अटैचमेंट जोड़ें</string>
+    <string name="diagnostic_attachment_working">रिपोर्ट तैयार हो रही है…</string>
+    <string name="diagnostic_attachment_save">रिपोर्ट ZIP सेव करें</string>
+    <string name="diagnostic_attachment_open_issue">GitHub पर गड़बड़ी की रिपोर्ट खोलें</string>
+    <string name="diagnostic_attachment_limit_reached">रिपोर्ट में अधिकतम 5 अटैचमेंट हो सकते हैं।</string>
+    <string name="diagnostic_attachment_unavailable">कुछ चुनी हुई फ़ाइलें नहीं जोड़ी जा सकीं।</string>
+    <string name="diagnostic_attachment_prepare_failed">ZIP तैयार नहीं हुई। चुनी हुई फ़ाइलें और खाली स्टोरेज देखें।</string>
+    <string name="diagnostic_attachment_too_large">किसी अटैचमेंट का आकार फ़ाइल या कुल सीमा से ज़्यादा है।</string>
+    <string name="diagnostic_attachment_picker_failed">Android फ़ाइल चुनने वाली स्क्रीन नहीं खोल सका।</string>
+    <string name="diagnostic_attachment_saved">रिपोर्ट ZIP सेव हो गई। उसे GitHub समस्या में जोड़ें।</string>
+    <string name="diagnostic_attachment_save_failed">ZIP सेव नहीं हुई। दूसरी जगह चुनें और फिर कोशिश करें।</string>
+    <string name="diagnostic_attachment_unnamed">अटैचमेंट</string>
+    <string name="diagnostic_attachment_browser_failed">Android GitHub नहीं खोल सका।</string>
+    <string name="diagnostic_attachment_no_public_crash_details">साझा करने के लिए क्रैश की जानकारी उपलब्ध नहीं है।</string>
+</resources>

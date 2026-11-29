@@ -27,6 +27,8 @@ class DeviceProfileCodecTest {
             expressive = false,
             hidden = setOf("media", "app"),
             quickOrder = listOf("home", "back", "power"),
+            navigationKeyHeight = 64,
+            navigationKeySpacing = 12,
         ),
     )
 
@@ -34,6 +36,12 @@ class DeviceProfileCodecTest {
     fun `round trip keeps every field`() {
         val decoded = DeviceProfileCodec.decode(DeviceProfileCodec.encode(full))
         assertEquals(full, decoded)
+    }
+
+    @Test
+    fun `empty quick key list stays empty in a newly saved layout`() {
+        val profile = full.copy(layout = full.layout.copy(quickOrder = emptyList()))
+        assertEquals(profile, DeviceProfileCodec.decode(DeviceProfileCodec.encode(profile)))
     }
 
     @Test
@@ -53,6 +61,8 @@ class DeviceProfileCodecTest {
         assertEquals(2f, decoded.fontScale, 0.001f)
         assertEquals(3, decoded.layout.columns)
         assertEquals(340, decoded.layout.dpadSize)
+        assertEquals(52, decoded.layout.navigationKeyHeight)
+        assertEquals(8, decoded.layout.navigationKeySpacing)
         assertTrue(decoded.layout.quickOrder.isNotEmpty())
     }
 

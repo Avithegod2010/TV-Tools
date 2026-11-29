@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_nav_preview">नेविगेशन का पूर्वावलोकन</string>
+    <string name="remote_nav_key_height">नेविगेशन बटनों की ऊँचाई</string>
+    <string name="remote_nav_key_spacing">नेविगेशन बटनों के बीच की दूरी</string>
+    <string name="remote_other_key_columns">अन्य बटनों के लिए कॉलम</string>
+</resources>

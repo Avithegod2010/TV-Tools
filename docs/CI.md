@@ -1,18 +1,18 @@
 # CI workflows
 
-Two GitHub Actions workflows live in `.github/workflows/`. None of them uses secrets, and
-none of them publishes anything: they only build, test and upload artifacts.
+The Android CI and instrumentation workflows build, test, and upload artifacts without access
+to release signing credentials. The separate publication workflows are documented in
+[Releasing TV Tools](RELEASING.md).
 
 ## `android.yml` — pull requests and `main`
 
-Runs on every push to `main`, every pull request and on manual dispatch. It is split into
-three independent jobs so a slow or failing lint run cannot block the build:
+Runs on every push to `main`, every pull request and on manual dispatch.
 
-| Job | What it does | Blocking? |
-| --- | --- | --- |
-| `test` | `testDebugUnitTest`, then `assembleDebug` | Yes |
-| `release` | `assembleRelease` with R8 and resource shrinking | Yes |
-| `lint` | `lintDebug` | No (`continue-on-error: true`) |
+| Check name | What it does |
+| --- | --- |
+| `Unit tests and debug build` | `testDebugUnitTest`, then `assembleDebug` |
+| `Release build (unsigned)` | Verify the store manifest, then run `assembleRelease` with R8 and resource shrinking |
+| `Android lint` | `lintDebug`. A failure is visible in the check and the report is retained when available. |
 
 Artifacts (kept for 14 days):
 
@@ -23,12 +23,13 @@ Artifacts (kept for 14 days):
   prove that minification and shrinking succeed; release signing stays local.
 - `lint-report` — `lint-results-debug.html` and, when generated, `.sarif`.
 
-Lint is advisory by design. The `lint` job always uploads its report, but a lint error is not a
-merge blocker. If a finding matters, fix it in a normal pull request; do not make the job
-required.
+Once a pull request has run on GitHub, select `Unit tests and debug build`,
+`Release build (unsigned)`, and `Connected debug Android tests` as required checks in the
+main branch rule. Add `Android lint` after CI produces a usable report and the existing
+findings are fixed or narrowly baselined.
 
 CI overrides `org.gradle.jvmargs` to 2 GB for the test, release and lint tasks. The repository's
-`gradle.properties` is tuned for a low-RAM development machine (768 MB), which is too tight
+`gradle.properties` is tuned for a low-RAM development machine (1 GB heap), which is too tight
 for R8 and lint. A hard-coded `org.gradle.java.home` is deliberately not committed; CI uses its
 own JDK and local developers can set it in `~/.gradle/gradle.properties`.
 
@@ -37,8 +38,8 @@ maintained on Windows, where the executable bit is not preserved reliably.
 
 ## `instrumentation.yml` — emulator smoke tests
 
-Triggered manually (`workflow_dispatch`) and every Monday at 03:00 UTC (`cron: '0 3 * * 1'`).
-It boots an Android emulator through `reactivecircus/android-emulator-runner@v2`:
+Runs on pull requests, pushes to `main`, manual dispatch, and Mondays at 03:00 UTC.
+It boots an Android emulator through the pinned Android emulator runner:
 
 - API 34, `google_apis`, `x86_64`, Pixel 5 profile
 - animations disabled for stable Compose tests
@@ -79,8 +80,25 @@ To run only the launch smoke test:
 
 The smoke test (`app/src/androidTest/java/com/tvtools/app/AppLaunchTest.kt`) accepts both
 states of a fresh install: the onboarding screen ("Skip") and the home screen ("TV Tools").
-Uninstall the debug build (`adb uninstall com.tvtools.app.debug`) if you want to force the
-onboarding path.
+Use a fresh emulator if you want to exercise onboarding without affecting a saved installation.
+
+## Verify build inputs
+
+CI actions are pinned to full commit SHAs. The Gradle wrapper uses the official
+[Gradle 8.9 distribution checksum](https://gradle.org/release-checksums/#8.9).
+To activate dependency verification, generate a candidate from a trusted checkout when
+release artifact builds resume:
+
+```bash
+./gradlew --write-verification-metadata sha256 testDebugUnitTest testBetaUnitTest \
+  lintDebug assembleDebugAndroidTest assembleRelease
+```
+
+Review the new `gradle/verification-metadata.xml` against publisher checksums or signatures
+before committing it. Check the Google and Maven Central modules as well as the JitPack
+inputs used by the ADB libraries. Then run CI with the reviewed file and strict verification.
+The generated file records the inputs downloaded by that run. Those entries require an
+independent verification step before they serve as trusted pins.
 
 ## Notes
 

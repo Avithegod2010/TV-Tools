@@ -1,170 +1,603 @@
 package com.tvtools.app.ui.onboarding
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cast
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.SettingsRemote
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.tvtools.app.AppServices
+import com.tvtools.app.R
+import com.tvtools.app.data.DeviceProto
+import com.tvtools.app.ui.home.HomeConnectionFailure
+import com.tvtools.app.ui.home.HomeEvent
+import com.tvtools.app.ui.home.HomeViewModel
+import com.tvtools.app.ui.home.formatEndpoint
+import com.tvtools.app.ui.home.parseHostPort
+import com.tvtools.app.ui.theme.LocalReducedMotion
 
-private data class Page(val icon: ImageVector, val title: String, val body: String)
+private enum class SetupStep(val number: Int) {
+    DEVICE(1), HDMI(2), NETWORK(2), DEBUGGING(3), CONNECTION(4), CONNECTED(4),
+}
+
+private enum class Platform(
+    @param:StringRes val title: Int,
+    @param:StringRes val debugging: Int? = null,
+    @param:StringRes val address: Int? = null,
+) {
+    ANDROID(R.string.setup_android, R.string.setup_android_debug, R.string.setup_android_address),
+    XIAOMI(R.string.setup_xiaomi, R.string.setup_xiaomi_debug, R.string.setup_android_address),
+    FIRE(R.string.setup_fire, R.string.setup_fire_debug, R.string.setup_fire_address),
+    JIO(R.string.setup_jio, R.string.setup_jio_debug, R.string.setup_jio_address),
+    LG(R.string.setup_lg),
+    SAMSUNG(R.string.setup_samsung),
+}
+
+private enum class Debugging { WIRELESS, LEGACY }
+
+private enum class ConnectionForm { DISCOVERY, ADDRESS, PAIR }
 
 @Composable
-fun OnboardingScreen(onDone: () -> Unit) {
-    val pages = listOf(
-        Page(
-            Icons.Default.SettingsRemote,
-            "Your TV, in your pocket",
-            "Connect wirelessly over ADB to any Android TV, Google TV, Xiaomi TV or Fire TV on your Wi-Fi.\n\nNo root. No accounts.",
-        ),
-        Page(
-            Icons.Default.Cast,
-            "Do everything remotely",
-            "Install apps, browse files, run shell commands, see storage stats, mirror the screen and control it with a modern remote — plus screenshots and power.",
-        ),
-        Page(
-            Icons.Default.Lock,
-            "Private by design",
-            "TV Tools only talks to your TV on the local network. No telemetry, no cloud, no ads.\n\nThe source is open (MIT).",
-        ),
+fun OnboardingScreen(
+    onSkip: () -> Unit,
+    onOpenRemote: (String) -> Unit,
+    onBackToWelcome: (() -> Unit)? = null,
+    onOpenSupport: (() -> Unit)? = null,
+    viewModel: HomeViewModel = viewModel(key = "guided-setup"),
+) {
+    var step by rememberSaveable { mutableStateOf(SetupStep.DEVICE) }
+    var platform by rememberSaveable { mutableStateOf<Platform?>(null) }
+    var debugging by rememberSaveable { mutableStateOf(Debugging.WIRELESS) }
+    var form by rememberSaveable { mutableStateOf<ConnectionForm?>(null) }
+    var host by rememberSaveable { mutableStateOf("") }
+    var connectionPort by rememberSaveable { mutableStateOf("") }
+    var pairingPort by rememberSaveable { mutableStateOf("") }
+    var code by remember { mutableStateOf("") }
+    var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    var failure by rememberSaveable { mutableStateOf<HomeConnectionFailure?>(null) }
+    var successName by rememberSaveable { mutableStateOf<String?>(null) }
+    var successHost by rememberSaveable { mutableStateOf<String?>(null) }
+    var successPort by rememberSaveable { mutableStateOf(0) }
+
+    val ui by viewModel.ui.collectAsState()
+    val connecting = ui.connectingTo != null
+    val reducedMotion = LocalReducedMotion.current
+    val scrollState = rememberScrollState()
+    val focusManager = LocalFocusManager.current
+    val totalSteps = if (step == SetupStep.HDMI) 2 else 4
+    val linearProgress = step.number.toFloat() / totalSteps
+    val animatedProgress by animateFloatAsState(
+        targetValue = linearProgress,
+        animationSpec = tween(if (reducedMotion) 0 else 220),
+        label = "setup progress",
     )
-    val pager = rememberPagerState(pageCount = { pages.size })
-    val scope = rememberCoroutineScope()
+
+    fun clearError() {
+        errorMessage = null
+        failure = null
+    }
+
+    fun showForm(selected: ConnectionForm) {
+        clearError()
+        if (selected != ConnectionForm.PAIR) code = ""
+        form = selected
+        if (selected == ConnectionForm.DISCOVERY || selected == ConnectionForm.PAIR) {
+            viewModel.startDiscovery()
+        }
+    }
+
+    fun goBack() {
+        clearError()
+        code = ""
+        step = when (step) {
+            SetupStep.DEVICE -> SetupStep.DEVICE
+            SetupStep.HDMI, SetupStep.NETWORK -> SetupStep.DEVICE
+            SetupStep.DEBUGGING -> SetupStep.NETWORK
+            SetupStep.CONNECTION -> SetupStep.DEBUGGING
+            SetupStep.CONNECTED -> SetupStep.CONNECTION
+        }
+    }
+
+    BackHandler(enabled = step != SetupStep.DEVICE || connecting) {
+        if (!connecting) goBack()
+    }
+
+    LaunchedEffect(step) { scrollState.scrollTo(0) }
+
+    LaunchedEffect(viewModel) {
+        viewModel.connectionOutcome.collect { event ->
+            if (event == null) return@collect
+            when (event) {
+                is HomeEvent.Connected -> {
+                    clearError()
+                    successName = event.device.name
+                    successHost = event.device.host
+                    successPort = event.device.port
+                    code = ""
+                    step = SetupStep.CONNECTED
+                }
+                is HomeEvent.Error -> {
+                    errorMessage = event.message
+                    failure = event.connectionFailure
+                    code = ""
+                    if (event.connectionFailure == HomeConnectionFailure.PAIRED_NEEDS_PORT ||
+                        event.connectionFailure == HomeConnectionFailure.PAIRED_CONNECT
+                    ) {
+                        form = ConnectionForm.ADDRESS
+                    }
+                }
+                is HomeEvent.PairingRequested -> {
+                    host = event.device.host
+                    if (event.device.pairing || event.device.proto == DeviceProto.TLS || debugging == Debugging.WIRELESS) {
+                        debugging = Debugging.WIRELESS
+                        if (event.device.pairing) pairingPort = event.device.port.toString()
+                        else connectionPort = event.device.port.toString()
+                        showForm(ConnectionForm.PAIR)
+                    } else {
+                        failure = HomeConnectionFailure.CONNECT
+                        errorMessage = null
+                    }
+                }
+                else -> Unit
+            }
+            viewModel.acknowledgeConnectionOutcome(event)
+        }
+    }
+
+    if (step == SetupStep.CONNECTION) {
+        DisposableEffect(viewModel) {
+            if (form == ConnectionForm.DISCOVERY || form == ConnectionForm.PAIR) viewModel.startDiscovery()
+            onDispose { viewModel.stopDiscovery() }
+        }
+    }
+
+    val title = when (step) {
+        SetupStep.DEVICE -> R.string.setup_pick_device
+        SetupStep.HDMI -> R.string.setup_hdmi_title
+        SetupStep.NETWORK -> R.string.setup_network_title
+        SetupStep.DEBUGGING -> R.string.setup_enable_debugging
+        SetupStep.CONNECTION -> R.string.setup_connect_title
+        SetupStep.CONNECTED -> R.string.setup_connected_title
+    }
 
     Column(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .systemBarsPadding()
-            .padding(24.dp),
+        modifier = Modifier.fillMaxSize().systemBarsPadding().imePadding().padding(horizontal = 20.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = onDone) { Text("Skip") }
-        }
-
-        HorizontalPager(
-            state = pager,
-            modifier = Modifier.weight(1f),
-        ) { index ->
-            val page = pages[index]
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(32.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (step != SetupStep.DEVICE || onBackToWelcome != null) {
+                IconButton(
+                    onClick = {
+                        if (step == SetupStep.DEVICE) onBackToWelcome?.invoke() else goBack()
+                    },
+                    enabled = !connecting,
                 ) {
-                    Icon(
-                        page.icon,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(28.dp).size(64.dp),
-                    )
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                 }
-                Spacer(Modifier.height(28.dp))
-                Text(
-                    page.title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    page.body,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 20.sp,
-                    modifier = Modifier.padding(horizontal = 12.dp),
-                )
-                if (index == pages.lastIndex) {
-                    Spacer(Modifier.height(20.dp))
-                    Text("Pick your accent", style = MaterialTheme.typography.titleSmall)
-                    Spacer(Modifier.height(8.dp))
-                    androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        listOf(
-                            com.tvtools.app.data.Accent.GREEN to Color(0xFF166D32),
-                            com.tvtools.app.data.Accent.BLUE to Color(0xFF1565C0),
-                            com.tvtools.app.data.Accent.VIOLET to Color(0xFF6A4CBF),
-                            com.tvtools.app.data.Accent.ORANGE to Color(0xFFB45309),
-                            com.tvtools.app.data.Accent.DYNAMIC to Color(0xFF8A8F98),
-                        ).forEach { (accent, color) ->
-                            Box(
-                                Modifier
-                                    .size(34.dp)
-                                    .background(color, CircleShape)
-                                    .clickable { com.tvtools.app.AppServices.settings.setAccent(accent) }
-                            )
+            }
+            Text(
+                stringResource(R.string.setup_progress, step.number, totalSteps),
+                modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            TextButton(onClick = onSkip, enabled = !connecting) {
+                Text(stringResource(if (step == SetupStep.CONNECTED) R.string.done else R.string.skip))
+            }
+        }
+        LinearProgressIndicator(
+            progress = { if (reducedMotion) linearProgress else animatedProgress },
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(scrollState).padding(vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            SetupIllustration(step, reducedMotion)
+            Text(
+                stringResource(title),
+                modifier = Modifier.semantics { heading() },
+                style = MaterialTheme.typography.headlineSmall,
+            )
+            when (step) {
+                SetupStep.DEVICE -> {
+                    SetupText(R.string.setup_choose_device_body)
+                    Column(
+                        Modifier.selectableGroup(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Platform.entries.forEach { option ->
+                            SetupChoice(option.title, platform == option) {
+                                if (platform != option) {
+                                    platform = option
+                                    debugging = if (option == Platform.FIRE || option == Platform.JIO) {
+                                        Debugging.LEGACY
+                                    } else {
+                                        Debugging.WIRELESS
+                                    }
+                                    form = null
+                                    host = ""
+                                    connectionPort = if (debugging == Debugging.LEGACY) "5555" else ""
+                                    pairingPort = ""
+                                    code = ""
+                                }
+                            }
+                        }
+                    }
+                    if (onOpenSupport != null) {
+                        TextButton(onClick = onOpenSupport) {
+                            Text(stringResource(R.string.about_support_title))
                         }
                     }
                 }
-            }
-        }
+                SetupStep.HDMI -> {
+                    SetupText(if (platform == Platform.LG) R.string.setup_lg_body else R.string.setup_samsung_body)
+                    SetupText(R.string.setup_hdmi_body)
+                }
+                SetupStep.NETWORK -> SetupText(R.string.setup_network_body)
+                SetupStep.DEBUGGING -> {
+                    platform?.debugging?.let { SetupText(it) }
+                    if (platform == Platform.XIAOMI) SetupText(R.string.setup_xiaomi_fire)
+                    if (platform != Platform.FIRE) {
+                        Column(
+                            Modifier.selectableGroup(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Debugging.entries.forEach { option ->
+                                val label = if (option == Debugging.WIRELESS) {
+                                    R.string.setup_wireless
+                                } else {
+                                    R.string.setup_legacy
+                                }
+                                SetupChoice(label, debugging == option) {
+                                    if (debugging != option) {
+                                        debugging = option
+                                        form = null
+                                        connectionPort = if (option == Debugging.LEGACY) "5555" else ""
+                                        pairingPort = ""
+                                        code = ""
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    SetupText(
+                        if (debugging == Debugging.WIRELESS) R.string.setup_wireless_body
+                        else R.string.setup_legacy_body,
+                    )
+                }
+                SetupStep.CONNECTION -> {
+                    if (platform == Platform.FIRE || debugging == Debugging.LEGACY) {
+                        platform?.address?.let { SetupText(it) }
+                    } else {
+                        SetupText(R.string.setup_connection_address_wireless)
+                    }
+                    if (connecting) {
+                        Row(
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            if (!reducedMotion) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                            SetupText(R.string.setup_connecting)
+                        }
+                    }
+                    if (errorMessage != null || failure != null) {
+                        ConnectionHelp(errorMessage, failure, debugging)
+                    }
+                    OutlinedButton(
+                        onClick = { showForm(ConnectionForm.DISCOVERY) },
+                        enabled = !connecting,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    ) {
+                        Text(stringResource(if (form == ConnectionForm.DISCOVERY) R.string.setup_scan_again else R.string.setup_find_device))
+                    }
+                    OutlinedButton(
+                        onClick = { showForm(ConnectionForm.ADDRESS) },
+                        enabled = !connecting,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    ) { Text(stringResource(R.string.setup_enter_address)) }
 
-        Row(
-            Modifier.fillMaxWidth().padding(bottom = 8.dp),
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            repeat(pages.size) { i ->
-                Box(
-                    Modifier
-                        .padding(horizontal = 4.dp)
-                        .size(if (i == pager.currentPage) 22.dp else 8.dp, 8.dp)
-                        .background(
-                            if (i == pager.currentPage) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.surfaceVariant,
-                            CircleShape,
+                    if (debugging == Debugging.WIRELESS) {
+                        OutlinedButton(
+                            onClick = { showForm(ConnectionForm.PAIR) },
+                            enabled = !connecting,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        ) { Text(stringResource(R.string.setup_pair_with_code)) }
+                    }
+
+                    if (form == ConnectionForm.DISCOVERY) {
+                        val protocol = if (debugging == Debugging.WIRELESS) DeviceProto.TLS else DeviceProto.TCP
+                        val devices = ui.devices.filter { it.proto == protocol }
+                        when {
+                            ui.scanning -> SetupText(R.string.scanning)
+                            devices.isEmpty() -> SetupText(R.string.setup_empty_discovery)
+                        }
+                        devices.forEach { device ->
+                            OutlinedButton(
+                                onClick = { clearError(); viewModel.connect(device) },
+                                enabled = !connecting,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            ) {
+                                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        if (device.pairing) stringResource(R.string.setup_pair_device, device.name)
+                                        else device.name,
+                                    )
+                                    Text(
+                                        formatEndpoint(device.host, device.port),
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    if (form == ConnectionForm.ADDRESS || form == ConnectionForm.PAIR) {
+                        val pairing = form == ConnectionForm.PAIR
+                        if (pairing) SetupText(R.string.setup_pair_form_body)
+                        SetupField(host, { host = it.trim() }, R.string.ip_address, KeyboardType.Uri, !connecting)
+                        if (pairing) {
+                            SetupField(
+                                pairingPort,
+                                { pairingPort = it.filter { digit -> digit in '0'..'9' }.take(5) },
+                                R.string.pairing_port,
+                                KeyboardType.Number,
+                                !connecting,
+                            )
+                            SetupField(
+                                code,
+                                { code = it.filter { digit -> digit in '0'..'9' }.take(6) },
+                                R.string.six_digit_pairing_code,
+                                KeyboardType.NumberPassword,
+                                !connecting,
+                            )
+                        }
+                        SetupField(
+                            connectionPort,
+                            { connectionPort = it.filter { digit -> digit in '0'..'9' }.take(5) },
+                            if (pairing) R.string.setup_optional_connection_port else R.string.setup_connection_port,
+                            KeyboardType.Number,
+                            !connecting,
                         )
-                )
+                        val fallbackPort = if (pairing) pairingPort.toIntOrNull() else connectionPort.toIntOrNull()
+                        val (parsedHost, parsedPort) = parseHostPort(host, fallbackPort ?: 0)
+                        val addressValid = parsedHost.isNotBlank() &&
+                            parsedHost.none { it.isWhitespace() || it == '/' } && parsedPort in 1..65535
+                        val explicitConnectPort = connectionPort.toIntOrNull()
+                        val optionalPortValid = connectionPort.isBlank() || (
+                            explicitConnectPort != null && explicitConnectPort in 1..65535 &&
+                                explicitConnectPort != parsedPort
+                            )
+                        Button(
+                            onClick = {
+                                focusManager.clearFocus()
+                                clearError()
+                                host = parsedHost
+                                if (pairing) {
+                                    pairingPort = parsedPort.toString()
+                                    viewModel.pairThenConnect(parsedHost, parsedPort, code, explicitConnectPort)
+                                } else {
+                                    connectionPort = parsedPort.toString()
+                                    viewModel.connectManual(
+                                        parsedHost,
+                                        parsedPort,
+                                        if (debugging == Debugging.WIRELESS) DeviceProto.TLS else DeviceProto.TCP,
+                                    )
+                                }
+                            },
+                            enabled = !connecting && addressValid &&
+                                (!pairing || (code.length == 6 && optionalPortValid)),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        ) {
+                            val retrying = if (pairing) failure == HomeConnectionFailure.PAIR
+                            else failure == HomeConnectionFailure.CONNECT || failure == HomeConnectionFailure.PAIRED_CONNECT
+                            Text(stringResource(
+                                when {
+                                    retrying -> R.string.retry
+                                    pairing -> R.string.pair_connect
+                                    else -> R.string.connect
+                                },
+                            ))
+                        }
+                    }
+                }
+                SetupStep.CONNECTED -> {
+                    Text(
+                        stringResource(R.string.setup_connected_body, successName.orEmpty()),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
             }
         }
 
-        Spacer(Modifier.height(8.dp))
-
-        Button(
-            onClick = {
-                if (pager.currentPage < pages.lastIndex) {
-                    scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
-                } else onDone()
-            },
-            modifier = Modifier.fillMaxWidth().height(50.dp),
-            shape = RoundedCornerShape(25.dp),
-        ) {
-            Text(if (pager.currentPage < pages.lastIndex) "Next" else "Get started")
+        val primaryAction = when (step) {
+            SetupStep.DEVICE, SetupStep.NETWORK, SetupStep.DEBUGGING -> R.string.next
+            SetupStep.HDMI -> R.string.setup_choose_hdmi_device
+            SetupStep.CONNECTED -> R.string.setup_open_remote
+            SetupStep.CONNECTION -> null
+        }
+        if (primaryAction != null) {
+            Button(
+                onClick = {
+                    when (step) {
+                        SetupStep.DEVICE -> {
+                            step = if (platform?.debugging == null) SetupStep.HDMI else SetupStep.NETWORK
+                        }
+                        SetupStep.HDMI -> {
+                            platform = null
+                            step = SetupStep.DEVICE
+                        }
+                        SetupStep.NETWORK -> step = SetupStep.DEBUGGING
+                        SetupStep.DEBUGGING -> step = SetupStep.CONNECTION
+                        SetupStep.CONNECTED -> {
+                            val liveDevice = AppServices.adb.connectedDevice
+                            val name = successName
+                            if (name != null && liveDevice?.host == successHost && liveDevice?.port == successPort) {
+                                onOpenRemote(name)
+                            } else {
+                                failure = HomeConnectionFailure.CONNECT
+                                errorMessage = null
+                                step = SetupStep.CONNECTION
+                            }
+                        }
+                        SetupStep.CONNECTION -> Unit
+                    }
+                },
+                enabled = step != SetupStep.DEVICE || platform != null,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).heightIn(min = 48.dp),
+            ) { Text(stringResource(primaryAction)) }
         }
     }
+}
+
+@Composable
+private fun SetupField(value: String, onChange: (String) -> Unit, @StringRes label: Int, type: KeyboardType, enabled: Boolean) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        label = { Text(stringResource(label)) },
+        keyboardOptions = KeyboardOptions(keyboardType = type),
+        singleLine = true,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun ConnectionHelp(message: String?, failure: HomeConnectionFailure?, debugging: Debugging) {
+    val hint = when (failure) {
+        HomeConnectionFailure.PAIR -> R.string.setup_pair_retry
+        HomeConnectionFailure.PAIRED_NEEDS_PORT, HomeConnectionFailure.PAIRED_CONNECT -> R.string.setup_pair_connection_retry
+        HomeConnectionFailure.CONNECT, null -> if (debugging == Debugging.LEGACY) {
+            R.string.setup_legacy_retry
+        } else {
+            R.string.setup_wireless_retry
+        }
+    }
+    Surface(
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.errorContainer,
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            message?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
+            SetupText(hint)
+        }
+    }
+}
+
+@Composable
+private fun SetupChoice(@StringRes label: Int, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+    ) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            RadioButton(selected = selected, onClick = null)
+            Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+@Composable
+private fun SetupText(@StringRes text: Int) {
+    Text(stringResource(text), style = MaterialTheme.typography.bodyLarge)
+}
+
+@Composable
+private fun SetupIllustration(step: SetupStep, reducedMotion: Boolean) {
+    val symbol = when (step) {
+        SetupStep.DEVICE, SetupStep.HDMI -> Icons.Default.Tv
+        SetupStep.NETWORK -> Icons.Default.Wifi
+        SetupStep.DEBUGGING -> Icons.Default.Settings
+        SetupStep.CONNECTION -> Icons.Default.Search
+        SetupStep.CONNECTED -> Icons.Default.CheckCircle
+    }
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.primaryContainer,
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally),
+        ) {
+            if (step == SetupStep.NETWORK || step == SetupStep.CONNECTED) {
+                Icon(Icons.Default.PhoneAndroid, contentDescription = null, Modifier.size(30.dp))
+            }
+            if (reducedMotion) SetupSymbol(symbol) else Crossfade(symbol, label = "setup diagram") {
+                SetupSymbol(it)
+            }
+            if (step == SetupStep.NETWORK || step == SetupStep.CONNECTED) {
+                Icon(Icons.Default.Tv, contentDescription = null, Modifier.size(30.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SetupSymbol(icon: ImageVector) {
+    Icon(icon, contentDescription = null, modifier = Modifier.size(38.dp))
 }

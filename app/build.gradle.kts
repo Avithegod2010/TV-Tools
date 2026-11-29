@@ -14,13 +14,17 @@ val keystoreProps = Properties().apply {
 android {
     namespace = "com.tvtools.app"
     compileSdk = 35
+    val githubUpdates = !project.hasProperty("disableGithubUpdater")
 
     defaultConfig {
         applicationId = "com.tvtools.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 13
-        versionName = "1.9.0"
+        versionCode = 17
+        versionName = "2.0.0"
+        buildConfigField("boolean", "IS_BETA", "false")
+        buildConfigField("boolean", "GITHUB_UPDATES", "false")
+        manifestPlaceholders["launcherLabel"] = "@string/app_name"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -44,10 +48,26 @@ android {
             if (keystoreProps.isNotEmpty()) {
                 signingConfig = signingConfigs.getByName("release")
             }
+            buildConfigField("boolean", "GITHUB_UPDATES", githubUpdates.toString())
+        }
+        create("beta") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".beta"
+            isDebuggable = false
+            isMinifyEnabled = false
+            isShrinkResources = false
+            buildConfigField("boolean", "IS_BETA", "true")
+            manifestPlaceholders["launcherLabel"] = "@string/updates_beta_app_name"
         }
         debug {
             applicationIdSuffix = ".debug"
+            buildConfigField("boolean", "IS_BETA", "true")
         }
+    }
+
+    if (githubUpdates) {
+        sourceSets.getByName("release").manifest.srcFile("src/github/AndroidManifest.xml")
+        sourceSets.getByName("beta").manifest.srcFile("src/github/AndroidManifest.xml")
     }
 
     compileOptions {
@@ -60,6 +80,7 @@ android {
     }
 
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 
@@ -81,7 +102,7 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
-    implementation("androidx.navigation:navigation-compose:2.8.4")
+    implementation("androidx.navigation:navigation-compose:2.8.5")
     implementation("androidx.datastore:datastore-preferences:1.1.2")
     implementation("androidx.documentfile:documentfile:1.0.1")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
@@ -102,6 +123,7 @@ dependencies {
 
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 

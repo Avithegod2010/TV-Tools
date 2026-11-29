@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sftp_host_key_label">Server SHA-256 fingerprint</string>
+    <string name="sftp_host_key_help">Get the fingerprint from your server administrator on first use or after a verified key change. Leave this blank to reuse the saved fingerprint.</string>
+    <string name="sftp_host_key_required">Enter the server’s trusted SHA256: fingerprint before connecting.</string>
+    <string name="sftp_host_key_invalid">Enter a SHA256: fingerprint in OpenSSH format.</string>
+    <string name="sftp_host_key_mismatch">The server fingerprint did not match. TV Tools blocked the connection before sending your password. Check the fingerprint with your server administrator.</string>
+    <string name="sftp_host_key_replace_title">Replace the saved fingerprint?</string>
+    <string name="sftp_host_key_replace_help">Continue only if your server administrator confirmed this fingerprint. TV Tools will save it after a successful connection.</string>
+    <string name="sftp_host_key_replace_action">Verify and connect</string>
+    <string name="sftp_host_key_save_failed">Couldn’t save the server fingerprint. Try connecting again.</string>
+    <string name="sftp_host_key_retry">The saved fingerprint changed. Check it and try connecting again.</string>
+    <string name="sftp_invalid_port">Enter a port between 1 and 65535.</string>
+    <string name="sftp_connection_failed">Couldn’t connect to the SFTP server. Check the address, server, and credentials.</string>
+    <string name="sftp_tv_connection_lost">The selected TV disconnected or changed. Reconnect and try again.</string>
+</resources>

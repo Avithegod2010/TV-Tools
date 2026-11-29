@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing stable tag, such as v2.00
+        description: Existing stable tag, such as v2.0.0
         required: true
         type: string
       source_sha:

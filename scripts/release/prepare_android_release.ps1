@@ -91,7 +91,7 @@ if ($Tag -cne $expectedTag) {
 
 $releasePath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutDirectory)
 [IO.Directory]::CreateDirectory($releasePath) | Out-Null
-$assetName = "TV-Tools-$Tag.apk"
+$assetName = if ($Channel -eq 'stable') { "TV-Tools-$Tag-release.apk" } else { "TV-Tools-$Tag.apk" }
 $asset = Join-Path $releasePath $assetName
 $manifest = Join-Path $releasePath 'tv-tools-update.json'
 if ((Test-Path -LiteralPath $asset) -or (Test-Path -LiteralPath $manifest)) {

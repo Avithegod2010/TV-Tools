@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_attachment_contents">Файл раскладки содержит размеры кнопок, видимые разделы и порядок быстрых кнопок.</string>
+    <string name="remote_attachment_save_file">Экспортировать файл раскладки</string>
+    <string name="remote_attachment_add_to_report">Прикрепить черновик к отчёту</string>
+    <string name="remote_attachment_draft_note">При прикреплении редактор закроется. Чтобы применить изменения к этому телевизору, нажмите «Сохранить».</string>
+    <string name="remote_attachment_saved">Файл раскладки сохранён.</string>
+    <string name="remote_attachment_save_failed">Не удалось сохранить файл раскладки.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="startup_update_description">Версия %1$s доступна для скачивания.</string>
+    <string name="startup_update_view">Посмотреть обновление</string>
+    <string name="startup_update_dismiss">Скрыть уведомление об обновлении</string>
+</resources>

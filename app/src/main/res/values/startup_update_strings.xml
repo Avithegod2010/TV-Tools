@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="startup_update_description">Version %1$s is ready to download.</string>
+    <string name="startup_update_view">View update</string>
+    <string name="startup_update_dismiss">Dismiss update notice</string>
+</resources>

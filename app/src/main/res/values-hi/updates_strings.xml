@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_beta_app_name">TV Tools बीटा</string>
+    <string name="updates_title">ऐप अपडेट</string>
+    <string name="updates_row_summary">GitHub पर नया वर्शन देखें</string>
+    <string name="updates_installed">इंस्टॉल किया गया · %1$s</string>
+    <string name="updates_beta_channel">बीटा चैनल</string>
+    <string name="updates_stable_channel">स्थिर चैनल</string>
+    <string name="updates_github_explanation">इस चैनल के अपडेट GitHub पर देखें। डाउनलोड तब शुरू होगा जब आप कोई अपडेट चुनेंगे।</string>
+    <string name="updates_unavailable">इस बिल्ड में ऐप के अंदर से अपडेट उपलब्ध नहीं हैं।</string>
+    <string name="updates_check">अपडेट देखें</string>
+    <string name="updates_checking">GitHub पर खोज रहे हैं</string>
+    <string name="updates_current">आपके पास सबसे नया वर्शन है</string>
+    <string name="updates_check_again">फिर से देखें</string>
+    <string name="updates_available">अपडेट उपलब्ध है</string>
+    <string name="updates_download">डाउनलोड करें · %1$s</string>
+    <string name="updates_downloading">अपडेट डाउनलोड हो रहा है</string>
+    <string name="updates_progress">%2$s में से %1$s</string>
+    <string name="updates_ready">इंस्टॉल के लिए तैयार</string>
+    <string name="updates_ready_summary">डाउनलोड की पुष्टि हो गई है। Android आपसे इंस्टॉल की पुष्टि करने के लिए कहेगा।</string>
+    <string name="updates_install">अपडेट इंस्टॉल करें</string>
+    <string name="updates_failed">अपडेट पूरा नहीं हो सका</string>
+    <string name="updates_try_again">फिर कोशिश करें</string>
+    <string name="updates_permission_title">इस ऐप को अपडेट इंस्टॉल करने दें</string>
+    <string name="updates_permission_body">Android की सेटिंग में TV Tools से इंस्टॉल करने की अनुमति दें। फिर यहाँ लौटकर अपडेट इंस्टॉल करें पर टैप करें।</string>
+    <string name="updates_open_settings">Android सेटिंग खोलें</string>
+    <string name="updates_view_release">GitHub पर रिलीज़ देखें</string>
+    <string name="updates_open_failure">Android यह कार्रवाई नहीं खोल सका।</string>
+    <string name="updates_network_error">GitHub से कनेक्ट नहीं हो सका। इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।</string>
+    <string name="updates_metadata_error">अपडेट की जानकारी अधूरी या अमान्य है। बाद में फिर कोशिश करें।</string>
+    <string name="updates_storage_error">अपडेट सेव नहीं हो सका। खाली स्टोरेज जाँचें और फिर कोशिश करें।</string>
+    <string name="updates_integrity_error">डाउनलोड की गई फ़ाइल की पुष्टि नहीं हो सकी। अपडेट फिर डाउनलोड करें।</string>
+</resources>

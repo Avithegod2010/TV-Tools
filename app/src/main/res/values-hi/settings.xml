@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_app_language">भाषा</string>
+    <string name="settings_system_default">सिस्टम की डिफ़ॉल्ट भाषा</string>
+    <string name="settings_accessibility">सुलभता</string>
+    <string name="settings_advanced">उन्नत सेटिंग</string>
+    <string name="settings_appearance_advanced_summary">मुख्य रंग, ऐप आइकन, बच्चों की थीम और टीवी की सजावट</string>
+    <string name="settings_accessibility_advanced_summary">लेआउट का घनत्व, ज़्यादा कंट्रास्ट और रंग पहचानने में मदद की सेटिंग</string>
+    <string name="settings_remote_advanced_summary">बटन की प्रतिक्रिया, मेहमान मोड, तैरता रिमोट और मीडिया सूचना</string>
+    <string name="settings_maintenance_advanced_summary">स्क्रीनशॉट, प्रदर्शन और समस्या की जाँच</string>
+    <string name="settings_open_setup">टीवी सेटअप गाइड</string>
+    <string name="settings_remote_style">रिमोट की शैली</string>
+    <string name="settings_app_version">TV Tools · संस्करण %1$s</string>
+    <string name="settings_text_size_percent">%1$d%%</string>
+    <string name="settings_tv_icon">टीवी</string>
+    <string name="settings_haptic_strength">कंपन की तीव्रता</string>
+    <string name="settings_expand">खोलें</string>
+    <string name="settings_collapse">समेटें</string>
+</resources>

@@ -17,12 +17,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.FastRewind
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
@@ -42,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,6 +49,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tvtools.app.R
 import com.tvtools.app.data.NowPlaying
 import kotlin.math.cos
 import kotlin.math.min
@@ -119,12 +119,6 @@ internal fun PhysicalRemotePad(onSend: (Int) -> Unit) {
             }
             Spacer(Modifier.height(14.dp))
             ClassicPad(onSend = onSend)
-            Spacer(Modifier.height(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                CircleKey(Icons.Default.KeyboardArrowLeft, "Back") { onSend(KEY_BACK) }
-                CircleKey(Icons.Default.Home, "Home") { onSend(KEY_HOME) }
-                CircleKey(Icons.Default.Menu, "Menu") { onSend(KEY_MENU) }
-            }
         }
     }
 }
@@ -149,14 +143,14 @@ internal fun MediaFirstPad(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                "NOW PLAYING",
+                stringResource(R.string.now_playing_heading),
                 style = MaterialTheme.typography.labelSmall,
                 letterSpacing = 2.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = track?.title?.takeIf { it.isNotBlank() } ?: "Nothing playing",
+                text = track?.title?.takeIf { it.isNotBlank() } ?: stringResource(R.string.now_playing_nothing),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -201,10 +195,10 @@ internal fun MediaFirstPad(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 FilledIconButton(onClick = { onSend(KEY_MEDIA_REWIND) }, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Default.FastRewind, "Rewind")
+                    Icon(Icons.Default.FastRewind, stringResource(R.string.rewind))
                 }
                 FilledIconButton(onClick = { onSend(KEY_MEDIA_PREV) }, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Default.SkipPrevious, "Previous")
+                    Icon(Icons.Default.SkipPrevious, stringResource(R.string.previous))
                 }
                 FilledIconButton(
                     onClick = { onSend(KEY_MEDIA_PLAY_PAUSE) },
@@ -212,30 +206,30 @@ internal fun MediaFirstPad(
                 ) {
                     Icon(
                         if (playing) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        if (playing) "Pause" else "Play",
+                        stringResource(if (playing) R.string.pause else R.string.play),
                         modifier = Modifier.size(34.dp),
                     )
                 }
                 FilledIconButton(onClick = { onSend(KEY_MEDIA_NEXT) }, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Default.SkipNext, "Next")
+                    Icon(Icons.Default.SkipNext, stringResource(R.string.media_next_action))
                 }
                 FilledIconButton(onClick = { onSend(KEY_MEDIA_FF) }, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Default.FastForward, "Fast forward")
+                    Icon(Icons.Default.FastForward, stringResource(R.string.fast_forward))
                 }
             }
             Spacer(Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilledIconButton(onClick = { onSend(KEY_DPAD_LEFT) }, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Default.KeyboardArrowLeft, "Left")
+                    Icon(Icons.Default.KeyboardArrowLeft, stringResource(R.string.left))
                 }
                 FilledIconButton(onClick = { onSend(KEY_DPAD_UP) }, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Default.KeyboardArrowUp, "Up")
+                    Icon(Icons.Default.KeyboardArrowUp, stringResource(R.string.up))
                 }
                 FilledIconButton(onClick = { onSend(KEY_DPAD_DOWN) }, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Default.KeyboardArrowDown, "Down")
+                    Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.down))
                 }
                 FilledIconButton(onClick = { onSend(KEY_DPAD_RIGHT) }, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Default.KeyboardArrowRight, "Right")
+                    Icon(Icons.Default.KeyboardArrowRight, stringResource(R.string.right))
                 }
             }
             Row(
@@ -243,9 +237,7 @@ internal fun MediaFirstPad(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                NavPill(Icons.Default.PlayArrow, "Select") { onSend(KEY_DPAD_CENTER) }
-                Spacer(Modifier.width(12.dp))
-                NavPill(Icons.Default.KeyboardArrowLeft, "Back") { onSend(KEY_BACK) }
+                NavPill(Icons.Default.PlayArrow, stringResource(R.string.remote_select)) { onSend(KEY_DPAD_CENTER) }
             }
         }
     }

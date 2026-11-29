@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TV Tools</string>
+    <string name="widget_description">Télécommande pour votre téléviseur</string>
+
+    <!-- Now-playing widget -->
+    <string name="widget_now_playing_label">Lecture en cours</string>
+    <string name="widget_now_playing_description">Contenu en cours sur votre téléviseur, avec les commandes de lecture</string>
+    <string name="now_playing_nothing">Aucune lecture en cours</string>
+    <string name="now_playing_open_remote">Touchez pour ouvrir la télécommande</string>
+    <string name="now_playing_on_tv">Lecture sur le téléviseur</string>
+    <string name="now_playing_paused">En pause</string>
+    <string name="now_playing_notification_idle">Aucune session multimédia sur le téléviseur</string>
+
+    <!-- Media notification -->
+    <string name="media_previous">Précédent</string>
+    <string name="media_play">Lire</string>
+    <string name="media_pause">Pause</string>
+    <string name="media_next">Suivant</string>
+    <string name="media_channel_name">Lecture sur le téléviseur</string>
+    <string name="media_channel_description">Commandes de lecture du contenu sur votre téléviseur</string>
+</resources>

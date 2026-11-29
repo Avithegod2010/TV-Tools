@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sftp_host_key_label">SHA-256-Fingerabdruck des Servers</string>
+    <string name="sftp_host_key_help">Lass dir den Fingerabdruck bei der ersten Verbindung oder nach einem überprüften Schlüsselwechsel vom Serveradministrator geben. Lass das Feld leer, um den gespeicherten Fingerabdruck zu verwenden.</string>
+    <string name="sftp_host_key_required">Gib vor dem Verbinden den vertrauenswürdigen SHA256:-Fingerabdruck des Servers ein.</string>
+    <string name="sftp_host_key_invalid">Gib einen SHA256:-Fingerabdruck im OpenSSH-Format ein.</string>
+    <string name="sftp_host_key_mismatch">Der Fingerabdruck des Servers stimmt nicht überein. TV Tools hat die Verbindung vor dem Senden deines Passworts blockiert. Überprüfe den Fingerabdruck beim Serveradministrator.</string>
+    <string name="sftp_host_key_replace_title">Gespeicherten Fingerabdruck ersetzen?</string>
+    <string name="sftp_host_key_replace_help">Fahre nur fort, wenn der Serveradministrator diesen Fingerabdruck bestätigt hat. TV Tools speichert ihn nach erfolgreicher Verbindung.</string>
+    <string name="sftp_host_key_replace_action">Überprüfen und verbinden</string>
+    <string name="sftp_host_key_save_failed">Der Fingerabdruck des Servers konnte nicht gespeichert werden. Stelle die Verbindung erneut her.</string>
+    <string name="sftp_host_key_retry">Der gespeicherte Fingerabdruck hat sich geändert. Überprüfe ihn und stelle die Verbindung erneut her.</string>
+    <string name="sftp_invalid_port">Gib einen Port zwischen 1 und 65535 ein.</string>
+    <string name="sftp_connection_failed">Die Verbindung zum SFTP-Server konnte nicht hergestellt werden. Überprüfe die Adresse, den Server und die Zugangsdaten.</string>
+    <string name="sftp_tv_connection_lost">Die Verbindung zum ausgewählten Fernseher wurde getrennt oder der Fernseher hat gewechselt. Stelle die Verbindung erneut her.</string>
+</resources>

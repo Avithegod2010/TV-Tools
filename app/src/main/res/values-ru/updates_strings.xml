@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_beta_app_name">TV Tools Бета</string>
+    <string name="updates_title">Обновления приложения</string>
+    <string name="updates_row_summary">Проверьте наличие новой версии на GitHub</string>
+    <string name="updates_installed">Установлено · %1$s</string>
+    <string name="updates_beta_channel">Бета-канал</string>
+    <string name="updates_stable_channel">Стабильный канал</string>
+    <string name="updates_github_explanation">Проверьте наличие обновлений этого канала на GitHub. Загрузка начнётся после выбора обновления.</string>
+    <string name="updates_unavailable">В этой сборке обновления из приложения недоступны.</string>
+    <string name="updates_check">Проверить обновления</string>
+    <string name="updates_checking">Проверяем GitHub</string>
+    <string name="updates_current">У вас последняя версия</string>
+    <string name="updates_check_again">Проверить ещё раз</string>
+    <string name="updates_available">Доступно обновление</string>
+    <string name="updates_download">Загрузить · %1$s</string>
+    <string name="updates_downloading">Загружаем обновление</string>
+    <string name="updates_progress">%1$s из %2$s</string>
+    <string name="updates_ready">Готово к установке</string>
+    <string name="updates_ready_summary">Загруженный файл проверен. Android попросит подтвердить установку.</string>
+    <string name="updates_install">Установить обновление</string>
+    <string name="updates_failed">Не удалось завершить обновление</string>
+    <string name="updates_try_again">Повторить</string>
+    <string name="updates_permission_title">Разрешите приложению устанавливать обновления</string>
+    <string name="updates_permission_body">Разрешите установку из TV Tools в настройках Android. Затем вернитесь и снова нажмите «Установить обновление».</string>
+    <string name="updates_open_settings">Открыть настройки Android</string>
+    <string name="updates_view_release">Открыть выпуск на GitHub</string>
+    <string name="updates_open_failure">Android не удалось выполнить это действие.</string>
+    <string name="updates_network_error">Не удалось подключиться к GitHub. Проверьте подключение к интернету и повторите попытку.</string>
+    <string name="updates_metadata_error">Сведения об обновлении неполные или неверные. Повторите попытку позже.</string>
+    <string name="updates_storage_error">Не удалось сохранить обновление. Проверьте наличие свободного места и повторите попытку.</string>
+    <string name="updates_integrity_error">Не удалось проверить загруженный файл. Загрузите обновление ещё раз.</string>
+</resources>

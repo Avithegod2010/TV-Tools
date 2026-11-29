@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TV Tools</string>
+    <string name="widget_description">Fernbedienung für deinen Fernseher</string>
+
+    <!-- Now-playing widget -->
+    <string name="widget_now_playing_label">Aktuelle Wiedergabe</string>
+    <string name="widget_now_playing_description">Aktuelle Wiedergabe auf dem Fernseher mit Steuertasten</string>
+    <string name="now_playing_nothing">Keine Wiedergabe</string>
+    <string name="now_playing_open_remote">Tippen, um die Fernbedienung zu öffnen</string>
+    <string name="now_playing_on_tv">Wiedergabe auf dem Fernseher</string>
+    <string name="now_playing_paused">Pausiert</string>
+    <string name="now_playing_notification_idle">Keine Mediensitzung auf dem Fernseher</string>
+
+    <!-- Media notification -->
+    <string name="media_previous">Zurück</string>
+    <string name="media_play">Wiedergabe</string>
+    <string name="media_pause">Pause</string>
+    <string name="media_next">Weiter</string>
+    <string name="media_channel_name">TV-Wiedergabe</string>
+    <string name="media_channel_description">Steuertasten für die Wiedergabe auf dem Fernseher</string>
+</resources>

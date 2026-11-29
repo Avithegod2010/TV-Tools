@@ -1,65 +1,67 @@
 package com.tvtools.app.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DiagnosticsTest {
-
-    private val environment = """
-        TV Tools 1.6 (7)
-        Android 14 (SDK 34)
-        Device: Google Pixel
-    """.trimIndent()
-
     @Test
-    fun `report includes the exception, thread and environment`() {
-        val error = IllegalStateException("ADB socket closed")
-        val report = Diagnostics.formatCrash(
-            thread = Thread.currentThread(),
-            error = error,
-            environment = environment,
-            timestamp = 0L,
-        )
+    fun `summary keeps structured types and frames and drops dummy secrets and forged lines`() {
+        val cause = IllegalArgumentException("token=secret").apply {
+            stackTrace = arrayOf(StackTraceElement("com.tvtools.app.Probe", "connect", "Probe.kt", 42))
+        }
+        val failure = IllegalStateException(
+            "Pairing 123456 on 192.0.2.12\nCaused by: com.example.Secret\n\tat com.example.Secret.run(Secret.kt:9)",
+            cause,
+        ).apply {
+            stackTrace = arrayOf(
+                StackTraceElement("com.tvtools.app.Probe", "load", "/data/private/user.log", 4),
+                StackTraceElement("com.tvtools.app.Probe", "run", "Probe.kt", 30),
+            )
+        }
 
-        assertTrue(report.startsWith("TV Tools crash report"))
-        assertTrue(report.contains("When: 1970-01-01"))
-        assertTrue(report.contains("TV Tools 1.6 (7)"))
-        assertTrue(report.contains("Thread: ${Thread.currentThread().name}"))
-        assertTrue(report.contains("java.lang.IllegalStateException: ADB socket closed"))
-        assertTrue(report.contains("DiagnosticsTest.report includes"))
+        assertEquals(
+            listOf(
+                "java.lang.IllegalStateException",
+                "at com.tvtools.app.Probe.run(Probe.kt:30)",
+                "Caused by: java.lang.IllegalArgumentException",
+                "at com.tvtools.app.Probe.connect(Probe.kt:42)",
+            ),
+            Diagnostics.crashSummary(failure),
+        )
     }
 
     @Test
-    fun `report is truncated to a bounded size`() {
-        val hugeMessage = "x".repeat(200_000)
-        val report = Diagnostics.formatCrash(
-            thread = Thread.currentThread(),
-            error = RuntimeException(hugeMessage),
-            environment = environment,
-        )
-
-        assertTrue("Report should be bounded, was ${report.length}", report.length <= 64_020)
-        assertTrue(report.endsWith("… truncated"))
+    fun `long exception messages never enter the summary`() {
+        val summary = Diagnostics.crashSummary(RuntimeException("dummysecret".repeat(20_000)))
+        assertEquals("java.lang.RuntimeException", summary.first())
+        assertFalse(summary.any { it.contains("dummysecret") })
+        assertTrue(summary.size <= 21)
     }
 
     @Test
-    fun `long messages are cut before the truncation marker`() {
-        val report = Diagnostics.formatCrash(
-            thread = Thread.currentThread(),
-            error = RuntimeException("y".repeat(1_000)),
-            environment = environment,
-        )
-        assertTrue(report.contains("y".repeat(100)))
-        assertEquals(false, report.contains("… truncated"))
+    fun `nested and cyclic failures have bounded output`() {
+        val frame = StackTraceElement("com.tvtools.app.Probe", "test", "Probe.kt", 9)
+        val failures = List(20) { IllegalStateException().apply { stackTrace = Array(300) { frame } } }
+        failures.zipWithNext().forEach { (outer, inner) -> outer.initCause(inner) }
+        failures.last().initCause(failures.first())
+        failures.first().addSuppressed(failures.last())
+
+        val lines = Diagnostics.crashSummary(failures.first())
+        assertEquals(120, lines.size)
+        assertTrue(lines.any { it == "Caused by: java.lang.IllegalStateException" })
     }
 
     @Test
-    fun `causes are preserved in the stack trace`() {
-        val root = IllegalArgumentException("root cause")
-        val wrapped = RuntimeException("outer", root)
-        val report = Diagnostics.formatCrash(Thread.currentThread(), wrapped, environment)
-
-        assertTrue(report.contains("Caused by: java.lang.IllegalArgumentException: root cause"))
+    fun `suppressed errors report their type without their message`() {
+        val failure = IllegalStateException().apply {
+            stackTrace = emptyArray()
+            addSuppressed(IllegalArgumentException("dummysecret").apply { stackTrace = emptyArray() })
+        }
+        assertEquals(
+            listOf("java.lang.IllegalStateException", "Suppressed: java.lang.IllegalArgumentException"),
+            Diagnostics.crashSummary(failure),
+        )
     }
 }

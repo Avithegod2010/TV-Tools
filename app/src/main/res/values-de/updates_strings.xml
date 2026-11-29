@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_beta_app_name">TV Tools Beta</string>
+    <string name="updates_title">App-Updates</string>
+    <string name="updates_row_summary">Auf GitHub nach einer neuen Version suchen</string>
+    <string name="updates_installed">Installiert · %1$s</string>
+    <string name="updates_beta_channel">Beta-Kanal</string>
+    <string name="updates_stable_channel">Stabiler Kanal</string>
+    <string name="updates_github_explanation">Suche auf GitHub nach Updates für diesen Kanal. Der Download beginnt, sobald du ein Update auswählst.</string>
+    <string name="updates_unavailable">In diesem Build sind keine In-App-Updates verfügbar.</string>
+    <string name="updates_check">Nach Updates suchen</string>
+    <string name="updates_checking">GitHub wird geprüft</string>
+    <string name="updates_current">Du bist auf dem neuesten Stand</string>
+    <string name="updates_check_again">Erneut prüfen</string>
+    <string name="updates_available">Update verfügbar</string>
+    <string name="updates_download">Herunterladen · %1$s</string>
+    <string name="updates_downloading">Update wird heruntergeladen</string>
+    <string name="updates_progress">%1$s von %2$s</string>
+    <string name="updates_ready">Bereit zur Installation</string>
+    <string name="updates_ready_summary">Der Download wurde geprüft. Android bittet dich, die Installation zu bestätigen.</string>
+    <string name="updates_install">Update installieren</string>
+    <string name="updates_failed">Update konnte nicht abgeschlossen werden</string>
+    <string name="updates_try_again">Erneut versuchen</string>
+    <string name="updates_permission_title">Dieser App die Installation von Updates erlauben</string>
+    <string name="updates_permission_body">Erlaube Installationen aus TV Tools in den Android-Einstellungen. Kehre hierher zurück und tippe erneut auf Update installieren.</string>
+    <string name="updates_open_settings">Android-Einstellungen öffnen</string>
+    <string name="updates_view_release">Release auf GitHub ansehen</string>
+    <string name="updates_open_failure">Android konnte diese Aktion nicht öffnen.</string>
+    <string name="updates_network_error">GitHub ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.</string>
+    <string name="updates_metadata_error">Die Update-Informationen sind unvollständig oder ungültig. Versuche es später erneut.</string>
+    <string name="updates_storage_error">Das Update konnte nicht gespeichert werden. Prüfe den freien Speicherplatz und versuche es erneut.</string>
+    <string name="updates_integrity_error">Die heruntergeladene Datei konnte nicht geprüft werden. Lade das Update erneut herunter.</string>
+</resources>

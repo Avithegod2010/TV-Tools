@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_default_tv_name">Android TV</string>
+    <string name="network_busy">Ya hay una conexión con un TV en curso.</string>
+    <string name="network_pairing_rejected">El TV rechazó la vinculación.</string>
+    <string name="network_changed">La red o la conexión activa cambió. Inténtalo de nuevo.</string>
+    <string name="network_handshake_timeout">El TV no se conectó a tiempo. Revisa el aviso de depuración en el TV e inténtalo de nuevo.</string>
+    <string name="network_tv_unreachable">No se pudo acceder al TV. Comprueba que esté encendido y que la depuración esté habilitada.</string>
+    <string name="network_no_session">No hay ninguna conexión activa con un TV.</string>
+    <string name="network_stream_timeout">El TV dejó de responder. Vuelve a conectarlo e inténtalo de nuevo.</string>
+    <string name="network_command_timeout">El comando del TV agotó el tiempo de espera tras %1$d s.</string>
+    <string name="network_no_lan">Conecta el teléfono y el TV a la misma red Wi-Fi o local.</string>
+    <string name="network_reconnecting">Reconectando con el TV…</string>
+    <string name="network_reconnect">Reconectar</string>
+    <string name="network_reconnected">Conexión con el TV restablecida</string>
+    <string name="network_authorization_needed">Revisa la autorización de depuración en el TV. Puedes seleccionarlo en Inicio para autorizarlo o vincularlo.</string>
+    <string name="network_tv_disconnected">Se perdió la conexión con el TV.</string>
+    <string name="network_map_adb_tv">Android TV / ADB</string>
+    <string name="network_map_adb_connect">ADB por red · toca para conectar</string>
+    <string name="network_map_emulator">Android TV / emulador</string>
+    <string name="network_map_adb_open">Puerto de ADB abierto</string>
+    <string name="network_map_cast_device">Chromecast / Google TV</string>
+    <string name="network_map_cast_open">Puertos de Cast abiertos</string>
+    <string name="network_map_airplay_device">Dispositivo AirPlay</string>
+    <string name="network_map_airplay_open">Puerto de AirPlay abierto</string>
+    <string name="network_map_printer">Impresora</string>
+    <string name="network_map_print_open">Puerto de JetDirect abierto</string>
+    <string name="network_map_ssh_host">Servidor SSH</string>
+    <string name="network_map_ssh_open">Puerto 22 abierto</string>
+    <string name="network_map_web_device">Dispositivo web</string>
+    <string name="network_map_web_open">HTTP(S) abierto</string>
+    <string name="network_map_device">Dispositivo</string>
+    <string name="network_map_ports_open">Puertos abiertos</string>
+</resources>

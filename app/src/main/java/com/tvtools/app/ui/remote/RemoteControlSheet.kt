@@ -13,6 +13,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -108,16 +109,23 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tvtools.app.AppServices
+import com.tvtools.app.R
 import com.tvtools.app.adb.AdbClient
+import com.tvtools.app.data.RemoteLayout
 import com.tvtools.app.ui.common.rememberHaptics
+import com.tvtools.app.ui.theme.LocalReducedMotion
 import com.tvtools.app.util.Wol
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -130,6 +138,7 @@ fun RemoteControlSheet(
     onOpenMirror: () -> Unit,
     inline: Boolean = false,
     modifier: Modifier = Modifier,
+    onAttachToDiagnostics: ((RemoteLayout) -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val adb = AppServices.adb
@@ -161,15 +170,16 @@ fun RemoteControlSheet(
     var replaying by remember { mutableStateOf<String?>(null) }
 
     // Quick-key strip
-    var quickKeys by remember { mutableStateOf<List<String>>(emptyList()) }
     var showQuickKeyEditor by remember { mutableStateOf(false) }
 
     // Per-TV remote layout (columns, D-pad size, hidden sections, quick order)
     var layout by remember { mutableStateOf(com.tvtools.app.data.RemoteLayout()) }
     var layoutHost by remember { mutableStateOf<String?>(null) }
+    val initialLayoutHost = remember { (adb.connectedDevice ?: adb.previousDevice)?.preferencesHost }
     var layoutBackup by remember { mutableStateOf(layout) }
     var showLayoutEditor by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
+    val reducedMotion = LocalReducedMotion.current
 
     // Multi-TV broadcast
     var savedDevices by remember { mutableStateOf<List<com.tvtools.app.data.TvDevice>>(emptyList()) }
@@ -211,18 +221,16 @@ fun RemoteControlSheet(
         macros = AppServices.prefs.loadMacros()
         savedDevices = AppServices.prefs.loadDevices()
         deviceRooms = AppServices.prefs.loadDeviceRooms()
+    }
+
+    LaunchedEffect(Unit) {
+        val host = initialLayoutHost ?: adb.connections.filterNotNull().first().preferencesHost
         val storedQuick = AppServices.prefs.loadQuickKeys()
-        var host = adb.connectedDevice?.host
-        if (host == null) {
-            delay(600)
-            host = adb.connectedDevice?.host
-        }
-        val profile = host?.let { AppServices.prefs.loadDeviceProfile(it) }
-        layoutHost = host
+        val profile = AppServices.prefs.loadDeviceProfile(host)
         layout = profile?.layout ?: com.tvtools.app.data.RemoteLayout(
             quickOrder = storedQuick ?: com.tvtools.app.data.QuickKeys.defaultIds,
         )
-        quickKeys = layout.quickOrder
+        layoutHost = host
     }
 
     // Single worker so broadcast presses queue instead of fighting over the ADB socket.
@@ -258,7 +266,7 @@ fun RemoteControlSheet(
             recordedSteps = recordedSteps + com.tvtools.app.data.MacroStep(code, gap)
             lastStepAt = now
         }
-        keyHistory = (keyHistory + KeyPress(code, keyLabel(code), System.currentTimeMillis()))
+        keyHistory = (keyHistory + KeyPress(code, keyLabel(context, code), System.currentTimeMillis()))
             .takeLast(30)
         if (broadcastSelection != null) {
             broadcastQueue.trySend(code)
@@ -284,10 +292,10 @@ fun RemoteControlSheet(
     /** Apply a layout immediately and persist it on this TV's profile. */
     fun applyLayout(next: com.tvtools.app.data.RemoteLayout) {
         layout = next
-        quickKeys = next.quickOrder
+        val host = layoutHost
         scope.launch {
             AppServices.prefs.saveQuickKeys(next.quickOrder)
-            val host = adb.connectedDevice?.host ?: layoutHost ?: return@launch
+            if (host == null) return@launch
             val profile = AppServices.prefs.loadDeviceProfile(host)
                 ?: AppServices.settings.currentProfile()
             AppServices.prefs.saveDeviceProfile(host, profile.copy(layout = next))
@@ -297,8 +305,12 @@ fun RemoteControlSheet(
     // One-handed mode lives at the bottom of the scroller; jump there on open.
     LaunchedEffect(layout.oneHanded) {
         if (layout.oneHanded) {
-            delay(350)
-            runCatching { scrollState.animateScrollTo(scrollState.maxValue) }
+            if (reducedMotion) {
+                scrollState.scrollTo(scrollState.maxValue)
+            } else {
+                delay(350)
+                scrollState.animateScrollTo(scrollState.maxValue)
+            }
         }
     }
 
@@ -354,34 +366,31 @@ fun RemoteControlSheet(
             ringing = false
             powerMessage = result.fold(
                 onSuccess = {
-                    "Ringing the TV for 12 seconds. Turn the TV volume up if it's quiet."
+                    context.getString(R.string.ringing_the_tv_for_12_seconds_turn)
                 },
                 onFailure = {
-                    "Couldn't ring the TV: ${it.message}. No media player answered the beep."
+                    context.getString(R.string.ring_tv_failed, it.message.orEmpty())
                 },
             )
         }
     }
 
-    val padContent: @Composable () -> Unit = {
-        AnimatedContent(
-            targetState = mode,
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
-            label = "remote-mode",
-        ) { current ->
+    val renderPad: @Composable (RemoteMode) -> Unit = { current ->
+        BoxWithConstraints(contentAlignment = Alignment.Center) {
+            val dpadSize = minOf(layout.dpadSize.dp, maxWidth)
             when (current) {
                 RemoteMode.DPAD -> when (skin) {
                     com.tvtools.app.data.RemoteSkin.CLASSIC -> PhysicalRemotePad(onSend = ::send)
                     com.tvtools.app.data.RemoteSkin.MINIMAL -> MinimalPad(onSend = ::send)
                     com.tvtools.app.data.RemoteSkin.GLASS -> DPadPad(
                         onSend = ::send,
-                        size = layout.dpadSize.dp,
+                        size = dpadSize,
                         expressive = layout.expressive,
                         style = PadStyle.GLASS,
                     )
                     com.tvtools.app.data.RemoteSkin.NEON -> DPadPad(
                         onSend = ::send,
-                        size = layout.dpadSize.dp,
+                        size = dpadSize,
                         expressive = layout.expressive,
                         style = PadStyle.NEON,
                     )
@@ -391,7 +400,7 @@ fun RemoteControlSheet(
                     )
                     else -> DPadPad(
                         onSend = ::send,
-                        size = layout.dpadSize.dp,
+                        size = dpadSize,
                         expressive = layout.expressive,
                     )
                 }
@@ -400,6 +409,15 @@ fun RemoteControlSheet(
                 RemoteMode.GESTURE -> GestureMode(onSend = ::send)
             }
         }
+    }
+    val padContent: @Composable () -> Unit = {
+        if (reducedMotion) renderPad(mode)
+        else AnimatedContent(
+            targetState = mode,
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            label = "remote-mode",
+            content = { renderPad(it) },
+        )
     }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -426,7 +444,7 @@ fun RemoteControlSheet(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "Remote",
+                        stringResource(R.string.remote),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                     )
@@ -436,23 +454,27 @@ fun RemoteControlSheet(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                IconButton(onClick = { showMacros = true }) {
-                    Icon(Icons.Default.Bolt, contentDescription = "Macros")
+                TextButton(
+                    onClick = { layoutBackup = layout; showLayoutEditor = true },
+                    enabled = layoutHost != null,
+                ) {
+                    Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.layout))
                 }
-                IconButton(onClick = {
-                    layoutBackup = layout
-                    showLayoutEditor = true
-                }) {
-                    Icon(Icons.Default.Tune, contentDescription = "Customise remote layout")
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                IconButton(onClick = { showMacros = true }) {
+                    Icon(Icons.Default.Bolt, contentDescription = stringResource(R.string.macros))
                 }
                 IconButton(onClick = { showTextDialog = true }) {
-                    Icon(Icons.Default.Keyboard, contentDescription = "Send text")
+                    Icon(Icons.Default.Keyboard, contentDescription = stringResource(R.string.send_text))
                 }
                 IconButton(onClick = { scope.launch { adb.assistant() } }) {
-                    Icon(Icons.Default.Mic, contentDescription = "Google Assistant on the TV")
+                    Icon(Icons.Default.Mic, contentDescription = stringResource(R.string.google_assistant_on_the_tv))
                 }
                 IconButton(onClick = onOpenMirror) {
-                    Icon(Icons.Default.Cast, contentDescription = "Screen mirroring")
+                    Icon(Icons.Default.Cast, contentDescription = stringResource(R.string.screen_mirroring))
                 }
             }
 
@@ -477,24 +499,24 @@ fun RemoteControlSheet(
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                "Recording macro",
+                                stringResource(R.string.recording_macro),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                             )
                             Text(
-                                "${recordedSteps.size} key(s) — press the remote, then save",
+                                pluralStringResource(R.plurals.macro_recording_count, recordedSteps.size, recordedSteps.size),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         TextButton(onClick = { showSaveMacro = true }, enabled = recordedSteps.isNotEmpty()) {
-                            Text("Save")
+                            Text(stringResource(R.string.save))
                         }
                         IconButton(onClick = {
                             macroRecording = false
                             recordedSteps = emptyList()
                         }) {
-                            Icon(Icons.Default.Close, contentDescription = "Discard recording")
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.discard_recording))
                         }
                     }
                 }
@@ -504,22 +526,22 @@ fun RemoteControlSheet(
                         selected = mode == RemoteMode.DPAD,
                         onClick = { mode = RemoteMode.DPAD },
                         shape = SegmentedButtonDefaults.itemShape(index = 0, count = 4),
-                    ) { Text("D-Pad") }
+                    ) { Text(stringResource(R.string.d_pad)) }
                     SegmentedButton(
                         selected = mode == RemoteMode.TOUCHPAD,
                         onClick = { mode = RemoteMode.TOUCHPAD },
                         shape = SegmentedButtonDefaults.itemShape(index = 1, count = 4),
-                    ) { Text("Touch") }
+                    ) { Text(stringResource(R.string.touch)) }
                     SegmentedButton(
                         selected = mode == RemoteMode.GAMEPAD,
                         onClick = { mode = RemoteMode.GAMEPAD },
                         shape = SegmentedButtonDefaults.itemShape(index = 2, count = 4),
-                    ) { Text("Game") }
+                    ) { Text(stringResource(R.string.game)) }
                     SegmentedButton(
                         selected = mode == RemoteMode.GESTURE,
                         onClick = { mode = RemoteMode.GESTURE },
                         shape = SegmentedButtonDefaults.itemShape(index = 3, count = 4),
-                    ) { Text("Gest.") }
+                    ) { Text(stringResource(R.string.gest)) }
                 }
             }
 
@@ -530,27 +552,18 @@ fun RemoteControlSheet(
                 Spacer(Modifier.height(12.dp))
             }
 
-            // Navigation + channel keys (column count is user-selectable)
+            // The three primary navigation keys always share a row.
             if ("nav" !in layout.hidden) {
                 Column(Modifier.fillMaxWidth()) {
+                    RemoteNavigationRow(layout, onSend = ::send)
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         maxItemsInEachRow = layout.columns,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
-                        NavPill(Icons.AutoMirrored.Filled.ArrowBack, "Back") { send(KEY_BACK) }
-                        NavPill(Icons.Default.Home, "Home") { send(KEY_HOME) }
-                        NavPill(Icons.Default.Menu, "Menu") { send(KEY_MENU) }
-                    }
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        maxItemsInEachRow = layout.columns,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        TextButton(onClick = { send(KEY_CH_DOWN) }) { Text("CH−") }
-                        TextButton(onClick = { send(KEY_CH_UP) }) { Text("CH+") }
+                        TextButton(onClick = { send(KEY_CH_DOWN) }) { Text(stringResource(R.string.ch)) }
+                        TextButton(onClick = { send(KEY_CH_UP) }) { Text(stringResource(R.string.ch_2)) }
                         TextButton(onClick = { showNumberPad = true }) { Text("0–9") }
                     }
                 }
@@ -563,42 +576,33 @@ fun RemoteControlSheet(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
+                    items(layout.quickOrder.size) { index ->
+                        val key = com.tvtools.app.data.QuickKeys.byId(layout.quickOrder[index])
+                        if (key != null) {
+                            AssistChip(onClick = { send(key.keyCode) }, label = { Text(stringResource(key.label)) })
+                        }
+                    }
                     item {
                         FilterChip(
                             selected = broadcastSelection != null,
                             onClick = { showBroadcastDialog = true },
-                            label = { Text(if (broadcastBusy) "Sending…" else "Broadcast") },
+                            label = { Text(if (broadcastBusy) stringResource(R.string.sending) else stringResource(R.string.broadcast)) },
                             leadingIcon = { Icon(Icons.Default.Groups, null, Modifier.size(14.dp)) },
                         )
                     }
                     item {
                         AssistChip(
                             onClick = { showHistory = true },
-                            label = { Text("History") },
+                            label = { Text(stringResource(R.string.history)) },
                             leadingIcon = { Icon(Icons.Default.History, null, Modifier.size(14.dp)) },
                         )
-                    }
-                    items(quickKeys.size) { index ->
-                        val key = com.tvtools.app.data.QuickKeys.byId(quickKeys[index])
-                        if (key != null) {
-                            AssistChip(onClick = { send(key.keyCode) }, label = { Text(key.label) })
-                        }
                     }
                     item {
                         AssistChip(
                             onClick = { showQuickKeyEditor = true },
-                            label = { Text("Edit") },
+                            enabled = layoutHost != null,
+                            label = { Text(stringResource(R.string.edit)) },
                             leadingIcon = { Icon(Icons.Default.Edit, null, Modifier.size(14.dp)) },
-                        )
-                    }
-                    item {
-                        AssistChip(
-                            onClick = {
-                                layoutBackup = layout
-                                showLayoutEditor = true
-                            },
-                            label = { Text("Layout") },
-                            leadingIcon = { Icon(Icons.Default.Tune, null, Modifier.size(14.dp)) },
                         )
                     }
                 }
@@ -635,11 +639,11 @@ fun RemoteControlSheet(
                             horizontalArrangement = Arrangement.SpaceEvenly,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            MediaButton(Icons.Default.SkipPrevious, "Previous") { send(KEY_MEDIA_PREV) }
-                            MediaButton(Icons.Default.FastRewind, "Rewind") { send(KEY_MEDIA_REWIND) }
-                            MediaButton(Icons.Default.PlayArrow, "Play/Pause") { send(KEY_MEDIA_PLAY_PAUSE) }
-                            MediaButton(Icons.Default.FastForward, "Fast forward") { send(KEY_MEDIA_FF) }
-                            MediaButton(Icons.Default.SkipNext, "Next") { send(KEY_MEDIA_NEXT) }
+                            MediaButton(Icons.Default.SkipPrevious, stringResource(R.string.previous)) { send(KEY_MEDIA_PREV) }
+                            MediaButton(Icons.Default.FastRewind, stringResource(R.string.rewind)) { send(KEY_MEDIA_REWIND) }
+                            MediaButton(Icons.Default.PlayArrow, stringResource(R.string.play_pause_2)) { send(KEY_MEDIA_PLAY_PAUSE) }
+                            MediaButton(Icons.Default.FastForward, stringResource(R.string.fast_forward)) { send(KEY_MEDIA_FF) }
+                            MediaButton(Icons.Default.SkipNext, stringResource(R.string.media_next_action)) { send(KEY_MEDIA_NEXT) }
                         }
                     }
                 }
@@ -658,7 +662,7 @@ fun RemoteControlSheet(
                     ) {
                         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                             Text(
-                                "${extras.label} shortcuts",
+                                stringResource(R.string.app_shortcuts, extras.label),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -669,7 +673,7 @@ fun RemoteControlSheet(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
                                 extras.keys.forEach { (label, code) ->
-                                    AssistChip(onClick = { send(code) }, label = { Text(label) })
+                                    AssistChip(onClick = { send(code) }, label = { Text(stringResource(label)) })
                                 }
                             }
                         }
@@ -681,7 +685,7 @@ fun RemoteControlSheet(
             // One-handed dock: the pad sits below the media/nav cluster, near the thumb.
             if (layout.oneHanded) {
                 Text(
-                    "One-handed pad",
+                    stringResource(R.string.one_handed_pad),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -697,17 +701,17 @@ fun RemoteControlSheet(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    CircleKey(Icons.AutoMirrored.Filled.VolumeDown, "Volume down", repeatable = true) {
+                    CircleKey(Icons.AutoMirrored.Filled.VolumeDown, stringResource(R.string.volume_down), repeatable = true) {
                         send(KEY_VOL_DOWN)
                     }
-                    CircleKey(Icons.Default.VolumeOff, "Mute") { send(KEY_MUTE) }
-                    CircleKey(Icons.AutoMirrored.Filled.VolumeUp, "Volume up", repeatable = true) {
+                    CircleKey(Icons.Default.VolumeOff, stringResource(R.string.mute)) { send(KEY_MUTE) }
+                    CircleKey(Icons.AutoMirrored.Filled.VolumeUp, stringResource(R.string.volume_up), repeatable = true) {
                         send(KEY_VOL_UP)
                     }
                     Spacer(Modifier.width(6.dp))
                     CircleKey(
                         Icons.Default.PowerSettingsNew,
-                        "Power menu",
+                        stringResource(R.string.power_menu),
                         container = MaterialTheme.colorScheme.errorContainer,
                         tint = MaterialTheme.colorScheme.onErrorContainer,
                     ) { showPowerMenu = true }
@@ -769,11 +773,11 @@ fun RemoteControlSheet(
                 scope.launch {
                     val mac = AppServices.prefs.loadLastMac()
                     powerMessage = if (mac == null) {
-                        "No MAC saved yet — connect to the TV once first."
+                        context.getString(R.string.no_mac_saved_yet_connect_to_the)
                     } else if (Wol.send(mac)) {
-                        "Wake packet sent ✓"
+                        context.getString(R.string.wake_packet_sent)
                     } else {
-                        "Couldn't send the wake packet."
+                        context.getString(R.string.couldnt_send_the_wake_packet)
                     }
                 }
             },
@@ -782,9 +786,9 @@ fun RemoteControlSheet(
                 scope.launch {
                     powerMessage = try {
                         val out = adb.rebootTv().trim()
-                        if (out.isBlank()) "Restart command sent" else out
+                        if (out.isBlank()) context.getString(R.string.restart_command_sent) else out
                     } catch (e: Exception) {
-                        "Restart failed: ${e.message}"
+                        context.getString(R.string.tv_restart_failed, e.message.orEmpty())
                     }
                 }
             },
@@ -804,7 +808,7 @@ fun RemoteControlSheet(
     powerMessage?.let { msg ->
         AlertDialog(
             onDismissRequest = { powerMessage = null },
-            confirmButton = { TextButton(onClick = { powerMessage = null }) { Text("OK") } },
+            confirmButton = { TextButton(onClick = { powerMessage = null }) { Text(stringResource(R.string.ok)) } },
             text = { Text(msg) },
         )
     }
@@ -843,7 +847,7 @@ fun RemoteControlSheet(
 
     if (showQuickKeyEditor) {
         QuickKeyEditorDialog(
-            selected = quickKeys,
+            selected = layout.quickOrder,
             onDismiss = { showQuickKeyEditor = false },
             onSave = { ids ->
                 applyLayout(layout.copy(quickOrder = ids))
@@ -854,16 +858,24 @@ fun RemoteControlSheet(
 
     if (showLayoutEditor) {
         RemoteLayoutEditorDialog(
-            layout = layout,
+            layout = layoutBackup,
+            allowAttachmentActions = !settings.guestMode,
             onPreview = { layout = it },
             onDismiss = {
                 layout = layoutBackup
-                quickKeys = layoutBackup.quickOrder
                 showLayoutEditor = false
             },
             onSave = { next ->
                 applyLayout(next)
                 showLayoutEditor = false
+            },
+            onAttachToDiagnostics = onAttachToDiagnostics?.let { openDiagnostics ->
+                { draft ->
+                    layout = layoutBackup
+                    showLayoutEditor = false
+                    if (!inline) onDismiss()
+                    openDiagnostics(draft)
+                }
             },
         )
     }
@@ -908,7 +920,7 @@ fun RemoteControlSheet(
 
     if (showSaveMacro) {
         SaveMacroDialog(
-            defaultName = "Macro ${macros.size + 1}",
+            defaultName = context.getString(R.string.default_macro_name, macros.size + 1),
             stepCount = recordedSteps.size,
             onDismiss = { showSaveMacro = false },
             onSave = { name ->
@@ -920,7 +932,7 @@ fun RemoteControlSheet(
                     macroRecording = false
                     recordedSteps = emptyList()
                     lastStepAt = 0
-                    powerMessage = "Saved \"${macro.name}\" — replay it from the bolt icon."
+                    powerMessage = context.getString(R.string.macro_saved, macro.name)
                 }
             },
         )
