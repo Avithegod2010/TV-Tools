@@ -7,6 +7,24 @@ Versions before 1.2 were development milestones and were not published as signed
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-11-30
+
+### Added
+
+- Key sound intensity (Light / Medium / Strong) and a 0–100% volume slider in Settings → Remote → Advanced, applied to soft key clicks.
+
+### Changed
+
+- The D-pad dial is now a true symmetrical circle; expressive shapes now affects only the press spring.
+- Channel up/down and 0–9 now share one compact horizontal row below Back, Home and Menu.
+
+### Fixed
+
+- Long file transfers no longer drop around the one-minute mark: the idle watchdog resets on progress and TV acknowledgements have explicit deadlines.
+- Upload READY/ACK waits keep the transfer alive; cancelling a transfer no longer tears down the ADB session.
+- Certificate-only ADB identity state recovers instead of refusing to connect; downloads compare the exact byte count.
+- Reconnects stay on the TV the user selected across network changes.
+
 ## [2.0.0] — 2026-11-29
 
 ### Added
