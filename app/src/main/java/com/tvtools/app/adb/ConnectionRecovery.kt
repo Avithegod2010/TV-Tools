@@ -79,11 +79,12 @@ internal class ConnectionRecovery(
                     _status.value = ConnectionStatus.IDLE
                 !tried -> {
                     tried = true
+                    val revision = adb.recoveryRevision
                     val target = target()
                     if (target != null) {
                         val openOnSuccess = initialAttempt && adb.previousDevice == null
                         initialAttempt = false
-                        if (recover(target, lan, automatically = true, wakeOnWifi = wakeOnWifi)) {
+                        if (recover(target, lan, revision, automatically = true, wakeOnWifi = wakeOnWifi)) {
                             if (openOnSuccess) _initialConnection.trySend(target)
                             continue
                         }
@@ -99,6 +100,7 @@ internal class ConnectionRecovery(
     }
 
     suspend fun reconnectManually(expectedPreferencesHost: String? = null): TvDevice? {
+        val revision = adb.recoveryRevision
         val lan = networks.current.value
         if (lan == null) {
             _status.value = ConnectionStatus.NO_NETWORK
@@ -106,7 +108,7 @@ internal class ConnectionRecovery(
         }
         val target = target() ?: return null
         if (expectedPreferencesHost != null && target.host != expectedPreferencesHost) return null
-        return target.takeIf { recover(it, lan, automatically = false, wakeOnWifi = false) }
+        return target.takeIf { recover(it, lan, revision, automatically = false, wakeOnWifi = false) }
     }
 
     private suspend fun target(): TvDevice? {
@@ -120,24 +122,37 @@ internal class ConnectionRecovery(
     private suspend fun recover(
         target: TvDevice,
         lan: LanNetwork,
+        revision: Long,
         automatically: Boolean,
         wakeOnWifi: Boolean,
     ): Boolean {
-        if (!attempt.tryLock()) return false
-        val revision = adb.recoveryRevision
+        if (automatically) {
+            if (!attempt.tryLock()) return false
+        } else {
+            // A Retry can race the foreground watchdog. Wait for its result and reuse
+            // a successful connection to this TV instead of reporting failure immediately.
+            attempt.lock()
+        }
         try {
+            if (adb.recoveryRevision != revision || networks.current.value != lan) return false
+            if (automatically && !adb.mayResumeSavedDevice) return false
+            adb.connectedDevice?.let { return it.preferencesHost == target.host }
             val previousLan = adb.previousNetwork
-            if (previousLan != null && !lan.isSameLanAs(previousLan)) {
+            if (!adb.canRecoverOn(lan)) {
                 _status.value = ConnectionStatus.NETWORK_CHANGED
                 return false
             }
-            val directEndpoint = target.takeIf { lan.containsHost(it.host) }
+            val previousEndpoint = adb.previousDevice?.takeIf {
+                previousLan?.handle == lan.handle && it.preferencesHost == target.host && lan.containsHost(it.host)
+            }
+            val directEndpoint = previousEndpoint?.let { target.copy(host = it.host, port = it.port) }
+                ?: target.takeIf { lan.containsHost(it.host) }
             _status.value = ConnectionStatus.RECONNECTING
             val backoff = if (automatically) longArrayOf(600, 1_500, 4_000) else longArrayOf(0)
             for ((index, waitMs) in backoff.withIndex()) {
                 delay(waitMs)
                 if (adb.recoveryRevision != revision || networks.current.value != lan) return false
-                if (adb.isConnected) return false
+                adb.connectedDevice?.let { return it.preferencesHost == target.host }
 
                 if (index == 1 && wakeOnWifi && directEndpoint != null) {
                     prefs.loadLastMac()?.let { Wol.send(it) }

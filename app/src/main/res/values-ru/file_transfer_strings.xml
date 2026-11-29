@@ -1,0 +1,4 @@
+<resources>
+    <string name="network_transfer_stalled">Передача остановилась. Попробуйте передать файл ещё раз.</string>
+    <string name="network_transfer_size_mismatch">Телевизор не подтвердил полный размер файла. Попробуйте передать файл ещё раз.</string>
+</resources>

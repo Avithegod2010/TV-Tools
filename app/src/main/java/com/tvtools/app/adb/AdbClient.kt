@@ -38,6 +38,7 @@ import java.io.File
 import java.io.InputStreamReader
 import java.io.IOException
 import java.io.OutputStream
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.concurrent.Executors
@@ -60,10 +61,19 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
 
     internal class DeviceSelection(val device: ConnectedDevice)
 
-    private class Session(val device: ConnectedDevice, val network: LanNetwork?, val transport: AdbConnection) {
+    private data class ProbedEndpoint(val remote: String, val source: InetAddress)
+
+    private class Session(
+        val device: ConnectedDevice,
+        val network: LanNetwork?,
+        val source: InetAddress,
+        val transport: AdbConnection,
+    ) {
         val selection = DeviceSelection(device)
         // libadb's stream ID allocator is not thread-safe.
         val opening = Mutex()
+        val liveness = AdbSessionLiveness()
+        val heartbeatWorker = Semaphore(1)
         @Volatile var screenSize: Pair<Int, Int>? = null
     }
 
@@ -79,6 +89,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     @Volatile private var session: Session? = null
     @Volatile private var lastDevice: ConnectedDevice? = null
     @Volatile private var lastNetwork: LanNetwork? = null
+    private var lastSource: InetAddress? = null
     @Volatile private var resumeSavedDevice = true
     private val revision = MutableStateFlow(0L)
     private val _connections = MutableStateFlow<ConnectedDevice?>(null)
@@ -111,8 +122,8 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
             whileCurrent(network, request) {
                 val paired = runConnectionWork(timeoutMs = 15_000, workerSlot = pairingWorker) {
                     runInterruptible {
-                        val address = probe(host, port, network, authorizedOnly = false)
-                        manager.pair(address, port, code.trim())
+                        val endpoint = probe(host, port, network, authorizedOnly = false)
+                        manager.pair(endpoint.remote, port, code.trim())
                     }
                 }
                 when (paired) {
@@ -154,8 +165,12 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
             if (revision.value != request) return ConnectResult.Error(message(R.string.network_changed))
 
             val network = networks.current.value
-            if (connectedDevice?.let { it.host == device.host && it.port == device.port } == true) {
-                return ConnectResult.Success
+            connectedDevice?.let { current ->
+                if (current == device || (
+                    expectedRevision == null && current.host == device.host && current.port == device.port
+                )) return ConnectResult.Success
+                // Recovery may resume an absent session. It may not replace a live selection.
+                if (expectedRevision != null) return ConnectResult.Error(message(R.string.network_changed))
             }
             val started = SystemClock.elapsedRealtime()
             val replaced = detach()
@@ -164,13 +179,15 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
             var installed = false
             return try {
                 whileCurrent(network, request) {
-                    val connected = runConnectionWork(if (authorizedOnly) 8_000 else 15_000) {
+                    val connectedEndpoint = runConnectionWork(if (authorizedOnly) 8_000 else 15_000) {
                         try {
                             runInterruptible {
-                                val address = probe(device.host, device.port, network, authorizedOnly)
-                                val candidate = manager.createConnection(address, device.port)
+                                val endpoint = probe(device.host, device.port, network, authorizedOnly)
+                                val candidate = manager.createConnection(endpoint.remote, device.port)
                                 transport.set(candidate)
-                                candidate.connect(if (authorizedOnly) 5 else 12, TimeUnit.SECONDS, authorizedOnly)
+                                if (candidate.connect(if (authorizedOnly) 5 else 12, TimeUnit.SECONDS, authorizedOnly)) {
+                                    endpoint
+                                } else null
                             }
                         } finally {
                             if (!currentCoroutineContext().isActive) {
@@ -178,7 +195,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
                             }
                         }
                     }
-                    if (connected != true) {
+                    if (connectedEndpoint == null) {
                         return@whileCurrent ConnectResult.Error(message(R.string.network_handshake_timeout))
                     }
                     // Clear abandoned fast-input handles after closing their transport.
@@ -188,9 +205,10 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
                         if (networks.current.value != network || revision.value != request) {
                             return@synchronized ConnectResult.Error(message(R.string.network_changed))
                         }
-                        session = Session(device, network, checkNotNull(transport.get()))
+                        session = Session(device, network, connectedEndpoint.source, checkNotNull(transport.get()))
                         lastDevice = device
                         lastNetwork = network
+                        lastSource = connectedEndpoint.source
                         resumeSavedDevice = true
                         lastConnectMs = SystemClock.elapsedRealtime() - started
                         installed = true
@@ -218,14 +236,14 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     }
 
     /** libadb opens TCP before its own handshake timer and cannot accept a Network socket. */
-    private fun probe(host: String, port: Int, network: LanNetwork?, authorizedOnly: Boolean): String {
+    private fun probe(host: String, port: Int, network: LanNetwork?, authorizedOnly: Boolean): ProbedEndpoint {
         val endpoint = InetSocketAddress(host, port)
         return Socket().use { socket ->
             socket.connect(endpoint, 1_500)
             if (authorizedOnly && network?.addresses?.none { it.first == socket.localAddress } != false) {
                 throw IOException(message(R.string.network_changed))
             }
-            endpoint.address?.hostAddress ?: host
+            ProbedEndpoint(endpoint.address?.hostAddress ?: host, socket.localAddress)
         }
     }
 
@@ -261,9 +279,12 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         }
     }
 
-    private fun currentSession(): Session? = session?.takeIf {
-        it.network == networks.current.value && it.transport.isConnected && it.transport.isConnectionEstablished
+    private fun Session.usableOn(lan: LanNetwork?): Boolean {
+        if (!transport.isConnected || !transport.isConnectionEstablished) return false
+        return network == lan || (network != null && lan?.retainsRouteFrom(network, source) == true)
     }
+
+    private fun currentSession(): Session? = session?.takeIf { it.usableOn(networks.current.value) }
 
     private suspend fun operationSession(): Session {
         val active = currentSession()
@@ -312,6 +333,20 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         if (expected == null || currentSession() !== expected) throw SelectedSessionLost()
     }
 
+    /** Pin the transfer and keep the watchdog's unrelated deadlines out of its transport. */
+    private suspend fun <T> withTransferSession(operation: suspend (Session) -> T): T {
+        val active = operationSession()
+        synchronized(sessionGuard) {
+            if (currentSession() !== active) throw SelectedSessionLost()
+            active.liveness.startTransfer()
+        }
+        return try {
+            withContext(Dispatchers.IO + OperationSession(active)) { operation(active) }
+        } finally {
+            synchronized(sessionGuard) { active.liveness.endTransfer() }
+        }
+    }
+
     private fun detach(expected: Session? = null): Session? = synchronized(sessionGuard) {
         val previous = session ?: return@synchronized null
         if (expected != null && previous !== expected) return@synchronized null
@@ -325,45 +360,89 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
 
     private fun closeOnDeadline(active: Session, timeoutMs: Long): Job = fastScope.launch {
         delay(timeoutMs)
-        detach(active)?.let { closeTransport(it.transport) }
+        closeAfterCommandTimeout(active)
+    }
+
+    private fun closeAfterCommandTimeout(active: Session) {
+        val obsolete = synchronized(sessionGuard) {
+            if (active.liveness.hasTransfer && currentSession() === active) null else detach(active)
+        }
+        obsolete?.let { closeTransport(it.transport) }
     }
 
     internal fun dropUnhealthyConnection() {
-        val obsolete = session ?: return
-        if (currentSession() !== obsolete) detach(obsolete)?.let { closeTransport(it.transport) }
+        val obsolete = synchronized(sessionGuard) {
+            val active = session ?: return
+            val lan = networks.current.value
+            if (active.usableOn(lan)) {
+                // Keep the actual route snapshot available for a subsequent recovery.
+                lastNetwork = lan
+                null
+            } else detach(active)
+        }
+        obsolete?.let { closeTransport(it.transport) }
     }
 
     suspend fun disconnect() {
         revision.updateAndGet { it + 1 }
         resumeSavedDevice = false
         connectionMutex.withLock {
-            lastDevice = null
-            lastNetwork = null
-            detach()?.let { closeTransport(it.transport) }
+            val obsolete = synchronized(sessionGuard) {
+                lastDevice = null
+                lastNetwork = null
+                lastSource = null
+                detach()
+            }
+            obsolete?.let { closeTransport(it.transport) }
         }
     }
 
     /** Retry the last active endpoint, without prompting to authorize an unknown TV. */
     suspend fun reconnect(): ConnectResult? {
-        val device = lastDevice ?: return null
-        if (lastNetwork != networks.current.value) return ConnectResult.Error(message(R.string.network_changed))
-        return connectKnown(device, recoveryRevision)
+        val request = recoveryRevision
+        val device = synchronized(sessionGuard) {
+            val previous = lastDevice ?: return null
+            if (!mayResumeSavedDevice) return null
+            val current = networks.current.value
+            val old = lastNetwork
+            if (old != current && !(old != null && current != null &&
+                    lastSource?.let { current.retainsRouteFrom(old, it) } == true)
+            ) {
+                return ConnectResult.Error(message(R.string.network_changed))
+            }
+            previous
+        }
+        return connectKnown(device, request)
     }
 
-    /** Verify an actual reply on this session, independent of queued remote input. */
+    internal fun canRecoverOn(lan: LanNetwork): Boolean = synchronized(sessionGuard) {
+        val old = lastNetwork ?: return true
+        lan.isSameLanAs(old) || lastSource?.let { lan.retainsRouteFrom(old, it) } == true
+    }
+
+    /** Check foreground liveness without tearing down streams on a single slow probe. */
     internal suspend fun ping(): Boolean {
-        val active = session ?: return false
+        val active = currentSession() ?: return false
+        if (synchronized(sessionGuard) { active.liveness.hasTransfer }) return currentSession() === active
         val alive = try {
-            withContext(OperationSession(active)) {
-                exec("printf tvtools-heartbeat", timeoutMs = 4_000) == "tvtools-heartbeat"
-            }
+            // A socket write during open or close can outlast coroutine cancellation. Bound the
+            // watchdog independently and cap this session at one unfinished heartbeat.
+            runConnectionWork(timeoutMs = 5_000, workerSlot = active.heartbeatWorker) {
+                withContext(OperationSession(active)) {
+                    exec("printf tvtools-heartbeat", timeoutMs = 4_000, detachOnTimeout = false) == "tvtools-heartbeat"
+                }
+            } == true
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
             false
         }
-        if (!alive) detach(active)?.let { closeTransport(it.transport) }
-        return alive
+        val obsolete = synchronized(sessionGuard) {
+            if (currentSession() !== active) return false
+            if (active.liveness.shouldDisconnectAfterHeartbeat(alive)) detach(active) else null
+        }
+        obsolete?.let { closeTransport(it.transport) }
+        return obsolete == null
     }
 
     private suspend fun openStream(
@@ -384,7 +463,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
             deadline?.cancel()
         }
         if (stream == null) {
-            if (detachOnTimeout) detach(active)?.let { closeTransport(it.transport) }
+            if (detachOnTimeout) closeAfterCommandTimeout(active)
             throw IOException(message(R.string.network_stream_timeout))
         }
         if (currentSession() !== active) {
@@ -734,39 +813,83 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     }
 
     suspend fun pullFile(remotePath: String, local: File, expectedSize: Long = -1,
-                         onProgress: ((Long) -> Unit)? = null) = withContext(Dispatchers.IO) {
-        withSync { it.pull(remotePath, local, expectedSize, onProgress) }
+                         onProgress: ((Long) -> Unit)? = null) = withTransferSession {
+        withFileTransferStream("sync:") { stream, progress ->
+            runInterruptible {
+                AdbSync(stream, appContext).pull(remotePath, local, expectedSize) { done ->
+                    progress()
+                    onProgress?.invoke(done)
+                }
+            }
+        }
     }
 
-    /**
-     * Push a file to the TV. Uses `cat > remotePath` over a shell stream instead of the
-     * `sync:` protocol: on several TV boxes the sync SEND path stalls (WRTE-ready race)
-     * while plain shell streaming works reliably.
-     */
+    /** Push a file as raw bytes and wait for the TV to confirm it saved the complete file. */
     suspend fun pushFile(local: File, remotePath: String,
-                         onProgress: ((Long) -> Unit)? = null) = withContext(Dispatchers.IO) {
-        val quoted = remotePath.replace("'", "'\\''")
-        val stream = openStream("shell:cat > '$quoted'")
+                         onProgress: ((Long) -> Unit)? = null) {
+        uploadFile(local, remotePath, null, onProgress)
+    }
+
+    /** Shares keep any existing destination and use the supplied unique alternate name. */
+    internal suspend fun pushSharedFile(
+        local: File,
+        remotePath: String,
+        fallbackPath: String,
+        onProgress: (Long) -> Unit,
+    ): String = uploadFile(local, remotePath, fallbackPath, onProgress)
+
+    private suspend fun uploadFile(
+        local: File,
+        remotePath: String,
+        fallbackPath: String?,
+        onProgress: ((Long) -> Unit)?,
+    ): String = withTransferSession { active ->
+        val size = local.length()
+        val maxPayload = runInterruptible { active.transport.maxData }
+        val temporary = File(File(remotePath).parent, ".tvtools-${java.util.UUID.randomUUID()}.part")
+        val command = fileUploadCommand(remotePath, temporary.path, size, fallbackPath)
+        local.inputStream().use { input ->
+            withFileTransferStream("exec:$command") { stream, progress ->
+                val reader = stream.openInputStream().bufferedReader()
+                runInterruptible {
+                    if (reader.readLine() != FILE_UPLOAD_READY) {
+                        throw IOException(message(R.string.network_transfer_size_mismatch))
+                    }
+                    progress()
+                    copyAdbFilePayload(input, stream.openOutputStream(), size, maxPayload) { done ->
+                        progress()
+                        onProgress?.invoke(done)
+                    }
+                    when (reader.readLine()) {
+                        FILE_UPLOAD_SAVED -> remotePath
+                        FILE_UPLOAD_SAVED_FALLBACK -> fallbackPath
+                        else -> null
+                    }
+                } ?: throw IOException(message(R.string.network_transfer_size_mismatch))
+            }
+        }
+    }
+
+    private suspend fun <T> withFileTransferStream(
+        destination: String,
+        operation: suspend (AdbStream, progress: () -> Unit) -> T,
+    ): T {
+        val active = operationSession()
         try {
-            val out = stream.openOutputStream()
-            val input = local.inputStream()
-            val buf = ByteArray(64 * 1024)
-            var done = 0L
-            while (true) {
-                val n = input.read(buf)
-                if (n < 0) break
-                out.write(buf, 0, n)
-                out.flush()
-                done += n
-                onProgress?.invoke(done)
+            return withAdbFileTransferTimeout(
+                60_000,
+                onUnresponsive = { detach(active)?.let { closeTransport(it.transport) } },
+            ) { progress ->
+                val stream = openStream(destination, detachOnTimeout = false)
+                try {
+                    operation(stream, progress)
+                } finally {
+                    // libadb can block sending CLSE on the transport's write lock.
+                    fastScope.launch { runCatching { stream.close() } }
+                }
             }
-            input.close()
-            out.close() // sends EOF to remote cat
-        } finally {
-            try {
-                stream.close()
-            } catch (_: Exception) {
-            }
+        } catch (failure: AdbFileTransferStalled) {
+            throw IOException(message(R.string.network_transfer_stalled), failure)
         }
     }
 
@@ -779,39 +902,37 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         onProgress: (Long) -> Unit,
     ): String {
         requireDeviceSession()
-        val size = local.length()
-        require(size > 0)
-        val directory = "/sdcard/Music"
-        val active = operationSession()
-        val maxPayload = runInterruptible { active.transport.maxData }
-        val command = musicUploadCommand(directory, filename, token, size, sha256)
-        val stream = openStream("exec:$command", detachOnTimeout = false)
-        val remotePath = try {
-            val reader = stream.openInputStream().bufferedReader()
-            val ready = withTimeoutOrNull(30_000) { runInterruptible { reader.readLine() } }
-            if (ready?.startsWith("$MUSIC_UPLOAD_SAVED ") == true) {
-                onProgress(size)
-                return "$directory/${ready.removePrefix("$MUSIC_UPLOAD_SAVED ")}"
-            }
-            if (ready != MUSIC_UPLOAD_READY) throw IOException("TV refused to open the audio destination")
-            val output = stream.openOutputStream()
-            val timeoutMs = (size / 32 + 30_000).coerceAtMost(30 * 60_000L)
-            withTimeoutOrNull(timeoutMs) {
+        return withTransferSession { active ->
+            val size = local.length()
+            require(size > 0)
+            val directory = "/sdcard/Music"
+            val maxPayload = runInterruptible { active.transport.maxData }
+            val command = musicUploadCommand(directory, filename, token, size, sha256)
+            withFileTransferStream("exec:$command") { stream, progress ->
+                val reader = stream.openInputStream().bufferedReader()
+                val ready = withTimeoutOrNull(30_000) { runInterruptible { reader.readLine() } }
+                if (ready?.startsWith("$MUSIC_UPLOAD_SAVED ") == true) {
+                    onProgress(size)
+                    return@withFileTransferStream "$directory/${ready.removePrefix("$MUSIC_UPLOAD_SAVED ")}"
+                }
+                if (ready != MUSIC_UPLOAD_READY) throw IOException("TV refused to open the audio destination")
+                progress()
+                val output = stream.openOutputStream()
                 runInterruptible {
                     local.inputStream().use { input ->
-                        copyAdbMusicPayload(input, output, size, maxPayload, onProgress)
+                        copyAdbFilePayload(input, output, size, maxPayload) { done ->
+                            progress()
+                            onProgress(done)
+                        }
                     }
                 }
-            } ?: throw IOException("Audio transfer timed out")
-            val saved = withTimeoutOrNull(15_000) { runInterruptible { reader.readLine() } }
-            val name = saved?.takeIf { it.startsWith("$MUSIC_UPLOAD_SAVED ") }
-                ?.removePrefix("$MUSIC_UPLOAD_SAVED ")
-                ?: throw IOException("TV did not acknowledge the completed audio file")
-            "$directory/$name"
-        } finally {
-            runCatching { stream.close() }
+                val saved = withTimeoutOrNull(15_000) { runInterruptible { reader.readLine() } }
+                val name = saved?.takeIf { it.startsWith("$MUSIC_UPLOAD_SAVED ") }
+                    ?.removePrefix("$MUSIC_UPLOAD_SAVED ")
+                    ?: throw IOException("TV did not acknowledge the completed audio file")
+                "$directory/$name"
+            }
         }
-        return remotePath
     }
 
     internal suspend fun indexMusic(remotePath: String) {
@@ -1011,11 +1132,21 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     suspend fun installApk(localApk: File, onProgress: ((Long) -> Unit)? = null): String =
         onSession {
             val remote = "/data/local/tmp/tvtools_install.apk"
-            withSync { it.push(localApk, remote, 420, onProgress) } // 0644
             try {
+                withTransferSession { active ->
+                    val maxPayload = runInterruptible { active.transport.maxData }
+                    withFileTransferStream("sync:") { stream, progress ->
+                        runInterruptible {
+                            AdbSync(stream, appContext, maxPayload).push(localApk, remote, 420) { done -> // 0644
+                                progress()
+                                onProgress?.invoke(done)
+                            }
+                        }
+                    }
+                }
                 exec("pm install -r '$remote'")
             } finally {
-                exec("rm -f '$remote'")
+                runCatching { exec("rm -f '$remote'", detachOnTimeout = false) }
             }
         }
 

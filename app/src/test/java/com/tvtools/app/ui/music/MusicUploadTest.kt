@@ -1,7 +1,7 @@
 package com.tvtools.app.ui.music
 
 import com.tvtools.app.adb.AdbClient
-import com.tvtools.app.adb.copyAdbMusicPayload
+import com.tvtools.app.adb.copyAdbFilePayload
 import com.tvtools.app.adb.musicUploadCommand
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
@@ -31,7 +31,7 @@ class MusicUploadTest {
             }
         }
 
-        copyAdbMusicPayload(bytes.inputStream(), output, bytes.size.toLong(), 4096, progress::add)
+        copyAdbFilePayload(bytes.inputStream(), output, bytes.size.toLong(), 4096, progress::add)
 
         assertEquals(listOf(4096, 4096, 4096, 717), packetSizes)
         assertEquals(listOf(4096L, 8192L, 12288L, 13005L), progress)
@@ -40,7 +40,7 @@ class MusicUploadTest {
 
     @Test fun `a truncated source cannot be treated as a full upload`() {
         assertThrows(EOFException::class.java) {
-            copyAdbMusicPayload(byteArrayOf(1, 2).inputStream(), ByteArrayOutputStream(), 3, 4096) {}
+            copyAdbFilePayload(byteArrayOf(1, 2).inputStream(), ByteArrayOutputStream(), 3, 4096) {}
         }
     }
 

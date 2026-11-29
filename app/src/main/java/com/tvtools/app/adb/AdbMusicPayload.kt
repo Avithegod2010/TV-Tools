@@ -1,9 +1,5 @@
 package com.tvtools.app.adb
 
-import java.io.EOFException
-import java.io.InputStream
-import java.io.OutputStream
-
 internal fun adbShellQuote(value: String): String {
     fun quote(text: String): String = "'${text.replace("'", "'\\''")}'"
     if (value.all { it.code in 32..126 }) return quote(value)
@@ -16,26 +12,6 @@ internal fun adbShellQuote(value: String): String {
         }
     }
     return "\"\$(printf '%b' ${quote(escapes)})\""
-}
-
-/** Stream at most one negotiated ADB payload per write so libadb waits for each WRTE ACK. */
-internal fun copyAdbMusicPayload(
-    input: InputStream,
-    output: OutputStream,
-    bytes: Long,
-    maxPayload: Int,
-    onProgress: (Long) -> Unit,
-) {
-    val buffer = ByteArray(maxPayload.coerceIn(1, 64 * 1024))
-    var sent = 0L
-    while (sent < bytes) {
-        val count = input.read(buffer, 0, minOf(bytes - sent, buffer.size.toLong()).toInt())
-        if (count < 0) throw EOFException("Audio source ended after $sent of $bytes bytes")
-        output.write(buffer, 0, count)
-        output.flush()
-        sent += count
-        onProgress(sent)
-    }
 }
 
 internal const val MUSIC_UPLOAD_READY = "TVTOOLS_MUSIC_READY"

@@ -13,6 +13,10 @@ import com.tvtools.app.R
 import com.tvtools.app.TvToolsApp
 import com.tvtools.app.adb.AdbClient
 import com.tvtools.app.data.ScreenshotStore
+import com.tvtools.app.ui.common.isTransferFileName
+import com.tvtools.app.ui.common.transferErrorDetail
+import com.tvtools.app.ui.common.withStagedUpload
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +24,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -247,28 +252,30 @@ class ToolsViewModel : ViewModel() {
 
     fun uploadFiles(uris: List<Uri>) {
         if (uris.isEmpty() || _ui.value.busyLabel != null) return
+        val session = uploadSession() ?: return
         _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.upload_start, uris.size), progress = 0f)
         viewModelScope.launch {
             var ok = 0
+            var failure: Exception? = null
             try {
-                uris.forEachIndexed { index, uri ->
+                for ((index, uri) in uris.withIndex()) {
                     _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.upload_progress, index + 1, uris.size))
                     try {
                         val name = queryDisplayName(uri) ?: "file_${System.currentTimeMillis()}"
-                        val tmp = withContext(Dispatchers.IO) {
-                            val f = File(context.cacheDir, "up_$name")
-                            context.contentResolver.openInputStream(uri)?.use { input ->
-                                f.outputStream().use { input.copyTo(it) }
-                            }
-                            f
+                        requireUploadName(name)
+                        withStagedUpload(context, uri) { temporary ->
+                            adb.withDeviceSession(session) { adb.pushFile(temporary, "/sdcard/Download/$name") }
                         }
-                        adb.pushFile(tmp, "/sdcard/Download/$name")
-                        tmp.delete()
                         ok++
-                    } catch (_: Exception) {
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        failure = e
+                        if (e is AdbClient.SelectedSessionLost) break
                     }
                 }
-                _messages.emit(context.getString(R.string.files_uploaded_progress, ok, uris.size))
+                val summary = context.getString(R.string.files_uploaded_progress, ok, uris.size)
+                _messages.emit(uploadSummary(summary, failure))
             } finally {
                 _ui.value = _ui.value.copy(busyLabel = null, progress = -1f)
             }
@@ -277,6 +284,7 @@ class ToolsViewModel : ViewModel() {
 
     fun uploadFolder(treeUri: Uri) {
         if (_ui.value.busyLabel != null) return
+        val session = uploadSession() ?: return
         _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.scanning_folder), progress = -1f)
         viewModelScope.launch {
             try {
@@ -286,36 +294,40 @@ class ToolsViewModel : ViewModel() {
                 fun walk(dir: androidx.documentfile.provider.DocumentFile, rel: String) {
                     if (files.size > 300) return
                     dir.listFiles().forEach { f ->
-                        val name = f.name ?: return@forEach
+                        val name = f.name?.takeIf(::isTransferFileName) ?: return@forEach
                         if (f.isDirectory) walk(f, "$rel/$name")
                         else files.add(f to "$rel/$name")
                     }
                 }
-                withContext(Dispatchers.IO) { walk(root, root.name ?: "folder") }
+                withContext(Dispatchers.IO) { walk(root, root.name?.takeIf(::isTransferFileName) ?: "folder") }
 
                 var ok = 0
-                files.forEachIndexed { index, (doc, relPath) ->
+                var failure: Exception? = null
+                for ((index, item) in files.withIndex()) {
+                    val (doc, relPath) = item
                     _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.upload_named_progress, index + 1, files.size, doc.name.orEmpty()))
                     try {
                         val target = "/sdcard/Download/" + relPath.trimStart('/')
                         val dir = target.substringBeforeLast('/')
-                        adb.mkdir(dir)
-                        val tmp = withContext(Dispatchers.IO) {
-                            val f = File(context.cacheDir, "folder_${index}_${doc.name}")
-                            context.contentResolver.openInputStream(doc.uri)?.use { input ->
-                                f.outputStream().use { input.copyTo(it) }
+                        withStagedUpload(context, doc.uri) { temporary ->
+                            adb.withDeviceSession(session) {
+                                adb.mkdir(dir)
+                                adb.pushFile(temporary, target)
                             }
-                            f
                         }
-                        adb.pushFile(tmp, target)
-                        tmp.delete()
                         ok++
-                    } catch (_: Exception) {
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        failure = e
+                        if (e is AdbClient.SelectedSessionLost) break
                     }
                 }
-                _messages.emit(context.getString(R.string.uploaded_from_folder, ok))
+                _messages.emit(uploadSummary(context.getString(R.string.uploaded_from_folder, ok), failure))
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _messages.emit(context.getString(R.string.folder_upload_failed, e.message.orEmpty()))
+                _messages.emit(context.getString(R.string.folder_upload_failed, context.transferErrorDetail(e)))
             } finally {
                 _ui.value = _ui.value.copy(busyLabel = null)
             }
@@ -482,27 +494,42 @@ class ToolsViewModel : ViewModel() {
 
     fun uploadToDownloads(uri: Uri) {
         if (_ui.value.busyLabel != null) return
+        val session = uploadSession() ?: return
         _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.uploading), progress = 0f)
         viewModelScope.launch {
             try {
-                val file = withContext(Dispatchers.IO) { copyUriToCache(uri, "") }
-                if (file == null) {
-                    _messages.emit(context.getString(R.string.couldnt_read_the_selected_file))
-                    return@launch
+                val name = queryDisplayName(uri) ?: "upload_${System.currentTimeMillis()}"
+                requireUploadName(name)
+                withStagedUpload(context, uri) { file ->
+                    val total = file.length().coerceAtLeast(1)
+                    adb.withDeviceSession(session) {
+                        adb.pushFile(file, "/sdcard/Download/$name") { done ->
+                            _ui.update { it.copy(progress = (done.toFloat() / total).coerceIn(0f, 1f)) }
+                        }
+                    }
                 }
-                val total = file.length().coerceAtLeast(1)
-                adb.pushFile(file, "/sdcard/Download/${file.name}") { done ->
-                    _ui.value = _ui.value.copy(progress = done.toFloat() / total)
-                }
-                file.delete()
                 _messages.emit(context.getString(R.string.uploaded_to_tvs_download_folder))
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _messages.emit(context.getString(R.string.upload_failed_detail, e.message.orEmpty()))
+                _messages.emit(context.getString(R.string.upload_failed_detail, context.transferErrorDetail(e)))
             } finally {
                 _ui.value = _ui.value.copy(busyLabel = null, progress = -1f)
             }
         }
     }
+
+    private fun uploadSession(): AdbClient.DeviceSelection? = adb.deviceSelection.also { session ->
+        if (session == null) _messages.tryEmit(context.getString(R.string.network_no_session))
+    }
+
+    private fun requireUploadName(name: String) {
+        if (!isTransferFileName(name)) throw IOException(context.getString(R.string.couldnt_read_the_selected_file))
+    }
+
+    private fun uploadSummary(summary: String, failure: Exception?): String =
+        failure?.let { context.transferErrorDetail(it).takeIf(String::isNotBlank) }
+            ?.let { "$summary\n$it" } ?: summary
 
     fun clearCache() {
         if (_ui.value.busyLabel != null) return

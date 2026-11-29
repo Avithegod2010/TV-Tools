@@ -51,6 +51,20 @@ class AdbKeyStoreTest {
     }
 
     @Test
+    fun aRestoredCertificateWithoutAnyPrivateKeyDoesNotBlockConnecting() {
+        val old = AdbKeyStore(files.newFolder(), testAlias())
+        val restored = files.newFolder()
+        val orphan = File(restored, "adb_cert.der").apply { writeBytes(old.certificate.encoded) }
+        val alias = testAlias()
+
+        val created = AdbKeyStore(restored, alias)
+
+        assertFalse("Old certificate was reused without its private key", old.certificate == created.certificate)
+        assertSameIdentity(created, AdbKeyStore(restored, alias))
+        assertArrayEquals(old.certificate.encoded, orphan.readBytes())
+    }
+
+    @Test
     fun damagedCiphertextDoesNotRegenerateTheIdentity() {
         val folder = files.newFolder()
         val alias = testAlias()

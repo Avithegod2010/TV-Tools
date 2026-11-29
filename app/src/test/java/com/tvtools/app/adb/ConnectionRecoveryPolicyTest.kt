@@ -36,6 +36,32 @@ class ConnectionRecoveryPolicyTest {
     }
 
     @Test
+    fun aTcpSocketKeepsItsIpv4RouteWhenIpv6MetadataChanges() {
+        val source = address("192.168.1.53")
+        val router = address("192.168.1.1")
+        val priorAddresses = setOf(source to 24, address("2001:db8:1::10") to 64)
+        val newAddresses = setOf(source to 24, address("2001:db8:2::20") to 64)
+        val priorGateways = setOf(router, address("fe80::1"))
+        val newGateways = setOf(router, address("fe80::2"))
+
+        assertFalse(sameLan("wlan0", newAddresses, newGateways, "wlan0", priorAddresses, priorGateways, true))
+        assertTrue(sameAdbSourceRoute(source, newAddresses, newGateways, priorAddresses, priorGateways))
+    }
+
+    @Test
+    fun aChangedSourceAddressOrSameFamilyGatewayInvalidatesTheSocketRoute() {
+        val source = address("192.168.1.53")
+        val priorAddresses = setOf(source to 24)
+        val priorGateways = setOf(address("192.168.1.1"))
+        assertFalse(sameAdbSourceRoute(
+            source, setOf(address("192.168.1.58") to 24), priorGateways, priorAddresses, priorGateways,
+        ))
+        assertFalse(sameAdbSourceRoute(
+            source, priorAddresses, setOf(address("192.168.1.254")), priorAddresses, priorGateways,
+        ))
+    }
+
+    @Test
     fun exactAdvertCanMoveButDisplayNameAndPairingAdvertDoNotIdentifyIt() {
         val last = TvDevice("Living room", "192.168.1.20", 37000, DeviceProto.TLS, discoveryId = "adb-guid")
         val sameLabel = last.copy(host = "192.168.1.22", discoveryId = "adb-other")

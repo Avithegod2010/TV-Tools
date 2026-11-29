@@ -72,7 +72,9 @@ class AdbKeyStore internal constructor(keyDir: File, private val keyAlias: Strin
         val bytes = readStoredIdentity()
         try {
             if (bytes == null) {
-                check(!legacyCertFile.exists() && !store.containsAlias(keyAlias)) { "ADB identity is missing" }
+                // A restored legacy certificate is public and cannot authorize ADB on its own.
+                // If a wrapping key still exists, preserve the potentially recoverable identity state.
+                check(!store.containsAlias(keyAlias)) { "ADB identity is missing" }
                 // Write a durable marker before creating the wrapping key. If first-run creation
                 // is interrupted, the next attempt can resume without treating it as data loss.
                 writeStoredIdentity(INITIALIZING)
@@ -83,7 +85,6 @@ class AdbKeyStore internal constructor(keyDir: File, private val keyAlias: Strin
 
             val initializing = bytes == null || bytes.contentEquals(INITIALIZING)
             val identity = if (initializing) {
-                check(!legacyCertFile.exists()) { "ADB identity is incomplete" }
                 generate()
             } else {
                 checkNotNull(bytes)

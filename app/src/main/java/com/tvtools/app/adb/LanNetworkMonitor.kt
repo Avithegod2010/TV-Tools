@@ -28,6 +28,11 @@ internal data class LanNetwork(
         previous.gateways, handle == previous.handle,
     )
 
+    /** Unrelated address changes do not invalidate a TCP socket on a still-present source route. */
+    fun retainsRouteFrom(previous: LanNetwork, source: InetAddress): Boolean =
+        handle == previous.handle && interfaceName != null && interfaceName == previous.interfaceName &&
+            sameAdbSourceRoute(source, addresses, gateways, previous.addresses, previous.gateways)
+
     fun containsHost(host: String): Boolean {
         if (':' !in host) return ipv4Subnets.any { it.contains(host) }
         return runCatching { contains(InetAddress.getByName(host)) }.getOrDefault(false)
@@ -45,6 +50,20 @@ internal data class LanNetwork(
             }
         }
     }
+}
+
+internal fun sameAdbSourceRoute(
+    source: InetAddress,
+    addresses: Set<Pair<InetAddress, Int>>,
+    gateways: Set<InetAddress>,
+    previousAddresses: Set<Pair<InetAddress, Int>>,
+    previousGateways: Set<InetAddress>,
+): Boolean {
+    val previousSource = previousAddresses.filter { it.first == source }
+    if (previousSource.isEmpty() || !addresses.containsAll(previousSource)) return false
+    val addressSize = source.address.size
+    return gateways.filter { it.address.size == addressSize }.toSet() ==
+        previousGateways.filter { it.address.size == addressSize }.toSet()
 }
 
 /** Host address renewals are expected. Compare router and directly connected prefixes. */
