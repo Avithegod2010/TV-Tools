@@ -98,6 +98,7 @@ fun OnboardingScreen(
     onSkip: () -> Unit,
     onOpenRemote: (String) -> Unit,
     onBackToWelcome: (() -> Unit)? = null,
+    onOpenSupport: (() -> Unit)? = null,
     viewModel: HomeViewModel = viewModel(key = "guided-setup"),
 ) {
     var step by rememberSaveable { mutableStateOf(SetupStep.DEVICE) }
@@ -276,6 +277,11 @@ fun OnboardingScreen(
                                     code = ""
                                 }
                             }
+                        }
+                    }
+                    if (onOpenSupport != null) {
+                        TextButton(onClick = onOpenSupport) {
+                            Text(stringResource(R.string.about_support_title))
                         }
                     }
                 }

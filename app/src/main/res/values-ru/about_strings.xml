@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_support_title">Поддержка и другие проекты</string>
-    <string name="about_support_summary">Отзывы, примечания к версиям и другие проекты разработчика</string>
+    <string name="about_support_summary">Обновления приложения, отзывы и ссылки на проекты</string>
     <string name="about_release_notes_title">Примечания к версиям</string>
     <string name="about_release_notes_summary">Что нового и этапы бета-тестирования</string>
     <string name="about_version">Версия %1$s</string>
@@ -23,8 +23,6 @@
     <string name="about_note_music_detail">Следите за передачей и очередью треков. Файлы отправляются на выбранный ТВ.</string>
     <string name="about_public_notes">Примечания к версиям на GitHub</string>
     <string name="about_public_notes_detail">Откройте список версий, чтобы посмотреть изменения и загрузки.</string>
-    <string name="about_developer">Разработчик</string>
-    <string name="about_developer_detail">Независимый разработчик TV Tools и других проектов для Android. Открыть профиль на GitHub.</string>
     <string name="about_feedback">Обратная связь</string>
     <string name="about_feedback_hint">Форма откроется на GitHub. Чтобы отправить её, войдите в аккаунт.</string>
     <string name="about_bug">Сообщить об ошибке</string>

@@ -14,8 +14,6 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,37 +21,37 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -80,7 +78,6 @@ import com.tvtools.app.AppLanguage
 import com.tvtools.app.AppServices
 import com.tvtools.app.MainActivity
 import com.tvtools.app.R
-import com.tvtools.app.data.Accent
 import com.tvtools.app.data.AppSettings
 import com.tvtools.app.data.ColorBlindMode
 import com.tvtools.app.data.DeviceProfile
@@ -96,26 +93,20 @@ import com.tvtools.app.data.ThemePack
 import com.tvtools.app.data.TvDevice
 import com.tvtools.app.data.UiDensity
 import com.tvtools.app.service.OverlayBubbleService
+import com.tvtools.app.ui.about.SupportSettingsEntry
 import com.tvtools.app.ui.common.AppLanguagePicker
 import com.tvtools.app.ui.common.TvPalette
 import com.tvtools.app.ui.common.displayLabel
 import com.tvtools.app.ui.common.findActivity
 import com.tvtools.app.ui.common.rememberHaptics
+import com.tvtools.app.ui.theme.AppearancePicker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val accentColors = mapOf(
-    Accent.GREEN to Color(0xFF166D32),
-    Accent.BLUE to Color(0xFF1565C0),
-    Accent.VIOLET to Color(0xFF6A4CBF),
-    Accent.ORANGE to Color(0xFFB45309),
-    Accent.DYNAMIC to Color(0xFF8A8F98),
-)
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsSheet(onDismiss: () -> Unit, onOpenSetup: () -> Unit, onOpenSupport: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onOpenSetup: () -> Unit, onOpenSupport: () -> Unit) {
     val repo = AppServices.settings
     val settings by repo.state.collectAsState()
     val context = LocalContext.current
@@ -123,20 +114,27 @@ fun SettingsSheet(onDismiss: () -> Unit, onOpenSetup: () -> Unit, onOpenSupport:
     var language by remember(context, configuration) { mutableStateOf(AppLanguage.selected(context)) }
     var languagePicker by remember { mutableStateOf(false) }
     val haptics = rememberHaptics()
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.settings)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
         Column(
             modifier = Modifier
+                .widthIn(max = 680.dp)
                 .fillMaxWidth()
-                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+                .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(
-                stringResource(R.string.settings),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.padding(horizontal = 8.dp).semantics { heading() },
-            )
             Surface(
                 onClick = { haptics(); languagePicker = true },
                 shape = MaterialTheme.shapes.large,
@@ -163,31 +161,17 @@ fun SettingsSheet(onDismiss: () -> Unit, onOpenSetup: () -> Unit, onOpenSupport:
                 }
             }
             SettingsSection(R.string.appearance) {
-                Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = MaterialTheme.shapes.large,
-                ) {
-                    ListItem(
-                        headlineContent = { Text(stringResource(R.string.preview)) },
-                        supportingContent = {
-                            Text(stringResource(settings.themeMode.labelRes) + " · " + stringResource(settings.accent.labelRes))
-                        },
-                        leadingContent = { Icon(Icons.Filled.Palette, contentDescription = null) },
-                        colors = ListItemDefaults.colors(
-                            containerColor = Color.Transparent,
-                            headlineColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            supportingColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            leadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        ),
-                    )
-                }
-                ChoiceChips(ThemeMode.entries, settings.themeMode, { it.labelRes }, repo::setThemeMode)
+                AppearancePicker(
+                    settings = settings,
+                    onTheme = repo::setThemeMode,
+                    onAccent = repo::setAccent,
+                    onPreset = repo::setAppearance,
+                )
                 when (settings.themeMode) {
                     ThemeMode.AMOLED -> SettingNote(R.string.pure_black_surfaces_for_oled_screens)
                     ThemeMode.AUTO -> SettingNote(R.string.light_7_00_19_00_dark_at)
                     else -> Unit
                 }
-                AccentChoices(settings, repo::setAccent)
                 SettingSwitch(R.string.home_preview_title, R.string.home_preview_description,
                     settings.homePreview, repo::setHomePreview)
                 AdvancedSection(R.string.settings_appearance_advanced_summary) {
@@ -230,19 +214,8 @@ fun SettingsSheet(onDismiss: () -> Unit, onOpenSetup: () -> Unit, onOpenSupport:
                 AdvancedSection(R.string.settings_remote_advanced_summary) { RemoteOptions(settings) }
             }
             AdvancedSection(R.string.settings_maintenance_advanced_summary) { MaintenanceOptions(settings) }
-            Surface(
-                onClick = { haptics(); onOpenSupport() },
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.secondaryContainer,
-            ) {
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.about_support_title)) },
-                    supportingContent = { Text(stringResource(R.string.about_support_summary)) },
-                    leadingContent = { Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null) },
-                    trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                )
-            }
+            SupportSettingsEntry(onClick = { haptics(); onOpenSupport() })
+        }
         }
     }
 
@@ -349,39 +322,6 @@ private fun <T> ChoiceChips(
                 onClick = { haptics(); onSelect(option) },
                 label = { Text(stringResource(label(option))) },
             )
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun AccentChoices(settings: AppSettings, onSelect: (Accent) -> Unit) {
-    val haptics = rememberHaptics()
-    val accents = Accent.entries.filter { it != Accent.DYNAMIC || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
-    Text(stringResource(R.string.accent_color), style = MaterialTheme.typography.titleSmall)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        accents.forEach { accent ->
-            val selected = settings.accent == accent
-            val label = stringResource(accent.labelRes)
-            Box(
-                modifier = Modifier.size(48.dp).clip(CircleShape)
-                    .selectable(selected, role = Role.RadioButton) { haptics(); onSelect(accent) }
-                    .semantics { contentDescription = label },
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    Modifier.size(36.dp)
-                        .background(
-                            if (accent == Accent.TV) Color(settings.tvColor) else accentColors.getValue(accent),
-                            CircleShape,
-                        )
-                        .border(
-                            width = if (selected) 3.dp else 0.dp,
-                            color = if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
-                            shape = CircleShape,
-                        ),
-                )
-            }
         }
     }
 }

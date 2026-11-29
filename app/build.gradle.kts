@@ -20,7 +20,7 @@ android {
         applicationId = "com.tvtools.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 15
+        versionCode = 16
         versionName = "1.95"
         buildConfigField("boolean", "IS_BETA", "false")
         buildConfigField("boolean", "GITHUB_UPDATES", "false")

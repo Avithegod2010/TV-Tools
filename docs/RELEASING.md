@@ -8,8 +8,19 @@ GitHub Releases hosts both channels. The stable release stays under **Latest**. 
 | Beta | `assembleBeta` | `com.tvtools.app.beta` | `v<versionName>-beta.<versionCode>` |
 | Stable | `assembleRelease` | `com.tvtools.app` | `v<versionName>` |
 
-The first planned beta tag is `v1.95-beta.15`. The next planned stable version is 2.00. Debug builds
+The first published beta tag is `v1.95-beta.15`. The next planned stable version is 2.00. Debug builds
 use `com.tvtools.app.debug` for local development. Beta and stable can be installed side by side.
+
+## Helping people with older installs update
+
+GitHub builds with the updater check once per fresh app launch and show an offer only when a
+newer APK exists on the installed channel. The check runs while the app opens. The offer waits
+until setup is complete. Users choose when to download and install.
+
+For a GitHub APK from before the updater, users need to install a newer signed APK of the same
+package once. They can opt in to GitHub notifications with **Watch → Custom → Releases**.
+GitHub's release subscription covers the repository's releases. Android app stores handle
+updates for builds that they distribute. [GitHub notification settings](https://docs.github.com/en/subscriptions-and-notifications/get-started/configuring-notifications)
 
 ## Prepare and sign
 

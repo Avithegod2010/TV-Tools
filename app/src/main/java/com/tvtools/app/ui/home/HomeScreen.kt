@@ -77,7 +77,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -103,7 +102,6 @@ import com.tvtools.app.data.NowPlaying
 import com.tvtools.app.data.TvDevice
 import com.tvtools.app.ui.common.BrandMark
 import com.tvtools.app.ui.common.rememberHaptics
-import com.tvtools.app.ui.settings.SettingsSheet
 import com.tvtools.app.ui.theme.LocalReducedMotion
 
 @OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
@@ -128,7 +126,6 @@ fun HomeScreen(
 
     var pairingTarget by remember { mutableStateOf<TvDevice?>(null) }
     var showManualDialog by remember { mutableStateOf(false) }
-    var showSettings by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
@@ -191,7 +188,7 @@ fun HomeScreen(
                                     HomeMenuGroup(
                                         R.string.home_menu_app,
                                         listOf(
-                                            HomeMenuAction(R.string.settings, Icons.Default.Settings) { showSettings = true },
+                                            HomeMenuAction(R.string.settings, Icons.Default.Settings) { onOpenTool("settings") },
                                             HomeMenuAction(R.string.setup_guide_title, Icons.Default.HelpOutline, onOpenSetup),
                                             HomeMenuAction(R.string.about_release_notes_title, Icons.Default.History) { onOpenTool("release-notes") },
                                         ),
@@ -536,19 +533,6 @@ fun HomeScreen(
         )
     }
 
-    if (showSettings) {
-        SettingsSheet(
-            onDismiss = { showSettings = false },
-            onOpenSetup = {
-                showSettings = false
-                onOpenSetup()
-            },
-            onOpenSupport = {
-                showSettings = false
-                onOpenTool("support")
-            },
-        )
-    }
 }
 
 @Composable

@@ -19,7 +19,8 @@ Use the signed 1.95 beta debug APK from the latest handoff. It installs as `com.
 
 - Open and close Home’s **More** menu by tapping outside and using Android Back. Check its grouped actions and scrolling with large text. Repeat with **Reduced motion** turned on.
 - Turn off **TV preview on Home** in Settings → Appearance. The compact card should still show the TV and let you connect or pin it. Restart and check that the choice is remembered.
-- Open the Home **Beta** badge to check the 1.95 notice and the planned 2.00 public release. Open **Support & other projects** from the bottom of Settings. Check the version, developer profile, four project links, and issue links. Opening an issue form is enough to verify the link.
+- Open the Home **Beta** badge to check the 1.95 notice and the planned 2.00 public release. Open **Support & other projects** from Settings and again from the first-run guide. Check the version, four project links, issue links, and the optional **Star on GitHub** action. Opening the target pages is enough to verify the links.
+- On a GitHub build with a newer same-channel version available, restart the app and look for the update banner after setup. Dismiss it, then rotate or change language. The banner should stay dismissed for that launch. Reopen the updater manually and check that it shows the newer version. Repeat with the network unavailable and confirm startup still reaches the app.
 
 ## Music
 

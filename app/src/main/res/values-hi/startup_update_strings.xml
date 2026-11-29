@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="startup_update_description">वर्शन %1$s डाउनलोड के लिए उपलब्ध है।</string>
+    <string name="startup_update_view">अपडेट देखें</string>
+    <string name="startup_update_dismiss">अपडेट की सूचना बंद करें</string>
+</resources>

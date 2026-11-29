@@ -60,6 +60,7 @@ import com.tvtools.app.BuildConfig
 import com.tvtools.app.R
 import com.tvtools.app.update.AppUpdate
 import com.tvtools.app.update.AppUpdater
+import com.tvtools.app.update.StartupUpdates
 import com.tvtools.app.update.UpdateFailure
 import com.tvtools.app.update.UpdateFailureKind
 import java.io.File
@@ -67,6 +68,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -82,17 +84,31 @@ internal sealed interface UpdateState {
 
 internal class UpdatesViewModel(application: Application) : AndroidViewModel(application) {
     private val updater = AppUpdater(application)
-    private val currentState = MutableStateFlow<UpdateState>(UpdateState.Idle)
+    private val currentState = MutableStateFlow<UpdateState>(
+        StartupUpdates.candidate.value?.let { UpdateState.Available(it) } ?: UpdateState.Idle,
+    )
     val state = currentState.asStateFlow()
     val supported = updater.isSupported
     private var operation: Job? = null
 
+    init {
+        if (supported) viewModelScope.launch {
+            StartupUpdates.candidate.collect { update ->
+                if (update != null) currentState.update { state ->
+                    if (state == UpdateState.Idle) UpdateState.Available(update) else state
+                }
+            }
+        }
+    }
+
     fun check() {
         if (!supported || operation?.isActive == true) return
+        val startupCheck = StartupUpdates.inFlightCheck()
         currentState.value = UpdateState.Checking
         operation = viewModelScope.launch {
             try {
-                currentState.value = updater.checkForUpdate()?.let { UpdateState.Available(it) } ?: UpdateState.Current
+                val update = if (startupCheck == null) updater.checkForUpdate() else startupCheck.await().getOrThrow()
+                currentState.value = update?.let { UpdateState.Available(it) } ?: UpdateState.Current
             } catch (error: UpdateFailure) {
                 currentState.value = UpdateState.Failed(error.kind)
             }

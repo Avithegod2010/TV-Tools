@@ -3,6 +3,7 @@ package com.tvtools.app.data
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -12,9 +13,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 private val Context.settingsStore by preferencesDataStore(name = "settings")
 
@@ -133,6 +138,7 @@ class SettingsRepository(private val context: Context) {
     val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
 
     private val scope = CoroutineScope(Dispatchers.IO)
+    private val appearanceWrite = Mutex()
 
     init {
         scope.launch {
@@ -182,13 +188,28 @@ class SettingsRepository(private val context: Context) {
     }
 
     fun setThemeMode(mode: ThemeMode) {
-        _state.value = _state.value.copy(themeMode = mode)
-        scope.launch { context.settingsStore.edit { it[KEY_MODE] = mode.name } }
+        _state.update { it.copy(themeMode = mode) }
+        saveAppearance { it[KEY_MODE] = mode.name }
     }
 
     fun setAccent(accent: Accent) {
-        _state.value = _state.value.copy(accent = accent)
-        scope.launch { context.settingsStore.edit { it[KEY_ACCENT] = accent.name } }
+        _state.update { it.copy(accent = accent) }
+        saveAppearance { it[KEY_ACCENT] = accent.name }
+    }
+
+    fun setAppearance(mode: ThemeMode, accent: Accent) {
+        _state.update { it.copy(themeMode = mode, accent = accent) }
+        saveAppearance {
+            it[KEY_MODE] = mode.name
+            it[KEY_ACCENT] = accent.name
+        }
+    }
+
+    private fun saveAppearance(write: (MutablePreferences) -> Unit) {
+        // Acquire or queue the lock before dispatching so rapid appearance taps persist in order.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            appearanceWrite.withLock { context.settingsStore.edit { write(it) } }
+        }
     }
 
     fun setHomePreview(enabled: Boolean) {
@@ -245,11 +266,9 @@ class SettingsRepository(private val context: Context) {
 
     fun setTvColor(argb: Int) {
         _state.value = _state.value.copy(tvColor = argb, accent = Accent.TV)
-        scope.launch {
-            context.settingsStore.edit {
-                it[KEY_TV_COLOR] = argb
-                it[KEY_ACCENT] = Accent.TV.name
-            }
+        saveAppearance {
+            it[KEY_TV_COLOR] = argb
+            it[KEY_ACCENT] = Accent.TV.name
         }
     }
 
@@ -342,15 +361,14 @@ class SettingsRepository(private val context: Context) {
             fontScale = if (enabled) _state.value.fontScale.coerceAtLeast(1.15f) else _state.value.fontScale,
             expressiveShapes = if (enabled) true else _state.value.expressiveShapes,
         )
-        scope.launch {
-            context.settingsStore.edit {
-                it[KEY_KIDS_THEME] = enabled
-                it[KEY_GUEST] = enabled
-                if (enabled) {
-                    it[KEY_ACCENT] = Accent.ORANGE.name
-                    it[KEY_FONT_SCALE] = _state.value.fontScale
-                    it[KEY_EXPRESSIVE] = true
-                }
+        val fontScale = _state.value.fontScale
+        saveAppearance {
+            it[KEY_KIDS_THEME] = enabled
+            it[KEY_GUEST] = enabled
+            if (enabled) {
+                it[KEY_ACCENT] = Accent.ORANGE.name
+                it[KEY_FONT_SCALE] = fontScale
+                it[KEY_EXPRESSIVE] = true
             }
         }
     }
@@ -377,22 +395,20 @@ class SettingsRepository(private val context: Context) {
             guestMode = profile.kidsTheme || _state.value.guestMode,
         )
         _state.value = state
-        scope.launch {
-            context.settingsStore.edit {
-                it[KEY_ACCENT] = state.accent.name
-                it[KEY_MODE] = state.themeMode.name
-                it[KEY_SKIN] = state.remoteSkin.name
-                it[KEY_FONT_SCALE] = state.fontScale
-                it[KEY_DENSITY] = state.uiDensity.name
-                it[KEY_CONTRAST] = state.highContrast
-                it[KEY_COLOR_BLIND] = state.colorBlind.name
-                it[KEY_REDUCED_MOTION] = state.reducedMotion
-                it[KEY_EXPRESSIVE] = state.expressiveShapes
-                it[KEY_SOUND_PACK] = state.soundPack.name
-                it[KEY_HAPTIC_STRENGTH] = state.hapticStrength.name
-                it[KEY_KIDS_THEME] = state.kidsTheme
-                it[KEY_GUEST] = state.guestMode
-            }
+        saveAppearance {
+            it[KEY_ACCENT] = state.accent.name
+            it[KEY_MODE] = state.themeMode.name
+            it[KEY_SKIN] = state.remoteSkin.name
+            it[KEY_FONT_SCALE] = state.fontScale
+            it[KEY_DENSITY] = state.uiDensity.name
+            it[KEY_CONTRAST] = state.highContrast
+            it[KEY_COLOR_BLIND] = state.colorBlind.name
+            it[KEY_REDUCED_MOTION] = state.reducedMotion
+            it[KEY_EXPRESSIVE] = state.expressiveShapes
+            it[KEY_SOUND_PACK] = state.soundPack.name
+            it[KEY_HAPTIC_STRENGTH] = state.hapticStrength.name
+            it[KEY_KIDS_THEME] = state.kidsTheme
+            it[KEY_GUEST] = state.guestMode
         }
     }
 }

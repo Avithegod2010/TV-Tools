@@ -16,7 +16,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -25,7 +28,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.core.content.IntentCompat
 import androidx.core.view.doOnPreDraw
 import androidx.lifecycle.Lifecycle
@@ -33,11 +38,13 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.tvtools.app.ui.about.PublicReleaseNotesSheet
 import com.tvtools.app.ui.about.ReleaseHistory
 import com.tvtools.app.ui.about.ReleaseNotesScreen
+import com.tvtools.app.ui.about.StartupUpdateBanner
 import com.tvtools.app.ui.about.SupportScreen
 import com.tvtools.app.ui.about.UpdatesScreen
 import com.tvtools.app.ui.common.LocalHapticsEnabled
@@ -60,10 +67,12 @@ import com.tvtools.app.ui.mirror.MirrorScreen
 import com.tvtools.app.ui.music.MusicScreen
 import com.tvtools.app.ui.onboarding.OnboardingScreen
 import com.tvtools.app.ui.onboarding.WelcomeScreen
+import com.tvtools.app.ui.settings.SettingsScreen
 import com.tvtools.app.ui.share.ShareToTvDialog
 import com.tvtools.app.ui.storage.StorageScreen
 import com.tvtools.app.ui.theme.TvToolsTheme
 import com.tvtools.app.ui.theme.LocalReducedMotion
+import com.tvtools.app.update.StartupUpdates
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -80,6 +89,7 @@ class MainActivity : ComponentActivity() {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         AppServices.init(applicationContext)
+        StartupUpdates.start(applicationContext)
         splash.setKeepOnScreenCondition { !AppServices.settings.loaded.value }
         handleShareIntent(intent)
         enableEdgeToEdge()
@@ -93,6 +103,7 @@ class MainActivity : ComponentActivity() {
                             AppNav(
                                 setupCompleted = settings.onboardingDone,
                                 lastSeenPublicNotesVersion = settings.lastSeenPublicNotesVersion,
+                                guestMode = settings.guestMode,
                             )
                         }
                     }
@@ -169,18 +180,34 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
 @Composable
-private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?) {
+private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?, guestMode: Boolean) {
     val nav = rememberNavController()
     val hostLifecycle = LocalLifecycleOwner.current.lifecycle
     val navigationScope = rememberCoroutineScope()
     val didCompleteSetup by rememberUpdatedState(setupCompleted)
     val pendingShare by AppServices.pendingShare.collectAsState()
     val reducedMotion = LocalReducedMotion.current
+    val destination by nav.currentBackStackEntryAsState()
+    val startupOffer by StartupUpdates.offer.collectAsState()
+    val pendingPublicNotes = ReleaseHistory.currentPublicVersion
+        ?.takeIf { setupCompleted && pendingShare == null && it != lastSeenPublicNotesVersion }
+    val route = destination?.destination?.route
+    val visibleOffer = startupOffer?.takeIf {
+        setupCompleted && !guestMode && pendingShare == null && pendingPublicNotes == null &&
+            (route == "home" || route == "device/{name}?remote={remote}")
+    }
 
-    androidx.compose.animation.SharedTransitionLayout {
+    Column(
+        modifier = Modifier.fillMaxSize().then(
+            if (visibleOffer != null) Modifier.navigationBarsPadding() else Modifier,
+        ),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+    androidx.compose.animation.SharedTransitionLayout(modifier = Modifier.weight(1f)) {
     NavHost(
         navController = nav,
         startDestination = "home",
+        modifier = Modifier.fillMaxSize(),
         enterTransition = {
             if (reducedMotion) androidx.compose.animation.EnterTransition.None
             else fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 10 }
@@ -216,7 +243,10 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?)
                     },
                 )
             } else {
-                WelcomeScreen(onContinue = { nav.navigate("initial-setup") { launchSingleTop = true } })
+                WelcomeScreen(
+                    onContinue = { nav.navigate("initial-setup") { launchSingleTop = true } },
+                    onOpenSupport = { nav.navigate("support") },
+                )
             }
         }
         composable("initial-setup") {
@@ -230,6 +260,7 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?)
                     nav.navigate("device/${Uri.encode(name)}?remote=true") { popUpTo("home") }
                 },
                 onBackToWelcome = { nav.popBackStack() },
+                onOpenSupport = { nav.navigate("support") },
             )
         }
         composable("setup") {
@@ -238,6 +269,7 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?)
                 onOpenRemote = { name ->
                     nav.navigate("device/${Uri.encode(name)}?remote=true") { popUpTo("home") }
                 },
+                onOpenSupport = { nav.navigate("support") },
             )
         }
         composable(
@@ -264,6 +296,12 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?)
                 onOpenMusic = { nav.navigate("music") },
                 onOpenGallery = { nav.navigate("gallery") },
                 onOpenLab = { route -> nav.navigate(route) },
+                onOpenSettings = { nav.navigate("settings") },
+            )
+        }
+        composable("settings") {
+            SettingsScreen(
+                onBack = { nav.popBackStack() },
                 onOpenSetup = { nav.navigate("setup") },
                 onOpenSupport = { nav.navigate("support") },
             )
@@ -349,14 +387,24 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?)
         }
     }
     } // SharedTransitionLayout
+    visibleOffer?.let { update ->
+        StartupUpdateBanner(
+            update = update,
+            onOpenUpdates = {
+                StartupUpdates.dismiss()
+                nav.navigate("updates") { launchSingleTop = true }
+            },
+            onDismiss = StartupUpdates::dismiss,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+        )
+    }
+    }
 
-    ReleaseHistory.currentPublicVersion
-        ?.takeIf { setupCompleted && pendingShare == null && it != lastSeenPublicNotesVersion }
-        ?.let { version ->
-            PublicReleaseNotesSheet(
-                onDismiss = { AppServices.settings.acknowledgePublicReleaseNotes(version) },
-            )
-        }
+    pendingPublicNotes?.let { version ->
+        PublicReleaseNotesSheet(
+            onDismiss = { AppServices.settings.acknowledgePublicReleaseNotes(version) },
+        )
+    }
 
     pendingShare?.takeIf { setupCompleted }?.let { (uri, mime) ->
         ShareToTvDialog(

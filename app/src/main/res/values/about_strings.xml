@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_support_title">Support &amp; other projects</string>
-    <string name="about_support_summary">Feedback, release notes, and more from the developer</string>
+    <string name="about_support_summary">App updates, feedback, and project links</string>
     <string name="about_release_notes_title">Release notes</string>
     <string name="about_release_notes_summary">What’s new and the beta timeline</string>
     <string name="about_version">Version %1$s</string>
@@ -23,8 +23,6 @@
     <string name="about_note_music_detail">See uploads and queued tracks, and keep transfers on the TV you selected.</string>
     <string name="about_public_notes">Read the release notes on GitHub</string>
     <string name="about_public_notes_detail">Open the release list for changelogs and downloads.</string>
-    <string name="about_developer">Developer</string>
-    <string name="about_developer_detail">Independent developer of TV Tools and other Android projects. View the GitHub profile.</string>
     <string name="about_feedback">Send feedback</string>
     <string name="about_feedback_hint">GitHub opens the form. Sign in there to send it.</string>
     <string name="about_bug">Report a bug</string>

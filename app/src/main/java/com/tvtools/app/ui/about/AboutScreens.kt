@@ -19,6 +19,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CheckCircle
@@ -26,10 +28,10 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Lightbulb
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.SmartToy
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Visibility
@@ -37,6 +39,8 @@ import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
@@ -54,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
@@ -73,6 +78,34 @@ private const val Project = "$GitHub/TV-Tools"
 private const val BugReport = "$Project/issues/new?template=bug_report.yml"
 private const val FeatureRequest = "$Project/issues/new?template=feature_request.yml"
 private const val Improvement = "$FeatureRequest&title=%5Bimprovement%5D%20"
+
+@Composable
+fun SupportSettingsEntry(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = colors.secondaryContainer,
+        contentColor = colors.onSecondaryContainer,
+    ) {
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.about_support_title)) },
+            supportingContent = { Text(stringResource(R.string.about_support_summary)) },
+            leadingContent = { Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null) },
+            trailingContent = {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+            },
+            colors = ListItemDefaults.colors(
+                containerColor = Color.Transparent,
+                headlineColor = colors.onSecondaryContainer,
+                supportingColor = colors.onSecondaryContainer,
+                leadingIconColor = colors.onSecondaryContainer,
+                trailingIconColor = colors.onSecondaryContainer,
+            ),
+        )
+    }
+}
 
 @Composable
 fun SupportScreen(onBack: () -> Unit, onOpenReleaseNotes: () -> Unit, onOpenUpdates: () -> Unit) {
@@ -96,16 +129,15 @@ fun SupportScreen(onBack: () -> Unit, onOpenReleaseNotes: () -> Unit, onOpenUpda
             onClick = onOpenReleaseNotes,
         )
 
-        SectionTitle(R.string.about_developer)
         AboutRow(
-            title = "Anish (@Avithegod2010)",
-            detail = stringResource(R.string.about_developer_detail),
-            icon = Icons.Default.Person,
+            title = stringResource(R.string.support_star),
+            detail = stringResource(R.string.support_star_invitation),
+            icon = Icons.Default.Star,
             external = true,
-            onClick = { openLink(GitHub) },
+            onClick = { openLink(Project) },
         )
 
-        FeedbackLinks(openLink)
+        FeedbackLinks(openLink, showProjectLink = false)
 
         SectionTitle(R.string.about_other_projects)
         AboutRow("MU Weather", stringResource(R.string.about_mu_weather), Icons.Default.WbSunny, true) {
@@ -332,7 +364,7 @@ private fun TimelineEntry(
 }
 
 @Composable
-private fun FeedbackLinks(openLink: (String) -> Unit) {
+private fun FeedbackLinks(openLink: (String) -> Unit, showProjectLink: Boolean = true) {
     SectionTitle(R.string.about_feedback)
     Text(
         stringResource(R.string.about_feedback_hint),
@@ -348,8 +380,10 @@ private fun FeedbackLinks(openLink: (String) -> Unit) {
     AboutRow(stringResource(R.string.about_improvement), null, Icons.Default.Tune, true) {
         openLink(Improvement)
     }
-    AboutRow(stringResource(R.string.about_source), null, Icons.Default.Code, true) {
-        openLink(Project)
+    if (showProjectLink) {
+        AboutRow(stringResource(R.string.about_source), null, Icons.Default.Code, true) {
+            openLink(Project)
+        }
     }
 }
 

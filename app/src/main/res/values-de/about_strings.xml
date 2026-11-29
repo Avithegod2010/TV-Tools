@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_support_title">Support und weitere Projekte</string>
-    <string name="about_support_summary">Feedback, Versionshinweise und Projekte des Entwicklers</string>
+    <string name="about_support_summary">App-Updates, Feedback und Projektlinks</string>
     <string name="about_release_notes_title">Versionshinweise</string>
     <string name="about_release_notes_summary">Neuigkeiten und Beta-Verlauf</string>
     <string name="about_version">Version %1$s</string>
@@ -23,8 +23,6 @@
     <string name="about_note_music_detail">Verfolge Uploads und die Warteschlange. Die Dateien gehen an den ausgewählten Fernseher.</string>
     <string name="about_public_notes">Versionshinweise auf GitHub lesen</string>
     <string name="about_public_notes_detail">Öffne die Versionsliste für Änderungen und Downloads.</string>
-    <string name="about_developer">Entwickler</string>
-    <string name="about_developer_detail">Unabhängiger Entwickler von TV Tools und weiteren Android-Projekten. GitHub-Profil ansehen.</string>
     <string name="about_feedback">Feedback geben</string>
     <string name="about_feedback_hint">Das Formular öffnet sich auf GitHub. Melde dich dort an, um es abzusenden.</string>
     <string name="about_bug">Fehler melden</string>

@@ -74,7 +74,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import com.tvtools.app.ui.info.InfoTab
 import com.tvtools.app.ui.remote.RemoteControlSheet
-import com.tvtools.app.ui.settings.SettingsSheet
 import com.tvtools.app.ui.shell.ShellTab
 import com.tvtools.app.ui.tools.ToolsTab
 
@@ -96,15 +95,13 @@ fun DeviceScreen(
     onOpenMusic: () -> Unit,
     onOpenGallery: () -> Unit,
     onOpenLab: (String) -> Unit,
-    onOpenSetup: () -> Unit,
-    onOpenSupport: () -> Unit,
+    onOpenSettings: () -> Unit,
     viewModel: DeviceViewModel = viewModel(),
 ) {
     var selectedTab by remember {
         mutableIntStateOf(if (com.tvtools.app.AppServices.settings.state.value.guestMode) 1 else 0)
     }
     var showRemote by rememberSaveable { mutableStateOf(openRemoteOnStart) }
-    var showSettings by rememberSaveable { mutableStateOf(false) }
     var showExitGuest by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
     val haptics = rememberHaptics()
@@ -300,7 +297,7 @@ fun DeviceScreen(
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.appearance_settings)) },
                                     leadingIcon = { Icon(Icons.Default.Settings, null) },
-                                    onClick = { menuOpen = false; showSettings = true },
+                                    onClick = { menuOpen = false; onOpenSettings() },
                                 )
                             }
                             DropdownMenuItem(
@@ -449,20 +446,6 @@ fun DeviceScreen(
                 }
             }
         }
-    }
-
-    if (showSettings) {
-        SettingsSheet(
-            onDismiss = { showSettings = false },
-            onOpenSetup = {
-                showSettings = false
-                onOpenSetup()
-            },
-            onOpenSupport = {
-                showSettings = false
-                onOpenSupport()
-            },
-        )
     }
 
     if (showExitGuest) {

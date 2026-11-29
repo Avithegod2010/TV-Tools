@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_support_title">सहायता और अन्य प्रोजेक्ट</string>
-    <string name="about_support_summary">फ़ीडबैक, रिलीज़ नोट और डेवलपर के अन्य प्रोजेक्ट</string>
+    <string name="about_support_summary">ऐप अपडेट, फ़ीडबैक और प्रोजेक्ट के लिंक</string>
     <string name="about_release_notes_title">रिलीज़ नोट</string>
     <string name="about_release_notes_summary">नया क्या है और बीटा की समयरेखा</string>
     <string name="about_version">वर्शन %1$s</string>
@@ -23,8 +23,6 @@
     <string name="about_note_music_detail">अपलोड की प्रगति और कतार के गाने देखें। फ़ाइलें चुने हुए टीवी पर ही जाएँगी।</string>
     <string name="about_public_notes">GitHub पर रिलीज़ नोट पढ़ें</string>
     <string name="about_public_notes_detail">बदलावों और डाउनलोड के लिए रिलीज़ की सूची खोलें।</string>
-    <string name="about_developer">डेवलपर</string>
-    <string name="about_developer_detail">TV Tools और अन्य Android प्रोजेक्ट के स्वतंत्र डेवलपर। GitHub प्रोफ़ाइल देखें।</string>
     <string name="about_feedback">फ़ीडबैक भेजें</string>
     <string name="about_feedback_hint">फ़ॉर्म GitHub पर खुलेगा। उसे भेजने के लिए वहाँ साइन इन करें।</string>
     <string name="about_bug">गड़बड़ी की रिपोर्ट करें</string>

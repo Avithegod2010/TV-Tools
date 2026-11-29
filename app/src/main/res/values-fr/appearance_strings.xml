@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance_quick_looks">Styles prédéfinis</string>
+    <string name="appearance_forest_light">Forêt lumineuse</string>
+    <string name="appearance_cinema_blue">Cinéma bleu</string>
+    <string name="appearance_oled_violet">OLED violet</string>
+</resources>
