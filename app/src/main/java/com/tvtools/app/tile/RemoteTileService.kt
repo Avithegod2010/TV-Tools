@@ -1,5 +1,6 @@
 package com.tvtools.app.tile
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
 import android.os.Build
@@ -47,9 +48,15 @@ class RemoteTileService : TileService() {
                 )
                 startActivityAndCollapse(pending)
             } else {
-                @Suppress("DEPRECATION")
-                startActivityAndCollapse(intent)
+                startActivityBeforeAndroid14(intent)
             }
         }
+    }
+
+    // The PendingIntent overload is only available on Android 14 and later.
+    @SuppressLint("StartActivityAndCollapseDeprecated")
+    @Suppress("DEPRECATION")
+    private fun startActivityBeforeAndroid14(intent: Intent) {
+        startActivityAndCollapse(intent)
     }
 }
