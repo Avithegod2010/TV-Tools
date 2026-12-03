@@ -131,5 +131,5 @@ dependencies {
     // Wireless ADB
     implementation("com.github.MuntashirAkon:libadb-android:3.1.1")
     implementation("com.github.MuntashirAkon:sun-security-android:1.1")
-    implementation("org.conscrypt:conscrypt-android:2.9.0")
+    implementation("org.conscrypt:conscrypt-android:2.10.0")
 }
