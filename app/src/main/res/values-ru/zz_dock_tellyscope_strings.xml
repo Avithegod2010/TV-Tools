@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Пункты нижнего дока на экране устройства -->
+    <string name="dock_overview">Обзор</string>
+    <string name="dock_files">Файлы</string>
+</resources>

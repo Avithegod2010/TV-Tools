@@ -106,6 +106,7 @@ fun DeviceScreen(
     animatedScope: androidx.compose.animation.AnimatedContentScope? = null,
     onBack: () -> Unit,
     onOpenFiles: () -> Unit,
+    onOpenTweaks: () -> Unit,
     onOpenMirror: () -> Unit,
     onOpenBackups: () -> Unit,
     onOpenStorage: () -> Unit,
@@ -251,6 +252,17 @@ fun DeviceScreen(
                                 leadingIcon = { Icon(Icons.Default.SettingsRemote, null) },
                                 onClick = { menuOpen = false; showRemote = true },
                             )
+                            // Info is no longer a dock destination; it lives here.
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.info)) },
+                                leadingIcon = { Icon(Icons.Default.Info, null) },
+                                onClick = {
+                                    menuOpen = false
+                                    haptics()
+                                    selectedTab = 3
+                                    showRemote = false
+                                },
+                            )
                             if (!guest) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.screen_mirroring)) },
@@ -385,6 +397,8 @@ fun DeviceScreen(
                     compact = compactHeader,
                     onSelect = { tab -> haptics(); selectedTab = tab; showRemote = false },
                     onRemote = { haptics(); selectedTab = 4; showRemote = false },
+                    onOpenFiles = onOpenFiles,
+                    onOpenTweaks = onOpenTweaks,
                 )
             }
         },

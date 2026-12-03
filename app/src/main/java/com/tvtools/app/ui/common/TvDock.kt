@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,9 +20,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.SettingsRemote
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -38,6 +40,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -77,8 +81,10 @@ internal class NotchedDockShape : Shape {
 }
 
 /**
- * Compact dock with the Material You selected capsule and a notched centre for the
- * floating Remote action. In landscape the bar drops to icons only.
+ * Five-destination dock with the Material You selected capsule and a notched centre
+ * for the floating Remote action. Order is Overview, Apps, Remote, Files, Tweaks;
+ * the last two are navigation actions, so they never carry a selected capsule.
+ * In landscape the bar drops to icons only. Guests only see Apps and Remote.
  */
 @Composable
 internal fun TvDock(
@@ -88,6 +94,8 @@ internal fun TvDock(
     compact: Boolean = false,
     onSelect: (Int) -> Unit,
     onRemote: () -> Unit,
+    onOpenFiles: () -> Unit,
+    onOpenTweaks: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val barHeight = if (compact) 48.dp else 60.dp
@@ -106,26 +114,28 @@ internal fun TvDock(
                 .background(colors.surfaceContainerHigh, NotchedDockShape()),
         ) {
             Row(Modifier.fillMaxSize()) {
-                if (guest) {
-                    DockSlot(
-                        selected = selectedTab == 1,
-                        icon = Icons.Default.Apps,
-                        label = stringResource(R.string.apps),
-                        compact = compact,
-                        iconSize = iconSize,
-                    ) { onSelect(1) }
-                } else {
+                // Overview is the device tools surface; guests never see it.
+                if (!guest) {
                     DockSlot(
                         selected = selectedTab == 0,
-                        icon = Icons.Default.Build,
-                        label = stringResource(R.string.tools),
+                        icon = Icons.Default.Dashboard,
+                        label = stringResource(R.string.dock_overview),
                         compact = compact,
                         iconSize = iconSize,
                     ) { onSelect(0) }
                 }
 
+                DockSlot(
+                    selected = selectedTab == 1,
+                    icon = Icons.Default.Apps,
+                    label = stringResource(R.string.apps),
+                    compact = compact,
+                    iconSize = iconSize,
+                ) { onSelect(1) }
+
+                // Centre column stays empty; it exists to keep the raised button centred.
                 Box(
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    modifier = Modifier.weight(if (guest) 2f else 1f).fillMaxHeight(),
                     contentAlignment = Alignment.BottomCenter,
                 ) {
                     if (!compact) {
@@ -138,13 +148,26 @@ internal fun TvDock(
                     }
                 }
 
-                DockSlot(
-                    selected = selectedTab == 3,
-                    icon = Icons.Default.Info,
-                    label = stringResource(R.string.info),
-                    compact = compact,
-                    iconSize = iconSize,
-                ) { onSelect(3) }
+                if (guest) {
+                    // Balances the Apps slot so the Remote button stays dead-centre.
+                    Spacer(Modifier.weight(1f).fillMaxHeight())
+                } else {
+                    DockSlot(
+                        selected = false,
+                        icon = Icons.Default.Folder,
+                        label = stringResource(R.string.dock_files),
+                        compact = compact,
+                        iconSize = iconSize,
+                    ) { onOpenFiles() }
+
+                    DockSlot(
+                        selected = false,
+                        icon = Icons.Default.Tune,
+                        label = stringResource(R.string.tweaks_title),
+                        compact = compact,
+                        iconSize = iconSize,
+                    ) { onOpenTweaks() }
+                }
             }
 
             Surface(
@@ -181,14 +204,19 @@ private fun RowScope.DockSlot(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val isSelected = selected
     Box(
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
+            // Merges icon + label into one target so TalkBack reads a single name.
+            .semantics(mergeDescendants = true) {
+                this.selected = isSelected
+            },
         contentAlignment = Alignment.Center,
     ) {
-        if (selected) {
+        if (isSelected) {
             Surface(
                 shape = CircleShape,
                 color = colors.primary.copy(alpha = 0.14f),
@@ -203,15 +231,16 @@ private fun RowScope.DockSlot(
         ) {
             Icon(
                 icon,
-                contentDescription = null,
+                // Landscape hides the label, so the icon carries the name there.
+                contentDescription = if (compact) label else null,
                 modifier = Modifier.size(iconSize),
-                tint = if (selected) colors.primary else colors.onSurfaceVariant,
+                tint = if (isSelected) colors.primary else colors.onSurfaceVariant,
             )
             if (!compact) {
                 Text(
                     label,
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (selected) colors.primary else colors.onSurfaceVariant,
+                    color = if (isSelected) colors.primary else colors.onSurfaceVariant,
                 )
             }
         }
