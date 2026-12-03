@@ -7,6 +7,57 @@ Versions before 1.2 were development milestones and were not published as signed
 
 ## [Unreleased]
 
+### Added
+
+- Detailed APK install progress with app/package/version, stage, percentage, bytes, speed, ETA, failure point and retry.
+- TV tweaks screen: Private DNS ad blocking (`dns.adguard-dns.com`), faster system animations, one-tap cache clearing, screenshot capture, and restart/sleep.
+- Custom remote app shortcuts: add up to eight TV apps to the remote and launch any of them with one tap, with real icons pulled from the TV when available.
+- Custom debloat list sources: keep the bundled CleanYourTV catalog or point the app at your own HTTPS folder containing `index.json`, with offline cache fallback and attribution.
+- In-app announcements fed from `announcements.json`, with a beta test notice linking the Telegram group.
+- Four additional named themes: Sand, Rose, Ocean night and Graphite, each with its own palette, plus matching quick looks.
+- One unified theme: the appearance picker now writes a single global look, and connecting a TV no longer overwrites it with a saved per-TV theme.
+- Landscape remote: the tool icons move into the More sheet and the pad sits beside the keys so nothing is squeezed.
+- Paper white theme and seven more appearance presets; twelve quick looks in total.
+- Debloat & clean screen with 529 per-model package lists from CleanYourTV (MIT), package preview, group selection, protected-package guard, per-TV history, undo last, and restore all. It only disables with `pm disable-user`; nothing is uninstalled.
+- Install-kind preview before upload: new install, update, reinstall, or a blocked downgrade.
+- Cancel button for the upload phase of an install.
+- Links to CleanYourTV (official), the community CleanYourTV app on F-Droid, and Tellyscope, plus a safety checklist.
+- Device access screen showing this phone's ADB SHA-256 fingerprint, current endpoint, and how to revoke access on the TV.
+- Undo for disabling or enabling an app.
+- Tabular numerals for live stats so values do not jitter.
+- Community & Support page with a Telegram community card, feedback links, project links and share action.
+- New purple TV + phone launcher icon (adaptive and legacy densities).
+- Opt-in setting for update checks on launch (off by default).
+
+### Changed
+
+- Landscape now uses a 48 dp header and an icon-only dock, and the remote splits into pad + keys side by side instead of squeezing the pad.
+- One appearance picker: a theme chosen in Settings or setup stays the same in every screen and across reconnects.
+- The device name sits at the top-left with a small TV badge, like Tellyscope, instead of a centred title block.
+- Home shows a live storage / CPU / memory / network card for the connected TV.
+- Debloat lists only packages actually installed on the TV by default, with a "Show not installed" filter, and package rows are nested under their group with a guide line.
+- Settings is rebuilt as grouped cards with expandable details; the overlapping divider sections and duplicate "Advanced" headings are gone.
+- The remote fits on one screen without scrolling: the channel row is removed, secondary cards (now playing, app shortcuts, quick keys) moved to a "More" sheet, and custom app tiles sit under the volume row.
+- The dock's Remote button is smaller (48 dp) with a shorter label.
+- Home scrolls as one page, so the saved and discovered devices are always reachable.
+- Device information loads in one ADB round trip instead of six.
+- The Telegram link now points to @avithegod_github throughout the app.
+- Remote is a bottom-navigation destination; Shell and Installed Apps moved into the Tools feature list.
+- Large APKs use the acknowledged upload path with an on-TV size check and a size-aware install timeout.
+- Install and transfer errors are more specific (storage, invalid APK, signature, downgrade).
+- Connection recovery retries every 5 seconds while the TV is unreachable, and holds after two authorization refusals instead of prompting in a loop.
+- TV discovery is more resilient: the Android 17 local-network permission is requested, mDNS holds a multicast lock, a failed network-bound NSD listener retries unbound, pairing-only adverts stay visible, and the last known endpoint is probed directly.
+- Stats polling pauses during a file transfer so it never competes with the ADB stream.
+- The install card shows the kind of install and only offers Cancel while the upload can still be stopped.
+
+### Fixed
+
+- Installing APKs larger than ~150 MB no longer drops at around one percent.
+- Install retries do not re-upload a verified APK.
+- A cancelled or dropped upload removes its temporary staging file from the TV and its cached copy from the phone.
+- The ADB session is re-established after the system file picker if it was torn down.
+- A blocked downgrade or a failed preflight no longer leaves a picked APK in the phone cache.
+
 ## [2.1.0] - 2026-11-30
 
 ### Added

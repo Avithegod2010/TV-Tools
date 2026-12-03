@@ -28,6 +28,7 @@ import java.security.KeyFactory
 import java.security.KeyPair
 import java.security.KeyPairGenerator
 import java.security.KeyStore
+import java.security.MessageDigest
 import java.security.SecureRandom
 import java.security.cert.Certificate
 import java.security.cert.CertificateFactory
@@ -65,6 +66,16 @@ class AdbKeyStore internal constructor(keyDir: File, private val keyAlias: Strin
         }
         keyPair = identity.first
         certificate = identity.second
+    }
+
+    /** SHA-256 of the certificate's public key, as uppercase colon-separated hex. */
+    internal fun fingerprint(): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(certificate.publicKey.encoded)
+        val hex = "0123456789ABCDEF"
+        return digest.joinToString(":") { byte ->
+            val value = byte.toInt() and 0xFF
+            "${hex[value ushr 4]}${hex[value and 0x0F]}"
+        }
     }
 
     private fun loadOrCreate(): Pair<KeyPair, Certificate> {

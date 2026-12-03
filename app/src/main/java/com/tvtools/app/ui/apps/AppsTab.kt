@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.MoreVert
@@ -38,8 +39,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -55,7 +58,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -72,11 +78,31 @@ fun AppsTab(
     viewModel: AppsViewModel = viewModel(),
 ) {
     val ui by viewModel.ui.collectAsState()
+    val undo by viewModel.undo.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     var pendingAction by remember(deviceName, guest) { mutableStateOf<DestructiveAppRequest?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.messages.collect { snackbar.showSnackbar(it) }
+    }
+
+    // One undo at a time: a new action replaces the pending snackbar instead of stacking.
+    val undoLabel = stringResource(R.string.undo)
+    val undoMessage = undo?.let {
+        stringResource(
+            if (it.reEnable) R.string.app_disabled_undo else R.string.app_enabled_undo,
+            it.label,
+        )
+    }
+    LaunchedEffect(undo) {
+        val action = undo ?: return@LaunchedEffect
+        val result = snackbar.showSnackbar(
+            message = undoMessage ?: action.label,
+            actionLabel = undoLabel,
+            withDismissAction = true,
+            duration = SnackbarDuration.Long,
+        )
+        if (result == SnackbarResult.ActionPerformed) viewModel.undoLast() else viewModel.dismissUndo()
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -92,7 +118,10 @@ fun AppsTab(
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = viewModel::clearSelection) { Text(stringResource(R.string.cancel)) }
+                    TextButton(onClick = viewModel::selectAll) { Text(stringResource(R.string.select_all)) }
+                    TextButton(onClick = viewModel::clearSelection) {
+                        Text(stringResource(R.string.clear_selection))
+                    }
                 } else {
                     Text(
                         stringResource(R.string.installed_apps),
@@ -124,7 +153,6 @@ fun AppsTab(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    TextButton(onClick = viewModel::selectAll) { Text(stringResource(R.string.all)) }
                     TextButton(onClick = viewModel::backupSelected) { Text(stringResource(R.string.backup)) }
                     TextButton(onClick = viewModel::downloadSelectedApks) { Text(stringResource(R.string.download_apks)) }
                     TextButton(onClick = viewModel::backupDataSelected) { Text(stringResource(R.string.data)) }
@@ -153,13 +181,13 @@ fun AppsTab(
                 onValueChange = viewModel::setSearch,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                placeholder = { Text(stringResource(R.string.search)) },
+                    .padding(top = 8.dp, bottom = 4.dp),
+                placeholder = { Text(stringResource(R.string.manager_search_apps)) },
                 leadingIcon = { Icon(Icons.Default.Search, null) },
                 trailingIcon = {
                     if (ui.search.isNotEmpty()) {
                         IconButton(onClick = { viewModel.setSearch("") }) {
-                            Icon(Icons.Default.Clear, null)
+                            Icon(Icons.Default.Clear, stringResource(R.string.clear_search))
                         }
                     }
                 },
@@ -167,21 +195,74 @@ fun AppsTab(
                 shape = RoundedCornerShape(50),
             )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = ui.sort == AppSort.SIZE,
-                    onClick = { if (ui.sort != AppSort.SIZE) viewModel.toggleSort() },
-                    label = { Text(stringResource(R.string.sort_by_size)) },
-                )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                var sortMenu by remember { mutableStateOf(false) }
+                Box {
+                    TextButton(onClick = { sortMenu = true }) {
+                        Text(
+                            stringResource(R.string.manager_sort_title, stringResource(ui.sort.labelRes())),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                    DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
+                        AppSort.entries.forEach { option ->
+                            DropdownMenuItem(
+                                modifier = Modifier.semantics { selected = option == ui.sort },
+                                text = { Text(stringResource(option.labelRes())) },
+                                trailingIcon = {
+                                    if (option == ui.sort) Icon(Icons.Default.Check, contentDescription = null)
+                                },
+                                onClick = {
+                                    sortMenu = false
+                                    viewModel.setSort(option)
+                                },
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.width(4.dp))
                 FilterChip(
                     selected = ui.onlyRunning,
                     onClick = viewModel::toggleRunning,
                     label = { Text(stringResource(R.string.running_apps)) },
                 )
+                Spacer(Modifier.weight(1f))
+                if (!ui.loading) {
+                    val shown = ui.visible
+                    Text(
+                        pluralStringResource(
+                            R.plurals.manager_apps_summary,
+                            shown.size,
+                            shown.size,
+                            formatBytes(shown.sumOf { it.sizeBytes }),
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
 
             when {
                 ui.loading -> com.tvtools.app.ui.common.LoadingRow(stringResource(R.string.loading_apps))
+                ui.visible.isEmpty() && ui.filtering -> {
+                    val searching = ui.search.isNotBlank()
+                    CompactEmptyState(
+                        message = stringResource(
+                            if (searching) R.string.manager_no_matching_apps else R.string.manager_no_running_apps
+                        ),
+                        actionLabel = stringResource(
+                            if (searching) R.string.clear_search else R.string.manager_show_all_apps
+                        ),
+                        onAction = {
+                            if (searching) viewModel.setSearch("") else viewModel.toggleRunning()
+                        },
+                    )
+                }
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                 ) {
@@ -255,6 +336,34 @@ fun AppsTab(
 }
 
 private enum class AppAction { LAUNCH, UNINSTALL, DOWNLOAD, FORCE_STOP, CLEAR_DATA, PERMISSIONS, TOGGLE, LOAD_ICON }
+
+/** Label for the sort menu entries. */
+private fun AppSort.labelRes(): Int = when (this) {
+    AppSort.NAME -> R.string.manager_sort_by_name
+    AppSort.SIZE -> R.string.manager_sort_by_size
+    AppSort.UPDATED -> R.string.manager_sort_by_updated
+}
+
+/** Compact "nothing to show" block with an optional one-tap escape (e.g. clear the search). */
+@Composable
+private fun CompactEmptyState(message: String, actionLabel: String?, onAction: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 28.dp),
+    ) {
+        Text(
+            message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (actionLabel != null) {
+            TextButton(onClick = onAction, modifier = Modifier.padding(top = 4.dp)) {
+                Text(actionLabel)
+            }
+        }
+    }
+}
 
 private fun handleAction(action: AppAction, app: TvApp, vm: AppsViewModel) {
     when (action) {

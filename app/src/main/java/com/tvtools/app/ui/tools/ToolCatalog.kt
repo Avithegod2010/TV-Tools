@@ -2,8 +2,10 @@ package com.tvtools.app.ui.tools
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.ChildCare
+import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Folder
@@ -18,6 +20,8 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SettingsRemote
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -68,11 +72,41 @@ object ToolCatalog {
             category = ToolCategory.TRANSFER,
         ),
         ToolDef(
+            id = "apps",
+            title = R.string.installed_apps,
+            subtitle = R.string.apps_tool_summary,
+            icon = Icons.Default.Apps,
+            category = ToolCategory.DEVICE,
+        ),
+        ToolDef(
+            id = "shell",
+            title = R.string.shell,
+            subtitle = R.string.shell_tool_summary,
+            icon = Icons.Default.Terminal,
+            category = ToolCategory.DEVICE,
+        ),
+        ToolDef(
             id = "cache",
             title = R.string.clear_cache,
             subtitle = R.string.ask_the_tv_to_trim_app_caches,
             icon = Icons.Default.Delete,
             category = ToolCategory.DEVICE,
+        ),
+        ToolDef(
+            id = "debloat",
+            title = R.string.debloat_title,
+            subtitle = R.string.debloat_subtitle,
+            icon = Icons.Default.CleaningServices,
+            category = ToolCategory.DEVICE,
+            labRoute = "debloat",
+        ),
+        ToolDef(
+            id = "tweaks",
+            title = R.string.tweaks_title,
+            subtitle = R.string.tweaks_intro,
+            icon = Icons.Default.Tune,
+            category = ToolCategory.DEVICE,
+            labRoute = "tweaks",
         ),
         ToolDef(
             id = "mirror",

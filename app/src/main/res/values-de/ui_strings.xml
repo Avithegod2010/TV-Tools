@@ -982,4 +982,16 @@
     <string name="adb_sync_operation_failed">ADB sync: %1$s fehlgeschlagen: %2$s</string>
     <string name="gallery_unsorted">Ohne Gruppe</string>
     <string name="item_selected_state">Ausgewählt</string>
+    <string name="install_stage_preparing">Vorbereiten</string>
+    <string name="install_stage_sending">An TV senden</string>
+    <string name="install_stage_verifying">Datei wird geprüft</string>
+    <string name="install_stage_installing">Installation auf dem TV</string>
+    <string name="install_stage_done">Installiert</string>
+    <string name="install_stage_failed">Installation fehlgeschlagen</string>
+    <string name="install_keep_open">TV Tools bis zum Ende geöffnet lassen.</string>
+    <string name="install_progress_detail">%1$s von %2$s</string>
+    <string name="install_speed">%1$s/s</string>
+    <string name="install_eta_seconds">Noch %1$d s</string>
+    <string name="install_eta_minutes">Noch %1$d min</string>
+    <string name="install_failed_at">Fehlgeschlagen bei %1$d%%</string>
 </resources>

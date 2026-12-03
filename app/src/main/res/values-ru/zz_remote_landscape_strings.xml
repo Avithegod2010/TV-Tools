@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Пульт в горизонтальном режиме: инструменты перенесены в меню "Ещё" -->
+    <string name="rc_landscape_tools">Инструменты пульта</string>
+</resources>

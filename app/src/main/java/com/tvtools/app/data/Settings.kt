@@ -24,8 +24,10 @@ import kotlinx.coroutines.sync.withLock
 private val Context.settingsStore by preferencesDataStore(name = "settings")
 
 enum class ThemeMode(@StringRes val labelRes: Int) {
-    SYSTEM(R.string.system), LIGHT(R.string.light), DARK(R.string.dark),
-    AMOLED(R.string.theme_amoled), AUTO(R.string.auto),
+    SYSTEM(R.string.system), LIGHT(R.string.light), WHITE(R.string.theme_white),
+    DARK(R.string.dark), AMOLED(R.string.theme_amoled), AUTO(R.string.auto),
+    SAND(R.string.theme_sand), ROSE(R.string.theme_rose),
+    OCEAN(R.string.theme_ocean), GRAPHITE(R.string.theme_graphite),
 }
 
 enum class Accent(val label: String, @StringRes val labelRes: Int) {
@@ -109,6 +111,10 @@ data class AppSettings(
     val soundVolume: Int = 55,
     val kidsTheme: Boolean = false,
     val homePreview: Boolean = true,
+    /** True once the remote's tips sheet has been opened, which clears the hint dot. */
+    val remoteTipsSeen: Boolean = false,
+    /** Opt-in: check GitHub for updates on launch. Off by default for F-Droid. */
+    val checkUpdatesOnStartup: Boolean = false,
     val lastSeenPublicNotesVersion: String? = null,
 )
 
@@ -143,6 +149,8 @@ class SettingsRepository(private val context: Context) {
     private val KEY_SOUND_VOLUME = androidx.datastore.preferences.core.intPreferencesKey("sound_volume")
     private val KEY_KIDS_THEME = booleanPreferencesKey("kids_theme")
     private val KEY_HOME_PREVIEW = booleanPreferencesKey("home_preview")
+    private val KEY_REMOTE_TIPS_SEEN = booleanPreferencesKey("remote_tips_seen")
+    private val KEY_CHECK_UPDATES_ON_STARTUP = booleanPreferencesKey("check_updates_on_startup")
     private val KEY_PUBLIC_RELEASE_NOTES = stringPreferencesKey("last_seen_public_notes_version")
 
     private val _state = MutableStateFlow(AppSettings())
@@ -194,6 +202,8 @@ class SettingsRepository(private val context: Context) {
                 soundVolume = (p[KEY_SOUND_VOLUME] ?: 55).coerceIn(0, 100),
                 kidsTheme = p[KEY_KIDS_THEME] ?: false,
                 homePreview = p[KEY_HOME_PREVIEW] ?: true,
+                remoteTipsSeen = p[KEY_REMOTE_TIPS_SEEN] ?: false,
+                checkUpdatesOnStartup = p[KEY_CHECK_UPDATES_ON_STARTUP] ?: false,
                 lastSeenPublicNotesVersion = p[KEY_PUBLIC_RELEASE_NOTES],
             )
             _loaded.value = true
@@ -231,6 +241,17 @@ class SettingsRepository(private val context: Context) {
     fun setHomePreview(enabled: Boolean) {
         _state.value = _state.value.copy(homePreview = enabled)
         scope.launch { context.settingsStore.edit { it[KEY_HOME_PREVIEW] = enabled } }
+    }
+
+    /** Remember that the remote tips have been opened so the hint dot stays away. */
+    fun setRemoteTipsSeen(seen: Boolean = true) {
+        _state.value = _state.value.copy(remoteTipsSeen = seen)
+        scope.launch { context.settingsStore.edit { it[KEY_REMOTE_TIPS_SEEN] = seen } }
+    }
+
+    fun setCheckUpdatesOnStartup(enabled: Boolean) {
+        _state.value = _state.value.copy(checkUpdatesOnStartup = enabled)
+        scope.launch { context.settingsStore.edit { it[KEY_CHECK_UPDATES_ON_STARTUP] = enabled } }
     }
 
     fun acknowledgePublicReleaseNotes(version: String) {
@@ -404,11 +425,15 @@ class SettingsRepository(private val context: Context) {
 
     fun currentProfile(): DeviceProfile = DeviceProfile.from(_state.value)
 
-    /** Apply a saved per-TV look and persist it as the live look. */
-    fun applyProfile(profile: DeviceProfile) {
-        val state = _state.value.copy(
-            accent = profile.accent,
-            themeMode = profile.themeMode,
+    /**
+     * Apply a saved per-TV look. [includeAppearance] is false when a TV is connected:
+     * the app has one global theme picker, so a per-TV look must never override it.
+     */
+    fun applyProfile(profile: DeviceProfile, includeAppearance: Boolean = true) {
+        val current = _state.value
+        val state = current.copy(
+            accent = if (includeAppearance) profile.accent else current.accent,
+            themeMode = if (includeAppearance) profile.themeMode else current.themeMode,
             remoteSkin = profile.remoteSkin,
             fontScale = profile.fontScale,
             uiDensity = profile.density,
@@ -423,8 +448,10 @@ class SettingsRepository(private val context: Context) {
         )
         _state.value = state
         saveAppearance {
-            it[KEY_ACCENT] = state.accent.name
-            it[KEY_MODE] = state.themeMode.name
+            if (includeAppearance) {
+                it[KEY_ACCENT] = state.accent.name
+                it[KEY_MODE] = state.themeMode.name
+            }
             it[KEY_SKIN] = state.remoteSkin.name
             it[KEY_FONT_SCALE] = state.fontScale
             it[KEY_DENSITY] = state.uiDensity.name

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Главный экран: при сбое поиска предлагаем конкретный следующий шаг. -->
+    <string name="home_discovery_no_network_title">Нет подключения к локальной сети</string>
+    <string name="home_discovery_no_network_body">Подключите телефон к Wi-Fi или Ethernet и запустите поиск снова. Можно также добавить телевизор по IP-адресу.</string>
+    <string name="home_discovery_mdns_failed_title">Обнаружение недоступно</string>
+    <string name="home_discovery_mdns_failed_body">Не удалось запустить обнаружение mDNS. Подключитесь по IP-адресу или проверьте, что телефон находится в той же обычной (не гостевой) сети Wi-Fi и что включена беспроводная отладка.</string>
+    <string name="home_discovery_connection_help">Помощь с подключением</string>
+</resources>

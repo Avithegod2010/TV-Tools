@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_disabled_undo">Disabled %1$s</string>
+    <string name="app_enabled_undo">Enabled %1$s</string>
+    <string name="undo">Undo</string>
+</resources>

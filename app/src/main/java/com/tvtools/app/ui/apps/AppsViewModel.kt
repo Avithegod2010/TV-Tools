@@ -28,7 +28,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.File
 
-enum class AppSort { NAME, SIZE }
+enum class AppSort { NAME, SIZE, UPDATED }
 
 internal enum class DestructiveAppAction(@StringRes val label: Int) {
     Uninstall(R.string.uninstall),
@@ -49,12 +49,17 @@ data class AppsUiState(
     val sort: AppSort = AppSort.NAME,
     val onlyRunning: Boolean = false,
     val runningPkgs: Set<String> = emptySet(),
+    /** APK modification time per package (epoch seconds) — used by the "Updated" sort. */
+    val updatedAt: Map<String, Long> = emptyMap(),
     val busyPkg: String? = null,
     val busyLabel: String? = null,
     val selection: Set<String> = emptySet(),
     val iconsLoaded: Int = 0,
     val iconsTotal: Int = 0,
 ) {
+    /** True when the list is narrowed by a search term or the running-only filter. */
+    val filtering: Boolean get() = search.isNotBlank() || onlyRunning
+
     val visible: List<TvApp>
         get() {
             var list = apps
@@ -68,9 +73,13 @@ data class AppsUiState(
             return when (sort) {
                 AppSort.NAME -> list.sortedBy { (it.label ?: it.packageName).lowercase() }
                 AppSort.SIZE -> list.sortedByDescending { it.sizeBytes }
+                AppSort.UPDATED -> list.sortedByDescending { updatedAt[it.packageName] ?: 0L }
             }
         }
 }
+
+/** A single reversible app action, captured before the change is applied. */
+data class AppUndo(val label: String, val packageName: String, val reEnable: Boolean)
 
 class AppsViewModel : ViewModel() {
 
@@ -83,12 +92,18 @@ class AppsViewModel : ViewModel() {
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val messages: SharedFlow<String> = _messages.asSharedFlow()
 
+    private val _undo = MutableStateFlow<AppUndo?>(null)
+    val undo: StateFlow<AppUndo?> = _undo.asStateFlow()
+
     private val backupManager = BackupManager(context)
     private val iconDir = File(context.cacheDir, "app_icons").apply { mkdirs() }
     private val apkTmpDir = File(context.cacheDir, "apk_tmp").apply { mkdirs() }
 
     private var listedOn: AdbClient.DeviceSelection? = null
     private var listJob: Job? = null
+
+    /** One APK's stat output: size in bytes plus last-modified time (epoch seconds). */
+    private data class ApkStat(val sizeBytes: Long, val updated: Long)
 
     /** In-memory decoded icons: pkg -> (iconFile, mtime) */
     private val iconIndex = HashMap<String, Pair<File, Long>>()
@@ -111,6 +126,7 @@ class AppsViewModel : ViewModel() {
             apps = emptyList(),
             loading = selection != null,
             selection = emptySet(),
+            updatedAt = emptyMap(),
         )
         if (selection == null) return
         listJob = viewModelScope.launch {
@@ -132,10 +148,15 @@ class AppsViewModel : ViewModel() {
                     TvApp(
                         packageName = pkg,
                         apkPath = path,
-                        sizeBytes = sizes[path] ?: 0L,
+                        sizeBytes = sizes[path]?.sizeBytes ?: 0L,
                         isSystemApp = system,
                     )
                 }
+
+                // APK mtime is the best "last updated" signal available from a plain listing.
+                val updatedAt = entries.mapNotNull { (pkg, path) ->
+                    sizes[path]?.updated?.takeIf { it > 0L }?.let { pkg to it }
+                }.toMap()
 
                 // Attach any previously cached icons so they show instantly
                 val withCachedIcons = apps.map { app ->
@@ -147,7 +168,7 @@ class AppsViewModel : ViewModel() {
                     iconsTotal = withCachedIcons.size,
                 )
                 listedOn = selection
-                _ui.value = _ui.value.copy(apps = withCachedIcons, loading = false)
+                _ui.value = _ui.value.copy(apps = withCachedIcons, loading = false, updatedAt = updatedAt)
                 loadRunningPkgs()
                 autoLoadIcons(withCachedIcons)
             } catch (e: CancellationException) {
@@ -160,20 +181,22 @@ class AppsViewModel : ViewModel() {
     }
 
     /**
-     * `stat` APK paths in small chunks → map path -> bytes.
+     * `stat` APK paths in small chunks → map path -> {size, mtime}.
      * Chunking matters: some TV adbd builds choke on long shell service strings.
      */
-    private suspend fun fetchSizes(paths: List<String>): Map<String, Long> {
+    private suspend fun fetchSizes(paths: List<String>): Map<String, ApkStat> {
         if (paths.isEmpty()) return emptyMap()
-        val result = HashMap<String, Long>()
+        val result = HashMap<String, ApkStat>()
         paths.chunked(20).forEach { chunk ->
             val quoted = chunk.joinToString(" ") { "'" + it.replace("'", "'\\''") + "'" }
             try {
-                val out = adb.exec("stat -c '%s %n' $quoted 2>/dev/null", timeoutMs = 30_000)
+                val out = adb.exec("stat -c '%s %Y %n' $quoted 2>/dev/null", timeoutMs = 30_000)
                 out.replace("\r\n", "\n").lineSequence().forEach { line ->
                     val size = line.substringBefore(' ').toLongOrNull() ?: return@forEach
-                    val path = line.substringAfter(' ')
-                    result[path] = size
+                    val rest = line.substringAfter(' ', "")
+                    val updated = rest.substringBefore(' ').toLongOrNull() ?: 0L
+                    val path = rest.substringAfter(' ', "").trim()
+                    if (path.isNotEmpty()) result[path] = ApkStat(size, updated)
                 }
             } catch (_: Exception) {
                 // try the remaining chunks anyway
@@ -183,9 +206,12 @@ class AppsViewModel : ViewModel() {
         paths.filter { it !in result }.take(60).forEach { path ->
             try {
                 val quoted = "'" + path.replace("'", "'\\''") + "'"
-                val single = adb.exec("stat -c %s $quoted 2>/dev/null", timeoutMs = 10_000).trim()
-                    .toLongOrNull()
-                if (single != null) result[path] = single
+                val single = adb.exec("stat -c '%s %Y' $quoted 2>/dev/null", timeoutMs = 10_000).trim()
+                val size = single.substringBefore(' ').toLongOrNull()
+                if (size != null) {
+                    val updated = single.substringAfter(' ', "").toLongOrNull() ?: 0L
+                    result[path] = ApkStat(size, updated)
+                }
             } catch (_: Exception) {
             }
         }
@@ -306,9 +332,21 @@ class AppsViewModel : ViewModel() {
         _ui.value = _ui.value.copy(apps = apps)
     }
 
+    /** Remember the inverse of a change, using the app as it was read before the change. */
+    private fun rememberUndo(app: TvApp, reEnable: Boolean) {
+        _undo.value = AppUndo(
+            label = app.label ?: app.packageName,
+            packageName = app.packageName,
+            reEnable = reEnable,
+        )
+    }
+
     // ---------------- filters ----------------
 
     fun setSearch(q: String) { _ui.value = _ui.value.copy(search = q) }
+
+    /** In-memory only — the chosen order is intentionally not persisted. */
+    fun setSort(sort: AppSort) { _ui.value = _ui.value.copy(sort = sort) }
 
     // ---------------- selection & backup ----------------
 
@@ -405,9 +443,7 @@ class AppsViewModel : ViewModel() {
             _messages.emit(context.getString(R.string.apks_saved_to_app_storage_documents))
         }
     }
-    fun toggleSort() {
-        _ui.value = _ui.value.copy(sort = if (_ui.value.sort == AppSort.NAME) AppSort.SIZE else AppSort.NAME)
-    }
+
     fun toggleRunning() { _ui.value = _ui.value.copy(onlyRunning = !_ui.value.onlyRunning) }
 
     // ---------------- actions ----------------
@@ -492,9 +528,14 @@ class AppsViewModel : ViewModel() {
                             _ui.value = _ui.value.copy(
                                 apps = _ui.value.apps.filterNot { it.packageName == app.packageName },
                                 selection = _ui.value.selection - app.packageName,
+                                updatedAt = _ui.value.updatedAt - app.packageName,
                             )
                         }
-                        DestructiveAppAction.Disable -> updateApp(app.packageName) { it.copy(enabled = false) }
+                        DestructiveAppAction.Disable -> {
+                            // Keep only the last successful app so a batch stays one undo.
+                            rememberUndo(app, reEnable = true)
+                            updateApp(app.packageName) { it.copy(enabled = false) }
+                        }
                         DestructiveAppAction.ClearData -> Unit
                     }
                 }
@@ -524,8 +565,34 @@ class AppsViewModel : ViewModel() {
 
     fun enable(app: TvApp) = withBusy(app.packageName) {
         adb.enableApp(app.packageName)
+        rememberUndo(app, reEnable = false)
         updateApp(app.packageName) { it.copy(enabled = true) }
         context.getString(R.string.enabled_named_app, app.label ?: app.packageName)
+    }
+
+    /** Apply the inverse of the last reversible change. Clearing first prevents a double tap from running twice. */
+    fun undoLast() {
+        val action = _undo.value ?: return
+        // withBusy would silently drop the action; keep it pending instead.
+        if (_ui.value.busyPkg != null || _ui.value.busyLabel != null) return
+        _undo.value = null
+        if (action.reEnable) {
+            withBusy(action.packageName) {
+                adb.enableApp(action.packageName)
+                updateApp(action.packageName) { it.copy(enabled = true) }
+                context.getString(R.string.app_enabled_undo, action.label)
+            }
+        } else {
+            withBusy(action.packageName) {
+                adb.disableApp(action.packageName)
+                updateApp(action.packageName) { it.copy(enabled = false) }
+                context.getString(R.string.app_disabled_undo, action.label)
+            }
+        }
+    }
+
+    fun dismissUndo() {
+        _undo.value = null
     }
 
     fun openOnTv(app: TvApp) = withBusy(app.packageName) {

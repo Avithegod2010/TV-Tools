@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Device screen: disconnected banner -->
+    <string name="conn_banner_title_lost">TV not connected</string>
+    <string name="conn_banner_title_no_lan">No local network</string>
+    <string name="conn_banner_title_changed">Network changed</string>
+    <string name="conn_banner_title_interrupted">Connection interrupted</string>
+    <string name="conn_banner_title_unreachable">TV unreachable</string>
+    <string name="conn_banner_title_authorize">Authorization needed</string>
+    <string name="conn_banner_action_retry">Retry</string>
+    <string name="conn_banner_action_retry_now">Retry now</string>
+
+    <!-- Info tab: connection health card -->
+    <string name="conn_health_title">Connection health</string>
+    <string name="conn_health_endpoint">Endpoint</string>
+    <string name="conn_health_handshake">Last handshake</string>
+    <string name="conn_health_unknown">—</string>
+    <string name="conn_status_connected">Connected</string>
+    <string name="conn_status_not_connected">Not connected</string>
+    <string name="conn_status_no_network">No local network</string>
+    <string name="conn_status_network_changed">Network changed</string>
+    <string name="conn_status_reconnecting">Reconnecting…</string>
+    <string name="conn_status_unreachable">Unreachable</string>
+    <string name="conn_status_authorization">Authorization needed</string>
+
+    <!-- Connection doctor: what to check -->
+    <string name="conn_doctor_checklist_title">What to check</string>
+    <string name="conn_doctor_check_tv">The TV is powered on, out of standby, and on the same Wi-Fi as this phone.</string>
+    <string name="conn_doctor_check_debugging">Developer options → Wireless debugging is on (older TVs: ADB over network, or USB debugging).</string>
+    <string name="conn_doctor_check_single_client">No other computer or app is connected to this TV over ADB. Many TV boxes allow only one client.</string>
+    <string name="conn_doctor_check_network">No VPN or firewall on this phone is blocking local traffic.</string>
+    <string name="conn_doctor_check_prompt">If the TV shows a debugging prompt, accept it, then run the checks again.</string>
+    <string name="conn_doctor_run_again">Run checks again</string>
+
+    <!-- Diagnostics: redaction summary before export -->
+    <string name="conn_diag_review_title">Review before sharing</string>
+    <string name="conn_diag_included_title">Included</string>
+    <string name="conn_diag_included_body">TV Tools version and build, Android version, phone make and model, CPU ABIs, and the crash type with its stack frames.</string>
+    <string name="conn_diag_stripped_title">Stripped</string>
+    <string name="conn_diag_stripped_body">Crash messages, Wi-Fi names and IP addresses, your saved TV list, the ADB key, and any file you do not attach yourself.</string>
+    <string name="conn_diag_layout_note">The remote layout is added only when you tick “Include the remote layout”.</string>
+    <string name="conn_diag_attachments_note">Attached files are zipped exactly as they are — check each one.</string>
+    <string name="conn_diag_share_note">Anyone who receives this ZIP can read it. Open the report and check it before posting.</string>
+</resources>

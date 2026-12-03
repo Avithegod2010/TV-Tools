@@ -1,0 +1,22 @@
+<resources>
+    <!-- Проверка перед установкой и ошибки (надёжность установки и передачи, v2.2). -->
+    <string name="transfer_install_no_space">На телевизоре недостаточно свободного места. Для установки нужно %1$s, а свободно %2$s. Очистите кэш или удалите приложение и повторите попытку.</string>
+    <string name="transfer_install_error_storage">Во время установки на телевизоре закончилось место. Очистите кэш или удалите приложение и повторите попытку.</string>
+    <string name="transfer_install_error_signature">На телевизоре уже есть копия этого приложения, подписанная другим ключом. Удалите её на телевизоре и установите этот APK снова.</string>
+    <string name="transfer_install_error_downgrade">На телевизоре уже установлена более новая версия этого приложения. Сначала удалите её, если нужна эта, более старая версия.</string>
+    <string name="transfer_install_error_invalid_apk">Телевизор не смог прочитать этот APK. Возможно, файл повреждён, загружен не полностью или собран для другого устройства.</string>
+    <string name="transfer_install_error_conflict">Телевизор отклонил установку: пакет конфликтует с уже установленным. Удалите другую копию и повторите попытку.</string>
+    <string name="transfer_install_error_detail">%1$s\n\nОтвет телевизора: %2$s</string>
+    <string name="transfer_couldnt_read_apk">Не удалось прочитать выбранный APK. Выберите его снова.</string>
+    <string name="transfer_retry_unavailable">Повторять нечего. Выберите APK снова.</string>
+
+    <!-- Список недавних установок. -->
+    <string name="transfer_recent_installs">Недавние установки</string>
+    <string name="transfer_recent_installed">Установлено</string>
+    <string name="transfer_recent_failed">Не удалось</string>
+    <string name="transfer_recent_row">%1$s · %2$s</string>
+    <string name="transfer_recent_just_now">только что</string>
+    <string name="transfer_recent_minutes_ago">%1$d мин назад</string>
+    <string name="transfer_recent_hours_ago">%1$d ч назад</string>
+    <string name="transfer_recent_days_ago">%1$d дн назад</string>
+</resources>

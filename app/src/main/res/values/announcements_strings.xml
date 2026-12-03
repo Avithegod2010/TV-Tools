@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="announcements_title">Announcements</string>
+    <string name="announcements_summary">Read notices from TV Tools</string>
+    <string name="announcements_refresh">Refresh announcements</string>
+    <string name="announcements_loading">Loading announcements...</string>
+    <string name="announcements_empty">No announcements yet.</string>
+    <string name="announcements_unavailable">Couldn\'t refresh announcements. Check your internet connection and try again.</string>
+</resources>

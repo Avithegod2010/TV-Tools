@@ -99,6 +99,7 @@ fun OnboardingScreen(
     onOpenRemote: (String) -> Unit,
     onBackToWelcome: (() -> Unit)? = null,
     onOpenSupport: (() -> Unit)? = null,
+    onOpenDebloat: () -> Unit,
     viewModel: HomeViewModel = viewModel(key = "guided-setup"),
 ) {
     var step by rememberSaveable { mutableStateOf(SetupStep.DEVICE) }
@@ -235,8 +236,14 @@ fun OnboardingScreen(
                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                 style = MaterialTheme.typography.labelLarge,
             )
-            TextButton(onClick = onSkip, enabled = !connecting) {
-                Text(stringResource(if (step == SetupStep.CONNECTED) R.string.done else R.string.skip))
+            // Kept in the fixed header so it never scrolls away, with a 48 dp target.
+            // Always enabled: leaving setup only marks onboarding done and pops the
+            // screen, so it must stay reachable even while a connection is running.
+            TextButton(
+                onClick = onSkip,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(if (step == SetupStep.CONNECTED) R.string.done else R.string.home_setup_skip))
             }
         }
         LinearProgressIndicator(
@@ -256,6 +263,7 @@ fun OnboardingScreen(
             )
             when (step) {
                 SetupStep.DEVICE -> {
+                    SetupText(R.string.home_setup_intro)
                     SetupText(R.string.setup_choose_device_body)
                     Column(
                         Modifier.selectableGroup(),
@@ -502,6 +510,12 @@ fun OnboardingScreen(
                 enabled = step != SetupStep.DEVICE || platform != null,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).heightIn(min = 48.dp),
             ) { Text(stringResource(primaryAction)) }
+        }
+        if (step == SetupStep.CONNECTED) {
+            OutlinedButton(
+                onClick = onOpenDebloat,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).heightIn(min = 48.dp),
+            ) { Text(stringResource(R.string.setup_debloat)) }
         }
     }
 }

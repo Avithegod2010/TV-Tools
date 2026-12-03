@@ -7,13 +7,17 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.view.HapticFeedbackConstants
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,8 +29,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -35,7 +42,10 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -57,6 +67,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -67,6 +78,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -102,6 +114,7 @@ import com.tvtools.app.ui.common.findActivity
 import com.tvtools.app.ui.common.rememberHaptics
 import com.tvtools.app.ui.theme.AppearancePicker
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -113,6 +126,8 @@ fun SettingsScreen(
     onOpenSetup: () -> Unit,
     onOpenSupport: () -> Unit,
     onOpenDiagnostics: () -> Unit,
+    onOpenAccess: () -> Unit,
+    onOpenDebloatSource: () -> Unit,
 ) {
     val repo = AppServices.settings
     val settings by repo.state.collectAsState()
@@ -139,13 +154,15 @@ fun SettingsScreen(
                 .widthIn(max = 680.dp)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Surface(
                 onClick = { haptics(); languagePicker = true },
+                modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.secondaryContainer,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.settings_app_language)) },
@@ -158,10 +175,19 @@ fun SettingsScreen(
             SettingsSection(R.string.connection) {
                 SettingSwitch(R.string.auto_connect, R.string.reconnect_to_your_last_tv_on_launch,
                     settings.autoConnect, repo::setAutoConnect)
-                Surface(onClick = { haptics(); onOpenSetup() }) {
+                Surface(onClick = { haptics(); onOpenSetup() }, color = Color.Transparent) {
                     ListItem(
                         headlineContent = { Text(stringResource(R.string.settings_open_setup)) },
                         leadingContent = { Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null) },
+                        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    )
+                }
+                Surface(onClick = { haptics(); onOpenAccess() }, color = Color.Transparent) {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.settings_device_access)) },
+                        supportingContent = { Text(stringResource(R.string.settings_device_access_summary)) },
+                        leadingContent = { Icon(Icons.Filled.VpnKey, contentDescription = null) },
                         trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     )
@@ -175,13 +201,18 @@ fun SettingsScreen(
                     onPreset = repo::setAppearance,
                 )
                 when (settings.themeMode) {
+                    ThemeMode.WHITE -> SettingNote(R.string.pure_white_surfaces_with_a_touch_of_gray)
                     ThemeMode.AMOLED -> SettingNote(R.string.pure_black_surfaces_for_oled_screens)
                     ThemeMode.AUTO -> SettingNote(R.string.light_7_00_19_00_dark_at)
+                    ThemeMode.SAND -> SettingNote(R.string.theme_sand_note)
+                    ThemeMode.ROSE -> SettingNote(R.string.theme_rose_note)
+                    ThemeMode.OCEAN -> SettingNote(R.string.theme_ocean_note)
+                    ThemeMode.GRAPHITE -> SettingNote(R.string.theme_graphite_note)
                     else -> Unit
                 }
                 SettingSwitch(R.string.home_preview_title, R.string.home_preview_description,
                     settings.homePreview, repo::setHomePreview)
-                AdvancedSection(R.string.settings_appearance_advanced_summary) {
+                AdvancedSection(R.string.settings_appearance_more_title, R.string.settings_appearance_advanced_summary) {
                     AppearanceOptions(settings)
                     LookProfiles()
                 }
@@ -201,7 +232,7 @@ fun SettingsScreen(
                 )
                 SettingSwitch(R.string.reduced_motion, R.string.no_press_scaling_or_springy_movement,
                     settings.reducedMotion, repo::setReducedMotion)
-                AdvancedSection(R.string.settings_accessibility_advanced_summary) {
+                AdvancedSection(R.string.settings_display_details_title, R.string.settings_accessibility_advanced_summary) {
                     Text(stringResource(R.string.text_density), style = MaterialTheme.typography.titleSmall)
                     ChoiceChips(UiDensity.entries, settings.uiDensity, { it.labelRes }, repo::setUiDensity)
                     SettingSwitch(R.string.high_contrast, R.string.stronger_outlines_and_text_for_bright_rooms,
@@ -211,17 +242,52 @@ fun SettingsScreen(
                 }
             }
             SettingsSection(R.string.remote) {
-                Text(stringResource(R.string.settings_remote_style), style = MaterialTheme.typography.titleSmall)
-                ChoiceChips(RemoteSkin.entries, settings.remoteSkin, { it.labelRes }, repo::setRemoteSkin)
+                RemoteStyleGrid(settings, repo::setRemoteSkin)
                 SettingNote(R.string.layout_columns_d_pad_size_hidden_rows)
                 SettingSwitch(R.string.haptic_feedback, R.string.vibrate_on_keys_and_buttons,
                     settings.haptics, repo::setHaptics)
                 SettingSwitch(R.string.key_sounds, R.string.soft_click_on_remote_keys,
                     settings.sounds, repo::setSounds)
-                AdvancedSection(R.string.settings_remote_advanced_summary) { RemoteOptions(settings) }
+                AdvancedSection(R.string.settings_remote_options_title, R.string.settings_remote_advanced_summary) {
+                    RemoteOptions(settings)
+                }
             }
-            AdvancedSection(R.string.settings_maintenance_advanced_summary) {
-                MaintenanceOptions(settings, onOpenDiagnostics)
+            SettingsSection(R.string.debloat_title) {
+                val settingsContext = LocalContext.current
+                val sourceLabel by produceState(
+                    initialValue = com.tvtools.app.data.DebloatSource.BUNDLED_LABEL,
+                ) {
+                    value = com.tvtools.app.data.DebloatSource.load(settingsContext).label
+                }
+                Surface(
+                    onClick = { haptics(); onOpenDebloatSource() },
+                    color = Color.Transparent,
+                ) {
+                    ListItem(
+                        headlineContent = {
+                            Text(stringResource(R.string.debloat_source_current, sourceLabel))
+                        },
+                        supportingContent = { Text(stringResource(R.string.debloat_source_about)) },
+                        leadingContent = { Icon(Icons.Filled.CleaningServices, contentDescription = null) },
+                        trailingContent = {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                        },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    )
+                }
+            }
+            SettingsSection(R.string.settings_maintenance_title) {
+                AdvancedSection(R.string.settings_maintenance_details_title, R.string.settings_maintenance_advanced_summary) {
+                    MaintenanceOptions(settings, onOpenDiagnostics)
+                }
+            }
+            SettingsSection(R.string.settings_updates_title) {
+                SettingSwitch(
+                    R.string.check_updates_on_startup,
+                    R.string.check_updates_on_startup_summary,
+                    settings.checkUpdatesOnStartup,
+                    repo::setCheckUpdatesOnStartup,
+                )
             }
             SupportSettingsEntry(onClick = { haptics(); onOpenSupport() })
         }
@@ -246,42 +312,60 @@ fun SettingsScreen(
 
 @Composable
 private fun SettingsSection(@StringRes title: Int, body: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        HorizontalDivider()
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             stringResource(title),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+            modifier = Modifier.padding(start = 4.dp).semantics { heading() },
         )
-        body()
+        Surface(
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                content = body,
+            )
+        }
     }
 }
 
+/** An inline expander inside a section card; no second card is drawn. */
 @Composable
-private fun AdvancedSection(@StringRes summary: Int, body: @Composable ColumnScope.() -> Unit) {
+private fun AdvancedSection(
+    @StringRes title: Int,
+    @StringRes summary: Int,
+    body: @Composable ColumnScope.() -> Unit,
+) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val haptics = rememberHaptics()
-    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceVariant) {
-        Column(Modifier.fillMaxWidth()) {
-            Surface(onClick = { haptics(); expanded = !expanded }, color = Color.Transparent) {
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_advanced)) },
-                    supportingContent = { Text(stringResource(summary)) },
-                    trailingContent = {
-                        val icon = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore
-                        Icon(icon, stringResource(if (expanded) R.string.settings_collapse else R.string.settings_expand))
-                    },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                )
+    Column(Modifier.fillMaxWidth()) {
+        Surface(
+            onClick = { haptics(); expanded = !expanded },
+            modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).heightIn(min = 56.dp),
+            color = Color.Transparent,
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
+                    SettingNote(summary)
+                }
+                val icon = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore
+                Icon(icon, stringResource(if (expanded) R.string.settings_collapse else R.string.settings_expand))
             }
-            if (expanded) {
-                Column(
-                    Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    content = body,
-                )
-            }
+        }
+        if (expanded) {
+            Column(
+                Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, bottom = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                content = body,
+            )
         }
     }
 }
@@ -297,7 +381,7 @@ private fun SettingSwitch(
     Row(
         Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
             .toggleable(value = checked, role = Role.Switch, onValueChange = { haptics(); onChange(it) })
-            .heightIn(min = 52.dp).padding(vertical = 6.dp),
+            .heightIn(min = 52.dp).padding(horizontal = 6.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -331,6 +415,59 @@ private fun <T> ChoiceChips(
                 onClick = { haptics(); onSelect(option) },
                 label = { Text(stringResource(label(option))) },
             )
+        }
+    }
+}
+
+/** Compact, two-column radio tiles replace the ragged remote-skin chip row. */
+@Composable
+private fun RemoteStyleGrid(settings: AppSettings, onSelect: (RemoteSkin) -> Unit) {
+    val haptics = rememberHaptics()
+    Column(
+        Modifier.fillMaxWidth().selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        RemoteSkin.entries.chunked(2).forEach { row ->
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                row.forEach { skin ->
+                    val selected = skin == settings.remoteSkin
+                    val colors = MaterialTheme.colorScheme
+                    Surface(
+                        modifier = Modifier.weight(1f).clip(MaterialTheme.shapes.medium)
+                            .selectable(
+                                selected = selected,
+                                role = Role.RadioButton,
+                                onClick = { haptics(); onSelect(skin) },
+                            )
+                            .heightIn(min = 48.dp),
+                        shape = MaterialTheme.shapes.medium,
+                        color = if (selected) colors.secondaryContainer else colors.surfaceContainerHigh,
+                        contentColor = if (selected) colors.onSecondaryContainer else colors.onSurface,
+                        border = BorderStroke(
+                            1.dp,
+                            if (selected) colors.primary else colors.outlineVariant,
+                        ),
+                    ) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text(
+                                stringResource(skin.labelRes),
+                                Modifier.weight(1f),
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                            if (selected) {
+                                Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -451,11 +588,14 @@ private fun LookProfiles() {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RemoteOptions(settings: AppSettings) {
     val repo = AppServices.settings
     val context = LocalContext.current
     val haptics = rememberHaptics()
+    val scope = rememberCoroutineScope()
+    val view = LocalView.current
     val overlayPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (Settings.canDrawOverlays(context)) {
             repo.setBubble(true)
@@ -489,6 +629,26 @@ private fun RemoteOptions(settings: AppSettings) {
         modifier = Modifier.semantics { contentDescription = soundVolumeLabel },
     )
     SettingNote(if (settings.sounds) R.string.used_by_key_sounds else R.string.turn_on_key_sounds_above_to_hear)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = {
+            if (settings.soundVolume <= 0) {
+                Toast.makeText(context, R.string.remote_preview_sound_volume_zero, Toast.LENGTH_SHORT).show()
+            } else {
+                scope.launch { previewKeyTone(settings.soundPack, settings.soundIntensity, settings.soundVolume) }
+            }
+        }) { Text(stringResource(R.string.remote_preview_key_sound)) }
+        OutlinedButton(onClick = {
+            // The strength profile, not the on/off switch: a test should still be felt.
+            view.performHapticFeedback(
+                when (settings.hapticStrength) {
+                    HapticStrength.LIGHT -> HapticFeedbackConstants.KEYBOARD_TAP
+                    HapticStrength.MEDIUM -> HapticFeedbackConstants.VIRTUAL_KEY
+                    HapticStrength.STRONG -> HapticFeedbackConstants.LONG_PRESS
+                },
+            )
+        }) { Text(stringResource(R.string.remote_test_vibration)) }
+    }
+    SettingNote(R.string.remote_preview_hint)
     SettingSwitch(R.string.expressive_shapes, R.string.scalloped_d_pad_dial_and_soft_spring,
         settings.expressiveShapes, repo::setExpressiveShapes)
     SettingSwitch(R.string.guest_mode, R.string.shows_only_the_remote_and_the_app,
@@ -604,6 +764,33 @@ private fun MaintenanceOptions(settings: AppSettings, onOpenDiagnostics: () -> U
                 }
             }) { Text(stringResource(R.string.clear_crash)) }
         }
+    }
+}
+
+/**
+ * Play one key click exactly as the remote would, using the saved pack,
+ * intensity and volume. Independent of the "key sounds" switch so the user can
+ * audition a pack before turning sounds on.
+ */
+private suspend fun previewKeyTone(pack: SoundPack, intensity: SoundIntensity, volume: Int) {
+    val level = volume.coerceIn(1, 100)
+    val tone = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, level) }.getOrNull() ?: return
+    val toneType = when (pack) {
+        SoundPack.SOFT -> ToneGenerator.TONE_PROP_ACK
+        SoundPack.MECHANICAL -> ToneGenerator.TONE_PROP_BEEP2
+        SoundPack.TV_BEEP -> ToneGenerator.TONE_PROP_BEEP
+    }
+    val durationMs = when (intensity) {
+        SoundIntensity.LIGHT -> 20
+        SoundIntensity.MEDIUM -> 40
+        SoundIntensity.STRONG -> 70
+    }
+    try {
+        runCatching { tone.startTone(toneType, durationMs) }
+        // Let the tone finish before releasing the generator.
+        delay(durationMs.toLong() + 150)
+    } finally {
+        runCatching { tone.release() }
     }
 }
 

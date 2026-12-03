@@ -8,8 +8,12 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
+import org.json.JSONArray
+import org.json.JSONObject
 
 private val Context.dataStore by preferencesDataStore(name = "tvtools")
+
+private const val REMOTE_APP_LIMIT = 8
 
 /** Persists the last successfully connected device for quick reconnect. */
 class Prefs(private val context: Context) {
@@ -21,6 +25,7 @@ class Prefs(private val context: Context) {
     private val KEY_DISCOVERY_ID = stringPreferencesKey("last_discovery_id")
     private val KEY_MAC = stringPreferencesKey("last_mac")
     private val KEY_LAST_APK_DOCUMENT = stringPreferencesKey("last_apk_document")
+    private val KEY_DISMISSED_ANNOUNCEMENTS = stringSetPreferencesKey("dismissed_announcements")
 
     suspend fun saveLastDevice(device: TvDevice) {
         context.dataStore.edit { p ->
@@ -355,4 +360,58 @@ class Prefs(private val context: Context) {
         .orEmpty()
         .split('\u001F')
         .filter { it.isNotBlank() }
+
+    // ---------------- announcements ----------------
+
+    suspend fun isAnnouncementDismissed(id: String): Boolean =
+        id in context.dataStore.data.first()[KEY_DISMISSED_ANNOUNCEMENTS].orEmpty()
+
+    suspend fun dismissAnnouncement(id: String) {
+        context.dataStore.edit { p ->
+            p[KEY_DISMISSED_ANNOUNCEMENTS] = p[KEY_DISMISSED_ANNOUNCEMENTS].orEmpty() + id
+        }
+    }
+
+    // ---------------- per-TV remote app shortcuts ----------------
+
+    /** One JSON line per preference host, matching the other per-TV settings above. */
+    private val KEY_REMOTE_APPS = stringPreferencesKey("remote_apps")
+
+    suspend fun loadRemoteApps(host: String): List<RemoteApp> {
+        val raw = context.dataStore.data.first()[KEY_REMOTE_APPS].orEmpty()
+        val line = raw.lineSequence().firstOrNull { it.substringBefore('=') == host }
+            ?: return emptyList()
+        return decodeRemoteApps(line.substringAfter('=', ""))
+    }
+
+    suspend fun saveRemoteApps(host: String, apps: List<RemoteApp>) {
+        val encoded = encodeRemoteApps(apps.take(REMOTE_APP_LIMIT))
+        context.dataStore.edit { p ->
+            val lines = p[KEY_REMOTE_APPS].orEmpty()
+                .lineSequence()
+                .filter { it.isNotBlank() && it.substringBefore('=') != host }
+                .toMutableList()
+            lines.add("$host=$encoded")
+            p[KEY_REMOTE_APPS] = lines.joinToString("\n")
+        }
+    }
+
+    private fun encodeRemoteApps(apps: List<RemoteApp>): String {
+        val array = JSONArray()
+        apps.forEach { app ->
+            array.put(JSONObject().put("p", app.packageName).put("l", app.label))
+        }
+        return array.toString()
+    }
+
+    private fun decodeRemoteApps(raw: String): List<RemoteApp> = runCatching {
+        val array = JSONArray(raw)
+        (0 until array.length()).mapNotNull { index ->
+            val item = array.optJSONObject(index) ?: return@mapNotNull null
+            val pkg = item.optString("p").trim()
+            if (pkg.isBlank()) return@mapNotNull null
+            val label = item.optString("l").trim().ifBlank { prettifyPackageLabel(pkg) }
+            RemoteApp(pkg, label)
+        }.take(REMOTE_APP_LIMIT)
+    }.getOrDefault(emptyList())
 }

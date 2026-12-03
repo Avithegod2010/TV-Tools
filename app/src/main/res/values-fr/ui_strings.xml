@@ -990,4 +990,16 @@
     <string name="adb_sync_operation_failed">Échec de %1$s dans ADB sync : %2$s</string>
     <string name="gallery_unsorted">Non classées</string>
     <string name="item_selected_state">Sélectionné</string>
+    <string name="install_stage_preparing">Préparation</string>
+    <string name="install_stage_sending">Envoi au téléviseur</string>
+    <string name="install_stage_verifying">Vérification du fichier</string>
+    <string name="install_stage_installing">Installation sur le téléviseur</string>
+    <string name="install_stage_done">Installé</string>
+    <string name="install_stage_failed">Échec de l’installation</string>
+    <string name="install_keep_open">Ne fermez pas TV Tools avant la fin.</string>
+    <string name="install_progress_detail">%1$s sur %2$s</string>
+    <string name="install_speed">%1$s/s</string>
+    <string name="install_eta_seconds">%1$d s restantes</string>
+    <string name="install_eta_minutes">%1$d min restantes</string>
+    <string name="install_failed_at">Échec à %1$d%%</string>
 </resources>

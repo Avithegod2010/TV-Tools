@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Four additional named themes -->
+    <string name="theme_sand">Sand</string>
+    <string name="theme_rose">Rose</string>
+    <string name="theme_ocean">Ocean night</string>
+    <string name="theme_graphite">Graphite</string>
+
+    <string name="theme_sand_note">Warm paper surfaces with a terracotta accent.</string>
+    <string name="theme_rose_note">Soft blush surfaces with a berry accent.</string>
+    <string name="theme_ocean_note">Deep navy-teal surfaces with an aqua accent.</string>
+    <string name="theme_graphite_note">Neutral slate surfaces with a silver accent.</string>
+
+    <string name="appearance_sandstone">Sandstone</string>
+    <string name="appearance_blush">Blush</string>
+    <string name="appearance_deep_ocean">Deep ocean</string>
+    <string name="appearance_graphite">Graphite</string>
+</resources>

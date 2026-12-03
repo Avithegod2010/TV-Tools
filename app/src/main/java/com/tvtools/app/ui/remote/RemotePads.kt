@@ -9,13 +9,16 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Indication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -86,6 +89,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.ripple
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -106,6 +110,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
@@ -263,14 +268,14 @@ internal fun DPadPad(
 // ---------------- Touchpad ----------------
 
 @Composable
-internal fun TouchPad(onSend: (Int) -> Unit) {
+internal fun TouchPad(onSend: (Int) -> Unit, size: Dp = 260.dp) {
     val accessibilityLabel = stringResource(R.string.touchpad_accessibility)
     val haptics = rememberHaptics()
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(260.dp)
+            .height(size)
             .background(
                 MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f),
                 RoundedCornerShape(28.dp),
@@ -410,7 +415,7 @@ internal fun TouchPad(onSend: (Int) -> Unit) {
 // ---------------- Gesture pad ----------------
 
 @Composable
-internal fun GesturePad(onSend: (Int) -> Unit) {
+internal fun GesturePad(onSend: (Int) -> Unit, size: Dp = 260.dp) {
     val accessibilityLabel = stringResource(R.string.gesture_pad_accessibility)
     val haptics = rememberHaptics()
     var dragTotal by remember { mutableStateOf(Offset.Zero) }
@@ -418,7 +423,7 @@ internal fun GesturePad(onSend: (Int) -> Unit) {
 
     Box(
         modifier = Modifier
-            .size(260.dp)
+            .size(size)
             .background(
                 MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f),
                 CircleShape,
@@ -525,7 +530,7 @@ internal fun GesturePad(onSend: (Int) -> Unit) {
 // ---------------- Air mouse (gesture mode) ----------------
 
 @Composable
-internal fun GestureMode(onSend: (Int) -> Unit) {
+internal fun GestureMode(onSend: (Int) -> Unit, size: Dp = 260.dp) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
     val adb = AppServices.adb
@@ -595,7 +600,7 @@ internal fun GestureMode(onSend: (Int) -> Unit) {
     }
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        GesturePad(onSend = onSend)
+        GesturePad(onSend = onSend, size = size)
         Spacer(Modifier.height(8.dp))
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -685,16 +690,16 @@ internal fun MinimalPad(onSend: (Int) -> Unit) {
 // ---------------- Gamepad ----------------
 
 @Composable
-internal fun GamepadPad(onSend: (Int) -> Unit) {
+internal fun GamepadPad(onSend: (Int) -> Unit, size: Dp = 260.dp) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
-            modifier = Modifier.size(260.dp),
+            modifier = Modifier.size(size),
             contentAlignment = Alignment.Center,
         ) {
             Surface(
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
-                modifier = Modifier.size(260.dp),
+                modifier = Modifier.size(size),
             ) {}
 
             HoldKeyButton(
@@ -764,6 +769,11 @@ internal fun HoldKeyButton(
         },
         label = "remote-key-press",
     )
+    // Subtle ripple, never a glow. Skipped entirely when motion is reduced.
+    val rippleColor = tint.copy(alpha = 0.20f)
+    val indication: Indication? = remember(rippleColor, reduced) {
+        if (reduced) null else ripple(color = rippleColor)
+    }
 
     val performClick = { haptics(); action() }
     LaunchedEffect(held) {
@@ -776,6 +786,7 @@ internal fun HoldKeyButton(
     }
     val input = if (repeatable) {
         Modifier
+            .then(if (indication == null) Modifier else Modifier.indication(interaction, indication))
             .semantics(mergeDescendants = true) {
                 role = Role.Button
                 onClick { performClick(); true }
@@ -791,25 +802,32 @@ internal fun HoldKeyButton(
             .pointerInput(Unit) {
                 detectTapGestures(onPress = {
                     held = true
+                    val press = PressInteraction.Press(it)
+                    interaction.emit(press)
                     try {
                         performClick()
                         tryAwaitRelease()
                     } finally {
                         held = false
+                        interaction.emit(PressInteraction.Release(press))
                     }
                 })
             }
     } else {
         Modifier.clickable(
             interactionSource = interaction,
-            indication = null,
+            indication = indication,
             role = Role.Button,
             onClick = performClick,
         )
     }
     val background = if (pressed) lerp(container, tint, 0.24f) else container
     Box(
-        modifier = modifier.size(size.dp).background(background, CircleShape).then(input),
+        modifier = modifier
+            .size(size.dp)
+            .clip(CircleShape)
+            .background(background, CircleShape)
+            .then(input),
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.runtime.CompositionLocalProvider(

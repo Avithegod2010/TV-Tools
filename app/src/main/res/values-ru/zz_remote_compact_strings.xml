@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Компактный пульт: дополнительные возможности и приложения -->
+    <string name="rc_more">Дополнительно</string>
+    <string name="rc_num_0_9">0–9</string>
+    <string name="rc_add_tv_app">Добавить приложение ТВ</string>
+    <string name="rc_remove_app">Удалить приложение</string>
+    <string name="rc_remove_app_confirm">Удалить %1$s из быстрых приложений?</string>
+    <string name="rc_remove">Удалить</string>
+
+    <string name="rc_picker_title">Добавить приложения ТВ</string>
+    <string name="rc_search_apps">Поиск приложений</string>
+    <string name="rc_apps_loading">Читаем список приложений…</string>
+    <string name="rc_apps_empty">На ТВ не найдено приложений пользователя</string>
+    <string name="rc_apps_error">Не удалось прочитать список приложений с ТВ</string>
+    <string name="rc_app_launch_failed">Не удалось открыть %1$s на ТВ</string>
+</resources>

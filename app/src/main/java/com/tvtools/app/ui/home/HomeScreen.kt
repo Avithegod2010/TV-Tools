@@ -1,5 +1,6 @@
 package com.tvtools.app.ui.home
 
+import android.net.Uri
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -19,20 +20,27 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Campaign
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
@@ -44,6 +52,7 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SettingsRemote
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.WifiTethering
@@ -60,8 +69,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -74,18 +83,26 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -94,13 +111,19 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import com.tvtools.app.BuildConfig
 import com.tvtools.app.R
+import com.tvtools.app.adb.AdbClient
 import com.tvtools.app.adb.ConnectionStatus
 import com.tvtools.app.data.DeviceProto
 import com.tvtools.app.data.NowPlaying
 import com.tvtools.app.data.TvDevice
+import com.tvtools.app.data.LocalAnnouncement
+import com.tvtools.app.data.currentAnnouncement
+import com.tvtools.app.ui.common.AnnouncementCard
 import com.tvtools.app.ui.common.BrandMark
+import com.tvtools.app.ui.common.EmptyState
 import com.tvtools.app.ui.common.rememberHaptics
 import com.tvtools.app.ui.theme.LocalReducedMotion
 
@@ -116,6 +139,8 @@ fun HomeScreen(
 ) {
     val ui by viewModel.ui.collectAsState()
     val connectionStatus by viewModel.connectionStatus.collectAsState()
+    val liveDevice by viewModel.liveDevice.collectAsState()
+    val resources by viewModel.resources.collectAsState()
     val settings by com.tvtools.app.AppServices.settings.state.collectAsState()
     val guestMode = settings.guestMode
     val reducedMotion = LocalReducedMotion.current
@@ -126,6 +151,26 @@ fun HomeScreen(
 
     var pairingTarget by remember { mutableStateOf<TvDevice?>(null) }
     var showManualDialog by remember { mutableStateOf(false) }
+    val announcementContext = LocalContext.current
+    val uriHandler = LocalUriHandler.current
+    val announcementScope = rememberCoroutineScope()
+    var betaAnnouncement by remember { mutableStateOf<LocalAnnouncement?>(null) }
+
+    LaunchedEffect(Unit) {
+        val notice = currentAnnouncement(announcementContext.resources)
+        if (notice != null &&
+            !com.tvtools.app.AppServices.prefs.isAnnouncementDismissed(notice.id)
+        ) {
+            betaAnnouncement = notice
+        }
+    }
+
+    LaunchedEffect(liveDevice) {
+        if (liveDevice != null) viewModel.startResourcesPolling() else viewModel.stopResourcesPolling()
+    }
+    DisposableEffect(Unit) {
+        onDispose { viewModel.stopResourcesPolling() }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
@@ -190,6 +235,8 @@ fun HomeScreen(
                                         listOf(
                                             HomeMenuAction(R.string.settings, Icons.Default.Settings) { onOpenTool("settings") },
                                             HomeMenuAction(R.string.setup_guide_title, Icons.Default.HelpOutline, onOpenSetup),
+                                            HomeMenuAction(R.string.announcements_title, Icons.Default.Campaign) { onOpenTool("announcements") },
+                                            HomeMenuAction(R.string.tweaks_title, Icons.Default.Tune) { onOpenTool("tweaks") },
                                             HomeMenuAction(R.string.about_release_notes_title, Icons.Default.History) { onOpenTool("release-notes") },
                                         ),
                                     ),
@@ -226,7 +273,9 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = 20.dp)
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding(),
         ) {
             Spacer(Modifier.height(28.dp))
 
@@ -281,6 +330,20 @@ fun HomeScreen(
                 }
             }
 
+            betaAnnouncement?.let { notice ->
+                Spacer(Modifier.height(16.dp))
+                AnnouncementCard(
+                    announcement = notice,
+                    onJoin = { runCatching { uriHandler.openUri(notice.url) } },
+                    onDismiss = {
+                        betaAnnouncement = null
+                        announcementScope.launch {
+                            com.tvtools.app.AppServices.prefs.dismissAnnouncement(notice.id)
+                        }
+                    },
+                )
+            }
+
             Spacer(Modifier.height(24.dp))
 
             val connectionMessage = when (connectionStatus) {
@@ -306,11 +369,19 @@ fun HomeScreen(
             }
 
             ui.heroDevice?.let { hero ->
-                Text(
-                    if (ui.pinnedHost == hero.host) stringResource(R.string.pinned_tv) else stringResource(R.string.last_connected),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
+                val heroHealth = heroHealthOf(hero, ui, connectionStatus, liveDevice)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        if (ui.pinnedHost == hero.host) stringResource(R.string.pinned_tv) else stringResource(R.string.last_connected),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (heroHealth != null) HeroHealthChip(heroHealth)
+                }
                 Spacer(Modifier.height(8.dp))
                 val titleModifier: Modifier = if (sharedScope != null && animatedScope != null) {
                     with(sharedScope) {
@@ -339,6 +410,25 @@ fun HomeScreen(
                     },
                 )
                 Spacer(Modifier.height(20.dp))
+            }
+
+            resources?.let { snapshot ->
+                DeviceResourcesCard(snapshot)
+                Spacer(Modifier.height(16.dp))
+            }
+
+            // Quick actions only make sense while a TV session is live.
+            val connectedName = liveDevice?.let { live ->
+                ui.heroDevice?.takeIf { it.host == live.preferencesHost }?.name ?: live.preferencesHost
+            }
+            if (connectedName != null) {
+                QuickActionsRow(
+                    onRemote = { haptics(); onOpenTool("device/${Uri.encode(connectedName)}?tab=remote") },
+                    onFiles = { haptics(); onOpenTool("files") },
+                    onMirror = { haptics(); onOpenTool("mirror/${Uri.encode(connectedName)}") },
+                    onApps = { haptics(); onOpenTool("device/${Uri.encode(connectedName)}?tab=apps") },
+                )
+                Spacer(Modifier.height(16.dp))
             }
 
             if (ui.savedDevices.isNotEmpty()) {
@@ -470,43 +560,54 @@ fun HomeScreen(
 
             Spacer(Modifier.height(8.dp))
 
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                items(ui.visibleDevices, key = { "${it.host}:${it.port}:${it.proto}" }) { device ->
-                    DeviceCard(
-                        device = device,
-                        connecting = ui.connectingTo?.host == device.host,
-                        onClick = { haptics(); viewModel.connect(device) },
-                    )
-                }
-                if (!ui.scanning && ui.visibleDevices.isEmpty()) {
-                    item {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            BrandMark(size = 58.dp)
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                stringResource(R.string.no_devices_found_yet_make_sure_the),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            )
-                            Spacer(Modifier.height(12.dp))
-                            OutlinedButton(onClick = { showManualDialog = true }) {
-                                Icon(Icons.Default.Add, null, Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.add_by_ip_address))
-                            }
-                        }
+            // Plain Column inside the page's verticalScroll: no nested LazyColumn.
+            // The key keeps card identity stable when discovery updates the list.
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                ui.visibleDevices.forEach { device ->
+                    key("${device.host}:${device.port}:${device.proto}:${device.pairing}") {
+                        DeviceCard(
+                            device = device,
+                            connecting = ui.connectingTo?.host == device.host,
+                            onClick = { haptics(); viewModel.connect(device) },
+                        )
                     }
                 }
-                item { Spacer(Modifier.height(8.dp)) }
+                if (ui.scanning && ui.visibleDevices.isEmpty()) {
+                    ScanningState(reducedMotion = reducedMotion)
+                }
+                if (!ui.scanning && ui.visibleDevices.isEmpty()) {
+                    val noSaved = ui.savedDevices.isEmpty()
+                    val discoveryFailed = ui.networkUnavailable || ui.mdnsFailed
+                    val title = when {
+                        ui.networkUnavailable -> R.string.home_discovery_no_network_title
+                        ui.mdnsFailed -> R.string.home_discovery_mdns_failed_title
+                        noSaved -> R.string.home_empty_no_saved_title
+                        else -> R.string.home_empty_no_devices_title
+                    }
+                    val body = when {
+                        ui.networkUnavailable -> R.string.home_discovery_no_network_body
+                        ui.mdnsFailed -> R.string.home_discovery_mdns_failed_body
+                        noSaved -> R.string.home_empty_no_saved_body
+                        else -> R.string.home_empty_no_devices_body
+                    }
+                    EmptyState(
+                        icon = if (noSaved && !discoveryFailed) Icons.Default.Tv else Icons.Default.WifiTethering,
+                        title = stringResource(title),
+                        body = stringResource(body),
+                        actionLabel = stringResource(R.string.home_empty_add_by_ip),
+                        onAction = { haptics(); showManualDialog = true },
+                        secondaryActionLabel = stringResource(
+                            if (discoveryFailed) R.string.home_discovery_connection_help
+                            else R.string.home_empty_scan_again
+                        ),
+                        onSecondaryAction = if (discoveryFailed) {
+                            { haptics(); onOpenSetup() }
+                        } else {
+                            { haptics(); viewModel.startDiscovery() }
+                        },
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
             }
 
         }
@@ -1011,6 +1112,178 @@ private fun TvIcon() {
     )
 }
 
+/** Small pill describing whether the hero TV is reachable right now. */
+private enum class HeroHealth { CONNECTED, RECONNECTING, OFFLINE }
+
+/**
+ * Maps existing state (connection recovery status, in-flight connect and the
+ * live ADB selection) to a chip. No probing or network calls happen here.
+ */
+private fun heroHealthOf(
+    device: TvDevice,
+    ui: HomeUiState,
+    status: ConnectionStatus,
+    live: AdbClient.ConnectedDevice?,
+): HeroHealth? {
+    if (ui.connectingTo?.host == device.host) return HeroHealth.RECONNECTING
+    if (status == ConnectionStatus.RECONNECTING) return HeroHealth.RECONNECTING
+    // Phone offline: nothing is known about the TV yet, so show no chip.
+    if (status == ConnectionStatus.NO_NETWORK) return null
+    // A known problem wins over a selection that may not be refreshed yet.
+    if (status == ConnectionStatus.UNAVAILABLE ||
+        status == ConnectionStatus.AUTHORIZATION_REQUIRED ||
+        status == ConnectionStatus.NETWORK_CHANGED
+    ) {
+        return HeroHealth.OFFLINE
+    }
+    if (live != null && (live.preferencesHost == device.host || live.host == device.host)) {
+        return HeroHealth.CONNECTED
+    }
+    // A live session on another TV means this one is not the connected one.
+    return HeroHealth.OFFLINE
+}
+
+@Composable
+private fun HeroHealthChip(health: HeroHealth) {
+    val label = stringResource(
+        when (health) {
+            HeroHealth.CONNECTED -> R.string.home_health_connected
+            HeroHealth.RECONNECTING -> R.string.home_health_reconnecting
+            HeroHealth.OFFLINE -> R.string.home_health_offline
+        }
+    )
+    val dot = when (health) {
+        HeroHealth.CONNECTED -> MaterialTheme.colorScheme.primary
+        HeroHealth.RECONNECTING -> MaterialTheme.colorScheme.tertiary
+        HeroHealth.OFFLINE -> MaterialTheme.colorScheme.outline
+    }
+    // The label carries the meaning, so the dot stays decorative (colour-blind safe).
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+    ) {
+        Row(
+            modifier = Modifier
+                .heightIn(min = 24.dp)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier
+                    .size(8.dp)
+                    .clip(CircleShape)
+                    .background(dot)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** Compact shortcut row shown only while a TV session is live. */
+@Composable
+private fun QuickActionsRow(
+    onRemote: () -> Unit,
+    onFiles: () -> Unit,
+    onMirror: () -> Unit,
+    onApps: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        QuickAction(
+            icon = Icons.Default.SettingsRemote,
+            label = stringResource(R.string.home_quick_remote),
+            onClick = onRemote,
+            modifier = Modifier.weight(1f),
+        )
+        QuickAction(
+            icon = Icons.Default.Folder,
+            label = stringResource(R.string.home_quick_files),
+            onClick = onFiles,
+            modifier = Modifier.weight(1f),
+        )
+        QuickAction(
+            icon = Icons.Default.Cast,
+            label = stringResource(R.string.home_quick_mirror),
+            onClick = onMirror,
+            modifier = Modifier.weight(1f),
+        )
+        QuickAction(
+            icon = Icons.Default.Apps,
+            label = stringResource(R.string.home_quick_apps),
+            onClick = onApps,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun QuickAction(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 56.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+        }
+    }
+}
+
+/** Loading state for discovery: animated radar unless reduced motion is on. */
+@Composable
+private fun ScanningState(reducedMotion: Boolean) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 28.dp)
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        if (reducedMotion) {
+            Icon(
+                Icons.Default.WifiTethering,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(34.dp),
+            )
+        } else {
+            RadarScan(Modifier.size(34.dp))
+        }
+        Text(
+            stringResource(R.string.home_scanning_title),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            stringResource(R.string.home_scanning_body),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
+    }
+}
+
 @Composable
 private fun ManualConnectDialog(
     onDismiss: () -> Unit,
@@ -1131,4 +1404,92 @@ private fun PairingDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** Storage, CPU, memory and network for the connected TV, refreshed every few seconds. */
+@Composable
+private fun DeviceResourcesCard(resources: HomeResources) {
+    val stats = resources.stats
+    val used = stats.storageUsed.coerceAtLeast(0)
+    val total = stats.storageTotal.coerceAtLeast(0)
+    val fraction = if (total > 0) (used.toFloat() / total).coerceIn(0f, 1f) else 0f
+    val ramUsed = (stats.ramTotal - stats.ramAvailable).coerceAtLeast(0)
+    val ramPercent = if (stats.ramTotal > 0) (ramUsed * 100 / stats.ramTotal).toInt() else 0
+    val rate = if (resources.bytesPerSecond >= 1_000_000L) {
+        String.format(java.util.Locale.getDefault(), "%.1f MB/s", resources.bytesPerSecond / 1_000_000.0)
+    } else {
+        String.format(java.util.Locale.getDefault(), "%.0f KB/s", resources.bytesPerSecond / 1000.0)
+    }
+
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.resources_storage),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    stringResource(
+                        R.string.resources_used,
+                        formatBytes(used),
+                        formatBytes(total),
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                stringResource(R.string.resources_free, formatBytes((total - used).coerceAtLeast(0))),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+            )
+            LinearProgressIndicator(
+                progress = { fraction },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(MaterialTheme.shapes.small),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                ResourceMetric(stringResource(R.string.resources_cpu), "${stats.cpuUsagePercent}%")
+                ResourceMetric(stringResource(R.string.resources_memory), "$ramPercent%")
+                ResourceMetric(stringResource(R.string.resources_network), rate)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ResourceMetric(label: String, value: String) {
+    Column {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+private fun formatBytes(bytes: Long): String = when {
+    bytes >= 1_000_000_000L ->
+        String.format(java.util.Locale.getDefault(), "%.1f GB", bytes / 1_000_000_000.0)
+    bytes >= 1_000_000L ->
+        String.format(java.util.Locale.getDefault(), "%.0f MB", bytes / 1_000_000.0)
+    else ->
+        String.format(java.util.Locale.getDefault(), "%.0f KB", bytes / 1000.0)
 }

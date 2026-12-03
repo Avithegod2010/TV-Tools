@@ -983,4 +983,16 @@
     <string name="adb_sync_operation_failed">ADB sync पर %1$s नहीं चला: %2$s</string>
     <string name="gallery_unsorted">कोई समूह नहीं</string>
     <string name="item_selected_state">चुना गया</string>
+    <string name="install_stage_preparing">तैयारी</string>
+    <string name="install_stage_sending">टीवी पर भेजा जा रहा है</string>
+    <string name="install_stage_verifying">फ़ाइल जाँची जा रही है</string>
+    <string name="install_stage_installing">टीवी पर इंस्टॉल हो रहा है</string>
+    <string name="install_stage_done">इंस्टॉल हो गया</string>
+    <string name="install_stage_failed">इंस्टॉल विफल</string>
+    <string name="install_keep_open">पूरा होने तक TV Tools बंद न करें।</string>
+    <string name="install_progress_detail">%2$s में से %1$s</string>
+    <string name="install_speed">%1$s/से.</string>
+    <string name="install_eta_seconds">%1$d से. शेष</string>
+    <string name="install_eta_minutes">%1$d मिनट शेष</string>
+    <string name="install_failed_at">%1$d%% पर विफल</string>
 </resources>

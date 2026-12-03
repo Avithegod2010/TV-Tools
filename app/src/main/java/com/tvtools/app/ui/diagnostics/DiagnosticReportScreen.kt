@@ -49,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tvtools.app.R
@@ -201,6 +202,9 @@ fun DiagnosticReportScreen(onBack: () -> Unit, layoutSnapshot: String? = null) {
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                     Text(stringResource(R.string.diagnostic_attachment_working))
                 }
+
+                RedactionSummaryCard(includeLayoutOption = layoutSnapshot != null)
+
                 Button(
                     onClick = { model.prepareArchive(layoutSnapshot.takeIf { includeLayout }) },
                     enabled = idle && report != null,
@@ -223,6 +227,73 @@ fun DiagnosticReportScreen(onBack: () -> Unit, layoutSnapshot: String? = null) {
                     Text(stringResource(R.string.diagnostic_attachment_open_issue))
                 }
             }
+        }
+    }
+}
+
+/**
+ * Export-time privacy summary: states what the ZIP contains, what the report
+ * never includes, and the one thing the user must check themselves (attachments).
+ * It only describes the existing redaction — it changes nothing about it.
+ */
+@Composable
+private fun RedactionSummaryCard(includeLayoutOption: Boolean) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                stringResource(R.string.conn_diag_review_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                stringResource(R.string.conn_diag_included_title),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+            )
+            Text(
+                stringResource(R.string.conn_diag_included_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+            )
+            Text(
+                stringResource(R.string.conn_diag_stripped_title),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+            )
+            Text(
+                stringResource(R.string.conn_diag_stripped_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+            )
+            if (includeLayoutOption) {
+                Text(
+                    stringResource(R.string.conn_diag_layout_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+            }
+            Text(
+                stringResource(R.string.conn_diag_attachments_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+            )
+            Text(
+                stringResource(R.string.conn_diag_share_note),
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+            )
         }
     }
 }

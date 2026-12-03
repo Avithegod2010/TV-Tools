@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home: discovery failures get a concrete next step instead of a generic empty list. -->
+    <string name="home_discovery_no_network_title">No local network connection</string>
+    <string name="home_discovery_no_network_body">Connect the phone to Wi-Fi or Ethernet, then scan again. You can also add the TV by IP address.</string>
+    <string name="home_discovery_mdns_failed_title">Discovery unavailable</string>
+    <string name="home_discovery_mdns_failed_body">mDNS discovery could not start. Connect by IP address, or check that the phone is on the same non-guest Wi-Fi and that Wireless debugging is on.</string>
+    <string name="home_discovery_connection_help">Connection help</string>
+</resources>

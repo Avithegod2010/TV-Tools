@@ -105,12 +105,15 @@ fun ToolsTab(
     onOpenMusic: () -> Unit,
     onOpenGallery: () -> Unit,
     onOpenLab: (String) -> Unit,
+    onOpenApps: () -> Unit,
+    onOpenShell: () -> Unit,
     viewModel: ToolsViewModel = viewModel(),
 ) {
     val ui by viewModel.ui.collectAsState()
     val phoneApps by viewModel.phoneApps.collectAsState()
     val phoneAppsLoading by viewModel.phoneAppsLoading.collectAsState()
     val favorites by viewModel.favorites.collectAsState()
+    val installHistory by viewModel.installHistory.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     val context = TvToolsApp.instance
     val haptics = rememberHaptics()
@@ -158,6 +161,8 @@ fun ToolsTab(
             }
             "upload" -> filePicker.launch("*/*")
             "files" -> onOpenFiles()
+            "apps" -> onOpenApps()
+            "shell" -> onOpenShell()
             "cache" -> viewModel.clearCache()
             "mirror" -> onOpenMirror()
             "storage" -> onOpenStorage()
@@ -262,6 +267,18 @@ fun ToolsTab(
                     )
                 }
             }
+
+            ui.install?.let { progress ->
+                InstallProgressCard(
+                    progress = progress,
+                    canRetry = ui.canRetryInstall,
+                    onRetry = viewModel::retryInstall,
+                    onDismiss = viewModel::dismissInstallStatus,
+                    onCancel = viewModel::cancelInstall,
+                )
+            }
+
+            InstallHistoryCard(records = installHistory)
 
             ui.busyLabel?.let { label ->
                 InfoCard(Modifier.fillMaxWidth()) {

@@ -123,6 +123,169 @@ private fun darkScheme(
     inversePrimary = primary,
 )
 
+/** Pure-white surfaces with light gray containers; the accent colours stay untouched. */
+private fun whiteScheme(base: ColorScheme): ColorScheme = base.copy(
+    background = Color.White,
+    onBackground = Color(0xFF111311),
+    surface = Color.White,
+    onSurface = Color(0xFF111311),
+    surfaceVariant = Color(0xFFF0F0F0),
+    onSurfaceVariant = Color(0xFF454745),
+    outline = Color(0xFF8B8F8B),
+    outlineVariant = Color(0xFFE0E0E0),
+    surfaceTint = base.primary,
+    surfaceBright = Color.White,
+    surfaceDim = Color(0xFFE8E8E8),
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFF7F7F7),
+    surfaceContainer = Color(0xFFF2F2F2),
+    surfaceContainerHigh = Color(0xFFEDEDED),
+    surfaceContainerHighest = Color(0xFFE8E8E8),
+    inverseSurface = Color(0xFF2D322C),
+    inverseOnSurface = Color(0xFFF7F7F7),
+)
+
+/** Four distinct named palettes. They keep the accessibility overrides applied later. */
+private fun themedScheme(base: ColorScheme, mode: ThemeMode): ColorScheme = when (mode) {
+    ThemeMode.SAND -> base.copy(
+        background = Color(0xFFFFF8ED),
+        onBackground = Color(0xFF2C2318),
+        surface = Color(0xFFFFF8ED),
+        onSurface = Color(0xFF2C2318),
+        primary = Color(0xFF8A4B1F),
+        onPrimary = Color.White,
+        primaryContainer = Color(0xFFF3D7B6),
+        onPrimaryContainer = Color(0xFF3A1B05),
+        secondary = Color(0xFF705C3E),
+        onSecondary = Color.White,
+        secondaryContainer = Color(0xFFF0E2CC),
+        onSecondaryContainer = Color(0xFF3F321F),
+        tertiary = Color(0xFF6B5B3A),
+        onTertiary = Color.White,
+        tertiaryContainer = Color(0xFFE9DFC4),
+        onTertiaryContainer = Color(0xFF2C2413),
+        surfaceVariant = Color(0xFFEFE3D0),
+        onSurfaceVariant = Color(0xFF5A4D3B),
+        outline = Color(0xFF8D7C63),
+        outlineVariant = Color(0xFFDFCFB6),
+        surfaceTint = Color(0xFF8A4B1F),
+        surfaceBright = Color(0xFFFFFCF6),
+        surfaceDim = Color(0xFFF0E4D2),
+        surfaceContainerLowest = Color(0xFFFFFCF7),
+        surfaceContainerLow = Color(0xFFFDF5E8),
+        surfaceContainer = Color(0xFFF9EEDB),
+        surfaceContainerHigh = Color(0xFFF5E6CE),
+        surfaceContainerHighest = Color(0xFFF0DCC0),
+        inverseSurface = Color(0xFF3E3427),
+        inverseOnSurface = Color(0xFFFFF8ED),
+        inversePrimary = Color(0xFFF3D7B6),
+    )
+    ThemeMode.ROSE -> base.copy(
+        background = Color(0xFFFFF6F8),
+        onBackground = Color(0xFF3A1D29),
+        surface = Color(0xFFFFF6F8),
+        onSurface = Color(0xFF3A1D29),
+        primary = Color(0xFF9C3C6C),
+        onPrimary = Color.White,
+        primaryContainer = Color(0xFFF8D6E6),
+        onPrimaryContainer = Color(0xFF3F0D28),
+        secondary = Color(0xFF8A5A73),
+        onSecondary = Color.White,
+        secondaryContainer = Color(0xFFF5E0EA),
+        onSecondaryContainer = Color(0xFF402331),
+        tertiary = Color(0xFF8B5A5A),
+        onTertiary = Color.White,
+        tertiaryContainer = Color(0xFFF5DFDF),
+        onTertiaryContainer = Color(0xFF402323),
+        surfaceVariant = Color(0xFFF3E4EA),
+        onSurfaceVariant = Color(0xFF664F5A),
+        outline = Color(0xFF9A7A88),
+        outlineVariant = Color(0xFFE8D3DC),
+        surfaceTint = Color(0xFF9C3C6C),
+        surfaceBright = Color(0xFFFFFCFD),
+        surfaceDim = Color(0xFFEFDFE5),
+        surfaceContainerLowest = Color(0xFFFFFCFD),
+        surfaceContainerLow = Color(0xFFFEF1F5),
+        surfaceContainer = Color(0xFFFBE7EE),
+        surfaceContainerHigh = Color(0xFFF7DAE5),
+        surfaceContainerHighest = Color(0xFFF2CBDA),
+        inverseSurface = Color(0xFF4A2B38),
+        inverseOnSurface = Color(0xFFFFF6F8),
+        inversePrimary = Color(0xFFF8D6E6),
+    )
+    ThemeMode.OCEAN -> base.copy(
+        background = Color(0xFF07171F),
+        onBackground = Color(0xFFD6F0F2),
+        surface = Color(0xFF07171F),
+        onSurface = Color(0xFFD6F0F2),
+        primary = Color(0xFF5ED4C7),
+        onPrimary = Color(0xFF00332E),
+        primaryContainer = Color(0xFF124B49),
+        onPrimaryContainer = Color(0xFFB9F2EA),
+        secondary = Color(0xFF8AB6BC),
+        onSecondary = Color(0xFF0B2A31),
+        secondaryContainer = Color(0xFF1C3B42),
+        onSecondaryContainer = Color(0xFFD6F0F2),
+        tertiary = Color(0xFF8FB8D8),
+        onTertiary = Color(0xFF0B2638),
+        tertiaryContainer = Color(0xFF1E3E57),
+        onTertiaryContainer = Color(0xFFD6E9FA),
+        error = Red80Dark,
+        errorContainer = Red30Dark,
+        surfaceVariant = Color(0xFF123039),
+        onSurfaceVariant = Color(0xFFA9C6CB),
+        outline = Color(0xFF6C9299),
+        outlineVariant = Color(0xFF1C3A43),
+        surfaceTint = Color(0xFF5ED4C7),
+        surfaceBright = Color(0xFF12313C),
+        surfaceDim = Color(0xFF07171F),
+        surfaceContainerLowest = Color(0xFF041015),
+        surfaceContainerLow = Color(0xFF0C2230),
+        surfaceContainer = Color(0xFF0F2B37),
+        surfaceContainerHigh = Color(0xFF133641),
+        surfaceContainerHighest = Color(0xFF17414E),
+        inverseSurface = Color(0xFFD6F0F2),
+        inverseOnSurface = Color(0xFF0A222B),
+        inversePrimary = Color(0xFF5ED4C7),
+    )
+    ThemeMode.GRAPHITE -> base.copy(
+        background = Color(0xFF17191C),
+        onBackground = Color(0xFFECEEF1),
+        surface = Color(0xFF17191C),
+        onSurface = Color(0xFFECEEF1),
+        primary = Color(0xFFD6DCE6),
+        onPrimary = Color(0xFF22262C),
+        primaryContainer = Color(0xFF3F454E),
+        onPrimaryContainer = Color(0xFFECEEF1),
+        secondary = Color(0xFFAEB5BE),
+        onSecondary = Color(0xFF22262C),
+        secondaryContainer = Color(0xFF2E333A),
+        onSecondaryContainer = Color(0xFFECEEF1),
+        tertiary = Color(0xFFA9BEC9),
+        onTertiary = Color(0xFF22262C),
+        tertiaryContainer = Color(0xFF2B3B44),
+        onTertiaryContainer = Color(0xFFE2EEF3),
+        error = Red80Dark,
+        errorContainer = Red30Dark,
+        surfaceVariant = Color(0xFF2A2E34),
+        onSurfaceVariant = Color(0xFFBFC5CD),
+        outline = Color(0xFF8E959E),
+        outlineVariant = Color(0xFF3A3F47),
+        surfaceTint = Color(0xFFD6DCE6),
+        surfaceBright = Color(0xFF32363D),
+        surfaceDim = Color(0xFF101215),
+        surfaceContainerLowest = Color(0xFF101215),
+        surfaceContainerLow = Color(0xFF1D2024),
+        surfaceContainer = Color(0xFF23262B),
+        surfaceContainerHigh = Color(0xFF2A2E34),
+        surfaceContainerHighest = Color(0xFF32363D),
+        inverseSurface = Color(0xFFECEEF1),
+        inverseOnSurface = Color(0xFF22262C),
+        inversePrimary = Color(0xFF3F454E),
+    )
+    else -> base
+}
+
 /** Build a palette from an arbitrary seed color (used by "Match TV colors"). */
 private fun seedScheme(seedArgb: Int, dark: Boolean): ColorScheme {
     val hsv = FloatArray(3)
@@ -240,6 +403,29 @@ private val AppTypography = androidx.compose.material3.Typography(
     ),
 )
 
+// Tabular figures for values that update in place: digits keep a fixed width
+// so live stats do not jitter horizontally as their numbers change.
+internal val StatNumber = androidx.compose.ui.text.TextStyle(
+    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+    fontSize = 28.sp,
+    lineHeight = 34.sp,
+    fontFeatureSettings = "tnum",
+)
+
+/** Inline live values that sit in a card row and must not outgrow their column. */
+internal val StatValue = androidx.compose.ui.text.TextStyle(
+    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+    fontSize = 18.sp,
+    lineHeight = 24.sp,
+    fontFeatureSettings = "tnum",
+)
+
+internal val StatUnit = androidx.compose.ui.text.TextStyle(
+    fontSize = 13.sp,
+    lineHeight = 18.sp,
+    fontFeatureSettings = "tnum",
+)
+
 private val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
     small = RoundedCornerShape(10.dp),
@@ -252,8 +438,8 @@ private val AppShapes = Shapes(
 internal fun appearanceColorScheme(settings: AppSettings): ColorScheme {
     val dark = when (settings.themeMode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK, ThemeMode.AMOLED -> true
+        ThemeMode.LIGHT, ThemeMode.WHITE, ThemeMode.SAND, ThemeMode.ROSE -> false
+        ThemeMode.DARK, ThemeMode.AMOLED, ThemeMode.OCEAN, ThemeMode.GRAPHITE -> true
         ThemeMode.AUTO -> {
             val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
             hour < 7 || hour >= 19
@@ -265,17 +451,23 @@ internal fun appearanceColorScheme(settings: AppSettings): ColorScheme {
     } else {
         remember(settings.accent, settings.tvColor, dark) { accentScheme(settings.accent, dark, settings.tvColor) }
     }
-    val baseScheme = if (settings.themeMode == ThemeMode.AMOLED) selectedScheme.copy(
-        background = Color.Black,
-        surface = Color.Black,
-        surfaceDim = Color.Black,
-        surfaceContainerLowest = Color.Black,
-        surfaceBright = lerp(Color.Black, selectedScheme.primary, 0.18f),
-        surfaceContainerLow = lerp(Color.Black, selectedScheme.primary, 0.06f),
-        surfaceContainer = lerp(Color.Black, selectedScheme.primary, 0.09f),
-        surfaceContainerHigh = lerp(Color.Black, selectedScheme.primary, 0.13f),
-        surfaceContainerHighest = lerp(Color.Black, selectedScheme.primary, 0.17f),
-    ) else selectedScheme
+    val baseScheme = when (settings.themeMode) {
+        ThemeMode.WHITE -> whiteScheme(selectedScheme)
+        ThemeMode.SAND, ThemeMode.ROSE, ThemeMode.OCEAN, ThemeMode.GRAPHITE ->
+            themedScheme(selectedScheme, settings.themeMode)
+        ThemeMode.AMOLED -> selectedScheme.copy(
+            background = Color.Black,
+            surface = Color.Black,
+            surfaceDim = Color.Black,
+            surfaceContainerLowest = Color.Black,
+            surfaceBright = lerp(Color.Black, selectedScheme.primary, 0.18f),
+            surfaceContainerLow = lerp(Color.Black, selectedScheme.primary, 0.06f),
+            surfaceContainer = lerp(Color.Black, selectedScheme.primary, 0.09f),
+            surfaceContainerHigh = lerp(Color.Black, selectedScheme.primary, 0.13f),
+            surfaceContainerHighest = lerp(Color.Black, selectedScheme.primary, 0.17f),
+        )
+        else -> selectedScheme
+    }
     val colorfulScheme = if (settings.colorBlind == ColorBlindMode.OFF) {
         baseScheme
     } else {

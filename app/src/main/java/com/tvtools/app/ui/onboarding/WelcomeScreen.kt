@@ -210,6 +210,11 @@ private fun WelcomeHero() {
                     style = MaterialTheme.typography.headlineMedium,
                 )
                 Text(stringResource(R.string.welcome_description), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    stringResource(R.string.home_welcome_steps),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onPrimaryContainer.copy(alpha = 0.8f),
+                )
             }
         }
     }

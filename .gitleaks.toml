@@ -1,0 +1,8 @@
+title = "TV Tools gitleaks configuration"
+
+[allowlist]
+description = "Bundled CleanYourTV (MIT) list data describes keys in prose; it contains no credentials."
+paths = [
+  '''app/src/main/assets/debloat/index\.json''',
+  '''app/src/main/assets/debloat/lists/.*''',
+]

@@ -115,3 +115,11 @@ release APK built from the same tag with `-PdisableGithubUpdater` as the referen
 the signing key stable. The expected certificate fingerprint is in [Releasing TV Tools](RELEASING.md).
 Check package and certificate before attempting to update an existing install from a different
 distribution channel.
+
+## Update checks and network consent
+
+Starting with 2.2, TV Tools does **not** contact GitHub on launch by default. Automatic update
+checks are an opt-in setting, and downloads only start after the user taps **Download** on the
+updates screen. The system installer is then opened explicitly. This keeps F-Droid builds free of
+unsolicited update/tracking traffic. Builds can also be compiled with
+`-PdisableGithubUpdater` to remove the in-app update entry points entirely.

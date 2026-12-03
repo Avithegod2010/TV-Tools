@@ -61,6 +61,8 @@ internal fun copyAdbFilePayload(
     val buffer = ByteArray(maxPayload.coerceIn(1, 64 * 1024))
     var sent = 0L
     while (sent < bytes) {
+        // runInterruptible interrupts this thread when the install job is cancelled.
+        if (Thread.currentThread().isInterrupted) throw InterruptedException("Transfer cancelled")
         val count = input.read(buffer, 0, minOf(bytes - sent, buffer.size.toLong()).toInt())
         if (count <= 0) throw EOFException("File ended after $sent of $bytes bytes")
         output.write(buffer, 0, count)

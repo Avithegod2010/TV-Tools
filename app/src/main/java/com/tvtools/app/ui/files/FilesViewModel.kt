@@ -26,6 +26,9 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 
+/** Order applied inside the current folder. Folders always stay above files. */
+enum class FileSort { NAME, SIZE, DATE }
+
 data class FileItem(
     val name: String,
     val path: String,
@@ -52,7 +55,26 @@ data class FilesUiState(
     val downloadProgress: Float = -1f,
     val queueRemaining: Int = 0,
     val grid: Boolean = false,
-)
+    /** Filters the folder that is already listed; it never changes the directory. */
+    val search: String = "",
+    val sort: FileSort = FileSort.NAME,
+) {
+    /** Rows to show: the current folder, narrowed by the search term and ordered by [sort]. */
+    val visible: List<FileItem>
+        get() {
+            val matched = if (search.isBlank()) {
+                entries
+            } else {
+                val q = search.trim().lowercase()
+                entries.filter { it.name.lowercase().contains(q) }
+            }
+            return when (sort) {
+                FileSort.NAME -> matched.sortedWith(compareBy({ !it.isDir }, { it.name.lowercase() }))
+                FileSort.SIZE -> matched.sortedWith(compareBy({ !it.isDir }, { -it.size }))
+                FileSort.DATE -> matched.sortedWith(compareBy({ !it.isDir }, { -it.mtime }))
+            }
+        }
+}
 
 class FilesViewModel : ViewModel() {
 
@@ -81,12 +103,17 @@ class FilesViewModel : ViewModel() {
 
     fun refresh() = list(_ui.value.path)
 
-    fun navigateTo(path: String) = list(path).also { clearSelection() }
+    fun navigateTo(path: String) {
+        if (_ui.value.search.isNotEmpty()) _ui.value = _ui.value.copy(search = "")
+        list(path)
+        clearSelection()
+    }
 
     fun up() {
         val current = _ui.value.path.trimEnd('/')
         if (current == "/sdcard") return
         val parent = current.substringBeforeLast('/', "/sdcard").ifBlank { "/sdcard" }
+        if (_ui.value.search.isNotEmpty()) _ui.value = _ui.value.copy(search = "")
         list(parent)
         clearSelection()
     }
@@ -173,8 +200,21 @@ class FilesViewModel : ViewModel() {
         _ui.value = _ui.value.copy(grid = !_ui.value.grid)
     }
 
+    fun setSearch(q: String) {
+        _ui.value = _ui.value.copy(search = q)
+    }
+
+    fun clearSearch() {
+        if (_ui.value.search.isNotEmpty()) _ui.value = _ui.value.copy(search = "")
+    }
+
+    /** In-memory only — the chosen order is intentionally not persisted. */
+    fun setSort(sort: FileSort) {
+        _ui.value = _ui.value.copy(sort = sort)
+    }
+
     fun selectAll() {
-        _ui.value = _ui.value.copy(selection = _ui.value.entries.map { it.path }.toSet())
+        _ui.value = _ui.value.copy(selection = _ui.value.visible.map { it.path }.toSet())
     }
 
     private fun selectedItems(): List<FileItem> =

@@ -18,7 +18,17 @@ object ReleaseHistory {
         ReleaseHighlight(R.string.about_note_music, R.string.about_note_music_detail),
     )
 
+    private val v220Highlights = listOf(
+        ReleaseHighlight(R.string.about_note_220_looks, R.string.about_note_220_looks_detail),
+        ReleaseHighlight(R.string.about_note_220_settings, R.string.about_note_220_settings_detail),
+        ReleaseHighlight(R.string.about_note_220_remote, R.string.about_note_220_remote_detail),
+        ReleaseHighlight(R.string.about_note_220_tweaks, R.string.about_note_220_tweaks_detail),
+        ReleaseHighlight(R.string.about_note_220_lists, R.string.about_note_220_lists_detail),
+        ReleaseHighlight(R.string.about_note_220_speed, R.string.about_note_220_speed_detail),
+    )
+
     private val highlightsByVersion = mapOf(
+        "2.2.0" to v220Highlights,
         firstBetaVersion to sharedHighlights,
         nextPublicVersion to sharedHighlights + listOf(
             ReleaseHighlight(R.string.about_note_security, R.string.about_note_security_detail),

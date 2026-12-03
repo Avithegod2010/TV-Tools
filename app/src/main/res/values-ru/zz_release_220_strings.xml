@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Что нового в 2.2.0 -->
+    <string name="about_note_220_looks">Двенадцать оформлений, включая Paper white</string>
+    <string name="about_note_220_looks_detail">Белая, светлая, тёмная, AMOLED, «Песок», «Розовая», «Океан» и «Графит» с акцентными цветами и предпросмотром перед выбором.</string>
+    <string name="about_note_220_settings">Настройки без нагромождения</string>
+    <string name="about_note_220_settings_detail">Сгруппированные карточки, раскрывающиеся детали и никаких пересекающихся разделов. Быстрые темы и параметры экрана найти проще.</string>
+    <string name="about_note_220_remote">Пульт помещается на экране</string>
+    <string name="about_note_220_remote_detail">Все кнопки на одном экране без прокрутки и свои плитки для запуска приложений телевизора одним нажатием.</string>
+    <string name="about_note_220_tweaks">Твики телевизора</string>
+    <string name="about_note_220_tweaks_detail">Блокировка рекламы через Private DNS, ускорение анимаций, очистка кеша всех приложений и снимок экрана с телефона.</string>
+    <string name="about_note_220_lists">Списки деблоата под вашим контролем</string>
+    <string name="about_note_220_lists_detail">Встроенный каталог CleanYourTV или своя HTTPS-папка с index.json и текстовыми списками.</string>
+    <string name="about_note_220_speed">Быстрее данные об устройстве</string>
+    <string name="about_note_220_speed_detail">Статистика загружается за один обмен с ADB, а главный экран прокручивается целиком, так что всё доступно.</string>
+</resources>

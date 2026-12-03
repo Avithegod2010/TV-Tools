@@ -1,0 +1,11 @@
+<resources>
+    <!-- Предпросмотр типа установки и отмена передачи (надёжность установки и передачи). -->
+    <string name="install_kind_new">Новая установка</string>
+    <string name="install_kind_update">Обновление %1$s → %2$s</string>
+    <string name="install_kind_update_unknown">Обновление</string>
+    <string name="install_kind_reinstall">Повторная установка</string>
+    <string name="install_kind_downgrade">Откат заблокирован</string>
+    <string name="install_kind_downgrade_blocked">На телевизоре уже установлена более новая версия (код %1$s). Сначала удалите её, если нужна эта, более старая версия.</string>
+    <string name="transfer_cancelled">Передача отменена. Ничего не установлено.</string>
+    <string name="transfer_tv_disconnected">Связь с телевизором прервалась. Подключитесь снова и повторите установку.</string>
+</resources>

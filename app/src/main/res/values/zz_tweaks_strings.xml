@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TV tweaks -->
+    <string name="tweaks_title">TV tweaks</string>
+    <string name="tweaks_intro">Changes are applied to the connected TV over ADB.</string>
+    <string name="tweaks_connect_first">Connect to a TV first</string>
+    <string name="tweaks_connect_first_body">Open the Connect tab and pair with your TV, then come back here.</string>
+    <string name="tweaks_load_failed">Could not read TV settings: %1$s</string>
+    <string name="tweaks_error_unknown">Unknown error</string>
+
+    <string name="tweaks_section_network">Network</string>
+    <string name="tweaks_section_performance">Performance</string>
+    <string name="tweaks_section_capture">Capture</string>
+    <string name="tweaks_section_power">Power</string>
+
+    <string name="tweaks_dns_title">Block ads with Private DNS</string>
+    <string name="tweaks_dns_on">On</string>
+    <string name="tweaks_dns_off">Off</string>
+    <string name="tweaks_dns_body">%1$s — blocks ads and trackers in every app.</string>
+    <string name="tweaks_dns_host">DNS server: %1$s</string>
+    <string name="tweaks_dns_unsupported">Private DNS needs Android 9 or newer on the TV.</string>
+    <string name="tweaks_dns_failed">Could not change Private DNS: %1$s</string>
+    <string name="tweaks_dns_enabled">Private DNS turned on</string>
+    <string name="tweaks_dns_disabled">Private DNS turned off</string>
+
+    <string name="tweaks_animations_title">Faster animations</string>
+    <string name="tweaks_animations_on">On: menus move at twice the speed (scale %1$s).</string>
+    <string name="tweaks_animations_off">Off: normal speed (scale %1$s).</string>
+    <string name="tweaks_animations_failed">Could not change animation speed: %1$s</string>
+    <string name="tweaks_animations_done">Animation speed updated</string>
+
+    <string name="tweaks_caches_title">Clear all app caches</string>
+    <string name="tweaks_caches_body">Frees space without removing apps or their data.</string>
+    <string name="tweaks_caches_button">Clear caches</string>
+    <string name="tweaks_caches_cleared">Caches cleared</string>
+    <string name="tweaks_caches_failed">Could not clear caches: %1$s</string>
+
+    <string name="tweaks_screenshot_title">Screenshot</string>
+    <string name="tweaks_screenshot_body">Saves the TV screen to your gallery. Protected video may come out black.</string>
+    <string name="tweaks_screenshot_button">Take screenshot</string>
+    <string name="tweaks_screenshot_saved">Screenshot saved to the gallery</string>
+    <string name="tweaks_screenshot_failed">Could not take a screenshot: %1$s</string>
+
+    <string name="tweaks_restart">Restart TV</string>
+    <string name="tweaks_restart_button">Restart now</string>
+    <string name="tweaks_restart_body">The TV will go offline while it restarts.</string>
+    <string name="tweaks_restart_confirm_title">Restart this TV?</string>
+    <string name="tweaks_restart_confirm_body">The connection will drop. Reconnect after the TV boots.</string>
+    <string name="tweaks_restart_done">Restart command sent. Reconnect when the TV comes back.</string>
+    <string name="tweaks_restart_failed">Could not restart the TV: %1$s</string>
+    <string name="tweaks_sleep_button">Put TV to sleep</string>
+    <string name="tweaks_sleep_body">Puts the TV into standby.</string>
+    <string name="tweaks_sleep_done">Sleep command sent</string>
+    <string name="tweaks_sleep_failed">Could not put the TV to sleep: %1$s</string>
+    <string name="tweaks_cancel">Cancel</string>
+</resources>

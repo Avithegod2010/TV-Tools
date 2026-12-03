@@ -20,8 +20,8 @@ android {
         applicationId = "com.tvtools.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 18
-        versionName = "2.1.0"
+        versionCode = 19
+        versionName = "2.2.0"
         buildConfigField("boolean", "IS_BETA", "false")
         buildConfigField("boolean", "GITHUB_UPDATES", "false")
         manifestPlaceholders["launcherLabel"] = "@string/app_name"
@@ -110,6 +110,7 @@ dependencies {
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     implementation("com.github.mwiede:jsch:2.28.8")
     implementation("com.google.zxing:core:3.5.4")
+    implementation("com.google.code.gson:gson:2.11.0")
 
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")

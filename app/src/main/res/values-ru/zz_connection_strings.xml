@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Экран устройства: баннер при отключении -->
+    <string name="conn_banner_title_lost">Телевизор не подключён</string>
+    <string name="conn_banner_title_no_lan">Нет локальной сети</string>
+    <string name="conn_banner_title_changed">Сеть изменилась</string>
+    <string name="conn_banner_title_interrupted">Соединение прервано</string>
+    <string name="conn_banner_title_unreachable">Телевизор недоступен</string>
+    <string name="conn_banner_title_authorize">Требуется разрешение</string>
+    <string name="conn_banner_action_retry">Повторить</string>
+    <string name="conn_banner_action_retry_now">Повторить сейчас</string>
+
+    <!-- Вкладка «Информация»: состояние подключения -->
+    <string name="conn_health_title">Состояние подключения</string>
+    <string name="conn_health_endpoint">Точка подключения</string>
+    <string name="conn_health_handshake">Последнее рукопожатие</string>
+    <string name="conn_health_unknown">—</string>
+    <string name="conn_status_connected">Подключено</string>
+    <string name="conn_status_not_connected">Не подключено</string>
+    <string name="conn_status_no_network">Нет локальной сети</string>
+    <string name="conn_status_network_changed">Сеть изменилась</string>
+    <string name="conn_status_reconnecting">Переподключение…</string>
+    <string name="conn_status_unreachable">Недоступен</string>
+    <string name="conn_status_authorization">Требуется разрешение</string>
+
+    <!-- Диагностика подключения: что проверить -->
+    <string name="conn_doctor_checklist_title">Что проверить</string>
+    <string name="conn_doctor_check_tv">Телевизор включён, выведен из режима ожидания и подключён к той же сети Wi-Fi, что и телефон.</string>
+    <string name="conn_doctor_check_debugging">В разделе «Для разработчиков» включена беспроводная отладка (на старых телевизорах — отладка ADB по сети или отладка по USB).</string>
+    <string name="conn_doctor_check_single_client">К этому телевизору по ADB не подключён другой компьютер или приложение. Многие ТВ-приставки допускают только одного клиента.</string>
+    <string name="conn_doctor_check_network">Ни VPN, ни файрвол на телефоне не блокируют локальный трафик.</string>
+    <string name="conn_doctor_check_prompt">Если на телевизоре появится запрос отладки, разрешите его и запустите проверки снова.</string>
+    <string name="conn_doctor_run_again">Проверить снова</string>
+
+    <!-- Диагностика: что попадёт в отчёт перед экспортом -->
+    <string name="conn_diag_review_title">Проверьте перед отправкой</string>
+    <string name="conn_diag_included_title">Включено</string>
+    <string name="conn_diag_included_body">Версия и сборка TV Tools, версия Android, марка и модель телефона, ABI процессора, а также тип сбоя и кадры стека.</string>
+    <string name="conn_diag_stripped_title">Удалено</string>
+    <string name="conn_diag_stripped_body">Тексты сбоев, имена сетей Wi-Fi и IP-адреса, сохранённый список телевизоров, ключ ADB и любые файлы, которые вы не приложили сами.</string>
+    <string name="conn_diag_layout_note">Раскладка пульта добавляется, только если вы отметите «Включить раскладку пульта».</string>
+    <string name="conn_diag_attachments_note">Приложенные файлы попадают в архив в исходном виде — проверьте каждый из них.</string>
+    <string name="conn_diag_share_note">Любой, кто получит этот ZIP-архив, сможет его прочитать. Откройте отчёт и проверьте его перед публикацией.</string>
+</resources>

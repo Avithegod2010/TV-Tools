@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Главный экран: индикатор состояния подключения -->
+    <string name="home_health_connected">Подключено</string>
+    <string name="home_health_reconnecting">Переподключение</string>
+    <string name="home_health_offline">Не в сети</string>
+
+    <!-- Главный экран: быстрые действия при подключённом телевизоре -->
+    <string name="home_quick_remote">Пульт</string>
+    <string name="home_quick_files">Файлы</string>
+    <string name="home_quick_mirror">Трансляция</string>
+    <string name="home_quick_apps">Приложения</string>
+
+    <!-- Главный экран: поиск и пустые состояния -->
+    <string name="home_scanning_title">Поиск телевизоров…</string>
+    <string name="home_scanning_body">Не выключайте телевизор и подключите его к той же сети Wi-Fi. Обычно это занимает несколько секунд.</string>
+    <string name="home_empty_no_saved_title">Сохранённых телевизоров пока нет</string>
+    <string name="home_empty_no_saved_body">Введите адрес с экрана телевизора или запустите поиск снова, когда телевизор будет в той же сети Wi-Fi с включённой отладкой.</string>
+    <string name="home_empty_no_devices_title">В этой сети телевизоры не найдены</string>
+    <string name="home_empty_no_devices_body">Проверьте, что телевизор включён, подключён к той же сети Wi-Fi (не гостевой) и что включена отладка ADB или беспроводная отладка. Затем запустите поиск снова или введите адрес с экрана телевизора.</string>
+    <string name="home_empty_add_by_ip">Добавить по IP-адресу</string>
+    <string name="home_empty_scan_again">Искать снова</string>
+
+    <!-- Знакомство с приложением -->
+    <string name="home_setup_intro">Четыре коротких шага: выберите телевизор, подключитесь к той же сети Wi-Fi, включите отладку, затем подключитесь. Это займёт около двух минут, а можно пропустить и подключиться позже с главного экрана.</string>
+    <string name="home_setup_skip">Пропустить настройку</string>
+    <string name="home_welcome_steps">Четыре коротких шага, около двух минут. Можно пропустить и подключиться позже.</string>
+</resources>

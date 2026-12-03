@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Прослушивание отклика пульта (Настройки → Пульт → Дополнительно) -->
+    <string name="remote_preview_key_sound">Прослушать звук кнопки</string>
+    <string name="remote_test_vibration">Проверить вибрацию</string>
+    <string name="remote_preview_hint">Оба примера используют выбранные выше набор, интенсивность, громкость и силу вибрации, поэтому вы услышите и почувствуете ровно то же, что дают кнопки пульта.</string>
+    <string name="remote_preview_sound_volume_zero">Громкость звука — 0. Увеличьте её, чтобы услышать щелчок кнопки.</string>
+
+    <!-- Подсказки по пульту -->
+    <string name="remote_tips_button">Подсказки по пульту</string>
+    <string name="remote_tips_title">Подсказки по пульту</string>
+    <string name="remote_tips_repeat">Удерживайте стрелку или кнопку громкости, чтобы действие повторилось.</string>
+    <string name="remote_tips_modes">Переключайте режимы D-pad, касаний, игры и жестов в верхней части экрана.</string>
+    <string name="remote_tips_layout">Нажмите «Раскладка», чтобы выбрать число колонок, размер D-pad и скрытые разделы для этого телевизора.</string>
+    <string name="remote_tips_quick_keys">Нажмите «Изменить» на панели быстрых кнопок, чтобы добавить, переставить или удалить ярлыки.</string>
+    <string name="remote_tips_dismiss">Понятно</string>
+
+    <!-- Нет сеанса с телевизором -->
+    <string name="remote_no_session_title">Телевизор не подключён</string>
+    <string name="remote_no_session_message">Подключитесь к телевизору на главном экране и откройте пульт снова. Нажатия сейчас не дойдут до телевизора.</string>
+</resources>

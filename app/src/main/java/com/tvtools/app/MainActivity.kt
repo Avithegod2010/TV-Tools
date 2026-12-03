@@ -2,7 +2,9 @@ package com.tvtools.app
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.os.SystemClock
@@ -23,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -42,13 +45,18 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.tvtools.app.data.RemoteLayoutAttachment
+import com.tvtools.app.ui.about.AnnouncementsScreen
 import com.tvtools.app.ui.about.PublicReleaseNotesSheet
 import com.tvtools.app.ui.about.ReleaseHistory
 import com.tvtools.app.ui.about.ReleaseNotesScreen
 import com.tvtools.app.ui.about.StartupUpdateBanner
 import com.tvtools.app.ui.about.SupportScreen
 import com.tvtools.app.ui.about.UpdatesScreen
+import com.tvtools.app.ui.access.DeviceAccessScreen
+import com.tvtools.app.ui.tweaks.TweaksScreen
 import com.tvtools.app.ui.common.LocalHapticsEnabled
+import com.tvtools.app.ui.debloat.DebloatScreen
+import com.tvtools.app.ui.debloat.DebloatSourceScreen
 import com.tvtools.app.ui.device.DeviceScreen
 import com.tvtools.app.ui.diagnostics.DiagnosticReportScreen
 import com.tvtools.app.ui.files.FileManagerScreen
@@ -77,6 +85,11 @@ import com.tvtools.app.ui.theme.LocalReducedMotion
 import com.tvtools.app.update.StartupUpdates
 import kotlinx.coroutines.launch
 
+private const val ACCESS_LOCAL_NETWORK_PERMISSION = "android.permission.ACCESS_LOCAL_NETWORK"
+private const val REQUEST_ACCESS_LOCAL_NETWORK = 3701
+// Android 17 is API 37; compileSdk 35 has no Build.VERSION_CODES constant for it.
+private const val ANDROID_17_API = 37
+
 class MainActivity : ComponentActivity() {
 
     override fun attachBaseContext(newBase: Context) {
@@ -91,13 +104,29 @@ class MainActivity : ComponentActivity() {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         AppServices.init(applicationContext)
-        StartupUpdates.start(applicationContext)
+        if (Build.VERSION.SDK_INT >= ANDROID_17_API &&
+            checkSelfPermission(ACCESS_LOCAL_NETWORK_PERMISSION) != PackageManager.PERMISSION_GRANTED
+        ) {
+            // Android 17 requires this for local-network (mDNS/ADB) traffic. Ask once per
+            // install; a denial must not block the UI, and Add by IP stays usable.
+            val asked = getSharedPreferences("permissions", MODE_PRIVATE)
+            if (!asked.getBoolean("asked_local_network", false)) {
+                asked.edit().putBoolean("asked_local_network", true).apply()
+                requestPermissions(arrayOf(ACCESS_LOCAL_NETWORK_PERMISSION), REQUEST_ACCESS_LOCAL_NETWORK)
+            }
+        }
         splash.setKeepOnScreenCondition { !AppServices.settings.loaded.value }
         handleShareIntent(intent)
         enableEdgeToEdge()
         setContent {
             val settings by AppServices.settings.state.collectAsState()
             val settingsLoaded by AppServices.settings.loaded.collectAsState()
+            // Update checks are opt-in: no GitHub request happens unless the user enabled it.
+            LaunchedEffect(settingsLoaded, settings.checkUpdatesOnStartup) {
+                if (settingsLoaded && settings.checkUpdatesOnStartup) {
+                    StartupUpdates.start(applicationContext)
+                }
+            }
             TvToolsTheme(settings = settings) {
                 CompositionLocalProvider(LocalHapticsEnabled provides settings.haptics) {
                     Surface(modifier = Modifier.fillMaxSize()) {
@@ -263,6 +292,7 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?,
                 },
                 onBackToWelcome = { nav.popBackStack() },
                 onOpenSupport = { nav.navigate("support") },
+                onOpenDebloat = { nav.navigate("debloat") },
             )
         }
         composable("setup") {
@@ -272,15 +302,20 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?,
                     nav.navigate("device/${Uri.encode(name)}?remote=true") { popUpTo("home") }
                 },
                 onOpenSupport = { nav.navigate("support") },
+                onOpenDebloat = { nav.navigate("debloat") },
             )
         }
         composable(
-            route = "device/{name}?remote={remote}",
+            route = "device/{name}?remote={remote}&tab={tab}",
             arguments = listOf(
                 navArgument("name") { type = NavType.StringType },
                 navArgument("remote") {
                     type = NavType.BoolType
                     defaultValue = false
+                },
+                navArgument("tab") {
+                    type = NavType.StringType
+                    defaultValue = "tools"
                 },
             ),
         ) { backStackEntry ->
@@ -288,6 +323,7 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?,
             DeviceScreen(
                 deviceName = name,
                 openRemoteOnStart = backStackEntry.arguments?.getBoolean("remote") == true,
+                initialTab = backStackEntry.arguments?.getString("tab") ?: "tools",
                 sharedScope = this@SharedTransitionLayout,
                 animatedScope = this,
                 onBack = { nav.popBackStack("home", inclusive = false) },
@@ -311,6 +347,8 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?,
                 onOpenSetup = { nav.navigate("setup") },
                 onOpenSupport = { nav.navigate("support") },
                 onOpenDiagnostics = { nav.navigate("diagnostics") },
+                onOpenAccess = { nav.navigate("access") },
+                onOpenDebloatSource = { nav.navigate("debloat-source") },
             )
         }
         composable("support") {
@@ -318,6 +356,7 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?,
                 onBack = { nav.popBackStack() },
                 onOpenReleaseNotes = { nav.navigate("release-notes") },
                 onOpenUpdates = { nav.navigate("updates") },
+                onOpenAnnouncements = { nav.navigate("announcements") },
                 onOpenDiagnostics = { nav.navigate("diagnostics") },
             )
         }
@@ -335,9 +374,14 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?,
             )
         }
         composable("updates") { UpdatesScreen(onBack = { nav.popBackStack() }) }
+        composable("announcements") { AnnouncementsScreen(onBack = { nav.popBackStack() }) }
         composable("release-notes") {
             ReleaseNotesScreen(onBack = { nav.popBackStack() })
         }
+        composable("debloat") { DebloatScreen(onBack = { nav.popBackStack() }, onOpenSource = { nav.navigate("debloat-source") }) }
+        composable("debloat-source") { DebloatSourceScreen(onBack = { nav.popBackStack() }) }
+        composable("tweaks") { TweaksScreen(onBack = { nav.popBackStack() }) }
+        composable("access") { DeviceAccessScreen(onBack = { nav.popBackStack() }) }
         composable("files") {
             FileManagerScreen(onBack = { nav.popBackStack() })
         }

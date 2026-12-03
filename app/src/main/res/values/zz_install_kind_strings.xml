@@ -1,0 +1,11 @@
+<resources>
+    <!-- Install-kind preview and transfer cancellation (install/transfer reliability). -->
+    <string name="install_kind_new">New install</string>
+    <string name="install_kind_update">Update %1$s → %2$s</string>
+    <string name="install_kind_update_unknown">Update</string>
+    <string name="install_kind_reinstall">Reinstall</string>
+    <string name="install_kind_downgrade">Downgrade blocked</string>
+    <string name="install_kind_downgrade_blocked">A newer version (code %1$s) is already installed on the TV. Uninstall it first if you need this older version.</string>
+    <string name="transfer_cancelled">Transfer cancelled. Nothing was installed.</string>
+    <string name="transfer_tv_disconnected">The TV disconnected. Reconnect to it and retry the install.</string>
+</resources>

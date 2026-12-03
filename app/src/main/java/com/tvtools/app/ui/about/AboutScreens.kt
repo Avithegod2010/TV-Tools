@@ -2,6 +2,7 @@
 
 package com.tvtools.app.ui.about
 
+import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,8 +24,16 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.Campaign
+import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.History
@@ -60,6 +70,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
@@ -112,50 +123,162 @@ fun SupportScreen(
     onBack: () -> Unit,
     onOpenReleaseNotes: () -> Unit,
     onOpenUpdates: () -> Unit,
+    onOpenAnnouncements: () -> Unit,
     onOpenDiagnostics: () -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
     val openLink = rememberOpenLink(snackbar)
+    val context = LocalContext.current
+    val telegramChannel = stringResource(R.string.telegram_channel_url)
     AboutPage(R.string.about_support_title, onBack, snackbar) {
-        VersionCard(
-            title = stringResource(R.string.app_name),
-            subtitle = stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
+        CommunityHero(onJoin = { openLink(telegramChannel) })
+
+        SectionTitle(R.string.community_feedback_development)
+        AboutRow(
+            title = stringResource(R.string.community_report_bug),
+            detail = stringResource(R.string.community_report_bug_detail),
+            icon = Icons.Default.BugReport,
+            onClick = onOpenDiagnostics,
         )
         AboutRow(
-            title = stringResource(R.string.updates_title),
-            detail = stringResource(R.string.updates_row_summary),
-            icon = Icons.Default.SystemUpdate,
-            onClick = onOpenUpdates,
+            title = stringResource(R.string.community_suggest_feature),
+            detail = stringResource(R.string.community_suggest_feature_detail),
+            icon = Icons.Default.Lightbulb,
+            external = true,
+            onClick = { openLink(FeatureRequest) },
         )
         AboutRow(
-            title = stringResource(R.string.about_release_notes_title),
-            detail = stringResource(R.string.about_release_notes_summary),
-            icon = Icons.Default.History,
-            onClick = onOpenReleaseNotes,
+            title = stringResource(R.string.community_contact_developer),
+            detail = stringResource(R.string.community_contact_developer_detail),
+            icon = Icons.Default.Email,
+            external = true,
+            onClick = { openLink(GitHub) },
+        )
+        AboutRow(
+            title = stringResource(R.string.community_discussions),
+            detail = stringResource(R.string.community_discussions_detail),
+            icon = Icons.Default.ChatBubbleOutline,
+            external = true,
+            onClick = { openLink("$Project/discussions") },
         )
 
+        SectionTitle(R.string.community_support_project)
         AboutRow(
-            title = stringResource(R.string.support_star),
-            detail = stringResource(R.string.support_star_invitation),
+            title = stringResource(R.string.community_star_github),
+            detail = stringResource(R.string.community_star_github_detail),
             icon = Icons.Default.Star,
             external = true,
             onClick = { openLink(Project) },
         )
+        AboutRow(
+            title = stringResource(R.string.community_view_source),
+            detail = stringResource(R.string.community_view_source_detail),
+            icon = Icons.Default.Code,
+            external = true,
+            onClick = { openLink(Project) },
+        )
+        AboutRow(
+            title = stringResource(R.string.community_more_projects),
+            detail = stringResource(R.string.community_more_projects_detail),
+            icon = Icons.Default.Public,
+            external = true,
+            onClick = { openLink(GitHub) },
+        )
+        AboutRow(
+            title = stringResource(R.string.community_share),
+            detail = stringResource(R.string.community_share_detail),
+            icon = Icons.Default.Share,
+        ) {
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, "$Project")
+            }
+            context.startActivity(Intent.createChooser(send, null))
+        }
 
-        FeedbackLinks(openLink, showProjectLink = false, onReportBug = onOpenDiagnostics)
+        SectionTitle(R.string.community_app)
+        AboutRow(
+            title = stringResource(R.string.community_updates),
+            detail = stringResource(R.string.community_updates_detail),
+            icon = Icons.Default.SystemUpdate,
+            onClick = onOpenUpdates,
+        )
+        AboutRow(
+            title = stringResource(R.string.announcements_title),
+            detail = stringResource(R.string.announcements_summary),
+            icon = Icons.Default.Campaign,
+            onClick = onOpenAnnouncements,
+        )
+        AboutRow(
+            title = stringResource(R.string.community_release_notes),
+            detail = stringResource(R.string.community_release_notes_detail),
+            icon = Icons.Default.History,
+            onClick = onOpenReleaseNotes,
+        )
 
-        SectionTitle(R.string.about_other_projects)
-        AboutRow("MU Weather", stringResource(R.string.about_mu_weather), Icons.Default.WbSunny, true) {
-            openLink("$GitHub/MU-Weather")
+        Spacer(Modifier.size(14.dp))
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(
+                Icons.Default.Favorite,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                stringResource(R.string.community_footer),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        AboutRow("Peek", stringResource(R.string.about_peek), Icons.Default.Visibility, true) {
-            openLink("$GitHub/peek")
-        }
-        AboutRow("Photogram", stringResource(R.string.about_photogram), Icons.Default.PhotoLibrary, true) {
-            openLink("$GitHub/photogram")
-        }
-        AboutRow("Photogram Bot", stringResource(R.string.about_photogram_bot), Icons.Default.SmartToy, true) {
-            openLink("$GitHub/photogrambot")
+    }
+}
+
+@Composable
+private fun CommunityHero(onJoin: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(28.dp),
+        color = colors.primaryContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier
+                .background(Brush.linearGradient(listOf(colors.primaryContainer, colors.secondaryContainer)))
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(
+                Icons.Default.Groups,
+                contentDescription = null,
+                tint = colors.onPrimaryContainer,
+                modifier = Modifier.size(30.dp),
+            )
+            Text(
+                stringResource(R.string.community_hero_title),
+                style = MaterialTheme.typography.headlineSmall,
+                color = colors.onPrimaryContainer,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                stringResource(R.string.community_hero_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onPrimaryContainer,
+            )
+            Button(onClick = onJoin, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.size(8.dp))
+                Text(stringResource(R.string.community_join_telegram))
+            }
+            Text(
+                stringResource(R.string.telegram_channel_handle),
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.onPrimaryContainer,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
         }
     }
 }

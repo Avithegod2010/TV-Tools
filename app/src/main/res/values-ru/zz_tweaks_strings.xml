@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TV tweaks -->
+    <string name="tweaks_title">Настройки ТВ</string>
+    <string name="tweaks_intro">Изменения применяются к подключённому телевизору через ADB.</string>
+    <string name="tweaks_connect_first">Сначала подключите телевизор</string>
+    <string name="tweaks_connect_first_body">Откройте вкладку «Подключение», спарьте телевизор и вернитесь сюда.</string>
+    <string name="tweaks_load_failed">Не удалось прочитать настройки ТВ: %1$s</string>
+    <string name="tweaks_error_unknown">Неизвестная ошибка</string>
+
+    <string name="tweaks_section_network">Сеть</string>
+    <string name="tweaks_section_performance">Производительность</string>
+    <string name="tweaks_section_capture">Снимки</string>
+    <string name="tweaks_section_power">Питание</string>
+
+    <string name="tweaks_dns_title">Блокировка рекламы через Private DNS</string>
+    <string name="tweaks_dns_on">Включено</string>
+    <string name="tweaks_dns_off">Выключено</string>
+    <string name="tweaks_dns_body">%1$s — блокирует рекламу и трекеры во всех приложениях.</string>
+    <string name="tweaks_dns_host">DNS-сервер: %1$s</string>
+    <string name="tweaks_dns_unsupported">Для Private DNS нужен Android 9 или новее на телевизоре.</string>
+    <string name="tweaks_dns_failed">Не удалось изменить Private DNS: %1$s</string>
+    <string name="tweaks_dns_enabled">Private DNS включён</string>
+    <string name="tweaks_dns_disabled">Private DNS выключен</string>
+
+    <string name="tweaks_animations_title">Более быстрая анимация</string>
+    <string name="tweaks_animations_on">Включено: меню движется в два раза быстрее (масштаб %1$s).</string>
+    <string name="tweaks_animations_off">Выключено: обычная скорость (масштаб %1$s).</string>
+    <string name="tweaks_animations_failed">Не удалось изменить скорость анимации: %1$s</string>
+    <string name="tweaks_animations_done">Скорость анимации обновлена</string>
+
+    <string name="tweaks_caches_title">Очистить кэш всех приложений</string>
+    <string name="tweaks_caches_body">Освобождает место без удаления приложений и их данных.</string>
+    <string name="tweaks_caches_button">Очистить кэш</string>
+    <string name="tweaks_caches_cleared">Кэш очищен</string>
+    <string name="tweaks_caches_failed">Не удалось очистить кэш: %1$s</string>
+
+    <string name="tweaks_screenshot_title">Снимок экрана</string>
+    <string name="tweaks_screenshot_body">Сохраняет изображение с экрана ТВ в галерею. Защищённое видео может получиться чёрным.</string>
+    <string name="tweaks_screenshot_button">Сделать снимок</string>
+    <string name="tweaks_screenshot_saved">Снимок сохранён в галерее</string>
+    <string name="tweaks_screenshot_failed">Не удалось сделать снимок: %1$s</string>
+
+    <string name="tweaks_restart">Перезагрузить ТВ</string>
+    <string name="tweaks_restart_button">Перезагрузить сейчас</string>
+    <string name="tweaks_restart_body">Во время перезагрузки телевизор будет недоступен.</string>
+    <string name="tweaks_restart_confirm_title">Перезагрузить этот телевизор?</string>
+    <string name="tweaks_restart_confirm_body">Соединение прервётся. Подключитесь заново после загрузки ТВ.</string>
+    <string name="tweaks_restart_done">Команда перезагрузки отправлена. Подключитесь снова, когда ТВ включится.</string>
+    <string name="tweaks_restart_failed">Не удалось перезагрузить ТВ: %1$s</string>
+    <string name="tweaks_sleep_button">Увести ТВ в спящий режим</string>
+    <string name="tweaks_sleep_body">Переводит телевизор в режим ожидания.</string>
+    <string name="tweaks_sleep_done">Команда сна отправлена</string>
+    <string name="tweaks_sleep_failed">Не удалось увести ТВ в спящий режим: %1$s</string>
+    <string name="tweaks_cancel">Отмена</string>
+</resources>

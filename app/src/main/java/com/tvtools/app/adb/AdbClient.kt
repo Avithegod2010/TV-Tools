@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import com.tvtools.app.R
+import com.tvtools.app.ui.tools.ProgressThrottle
 import io.github.muntashirakon.adb.AdbAuthenticationFailedException
 import io.github.muntashirakon.adb.AdbConnection
 import io.github.muntashirakon.adb.AdbPairingRequiredException
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
@@ -58,6 +60,9 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     private val manager = TvAdbConnectionManager.getInstance(appContext)
 
     data class ConnectedDevice(val host: String, val port: Int, val preferencesHost: String = host)
+
+    /** Four getprop values used to pick a matching debloat list. */
+    data class DeviceIdentity(val model: String, val manufacturer: String, val device: String, val android: String)
 
     internal class DeviceSelection(val device: ConnectedDevice)
 
@@ -107,6 +112,10 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         private set
 
     val isConnected: Boolean get() = connectedDevice != null
+
+    /** True while an upload or download holds the current session's transfer lease. */
+    val isTransferActive: Boolean
+        get() = synchronized(sessionGuard) { currentSession()?.liveness?.hasTransfer == true }
 
     sealed class ConnectResult {
         data object Success : ConnectResult()
@@ -421,7 +430,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     }
 
     /** Check foreground liveness without tearing down streams on a single slow probe. */
-    internal suspend fun ping(): Boolean {
+    suspend fun ping(): Boolean {
         val active = currentSession() ?: return false
         if (synchronized(sessionGuard) { active.liveness.hasTransfer }) return currentSession() === active
         val alive = try {
@@ -789,6 +798,51 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     suspend fun execLines(command: String): List<String> =
         exec(command).replace("\r\n", "\n").split("\n").filter { it.isNotBlank() }
 
+    /** Read the four identifying properties in a single shell call. */
+    suspend fun deviceIdentity(): DeviceIdentity {
+        val command = "getprop ro.product.model; getprop ro.product.manufacturer; " +
+            "getprop ro.product.device; getprop ro.build.version.release"
+        val lines = exec(command).replace("\r\n", "\n").split("\n")
+        fun value(index: Int): String = lines.getOrNull(index)?.trim()?.takeUnless { it.isEmpty() } ?: ""
+        return DeviceIdentity(value(0), value(1), value(2), value(3))
+    }
+
+    /** Package names currently known to the package manager. A failure is surfaced, not hidden. */
+    suspend fun installedPackageNames(): Set<String> = withContext(Dispatchers.IO) {
+        exec("pm list packages").replace("\r\n", "\n").split("\n")
+            .map { it.removePrefix("package:").trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
+    }
+
+    /** Packages disabled for the current user. A failure is surfaced, not hidden. */
+    suspend fun disabledPackageNames(): Set<String> = withContext(Dispatchers.IO) {
+        exec("pm list packages -d").replace("\r\n", "\n").split("\n")
+            .map { it.removePrefix("package:").trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
+    }
+
+    /** Best-effort package that currently owns Home; null when it cannot be read. */
+    suspend fun currentHomePackage(): String? = try {
+        val output = exec(
+            "cmd package resolve-activity --brief -a android.intent.action.MAIN " +
+                "-c android.intent.category.HOME",
+            timeoutMs = 10_000,
+            detachOnTimeout = false,
+        )
+        output.replace("\r\n", "\n").lineSequence()
+            .map { it.trim() }
+            .lastOrNull { it.contains('/') }
+            ?.substringBefore('/')
+            ?.substringAfterLast(' ')
+            ?.takeIf { it.contains('.') }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+
     // ---------------- sync (file ops) ----------------
 
     private suspend fun <T> withSync(block: (AdbSync) -> T): T {
@@ -848,33 +902,54 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         val maxPayload = runInterruptible { active.transport.maxData }
         val temporary = File(File(remotePath).parent, ".tvtools-${java.util.UUID.randomUUID()}.part")
         val command = fileUploadCommand(remotePath, temporary.path, size, fallbackPath)
-        local.inputStream().use { input ->
-            withFileTransferStream("exec:$command") { stream, progress ->
-                val reader = stream.openInputStream().bufferedReader()
-                val ready = awaitTransferReply(30_000, progress) {
-                    runInterruptible { reader.readLine() }
-                }
-                if (ready != FILE_UPLOAD_READY) {
-                    throw IOException(message(R.string.network_transfer_size_mismatch))
-                }
-                progress()
-                runInterruptible {
-                    copyAdbFilePayload(input, stream.openOutputStream(), size, maxPayload) { done ->
-                        progress()
-                        onProgress?.invoke(done)
+        val throttle = ProgressThrottle(size)
+        var savedPath: String? = null
+        try {
+            local.inputStream().use { input ->
+                withFileTransferStream("exec:$command") { stream, progress ->
+                    val reader = stream.openInputStream().bufferedReader()
+                    val ready = awaitTransferReply(30_000, progress) {
+                        runInterruptible { reader.readLine() }
                     }
+                    if (ready != FILE_UPLOAD_READY) {
+                        throw IOException(message(R.string.network_transfer_size_mismatch))
+                    }
+                    progress()
+                    runInterruptible {
+                        copyAdbFilePayload(input, stream.openOutputStream(), size, maxPayload) { done ->
+                            // Liveness is per chunk; only UI callbacks are throttled.
+                            progress()
+                            if (throttle.shouldEmit(done)) onProgress?.invoke(done)
+                        }
+                    }
+                    onProgress?.let { report -> if (throttle.force(size)) report(size) }
+                    // Finalising a large file on a slow TV can take much longer than the shell
+                    // start-up. Bound the acknowledgement explicitly and keep the idle watchdog
+                    // fed while waiting, so a progressing transfer is never mistaken for a stall.
+                    val saved = awaitTransferReply(120_000, progress) {
+                        runInterruptible { reader.readLine() }
+                    }
+                    val result = when (saved) {
+                        FILE_UPLOAD_SAVED -> remotePath
+                        FILE_UPLOAD_SAVED_FALLBACK -> fallbackPath
+                            ?: throw IOException(message(R.string.network_transfer_size_mismatch))
+                        else -> throw IOException(message(R.string.network_transfer_size_mismatch))
+                    }
+                    savedPath = result
+                    result
                 }
-                // Finalising a large file on a slow TV can take much longer than the shell
-                // start-up. Bound the acknowledgement explicitly and keep the idle watchdog
-                // fed while waiting, so a progressing transfer is never mistaken for a stall.
-                val saved = awaitTransferReply(120_000, progress) {
-                    runInterruptible { reader.readLine() }
-                }
-                when (saved) {
-                    FILE_UPLOAD_SAVED -> remotePath
-                    FILE_UPLOAD_SAVED_FALLBACK -> fallbackPath
-                        ?: throw IOException(message(R.string.network_transfer_size_mismatch))
-                    else -> throw IOException(message(R.string.network_transfer_size_mismatch))
+            }
+        } finally {
+            // The TV's EXIT trap normally removes the staging file. A cancelled or dropped
+            // shell can leave it behind; clean up without masking the original failure.
+            if (savedPath == null) {
+                withContext(NonCancellable) {
+                    withTimeoutOrNull(5_000) {
+                        runCatching {
+                            val quoted = temporary.path.replace("'", "'\\''")
+                            exec("rm -f '$quoted'", timeoutMs = 4_000, detachOnTimeout = false)
+                        }
+                    }
                 }
             }
         }
@@ -1158,27 +1233,116 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         }
     }
 
-    /** Push an APK and install it. Returns pm output (contains "Success" on success). */
-    suspend fun installApk(localApk: File, onProgress: ((Long) -> Unit)? = null): String =
-        onSession {
-            val remote = "/data/local/tmp/tvtools_install.apk"
-            try {
-                withTransferSession { active ->
-                    val maxPayload = runInterruptible { active.transport.maxData }
-                    withFileTransferStream("sync:") { stream, progress ->
-                        runInterruptible {
-                            AdbSync(stream, appContext, maxPayload).push(localApk, remote, 420) { done -> // 0644
-                                progress()
-                                onProgress?.invoke(done)
-                            }
-                        }
-                    }
-                }
-                exec("pm install -r '$remote'")
-            } finally {
-                runCatching { exec("rm -f '$remote'", detachOnTimeout = false) }
-            }
+    // ---------------- install preflight ----------------
+
+    /**
+     * Free bytes on the partitions an install writes to, or null when the TV
+     * cannot report them. Unrecognised `df` output, a timeout and a dropped
+     * session all resolve to null: a preflight must never block a good install.
+     *
+     * `/data/local/tmp`, `/data/app` and `/data` are queried together because the
+     * staged APK and the unpacked app can land on different mounts; when several
+     * rows describe one filesystem the smallest figure wins.
+     */
+    suspend fun installFreeSpaceBytes(): Long? {
+        val output = try {
+            // `df` is a single short read. Never let a slow reply tear down a healthy
+            // session: a preflight is advisory, so a timeout just skips the check.
+            exec(
+                "df -k /data/local/tmp /data/app /data 2>/dev/null",
+                timeoutMs = 12_000,
+                detachOnTimeout = false,
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return null
         }
+        return parseDfAvailableBytes(output)
+    }
+
+    /**
+     * Version code of a package already on the TV, or null when it is not installed
+     * or the TV cannot answer. One short read: an unknown version must never block
+     * an install, so no failure escapes from this preflight.
+     */
+    suspend fun installedVersionCode(packageName: String): Long? {
+        val output = try {
+            exec(
+                "dumpsys package ${adbShellQuote(packageName)} 2>/dev/null | grep -m1 versionCode=",
+                timeoutMs = 8_000,
+                detachOnTimeout = false,
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return null
+        }
+        return Regex("""versionCode=(\d+)""").find(output)?.groupValues?.get(1)?.toLongOrNull()
+    }
+
+    /** Best-effort display version for the install preview; null on any failure. */
+    suspend fun installedVersionName(packageName: String): String? {
+        val output = try {
+            exec(
+                "dumpsys package ${adbShellQuote(packageName)} 2>/dev/null | grep -m1 versionName=",
+                timeoutMs = 6_000,
+                detachOnTimeout = false,
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return null
+        }
+        return Regex("""versionName=(\S+)""").find(output)?.groupValues?.get(1)
+    }
+
+    /** Push an APK and install it. Returns pm output (contains "Success" on success). */
+    suspend fun installApk(
+        localApk: File,
+        onProgress: ((Long) -> Unit)? = null,
+        onInstalling: (() -> Unit)? = null,
+    ): String = onSession {
+        val remote = "/data/local/tmp/tvtools_install_${java.util.UUID.randomUUID()}.apk"
+        try {
+            // Large APKs stall on some TVs' sync SEND path. Use the acknowledged
+            // exec upload that ordinary file transfers already rely on.
+            uploadFile(localApk, remote, null, onProgress)
+            // Advisory: a TV without `stat -c` must not turn a good install into a failure.
+            val verified = exec("stat -c %s '$remote' 2>/dev/null", timeoutMs = 15_000)
+                .trim().toLongOrNull()
+            if (verified != null && verified != localApk.length()) {
+                throw IOException(message(R.string.network_transfer_size_mismatch))
+            }
+            onInstalling?.invoke()
+            val timeout = installTimeoutMs(localApk.length())
+            try {
+                exec("pm install -r '$remote'", timeoutMs = timeout, detachOnTimeout = false)
+            } catch (e: SelectedSessionLost) {
+                throw e
+            } catch (e: IOException) {
+                // Only retry a transient stream/connection failure. A command timeout means
+                // `pm` is genuinely slow; retrying would double the wait for no benefit.
+                if (!isTransientInstallError(e)) throw e
+                // The verified APK is still staged on the TV, so retrying the install
+                // does not require another large transfer.
+                exec("pm install -r '$remote'", timeoutMs = timeout, detachOnTimeout = false)
+            }
+        } finally {
+            runCatching { exec("rm -f '$remote'", detachOnTimeout = false) }
+        }
+    }
+
+    /** Large packages take longer to verify and unpack on TV hardware. */
+    private fun installTimeoutMs(bytes: Long): Long =
+        (60_000L + bytes / (1024L * 1024L) * 1_000L).coerceAtMost(300_000L)
+
+    private fun isTransientInstallError(error: IOException): Boolean {
+        val text = error.message.orEmpty()
+        return text.contains("closed", ignoreCase = true) ||
+            text.contains("connection", ignoreCase = true) ||
+            text.contains("reset", ignoreCase = true)
+    }
 
     /** All APK paths of a package (base + splits), in `pm path` order. */
     suspend fun getPackagePaths(pkg: String): List<String> {
@@ -1193,8 +1357,11 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
      * Install a split APK set (.apks/.xapk contents, or base + split files).
      * Pushes every APK to /data/local/tmp and runs `pm install-multiple`.
      */
-    suspend fun installSplitApk(apks: List<File>, onProgress: ((Long) -> Unit)? = null): String =
-        onSession {
+    suspend fun installSplitApk(
+        apks: List<File>,
+        onProgress: ((Long) -> Unit)? = null,
+        onInstalling: (() -> Unit)? = null,
+    ): String = onSession {
             require(apks.isNotEmpty()) { appContext.getString(R.string.no_apk_files) }
             val remotePaths = ArrayList<String>()
             try {
@@ -1209,6 +1376,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
                     onProgress?.invoke(pushed)
                     remotePaths.add(remote)
                 }
+                onInstalling?.invoke()
                 exec(
                     "pm install-multiple -r -g ${remotePaths.joinToString(" ")}",
                     timeoutMs = 300_000,
@@ -1348,4 +1516,33 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
 
     suspend fun mediaCommand(command: String): String =
         exec("cmd media_session dispatch $command", timeoutMs = 15_000)
+}
+
+/**
+ * Smallest "Available" figure in `df -k` output, in bytes, or null when no row
+ * can be understood. Each requested path gets its own row, so the minimum is the
+ * conservative answer for an install that may write to any of them.
+ *
+ * Blocks are read as 1 KiB because the caller passes `-k`. A device whose `df`
+ * reports another unit only makes the estimate optimistic, which skips the check
+ * rather than blocking a valid install.
+ */
+internal fun parseDfAvailableBytes(output: String): Long? {
+    var column = 3 // Filesystem, 1K-blocks, Used, Available, Use%, Mounted on
+    var smallest: Long? = null
+    for (raw in output.replace("\r\n", "\n").split('\n')) {
+        val tokens = raw.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        if (tokens.isEmpty()) continue
+        val header = tokens.indexOfFirst { it.equals("Available", true) || it.equals("Avail", true) }
+        if (header >= 0) {
+            // Some builds wrap the header, others omit it; fall back to the usual column.
+            column = header
+            continue
+        }
+        val blocks = tokens.getOrNull(column)?.toLongOrNull() ?: continue
+        if (blocks < 0 || blocks > Long.MAX_VALUE / 1024L) continue
+        val bytes = blocks * 1024L
+        smallest = smallest?.let { minOf(it, bytes) } ?: bytes
+    }
+    return smallest
 }
