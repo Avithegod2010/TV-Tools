@@ -70,7 +70,9 @@ private val DockButtonSize = 56.dp
 
 /** Deep cradle cut: the bar's top edge dips well past the button, as in the reference. */
 private val DockNotchRadius = 40.dp
-private val DockFillet = 8.dp
+
+/** Large shoulder radius so the cut eases out of the top edge instead of meeting it sharply. */
+private val DockFillet = 14.dp
 
 /** Radius of the dark recess painted inside the cradle, behind the button. */
 private val DockWellRadius = 52.dp
