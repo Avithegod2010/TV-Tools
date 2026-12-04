@@ -4,6 +4,10 @@ name: Build beta APK
 # never has to. The APK installs beside the stable app (package id .beta) and is
 # signed with the CI debug key, so no keystore secrets are needed.
 on:
+  # Any push to a release branch publishes a fresh beta APK.
+  push:
+    branches:
+      - 'release/**'
   workflow_dispatch:
     inputs:
       ref:
@@ -16,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: beta-apk-${{ inputs.ref }}
+  group: beta-apk-${{ inputs.ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -29,7 +33,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ inputs.ref || github.ref }}
           persist-credentials: false
 
       - name: Make Gradle wrapper executable
