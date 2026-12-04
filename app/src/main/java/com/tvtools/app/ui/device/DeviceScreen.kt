@@ -424,7 +424,7 @@ fun DeviceScreen(
                 .fillMaxSize()
                 .padding(padding)
                 // Clear the Remote button's rise above the dock.
-                .padding(bottom = 24.dp)
+                .padding(bottom = 28.dp)
         ) {
             if (connectedDevice == null) {
                 DisconnectedBanner(status = connectionStatus, onReconnect = viewModel::reconnect)

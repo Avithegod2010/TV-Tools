@@ -41,9 +41,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
@@ -61,11 +64,16 @@ import kotlin.math.atan2
 import kotlin.math.sqrt
 
 /** Height the floating Remote button rises above the dock's top edge. */
-internal val DockRise = 18.dp
+internal val DockRise = 26.dp
 
-private val DockButtonSize = 48.dp
-private val DockNotchRadius = DockRise + 5.dp
-private val DockFillet = 6.dp
+private val DockButtonSize = 56.dp
+
+/** Deep cradle cut: the bar's top edge dips well past the button, as in the reference. */
+private val DockNotchRadius = 40.dp
+private val DockFillet = 8.dp
+
+/** Radius of the dark recess painted inside the cradle, behind the button. */
+private val DockWellRadius = 52.dp
 
 /** Widest the sliding selection pill may grow; narrower slots clamp it further. */
 private val DockPillMaxWidth = 64.dp
@@ -112,7 +120,7 @@ internal fun TvDock(
     onOpenTweaks: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val barHeight = if (compact) 48.dp else 60.dp
+    val barHeight = if (compact) 52.dp else 64.dp
     val iconSize = if (compact) 20.dp else 22.dp
     val remoteDescription = stringResource(R.string.remote_control)
 
@@ -126,8 +134,39 @@ internal fun TvDock(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(barHeight)
-                .background(colors.surfaceContainerHigh, NotchedDockShape()),
+                // Dark recess behind the bar; the notch below exposes it so the top
+                // edge genuinely curves around the button instead of just shading it.
+                .background(Color.Black.copy(alpha = 0.55f)),
         ) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(colors.surfaceContainerHigh, NotchedDockShape()),
+            )
+            // Soft shadow under the button, fading into the bar.
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .drawBehind {
+                        val center = Offset(
+                            size.width / 2f,
+                            (DockButtonSize / 2 - DockRise).toPx(),
+                        )
+                        val radius = DockWellRadius.toPx()
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                0f to Color.Black.copy(alpha = 0.42f),
+                                0.55f to Color.Black.copy(alpha = 0.16f),
+                                1f to Color.Transparent,
+                                center = center,
+                                radius = radius,
+                            ),
+                            radius = radius,
+                            center = center,
+                        )
+                    },
+            )
+
             // Slots are equal fractions of the bar, so the pill position is plain
             // arithmetic on maxWidth: no onGloballyPositioned pass, no first-frame hop.
             // Guests get 4 units (Apps 1, centre 2, balance 1); otherwise 5.
@@ -244,7 +283,7 @@ internal fun TvDock(
                 shape = CircleShape,
                 color = if (selectedTab == 4) colors.primary else colors.primaryContainer,
                 contentColor = if (selectedTab == 4) colors.onPrimary else colors.onPrimaryContainer,
-                shadowElevation = if (remoteEnabled) 6.dp else 0.dp,
+                shadowElevation = if (remoteEnabled) 10.dp else 0.dp,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .offset(y = -DockRise)

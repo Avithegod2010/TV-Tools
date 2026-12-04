@@ -14,7 +14,7 @@ Versions before 1.2 were development milestones and were not published as signed
 
 ### Changed
 
-- Remote button in the dock now uses the signalling-remote icon, and the selection pill slides between destinations.
+- Remote button in the dock now uses the signalling-remote icon in a deeper cut-out cradle with a dark recessed well, and the selection pill slides between destinations.
 - Quick tools default to Install, Upload files, File manager, Music and Tweaks; existing customised grids are kept.
 - Debloat & clean is reduced to the essentials, and an already-disabled package can now be re-enabled from its row.
 - The apps list appears as soon as packages are listed; sizes, versions and icons stream in afterwards instead of blocking the screen.
