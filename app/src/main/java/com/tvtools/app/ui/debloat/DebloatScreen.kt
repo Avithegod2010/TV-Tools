@@ -2,27 +2,26 @@
 
 package com.tvtools.app.ui.debloat
 
-import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.CleaningServices
-import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -48,15 +47,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tvtools.app.R
@@ -68,43 +66,22 @@ import com.tvtools.app.ui.common.EmptyState
 import com.tvtools.app.ui.common.InfoCard
 import com.tvtools.app.ui.labs.LabScaffold
 import kotlinx.coroutines.flow.collect
-import java.text.DateFormat
-import java.util.Date
 
-private const val CleanYourTv = "https://cleanyour.tv"
-private const val CleanYourTvApp = "https://f-droid.org/en/packages/tv.cleanyour.app/"
-private const val Tellyscope = "https://github.com/man15h/tellyscope"
-
+/** Compact view of one TV's debloat list: pick, review, apply, undo. */
 @Composable
 fun DebloatScreen(onBack: () -> Unit, onOpenSource: () -> Unit, vm: DebloatViewModel = viewModel()) {
     val ui by vm.ui.collectAsState()
-    val context = LocalContext.current
-    val uriHandler = LocalUriHandler.current
-    val linkError = stringResource(R.string.debloat_link_error)
     var showConfirm by remember { mutableStateOf(false) }
-
-    fun openLink(url: String) {
-        runCatching { uriHandler.openUri(url) }.onFailure {
-            Toast.makeText(context, linkError, Toast.LENGTH_SHORT).show()
-        }
-    }
 
     LaunchedEffect(Unit) { vm.load() }
     LaunchedEffect(Unit) { DebloatSource.sourceChanges.collect { vm.refreshIndex() } }
 
     LabScaffold(stringResource(R.string.debloat_title), onBack) {
         LazyColumn(
-            Modifier.fillMaxSize().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item {
-                Text(
-                    stringResource(R.string.debloat_intro_body),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            item { SourceCard(ui, vm, onOpenSource) { url -> openLink(url) } }
+            item { SourceCard(ui, vm, onOpenSource) }
             if (!ui.connected && !ui.loading) {
                 item {
                     InfoCard(Modifier.fillMaxWidth()) {
@@ -123,7 +100,7 @@ fun DebloatScreen(onBack: () -> Unit, onOpenSource: () -> Unit, vm: DebloatViewM
                         InfoCard(Modifier.fillMaxWidth()) {
                             Text(
                                 ui.error!!,
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error,
                             )
                         }
@@ -142,9 +119,10 @@ fun DebloatScreen(onBack: () -> Unit, onOpenSource: () -> Unit, vm: DebloatViewM
                     }
                     if (ui.rows.isNotEmpty() && !ui.showNotInstalled) {
                         item {
-                            TextButton(onClick = { vm.setShowNotInstalled(true) }) {
-                                Text(stringResource(R.string.debloat_show_not_installed))
-                            }
+                            TextButton(
+                                onClick = { vm.setShowNotInstalled(true) },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) { Text(stringResource(R.string.debloat_show_not_installed)) }
                         }
                     }
                 } else {
@@ -161,7 +139,7 @@ fun DebloatScreen(onBack: () -> Unit, onOpenSource: () -> Unit, vm: DebloatViewM
                             }
                         }
                         item(key = "pkg-${row.packageName}") {
-                            PackageRow(row, vm, nested = row.group != null)
+                            PackageRow(row, vm, busy = ui.busy, nested = row.group != null)
                         }
                     }
                 }
@@ -169,7 +147,6 @@ fun DebloatScreen(onBack: () -> Unit, onOpenSource: () -> Unit, vm: DebloatViewM
                 item { HistoryCard(ui, vm) }
             }
             item { SafetyCard() }
-            item { LinksCard { url -> openLink(url) } }
         }
     }
 
@@ -187,39 +164,31 @@ fun DebloatScreen(onBack: () -> Unit, onOpenSource: () -> Unit, vm: DebloatViewM
     if (ui.showProfilePicker) ProfilePicker(ui, vm)
 }
 
-/** Compact source chip with attribution, a change entry and a non-blocking warning. */
+/** One row: current list source, its attribution, Change and refresh. */
 @Composable
 private fun SourceCard(
     ui: DebloatUiState,
     vm: DebloatViewModel,
     onOpenSource: () -> Unit,
-    openLink: (String) -> Unit,
 ) {
+    val title = if (ui.sourceLabel == DebloatSource.BUNDLED_LABEL) {
+        stringResource(R.string.debloat_225_lists_attribution)
+    } else {
+        stringResource(R.string.debloat_source_current, ui.sourceLabel)
+    }
     InfoCard(Modifier.fillMaxWidth()) {
         Row(
-            Modifier.fillMaxWidth(),
+            Modifier.fillMaxWidth().heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
-                Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.Public, contentDescription = null, modifier = Modifier.size(18.dp))
-                }
-            }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.debloat_source_current, ui.sourceLabel),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.semantics { heading() },
-                )
-                if (ui.usedCache) {
-                    Text(
-                        stringResource(R.string.debloat_source_cache_note),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            Text(
+                title,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
             TextButton(
                 onClick = onOpenSource,
                 modifier = Modifier.heightIn(min = 48.dp),
@@ -234,11 +203,13 @@ private fun SourceCard(
                 )
             }
         }
-        ui.sourceUrl?.takeIf { it.isNotBlank() }?.let { url ->
-            TextButton(
-                onClick = { openLink(url) },
-                modifier = Modifier.heightIn(min = 48.dp),
-            ) { Text(stringResource(R.string.debloat_source_open_source)) }
+        if (ui.usedCache) {
+            Text(
+                stringResource(R.string.debloat_source_cache_note),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
         }
         ui.listError?.let { error ->
             Text(
@@ -249,68 +220,70 @@ private fun SourceCard(
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 4.dp),
             )
         }
     }
 }
 
+/** Two short lines: the TV as detected and the list in use, plus Change list. */
 @Composable
 private fun DetectedCard(ui: DebloatUiState, vm: DebloatViewModel) {
     val profile = ui.profile
+    val unknown = stringResource(R.string.debloat_unknown)
     InfoCard(Modifier.fillMaxWidth()) {
-        Text(
-            stringResource(R.string.debloat_detected_title),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            stringResource(
-                R.string.debloat_device_line,
-                ui.identity?.model?.ifBlank { stringResource(R.string.debloat_unknown) }
-                    ?: stringResource(R.string.debloat_unknown),
-                ui.identity?.manufacturer?.ifBlank { stringResource(R.string.debloat_unknown) }
-                    ?: stringResource(R.string.debloat_unknown),
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        Text(
-            stringResource(R.string.debloat_profile_line,
-                profile?.tv ?: stringResource(R.string.debloat_unknown)),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        Text(
-            stringResource(R.string.debloat_profile_meta,
-                profile?.brand ?: stringResource(R.string.debloat_unknown),
-                profile?.os ?: stringResource(R.string.debloat_unknown)),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (!profile?.notes.isNullOrBlank()) {
-            Text(
-                profile!!.notes,
-                style = MaterialTheme.typography.bodySmall,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Column(
+                Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    stringResource(
+                        R.string.debloat_225_device_line,
+                        ui.identity?.model?.ifBlank { unknown } ?: unknown,
+                        ui.identity?.manufacturer?.ifBlank { unknown } ?: unknown,
+                        ui.identity?.android?.ifBlank { unknown } ?: unknown,
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    stringResource(R.string.debloat_profile_line, profile?.tv ?: unknown),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            TextButton(
+                onClick = { vm.openProfilePicker() },
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(
+                    stringResource(
+                        if (profile == null) R.string.debloat_choose_tv
+                        else R.string.debloat_change_list,
+                    ),
+                )
+            }
         }
         if (profile == null) {
             Text(
                 ui.error ?: stringResource(R.string.debloat_profile_unmatched),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 4.dp),
             )
-        }
-        Button(
-            onClick = { vm.openProfilePicker() },
-            modifier = Modifier.heightIn(min = 48.dp),
-        ) {
-            Text(stringResource(
-                if (profile == null) R.string.debloat_choose_tv else R.string.debloat_change_list,
-            ))
         }
     }
 }
 
+/** Counts plus one compact row of list actions. */
 @Composable
 private fun SummaryRow(ui: DebloatUiState, vm: DebloatViewModel) {
     InfoCard(Modifier.fillMaxWidth()) {
@@ -323,18 +296,27 @@ private fun SummaryRow(ui: DebloatUiState, vm: DebloatViewModel) {
             ),
             style = MaterialTheme.typography.bodyMedium,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextButton(onClick = { vm.selectAll() }, enabled = !ui.busy,
-                modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.debloat_select_all))
-            }
-            TextButton(onClick = { vm.clearSelection() }, enabled = !ui.busy,
-                modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.debloat_clear_selection))
-            }
-            TextButton(onClick = { vm.refreshPackages() }, enabled = !ui.busy,
-                modifier = Modifier.heightIn(min = 48.dp)) {
+        Row(
+            Modifier.fillMaxWidth().padding(top = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(
+                onClick = { vm.selectAll() },
+                enabled = !ui.busy,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) { Text(stringResource(R.string.debloat_select_all)) }
+            TextButton(
+                onClick = { vm.clearSelection() },
+                enabled = !ui.busy,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) { Text(stringResource(R.string.debloat_clear_selection)) }
+            TextButton(
+                onClick = { vm.refreshPackages() },
+                enabled = !ui.busy,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
                 Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(4.dp))
                 Text(stringResource(R.string.debloat_refresh))
             }
         }
@@ -349,7 +331,7 @@ private fun DebloatFilterRow(ui: DebloatUiState, vm: DebloatViewModel) {
     ) {
         Text(
             stringResource(R.string.debloat_packages_on_tv),
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
@@ -381,9 +363,17 @@ private fun GroupHeader(group: String?, vm: DebloatViewModel) {
     }
 }
 
+/**
+ * One package. A selectable row toggles from anywhere on the row; an already
+ * disabled package offers Enable instead of a grey, inert checkbox.
+ */
 @Composable
-private fun PackageRow(row: DebloatRow, vm: DebloatViewModel, nested: Boolean = false) {
-    val toggleLabel = stringResource(R.string.debloat_row_toggle, row.packageName)
+private fun PackageRow(
+    row: DebloatRow,
+    vm: DebloatViewModel,
+    busy: Boolean = false,
+    nested: Boolean = false,
+) {
     val reason = stringResource(
         if (row.protectedByHome) R.string.debloat_reason_home_live
         else DebloatSafety.reasonFor(row.packageName),
@@ -398,7 +388,12 @@ private fun PackageRow(row: DebloatRow, vm: DebloatViewModel, nested: Boolean = 
                     Modifier
                         .padding(start = 12.dp)
                         .drawBehind {
-                            val x = 9.dp.toPx()
+                            // Mirror the group guide line in RTL.
+                            val x = if (layoutDirection == LayoutDirection.Rtl) {
+                                size.width - 9.dp.toPx()
+                            } else {
+                                9.dp.toPx()
+                            }
                             drawLine(
                                 color = guideColor,
                                 start = androidx.compose.ui.geometry.Offset(x, 0f),
@@ -410,35 +405,72 @@ private fun PackageRow(row: DebloatRow, vm: DebloatViewModel, nested: Boolean = 
                 } else {
                     Modifier
                 },
+            )
+            .then(
+                if (row.canDisable) {
+                    Modifier.toggleable(
+                        value = row.selected,
+                        role = Role.Checkbox,
+                        onValueChange = { vm.toggle(row.packageName) },
+                    )
+                } else {
+                    Modifier
+                },
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Checkbox(
-            checked = row.selected,
-            onCheckedChange = if (row.canDisable) { { vm.toggle(row.packageName) } } else null,
-            enabled = row.canDisable,
-            modifier = Modifier.size(48.dp).semantics { contentDescription = toggleLabel },
-        )
+        // 48 dp touch target around a normal 24 dp checkbox; the row handles the tap.
+        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+            if (row.canDisable) {
+                Checkbox(
+                    checked = row.selected,
+                    onCheckedChange = null,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        }
         Column(Modifier.weight(1f)) {
-            Text(row.packageName, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                row.packageName,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             if (!row.note.isNullOrBlank()) {
                 Text(
                     row.note!!,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             if (row.alreadyDisabled || !row.installed) {
                 Text(
-                    stringResource(if (row.alreadyDisabled) R.string.debloat_already_off
-                    else R.string.debloat_not_installed),
+                    stringResource(
+                        when {
+                            row.alreadyDisabled && row.canEnable -> R.string.debloat_225_enable_hint
+                            row.alreadyDisabled -> R.string.debloat_already_off
+                            else -> R.string.debloat_not_installed
+                        },
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
         RiskBadge(row.risk, reason)
+        if (row.canEnable) {
+            val enableLabel = stringResource(R.string.debloat_225_enable_package, row.packageName)
+            TextButton(
+                onClick = { vm.enable(row.packageName) },
+                enabled = !busy,
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .semantics { contentDescription = enableLabel },
+            ) { Text(stringResource(R.string.debloat_225_enable)) }
+        }
     }
 }
 
@@ -498,36 +530,53 @@ private fun ActionArea(ui: DebloatUiState, vm: DebloatViewModel, onConfirm: () -
             onClick = onConfirm,
             enabled = selected > 0 && !ui.busy,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        ) { Text(stringResource(R.string.debloat_disable, selected)) }
+        ) {
+            Text(
+                if (selected == 1) stringResource(R.string.debloat_225_disable_one)
+                else stringResource(R.string.debloat_disable, selected),
+            )
+        }
         if (ui.message != null) {
             Text(ui.message!!, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
 
+/** The five most recent changes, one line each, with a one-tap re-enable. */
 @Composable
 private fun HistoryCard(ui: DebloatUiState, vm: DebloatViewModel) {
+    val records = ui.history.takeLast(HISTORY_ROWS)
+    val canRestore = !ui.busy && ui.history.any { it.action == "DISABLED" && it.success }
     InfoCard(Modifier.fillMaxWidth()) {
         Text(
             stringResource(R.string.debloat_history_title),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.semantics { heading() },
         )
-        if (ui.history.isEmpty()) {
-            Text(stringResource(R.string.debloat_history_empty),
-                style = MaterialTheme.typography.bodySmall)
+        if (records.isEmpty()) {
+            Text(
+                stringResource(R.string.debloat_history_empty),
+                style = MaterialTheme.typography.bodySmall,
+            )
         } else {
-            ui.history.takeLast(8).asReversed().forEach { record -> HistoryRow(record) }
+            records.asReversed().forEach { record ->
+                val row = ui.rows.firstOrNull { it.packageName == record.packageName }
+                HistoryRow(
+                    record = record,
+                    canUndo = !ui.busy && record.action == "DISABLED" && row?.canEnable == true,
+                    onUndo = { vm.enable(record.packageName) },
+                )
+            }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             TextButton(
                 onClick = { vm.undoLast() },
-                enabled = !ui.busy && ui.history.any { it.action == "DISABLED" && it.success },
+                enabled = canRestore,
                 modifier = Modifier.heightIn(min = 48.dp),
             ) { Text(stringResource(R.string.debloat_undo_last)) }
             TextButton(
                 onClick = { vm.restoreAll() },
-                enabled = !ui.busy && ui.history.any { it.action == "DISABLED" && it.success },
+                enabled = canRestore,
                 modifier = Modifier.heightIn(min = 48.dp),
             ) { Text(stringResource(R.string.debloat_restore_all)) }
         }
@@ -535,27 +584,40 @@ private fun HistoryCard(ui: DebloatUiState, vm: DebloatViewModel) {
 }
 
 @Composable
-private fun HistoryRow(record: DebloatRecord) {
+private fun HistoryRow(record: DebloatRecord, canUndo: Boolean, onUndo: () -> Unit) {
     val action = stringResource(
         if (record.action == "DISABLED") R.string.debloat_action_disabled
         else R.string.debloat_action_enabled,
     )
-    val whenText = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
-        .format(Date(record.atMs))
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(record.packageName, style = MaterialTheme.typography.bodySmall)
-            Text("$action · $whenText", style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        if (!record.success) {
-            Text(stringResource(R.string.debloat_history_failed),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.error)
+        Text(
+            record.packageName,
+            style = MaterialTheme.typography.bodySmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            if (record.success) action else stringResource(R.string.debloat_history_failed),
+            style = MaterialTheme.typography.labelSmall,
+            color = if (record.success) MaterialTheme.colorScheme.onSurfaceVariant
+            else MaterialTheme.colorScheme.error,
+        )
+        if (canUndo) {
+            IconButton(onClick = onUndo, modifier = Modifier.size(48.dp)) {
+                Icon(
+                    Icons.AutoMirrored.Filled.Undo,
+                    contentDescription = stringResource(
+                        R.string.debloat_225_enable_package,
+                        record.packageName,
+                    ),
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
     }
 }
@@ -637,52 +699,7 @@ private fun ProfilePicker(ui: DebloatUiState, vm: DebloatViewModel) {
     }
 }
 
-@Composable
-private fun LinksCard(openLink: (String) -> Unit) {
-    InfoCard(Modifier.fillMaxWidth()) {
-        Text(
-            stringResource(R.string.debloat_links_title),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.semantics { heading() },
-        )
-        LinkRow(Icons.Default.Public, R.string.debloat_official_title,
-            R.string.debloat_official_desc, CleanYourTv, openLink)
-        LinkRow(Icons.Default.Android, R.string.debloat_app_title,
-            R.string.debloat_app_desc, CleanYourTvApp, openLink)
-        LinkRow(Icons.Default.Science, R.string.debloat_tellyscope_title,
-            R.string.debloat_tellyscope_desc, Tellyscope, openLink)
-    }
-}
-
-@Composable
-private fun LinkRow(
-    icon: ImageVector,
-    title: Int,
-    description: Int,
-    url: String,
-    openLink: (String) -> Unit,
-) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
-            Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-            }
-        }
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(title), style = MaterialTheme.typography.bodyMedium)
-            Text(stringResource(description), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        TextButton(onClick = { openLink(url) }, modifier = Modifier.heightIn(min = 48.dp)) {
-            Text(stringResource(R.string.open))
-        }
-    }
-}
-
+/** Two short lines plus the manual command; the detail lives in the undo row above. */
 @Composable
 private fun SafetyCard() {
     val colors = MaterialTheme.colorScheme
@@ -692,29 +709,34 @@ private fun SafetyCard() {
         contentColor = colors.onErrorContainer,
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(Icons.Default.Warning, contentDescription = null, modifier = Modifier.size(24.dp))
+                Icon(Icons.Default.Warning, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(
                     stringResource(R.string.debloat_safety_title),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.semantics { heading() },
                 )
             }
-            Text(stringResource(R.string.debloat_safety_body), style = MaterialTheme.typography.bodyMedium)
-            Text(stringResource(R.string.debloat_safety_restore), style = MaterialTheme.typography.bodySmall)
+            Text(
+                stringResource(R.string.debloat_225_safety_body),
+                style = MaterialTheme.typography.bodySmall,
+            )
             Surface(shape = RoundedCornerShape(8.dp), color = colors.surface, contentColor = colors.onSurface) {
                 Text(
                     stringResource(R.string.debloat_restore_command),
-                    modifier = Modifier.fillMaxWidth().padding(10.dp),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                 )
             }
         }
     }
 }
+
+/** How many history lines the compact list shows. */
+private const val HISTORY_ROWS = 5

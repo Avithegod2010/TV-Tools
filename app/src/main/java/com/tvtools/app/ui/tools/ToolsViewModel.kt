@@ -87,9 +87,14 @@ class ToolsViewModel : ViewModel() {
 
     init {
         viewModelScope.launch {
-            _favorites.value = AppServices.prefs.loadToolFavorites()
-                ?.let(ToolCatalog::normalized)
-                ?: ToolCatalog.defaultIds
+            val saved = AppServices.prefs.loadToolFavorites()
+            if (saved == ToolCatalog.legacyDefaultIds) {
+                // Never customised on an older build: adopt the 2.2.5 grid once.
+                _favorites.value = ToolCatalog.defaultIds
+                AppServices.prefs.saveToolFavorites(ToolCatalog.defaultIds)
+            } else {
+                _favorites.value = saved?.let(ToolCatalog::normalized) ?: ToolCatalog.defaultIds
+            }
         }
     }
 

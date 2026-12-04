@@ -102,11 +102,18 @@ object ToolCatalog {
         ),
         ToolDef(
             id = "tweaks",
-            title = R.string.tweaks_title,
+            title = R.string.tweaks_title, // already reads "TV tweaks"
             subtitle = R.string.tweaks_intro,
             icon = Icons.Default.Tune,
             category = ToolCategory.DEVICE,
             labRoute = "tweaks",
+        ),
+        ToolDef(
+            id = "status",
+            title = R.string.tools_225_status_title,
+            subtitle = R.string.tools_225_status_subtitle,
+            icon = Icons.Default.Tune,
+            category = ToolCategory.DEVICE,
         ),
         ToolDef(
             id = "mirror",
@@ -233,9 +240,14 @@ object ToolCatalog {
         ),
     )
 
+    /** First-run grid from 2.2.4 and earlier; migrated once by ToolsViewModel. */
+    val legacyDefaultIds: List<String> = listOf(
+        "install", "upload", "files", "mirror", "gallery", "music",
+    )
+
     /** Sensible first-run quick grid; still fully editable. */
     val defaultIds: List<String> = listOf(
-        "install", "upload", "files", "mirror", "gallery", "music",
+        "install", "upload", "files", "music", "status",
     )
 
     fun byId(id: String): ToolDef? = all.firstOrNull { it.id == id }

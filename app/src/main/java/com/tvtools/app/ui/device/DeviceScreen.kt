@@ -72,6 +72,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -83,6 +84,7 @@ import com.tvtools.app.TvToolsApp
 import com.tvtools.app.adb.ConnectionStatus
 import com.tvtools.app.ui.apps.AppsTab
 import com.tvtools.app.ui.common.PlaybackBar
+import com.tvtools.app.ui.common.TellyRemoteIcon
 import com.tvtools.app.ui.common.TvDock
 import com.tvtools.app.ui.common.rememberHaptics
 import kotlinx.coroutines.flow.collectLatest
@@ -122,6 +124,7 @@ fun DeviceScreen(
         "shell" -> 2
         "info" -> 3
         "remote" -> 4
+        "tweaks" -> 5
         else -> 0
     }
     var selectedTab by remember {
@@ -142,6 +145,7 @@ fun DeviceScreen(
     val connectionStatus by viewModel.connectionStatus.collectAsState()
     val connectedDevice by viewModel.connectedDevice.collectAsState()
     val reconnectedText = stringResource(R.string.network_reconnected)
+    val remoteLabel = stringResource(R.string.remote_control)
     val guest = settings.guestMode
     val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
     val compactHeader = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
@@ -179,7 +183,8 @@ fun DeviceScreen(
     // open so status reads never compete with key presses on the single ADB link.
     LaunchedEffect(showRemote, selectedTab) {
         if (selectedTab == 4) showRemote = false
-        if (selectedTab == 3 && !showRemote) viewModel.startStatsPolling()
+        // Info and Tweaks both read live device stats.
+        if ((selectedTab == 3 || selectedTab == 5) && !showRemote) viewModel.startStatsPolling()
         else viewModel.stopStatsPolling()
     }
 
@@ -240,7 +245,12 @@ fun DeviceScreen(
                         }
                     }
                     IconButton(onClick = { haptics(); showRemote = !showRemote }) {
-                        Icon(Icons.Default.SettingsRemote, contentDescription = stringResource(R.string.remote_control))
+                        TellyRemoteIcon(
+                            modifier = Modifier
+                                .size(24.dp)
+                                .semantics { contentDescription = remoteLabel },
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                     Box {
                         IconButton(onClick = { menuOpen = true }) {
@@ -398,7 +408,13 @@ fun DeviceScreen(
                     onSelect = { tab -> haptics(); selectedTab = tab; showRemote = false },
                     onRemote = { haptics(); selectedTab = 4; showRemote = false },
                     onOpenFiles = onOpenFiles,
-                    onOpenTweaks = onOpenTweaks,
+                    // Tweaks is a dock destination now: show the TV's resources,
+                    // not the old standalone tweaks route.
+                    onOpenTweaks = {
+                        haptics()
+                        selectedTab = 5
+                        showRemote = false
+                    },
                 )
             }
         },
@@ -454,6 +470,11 @@ fun DeviceScreen(
                                 onOpenLab = onOpenLab,
                                 onOpenApps = { selectedTab = 1 },
                                 onOpenShell = { selectedTab = 2 },
+                                onOpenTweaksTab = {
+                                    haptics()
+                                    selectedTab = 5
+                                    showRemote = false
+                                },
                             )
                             1 -> AppsTab(deviceName = deviceName, onOpenBackups = onOpenBackups, guest = guest)
                             2 -> ShellTab()
@@ -465,6 +486,13 @@ fun DeviceScreen(
                                 onAttachToDiagnostics = onAttachToDiagnostics,
                                 inline = true,
                                 modifier = Modifier.fillMaxSize(),
+                            )
+                            5 -> TweaksTab(
+                                deviceName = deviceName,
+                                viewModel = viewModel,
+                                onOpenTvTweaks = onOpenTweaks,
+                                onOpenDebloat = { onOpenLab("debloat") },
+                                onOpenStorage = onOpenStorage,
                             )
                         }
                     }

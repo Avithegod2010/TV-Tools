@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -53,6 +54,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,6 +71,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tvtools.app.R
 import com.tvtools.app.data.TvApp
 import com.tvtools.app.ui.common.formatBytes
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
 fun AppsTab(
@@ -103,6 +106,19 @@ fun AppsTab(
             duration = SnackbarDuration.Long,
         )
         if (result == SnackbarResult.ActionPerformed) viewModel.undoLast() else viewModel.dismissUndo()
+    }
+
+    // Sizes, running state and icons all arrive behind the listing. Only the rows that are
+    // really on screen ask for icon work, so a 150-app TV never starts 150 APK pulls.
+    val visibleApps = ui.visible
+    val listState = rememberLazyListState()
+    LaunchedEffect(listState, visibleApps) {
+        snapshotFlow {
+            listState.layoutInfo.visibleItemsInfo
+                .mapNotNull { item -> visibleApps.getOrNull(item.index) }
+        }
+            .distinctUntilChanged()
+            .collect { onScreen -> viewModel.requestIcons(onScreen) }
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -231,7 +247,7 @@ fun AppsTab(
                 )
                 Spacer(Modifier.weight(1f))
                 if (!ui.loading) {
-                    val shown = ui.visible
+                    val shown = visibleApps
                     Text(
                         pluralStringResource(
                             R.plurals.manager_apps_summary,
@@ -249,7 +265,7 @@ fun AppsTab(
 
             when {
                 ui.loading -> com.tvtools.app.ui.common.LoadingRow(stringResource(R.string.loading_apps))
-                ui.visible.isEmpty() && ui.filtering -> {
+                visibleApps.isEmpty() && ui.filtering -> {
                     val searching = ui.search.isNotBlank()
                     CompactEmptyState(
                         message = stringResource(
@@ -265,8 +281,9 @@ fun AppsTab(
                 }
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
+                    state = listState,
                 ) {
-                    items(ui.visible, key = { it.packageName }) { app ->
+                    items(visibleApps, key = { it.packageName }) { app ->
                         AppRow(
                             app = app,
                             busy = ui.busyPkg == app.packageName,
@@ -390,6 +407,12 @@ private fun AppRow(
     guest: Boolean,
 ) {
     LaunchedEffect(app.packageName) { onVisible() }
+    // Sizes stream in after the listing, so an unknown one says so instead of showing "0 B".
+    val sizeText = if (app.sizeBytes > 0L) {
+        formatBytes(app.sizeBytes)
+    } else {
+        stringResource(R.string.apps_225_size_pending)
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -423,7 +446,7 @@ private fun AppRow(
                         append(app.versionName)
                         append("  •  ")
                     }
-                    append(formatBytes(app.sizeBytes))
+                    append(sizeText)
                     if (app.isSystemApp) append("  •  system")
                     if (!app.enabled) append("  •  disabled")
                 },

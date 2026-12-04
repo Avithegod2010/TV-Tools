@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +31,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
@@ -80,7 +82,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -107,6 +108,7 @@ fun ToolsTab(
     onOpenLab: (String) -> Unit,
     onOpenApps: () -> Unit,
     onOpenShell: () -> Unit,
+    onOpenTweaksTab: () -> Unit = {},
     viewModel: ToolsViewModel = viewModel(),
 ) {
     val ui by viewModel.ui.collectAsState()
@@ -169,6 +171,7 @@ fun ToolsTab(
             "music" -> onOpenMusic()
             "record" -> showRecordDialog = true
             "gallery" -> onOpenGallery()
+            "status" -> onOpenTweaksTab()
             else -> tool.labRoute?.let(onOpenLab)
         }
     }
@@ -211,60 +214,35 @@ fun ToolsTab(
                     Button(onClick = { showAllFeatures = true }) { Text(stringResource(R.string.choose_tools)) }
                 }
             } else {
-                quickTools.chunked(2).forEach { pair ->
+                // Grid is the pinned tools plus a trailing "Add more" tile; null marks it.
+                val gridItems: List<ToolDef?> = quickTools + listOf(null)
+                gridItems.chunked(2).forEach { pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         pair.forEach { tool ->
-                            ToolAction(
-                                title = stringResource(tool.title),
-                                icon = { Icon(tool.icon, null) },
-                                modifier = Modifier.weight(1f),
-                                onClick = { openTool(tool) },
-                                onLongClick = when (tool.id) {
-                                    "install" -> ({
-                                        viewModel.loadPhoneApps()
-                                        showPhoneApps = true
-                                    })
-                                    "upload" -> ({ showUploadOptions = true })
-                                    else -> null
-                                },
-                            )
+                            if (tool == null) {
+                                AddMoreTile(
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { haptics(); showAllFeatures = true },
+                                )
+                            } else {
+                                ToolAction(
+                                    title = stringResource(tool.title),
+                                    icon = { Icon(tool.icon, null) },
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { openTool(tool) },
+                                    onLongClick = when (tool.id) {
+                                        "install" -> ({
+                                            viewModel.loadPhoneApps()
+                                            showPhoneApps = true
+                                        })
+                                        "upload" -> ({ showUploadOptions = true })
+                                        else -> null
+                                    },
+                                )
+                            }
                         }
                         if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
-                }
-            }
-
-            Card(
-                onClick = { haptics(); showAllFeatures = true },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-                ),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            stringResource(R.string.all_features),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            pluralStringResource(R.plurals.available_tools_count, ToolCatalog.all.size, ToolCatalog.all.size),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Icon(
-                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                 }
             }
 
@@ -680,6 +658,43 @@ private fun ToolAction(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun AddMoreTile(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val haptics = rememberHaptics()
+    Card(
+        onClick = { haptics(); onClick() },
+        modifier = modifier.heightIn(min = 48.dp),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
+    ) {
+        Column(modifier = Modifier.padding(18.dp)) {
+            Icon(
+                Icons.Default.Add,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.tools_225_add_more),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                stringResource(R.string.tools_225_add_more_hint),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

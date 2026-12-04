@@ -16,15 +16,15 @@ import com.tvtools.app.data.TvApp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -101,6 +101,12 @@ class AppsViewModel : ViewModel() {
 
     private var listedOn: AdbClient.DeviceSelection? = null
     private var listJob: Job? = null
+    private var enrichJob: Job? = null
+    private var iconJob: Job? = null
+    private var detailWorker: Job? = null
+
+    /** Bumped by every (re)load so a stale background job can tell it is obsolete. */
+    private var loadGeneration = 0
 
     /** One APK's stat output: size in bytes plus last-modified time (epoch seconds). */
     private data class ApkStat(val sizeBytes: Long, val updated: Long)
@@ -109,8 +115,24 @@ class AppsViewModel : ViewModel() {
     private val iconIndex = HashMap<String, Pair<File, Long>>()
     private val versionLookups = HashSet<String>()
 
-    /** Auto icon loading budget (TV Wi-Fi is slow, so biggest APKs stay manual). */
-    private val autoIconSizeLimit = 60L * 1024 * 1024
+    // Version lookups are queued: one dumpsys in flight, a gap between them, capped per load.
+    private val detailQueue = ArrayDeque<String>()
+    private val detailLock = Any()
+    private var detailBudget = 0
+
+    // Icons are pulled only for rows on screen, smallest first, one at a time.
+    private val iconTracked = LinkedHashSet<String>()
+    private val iconAttempted = HashSet<String>()
+
+    /**
+     * Auto icon budget: only small APKs are pulled automatically. TV Wi-Fi is slow, so an
+     * APK above this stays on the manual "Load icon" action.
+     */
+    private val autoIconSizeLimit = 12L * 1024 * 1024
+    private val iconDebounceMs = 250L
+    private val iconGapMs = 80L
+    private val detailGapMs = 90L
+    private val perLoadDetailBudget = 30
 
     init {
         viewModelScope.launch {
@@ -118,8 +140,25 @@ class AppsViewModel : ViewModel() {
         }
     }
 
+    /**
+     * The spinner covers the listing only: `pm list packages -f` goes out, the rows are
+     * published with placeholder labels, and sizes / running state / icons arrive after.
+     */
     private fun loadApps() {
+        val generation = ++loadGeneration
+        // Nothing from the previous load may keep using the same ADB link.
         listJob?.cancel()
+        enrichJob?.cancel()
+        iconJob?.cancel()
+        detailWorker?.cancel()
+        iconTracked.clear()
+        iconAttempted.clear()
+        synchronized(detailLock) {
+            detailQueue.clear()
+            versionLookups.clear()
+            detailBudget = perLoadDetailBudget
+        }
+
         val selection = adb.deviceSelection
         listedOn = null
         _ui.value = _ui.value.copy(
@@ -127,6 +166,8 @@ class AppsViewModel : ViewModel() {
             loading = selection != null,
             selection = emptySet(),
             updatedAt = emptyMap(),
+            iconsLoaded = 0,
+            iconsTotal = 0,
         )
         if (selection == null) return
         listJob = viewModelScope.launch {
@@ -136,43 +177,25 @@ class AppsViewModel : ViewModel() {
                 val listing = adb.withDeviceSession(selection) {
                     adb.exec("pm list packages -f", timeoutMs = 60_000)
                 }
-                val entries = parsePackageListing(listing)
-
-                // Batch-stat all APKs in a single shell roundtrip.
-                val sizes = adb.withDeviceSession(selection) {
-                    fetchSizes(entries.map { it.second }).also { adb.requireDeviceSession() }
-                }
-
-                val apps = entries.map { (pkg, path) ->
-                    val system = isSystemApkPath(path)
+                val apps = parsePackageListing(listing).map { (pkg, path) ->
                     TvApp(
                         packageName = pkg,
                         apkPath = path,
-                        sizeBytes = sizes[path]?.sizeBytes ?: 0L,
-                        isSystemApp = system,
+                        // Unknown until the background stat pass answers; the row says so.
+                        sizeBytes = 0L,
+                        isSystemApp = isSystemApkPath(path),
+                        // Readable placeholder so the list is useful before any APK is read.
+                        label = prettyLabel(pkg),
                     )
                 }
-
-                // APK mtime is the best "last updated" signal available from a plain listing.
-                val updatedAt = entries.mapNotNull { (pkg, path) ->
-                    sizes[path]?.updated?.takeIf { it > 0L }?.let { pkg to it }
-                }.toMap()
-
-                // Attach any previously cached icons so they show instantly
-                val withCachedIcons = apps.map { app ->
-                    val f = File(iconDir, "${app.packageName}.png")
-                    if (f.exists()) app.copy(iconPath = f.absolutePath) else app
-                }
-                _ui.value = _ui.value.copy(
-                    iconsLoaded = withCachedIcons.count { it.iconPath != null },
-                    iconsTotal = withCachedIcons.size,
-                )
                 listedOn = selection
-                _ui.value = _ui.value.copy(apps = withCachedIcons, loading = false, updatedAt = updatedAt)
-                loadRunningPkgs()
-                autoLoadIcons(withCachedIcons)
+                _ui.value = _ui.value.copy(apps = attachCachedIcons(apps), loading = false)
+                startEnrichment(selection, generation)
             } catch (e: CancellationException) {
                 throw e
+            } catch (_: AdbClient.SelectedSessionLost) {
+                _ui.value = _ui.value.copy(loading = false)
+                _messages.emit(context.getString(R.string.network_changed))
             } catch (e: Exception) {
                 _ui.value = _ui.value.copy(loading = false)
                 _messages.emit(context.getString(R.string.load_apps_failed, e.message.orEmpty()))
@@ -180,73 +203,233 @@ class AppsViewModel : ViewModel() {
         }
     }
 
+    /** Cached icons are already on disk, so attaching them costs no round trip. */
+    private fun attachCachedIcons(apps: List<TvApp>): List<TvApp> = apps.map { app ->
+        val f = File(iconDir, "${app.packageName}.png")
+        if (f.exists()) app.copy(iconPath = f.absolutePath) else app
+    }
+
     /**
-     * `stat` APK paths in small chunks → map path -> {size, mtime}.
-     * Chunking matters: some TV adbd builds choke on long shell service strings.
+     * Everything the listing itself does not need: running packages (one round trip) and
+     * then APK sizes (a few chunked `stat` calls). Both publish as they land.
      */
-    private suspend fun fetchSizes(paths: List<String>): Map<String, ApkStat> {
-        if (paths.isEmpty()) return emptyMap()
-        val result = HashMap<String, ApkStat>()
-        paths.chunked(20).forEach { chunk ->
-            val quoted = chunk.joinToString(" ") { "'" + it.replace("'", "'\\''") + "'" }
+    private fun startEnrichment(selection: AdbClient.DeviceSelection, generation: Int) {
+        enrichJob?.cancel()
+        enrichJob = viewModelScope.launch {
             try {
-                val out = adb.exec("stat -c '%s %Y %n' $quoted 2>/dev/null", timeoutMs = 30_000)
-                out.replace("\r\n", "\n").lineSequence().forEach { line ->
-                    val size = line.substringBefore(' ').toLongOrNull() ?: return@forEach
-                    val rest = line.substringAfter(' ', "")
-                    val updated = rest.substringBefore(' ').toLongOrNull() ?: 0L
-                    val path = rest.substringAfter(' ', "").trim()
-                    if (path.isNotEmpty()) result[path] = ApkStat(size, updated)
+                try {
+                    refreshRunningPkgs(selection)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // the running filter simply stays empty
                 }
-            } catch (_: Exception) {
-                // try the remaining chunks anyway
+                try {
+                    streamSizes(selection)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // sizes degrade to "unknown"; the listing itself is unaffected
+                }
+            } finally {
+                if (generation == loadGeneration) {
+                    enrichJob = null
+                    // Sizes are what the icon budget is measured against, so icons wait.
+                    startIconWorker()
+                }
             }
         }
-        // Fallback: single-file stat for anything a chunk missed (some adbd builds choke on batched args).
-        paths.filter { it !in result }.take(60).forEach { path ->
-            try {
-                val quoted = "'" + path.replace("'", "'\\''") + "'"
-                val single = adb.exec("stat -c '%s %Y' $quoted 2>/dev/null", timeoutMs = 10_000).trim()
-                val size = single.substringBefore(' ').toLongOrNull()
-                if (size != null) {
-                    val updated = single.substringAfter(' ', "").toLongOrNull() ?: 0L
-                    result[path] = ApkStat(size, updated)
-                }
-            } catch (_: Exception) {
+    }
+
+    /**
+     * Give an in-flight transfer the link. False means it is still busy, and the caller
+     * must not run a shell command: `exec` detaches the session on timeout, which would
+     * kill the transfer.
+     */
+    private suspend fun awaitLinkIdle(maxWaitMs: Long = 2_000L): Boolean {
+        var waited = 0L
+        while (adb.isTransferActive && waited < maxWaitMs) {
+            delay(150L)
+            waited += 150L
+        }
+        return !adb.isTransferActive
+    }
+
+    /**
+     * `stat` APK paths in small chunks and apply each chunk to the UI as it lands, so
+     * sizes and the size/updated sorts fill in progressively. Chunking matters: some TV
+     * adbd builds choke on long shell service strings.
+     */
+    private suspend fun streamSizes(selection: AdbClient.DeviceSelection) {
+        val paths = _ui.value.apps.map { it.apkPath }
+        if (paths.isEmpty()) return
+        val seen = HashSet<String>()
+        for (chunk in paths.chunked(20)) {
+            if (!awaitLinkIdle()) return
+            val stats = adb.withDeviceSession(selection) {
+                statChunk(chunk).also { adb.requireDeviceSession() }
             }
+            if (stats.isNotEmpty()) {
+                seen += stats.keys
+                applySizes(stats)
+            }
+        }
+        // Fallback: single-file stat for anything a chunk missed (some adbd builds choke
+        // on batched args). Bounded twice so a `stat` that does not work at all cannot
+        // spin: at most 60 paths, and stop after 3 failures in a row.
+        var consecutiveFailures = 0
+        for (path in paths.filter { it !in seen }.take(60)) {
+            if (!awaitLinkIdle()) return
+            val stat = adb.withDeviceSession(selection) { statOne(path) }
+            if (stat == null) {
+                if (++consecutiveFailures >= 3) break
+            } else {
+                consecutiveFailures = 0
+                applySizes(mapOf(path to stat))
+            }
+        }
+    }
+
+    /** One batched `stat` → path -> {size, mtime}. A failed command yields no entries. */
+    private suspend fun statChunk(paths: List<String>): Map<String, ApkStat> {
+        if (paths.isEmpty()) return emptyMap()
+        val quoted = paths.joinToString(" ") { "'" + it.replace("'", "'\\''") + "'" }
+        val out = try {
+            adb.exec("stat -c '%s %Y %n' $quoted 2>/dev/null", timeoutMs = 30_000)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return emptyMap() // try the remaining chunks anyway
+        }
+        val result = HashMap<String, ApkStat>(paths.size)
+        out.replace("\r\n", "\n").lineSequence().forEach { line ->
+            val size = line.substringBefore(' ').toLongOrNull() ?: return@forEach
+            val rest = line.substringAfter(' ', "")
+            val updated = rest.substringBefore(' ').toLongOrNull() ?: 0L
+            val path = rest.substringAfter(' ', "").trim()
+            if (path.isNotEmpty()) result[path] = ApkStat(size, updated)
         }
         return result
     }
 
+    /** Single-path `stat`, used by the fallback for chunks the device refused. */
+    private suspend fun statOne(path: String): ApkStat? {
+        val quoted = "'" + path.replace("'", "'\\''") + "'"
+        val single = try {
+            adb.exec("stat -c '%s %Y' $quoted 2>/dev/null", timeoutMs = 10_000).trim()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return null
+        }
+        val size = single.substringBefore(' ').toLongOrNull() ?: return null
+        val updated = single.substringAfter(' ', "").toLongOrNull() ?: 0L
+        return ApkStat(size, updated)
+    }
+
+    /** Fold one completed chunk into the published rows; the list is never blanked. */
+    private fun applySizes(stats: Map<String, ApkStat>) {
+        if (stats.isEmpty()) return
+        _ui.update { state ->
+            if (state.apps.isEmpty()) return@update state
+            val updated = if (state.updatedAt.isEmpty()) HashMap() else HashMap(state.updatedAt)
+            var touched = false
+            val apps = state.apps.map { app ->
+                val stat = stats[app.apkPath] ?: return@map app
+                touched = true
+                if (stat.updated > 0L) updated[app.packageName] = stat.updated
+                if (app.sizeBytes == stat.sizeBytes) app else app.copy(sizeBytes = stat.sizeBytes)
+            }
+            if (!touched) state else state.copy(apps = apps, updatedAt = updated)
+        }
+    }
+
+    /** Suspending body, pinned to the transport the listing came from. */
+    private suspend fun refreshRunningPkgs(selection: AdbClient.DeviceSelection) {
+        val ps = adb.withDeviceSession(selection) {
+            adb.exec("ps -A -o NAME 2>/dev/null || ps -A").also { adb.requireDeviceSession() }
+        }
+        val running = ps.replace("\r\n", "\n").lineSequence()
+            .map { it.trim().substringAfterLast(' ').substringBefore(':') }
+            .filter { it.contains('.') }
+            .toSet()
+        _ui.update { it.copy(runningPkgs = running) }
+    }
+
     private fun loadRunningPkgs() {
         viewModelScope.launch {
+            val selection = adb.deviceSelection ?: return@launch
             try {
-                val ps = adb.exec("ps -A -o NAME 2>/dev/null || ps -A")
-                val running = ps.replace("\r\n", "\n").lineSequence()
-                    .map { it.trim().substringAfterLast(' ').substringBefore(':') }
-                    .filter { it.contains('.') }
-                    .toSet()
-                _ui.value = _ui.value.copy(runningPkgs = running)
+                refreshRunningPkgs(selection)
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) {
             }
         }
     }
 
     /**
-     * Background icon loader for real app icons: pulls small APKs first so the grid
-     * fills up quickly, then continues until every app ≤60 MB has its real icon.
+     * Ask for icons for the rows on screen. Safe to call on every scroll: the work is
+     * debounced, one worker runs at a time, and only small APKs are pulled.
      */
-    private fun autoLoadIcons(apps: List<TvApp>) {
-        viewModelScope.launch {
-            val candidates = apps
-                .filter { it.iconPath == null && it.sizeBytes in 1..autoIconSizeLimit }
-                .sortedBy { it.sizeBytes }
-            _ui.value = _ui.value.copy(iconsTotal = candidates.size, iconsLoaded = 0)
-            val semaphore = Semaphore(1)
-            candidates.forEachIndexed { index, app ->
-                semaphore.withPermit { enrichOne(app, force = false) }
-                _ui.value = _ui.value.copy(iconsLoaded = index + 1)
+    fun requestIcons(visible: List<TvApp>) {
+        if (visible.isEmpty()) return
+        var changed = false
+        for (app in visible) if (iconTracked.add(app.packageName)) changed = true
+        if (changed) publishIconProgress()
+        startIconWorker()
+    }
+
+    private fun pendingIconTargets(): List<TvApp> {
+        if (iconTracked.isEmpty()) return emptyList()
+        val byPackage = HashMap<String, TvApp>()
+        for (app in _ui.value.apps) byPackage[app.packageName] = app
+        return iconTracked.mapNotNull { byPackage[it] }
+            .filter {
+                it.iconPath == null &&
+                    it.packageName !in iconAttempted &&
+                    it.packageName !in iconIndex &&
+                    it.sizeBytes in 1..autoIconSizeLimit
             }
+            .sortedBy { it.sizeBytes }
+    }
+
+    /**
+     * One debounced worker for the visible rows. It waits for sizes (the budget is a byte
+     * limit), so an active enrichment job pumps it when it finishes.
+     */
+    private fun startIconWorker() {
+        if (enrichJob?.isActive == true) return
+        if (iconJob?.isActive == true) return
+        val generation = loadGeneration
+        iconJob = viewModelScope.launch {
+            try {
+                while (true) {
+                    delay(iconDebounceMs) // a fast scroll collapses into one batch
+                    val batch = pendingIconTargets()
+                    if (batch.isEmpty()) break
+                    for (app in batch) {
+                        if (!awaitLinkIdle()) return@launch
+                        iconAttempted.add(app.packageName)
+                        enrichOne(app, force = false)
+                        delay(iconGapMs)
+                    }
+                }
+            } finally {
+                if (generation == loadGeneration) iconJob = null
+            }
+        }
+    }
+
+    /** Progress covers the rows the user has actually seen, not the whole package list. */
+    private fun publishIconProgress() {
+        _ui.update { state ->
+            val total = iconTracked.size
+            val done = if (total == 0) 0 else state.apps.count {
+                it.packageName in iconTracked && (it.iconPath != null || it.packageName in iconAttempted)
+            }
+            if (state.iconsTotal == total && state.iconsLoaded == done) state
+            else state.copy(iconsLoaded = done, iconsTotal = total)
         }
     }
 
@@ -264,7 +447,8 @@ class AppsViewModel : ViewModel() {
     }
 
     private suspend fun enrichOne(app: TvApp, force: Boolean) {
-        if (!force && app.sizeBytes > autoIconSizeLimit) return
+        // Without a known size the budget cannot be checked, so only a manual load may run.
+        if (!force && (app.sizeBytes <= 0L || app.sizeBytes > autoIconSizeLimit)) return
         if (iconIndex.containsKey(app.packageName)) return
 
         val tmp = File(apkTmpDir, "${app.packageName}.apk")
@@ -296,6 +480,9 @@ class AppsViewModel : ViewModel() {
                     iconPath = if (iconFile.exists()) iconFile.absolutePath else it.iconPath,
                 )
             }
+            publishIconProgress()
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             // ignore per-app failures
         } finally {
@@ -304,32 +491,67 @@ class AppsViewModel : ViewModel() {
     }
 
     /**
-     * Lazily fetch the version name via dumpsys (fast, ~0.15 s — no APK transfer).
-     * Called when a row becomes visible.
+     * Lazily fetch the version name via dumpsys. Rows call this as they appear, but the
+     * work is queued: one call in flight, a small gap between lookups, at most
+     * [perLoadDetailBudget] packages per load, and nothing while a transfer owns the link.
+     * A package that fails is never retried.
      */
     fun ensureDetails(app: TvApp) {
         if (app.versionName != null) return
-        synchronized(versionLookups) {
+        val startWorker = synchronized(detailLock) {
+            if (detailBudget <= 0) return
+            if (detailQueue.size >= perLoadDetailBudget) return
             if (!versionLookups.add(app.packageName)) return
+            detailQueue.addLast(app.packageName)
+            detailWorker?.isActive != true
         }
-        viewModelScope.launch {
-            try {
-                val out = adb.exec(
-                    "dumpsys package ${app.packageName} 2>/dev/null | grep -m1 versionName",
-                    timeoutMs = 15_000,
-                )
-                val v = out.substringAfter("versionName=", "").trim()
-                updateApp(app.packageName) { it.copy(versionName = v) }
+        if (startWorker) detailWorker = viewModelScope.launch { drainDetails() }
+    }
+
+    private suspend fun drainDetails() {
+        while (true) {
+            val pkg = synchronized(detailLock) {
+                if (detailBudget <= 0) {
+                    detailQueue.clear()
+                    null
+                } else {
+                    detailQueue.removeFirstOrNull()
+                }
+            } ?: return
+            val selection = listedOn
+            if (selection == null || !awaitLinkIdle()) {
+                // Nothing to pin to, or a transfer owns the link: drop it, and let a later
+                // scroll ask again.
+                synchronized(detailLock) { versionLookups.remove(pkg) }
+                return
+            }
+            delay(detailGapMs)
+            val version = try {
+                val out = adb.withDeviceSession(selection) {
+                    adb.exec(
+                        "dumpsys package $pkg 2>/dev/null | grep -m1 versionName",
+                        timeoutMs = 15_000,
+                    )
+                }
+                out.substringAfter("versionName=", "").trim()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: AdbClient.SelectedSessionLost) {
+                synchronized(detailLock) { versionLookups.remove(pkg) }
+                return
             } catch (_: Exception) {
                 // mark as checked so we don't retry constantly
-                updateApp(app.packageName) { it.copy(versionName = "") }
+                ""
             }
+            synchronized(detailLock) { detailBudget-- }
+            updateApp(pkg) { it.copy(versionName = version) }
         }
     }
 
     private fun updateApp(pkg: String, transform: (TvApp) -> TvApp) {
-        val apps = _ui.value.apps.map { if (it.packageName == pkg) transform(it) else it }
-        _ui.value = _ui.value.copy(apps = apps)
+        _ui.update { state ->
+            state.copy(apps = state.apps.map { if (it.packageName == pkg) transform(it) else it })
+        }
     }
 
     /** Remember the inverse of a change, using the app as it was read before the change. */
@@ -428,12 +650,21 @@ class AppsViewModel : ViewModel() {
         if (apps.isEmpty() || _ui.value.busyLabel != null) return
         viewModelScope.launch {
             val dir = File(context.getExternalFilesDir(null), "apks").apply { mkdirs() }
+            // Labels are only a guess until an APK is read, so two apps can share one
+            // name ("Google"); keep the batch from overwriting its own files.
+            val used = HashSet<String>()
             apps.forEachIndexed { i, app ->
                 _ui.value = _ui.value.copy(
                     busyLabel = context.getString(R.string.apps_extracting_progress, i + 1, apps.size, app.label ?: app.packageName),
                 )
                 try {
-                    val safe = (app.label ?: app.packageName).replace(Regex("[^A-Za-z0-9._-]"), "_")
+                    val base = (app.label ?: app.packageName).replace(Regex("[^A-Za-z0-9._-]"), "_")
+                    var safe = base
+                    var n = 2
+                    while (!used.add(safe)) {
+                        safe = "${base}_$n"
+                        n++
+                    }
                     val out = File(dir, "$safe.apk")
                     withContext(Dispatchers.IO) { adb.pullFile(app.apkPath, out) }
                 } catch (_: Exception) {

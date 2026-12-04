@@ -5,6 +5,25 @@ All notable changes to TV Tools are documented here.
 The project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 Versions before 1.2 were development milestones and were not published as signed releases.
 
+## [2.2.5] - 2026-12-04
+
+### Added
+
+- Tweaks destination in the dock: live storage, RAM, CPU, network and uptime for the connected TV, with one-tap links to TV tweaks, debloat and the storage analyzer.
+- "Add more" tile on the device overview, opening the full tool catalogue to pin or unpin quick tools.
+
+### Changed
+
+- Remote button in the dock now uses the signalling-remote icon, and the selection pill slides between destinations.
+- Quick tools default to Install, Upload files, File manager, Music and Tweaks; existing customised grids are kept.
+- Debloat & clean is reduced to the essentials, and an already-disabled package can now be re-enabled from its row.
+- The apps list appears as soon as packages are listed; sizes, versions and icons stream in afterwards instead of blocking the screen.
+
+### Fixed
+
+- Tapping a dock destination no longer flashes a dark ripple across the whole slot.
+- Debloat checkboxes are a normal size and the whole row toggles selection.
+
 ## [Unreleased]
 
 ### Added

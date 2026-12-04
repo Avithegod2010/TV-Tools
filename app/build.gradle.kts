@@ -20,8 +20,8 @@ android {
         applicationId = "com.tvtools.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 19
-        versionName = "2.2.0"
+        versionCode = 20
+        versionName = "2.2.5"
         buildConfigField("boolean", "IS_BETA", "false")
         buildConfigField("boolean", "GITHUB_UPDATES", "false")
         manifestPlaceholders["launcherLabel"] = "@string/app_name"
@@ -56,6 +56,11 @@ android {
             isDebuggable = false
             isMinifyEnabled = false
             isShrinkResources = false
+            // CI beta builds install beside the stable app, so they may use the
+            // throwaway debug key instead of the private release keystore.
+            if (project.hasProperty("betaDebugSign")) {
+                signingConfig = signingConfigs.getByName("debug")
+            }
             buildConfigField("boolean", "IS_BETA", "true")
             manifestPlaceholders["launcherLabel"] = "@string/updates_beta_app_name"
         }
