@@ -325,6 +325,10 @@ class ToolsViewModel : ViewModel() {
     fun uploadFiles(uris: List<Uri>) {
         if (uris.isEmpty() || _ui.value.busyLabel != null) return
         val session = uploadSession() ?: return
+        com.tvtools.app.data.Diagnostics.record(
+            "upload",
+            "start ${uris.size} file(s) -> /sdcard/Download",
+        )
         _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.upload_start, uris.size), progress = 0f)
         viewModelScope.launch {
             var ok = 0
@@ -357,6 +361,7 @@ class ToolsViewModel : ViewModel() {
     fun uploadFolder(treeUri: Uri) {
         if (_ui.value.busyLabel != null) return
         val session = uploadSession() ?: return
+        com.tvtools.app.data.Diagnostics.record("upload", "start folder -> /sdcard/Download")
         _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.scanning_folder), progress = -1f)
         viewModelScope.launch {
             try {
@@ -497,6 +502,10 @@ class ToolsViewModel : ViewModel() {
 
     fun installApk(uri: Uri) {
         if (_ui.value.busyLabel != null || installActive()) return
+        com.tvtools.app.data.Diagnostics.record(
+            "install",
+            "picked ${queryDisplayName(uri) ?: uri.lastPathSegment ?: "APK"}",
+        )
         lastInstallUri = uri
         lastPhoneApp = null
         _ui.value = _ui.value.copy(
@@ -521,6 +530,7 @@ class ToolsViewModel : ViewModel() {
                 if (picked == null) {
                     // The grant may be gone; keep the card so Retry can be tried once
                     // the picker is used again, but do not log an install attempt.
+                    com.tvtools.app.data.Diagnostics.record("install", "could not read the picked APK")
                     _ui.update {
                         it.copy(
                             install = it.install?.copy(
@@ -590,6 +600,7 @@ class ToolsViewModel : ViewModel() {
                         _messages.emit(context.getString(R.string.installed_split_apks, apks.size))
                     } else {
                         val failure = installFailureText(result)
+                        com.tvtools.app.data.Diagnostics.record("install", "split failed: ${result.take(200)}")
                         failInstall(failure)
                         _messages.emit(failure)
                     }
@@ -626,6 +637,7 @@ class ToolsViewModel : ViewModel() {
                         _messages.emit(context.getString(R.string.installed_successfully))
                     } else {
                         val failure = installFailureText(result)
+                        com.tvtools.app.data.Diagnostics.record("install", "failed: ${result.take(200)}")
                         failInstall(failure)
                         _messages.emit(failure)
                     }
@@ -634,6 +646,10 @@ class ToolsViewModel : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 if (installCancelled) return@launch
+                com.tvtools.app.data.Diagnostics.record(
+                    "install",
+                    "exception ${e.javaClass.simpleName}: ${e.message.orEmpty().take(180)}",
+                )
                 val failure = installFailureText(context.transferErrorDetail(e))
                 failInstall(failure)
                 _messages.emit(context.getString(R.string.install_error, failure))

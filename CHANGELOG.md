@@ -24,6 +24,7 @@ Versions before 1.2 were development milestones and were not published as signed
 - Debloat & clean is reduced to the essentials, and an already-disabled package can now be re-enabled from its row.
 - The apps list appears as soon as packages are listed; sizes, versions and icons stream in afterwards instead of blocking the screen.
 - App icons load again on TVs where the size lookup fails: the 48 MB budget accepts unknown sizes and a failed pull is retried once.
+- Diagnostics now keep a rolling event journal (startup, ADB changes, install and upload failures) alongside the last crash; the report can include this app's last 200 log lines on request and is shared manually, never uploaded. Failure snackbars in Tools and Apps offer a Report action.
 
 ### Fixed
 

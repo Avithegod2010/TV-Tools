@@ -214,6 +214,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?, guestMode: Boolean) {
     val nav = rememberNavController()
+    LaunchedEffect(Unit) {
+        AppServices.reportRequests.collect {
+            nav.navigate("diagnostics") { launchSingleTop = true }
+        }
+    }
     val hostLifecycle = LocalLifecycleOwner.current.lifecycle
     val navigationScope = rememberCoroutineScope()
     val didCompleteSetup by rememberUpdatedState(setupCompleted)

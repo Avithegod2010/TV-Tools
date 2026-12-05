@@ -61,8 +61,10 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -119,6 +121,7 @@ fun ToolsTab(
     val favorites by viewModel.favorites.collectAsState()
     val installHistory by viewModel.installHistory.collectAsState()
     val snackbar = remember { SnackbarHostState() }
+    val reportLabel = stringResource(R.string.diagnostics_225_report_action)
     val context = TvToolsApp.instance
     val haptics = rememberHaptics()
     val pickerScope = rememberCoroutineScope()
@@ -129,7 +132,15 @@ fun ToolsTab(
     var showAllFeatures by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        viewModel.messages.collect { snackbar.showSnackbar(it) }
+        viewModel.messages.collect { message ->
+            val result = snackbar.showSnackbar(
+                message = message,
+                actionLabel = reportLabel,
+                withDismissAction = true,
+                duration = SnackbarDuration.Long,
+            )
+            if (result == SnackbarResult.ActionPerformed) AppServices.requestReport()
+        }
     }
     LaunchedEffect(deviceName) { viewModel.setDevice(deviceName) }
 

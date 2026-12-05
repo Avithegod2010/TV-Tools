@@ -83,10 +83,21 @@ fun AppsTab(
     val ui by viewModel.ui.collectAsState()
     val undo by viewModel.undo.collectAsState()
     val snackbar = remember { SnackbarHostState() }
+    val reportLabel = stringResource(R.string.diagnostics_225_report_action)
     var pendingAction by remember(deviceName, guest) { mutableStateOf<DestructiveAppRequest?>(null) }
 
     LaunchedEffect(Unit) {
-        viewModel.messages.collect { snackbar.showSnackbar(it) }
+        viewModel.messages.collect { message ->
+            val result = snackbar.showSnackbar(
+                message = message,
+                actionLabel = reportLabel,
+                withDismissAction = true,
+                duration = SnackbarDuration.Long,
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                com.tvtools.app.AppServices.requestReport()
+            }
+        }
     }
 
     // One undo at a time: a new action replaces the pending snackbar instead of stacking.
