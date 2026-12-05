@@ -13,6 +13,8 @@
     <string name="about_note_225_debloat_detail">Less text, whole-row selection and a proper Enable action for packages that are already off.</string>
     <string name="about_note_225_settings">Settings stay out of the way</string>
     <string name="about_note_225_settings_detail">Setup, device access, list sources, maintenance and updates moved under one Advanced card.</string>
+    <string name="about_note_225_launchers">A launcher guide</string>
+    <string name="about_note_225_launchers_detail">Compare Projectivy, tvOS Launcher and Clean YourTV, see what is installed, and open the TV\'s Home settings safely.</string>
     <string name="whatsnew_support_title">Support development</string>
     <string name="whatsnew_support_subtitle">Help keep TV Tools free, ad-free and independent.</string>
 </resources>

@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.Mouse
@@ -114,6 +115,14 @@ object ToolCatalog {
             subtitle = R.string.tools_225_status_subtitle,
             icon = Icons.Default.Tune,
             category = ToolCategory.DEVICE,
+        ),
+        ToolDef(
+            id = "launchers",
+            title = R.string.launchers_225_title,
+            subtitle = R.string.launchers_225_tool_subtitle,
+            icon = Icons.Default.Home,
+            category = ToolCategory.DEVICE,
+            labRoute = "launchers",
         ),
         ToolDef(
             id = "mirror",

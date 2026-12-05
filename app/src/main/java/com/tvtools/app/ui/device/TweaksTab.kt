@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Tune
@@ -52,6 +53,7 @@ fun TweaksTab(
     onOpenTvTweaks: () -> Unit,
     onOpenDebloat: () -> Unit,
     onOpenStorage: () -> Unit,
+    onOpenLaunchers: () -> Unit,
 ) {
     val stats by viewModel.stats.collectAsState()
     val loading by viewModel.statsLoading.collectAsState()
@@ -181,6 +183,8 @@ fun TweaksTab(
             TweakRow(Icons.Default.Tune, stringResource(R.string.tweaks_title), onOpenTvTweaks)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             TweakRow(Icons.Default.CleaningServices, stringResource(R.string.debloat_title), onOpenDebloat)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            TweakRow(Icons.Default.Home, stringResource(R.string.launchers_225_title), onOpenLaunchers)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             TweakRow(Icons.Default.Storage, stringResource(R.string.storage_analyzer), onOpenStorage)
         }

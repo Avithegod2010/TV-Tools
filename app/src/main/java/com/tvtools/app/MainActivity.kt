@@ -53,6 +53,7 @@ import com.tvtools.app.ui.about.StartupUpdateBanner
 import com.tvtools.app.ui.about.SupportScreen
 import com.tvtools.app.ui.about.UpdatesScreen
 import com.tvtools.app.ui.access.DeviceAccessScreen
+import com.tvtools.app.ui.launchers.LaunchersScreen
 import com.tvtools.app.ui.tweaks.TweaksScreen
 import com.tvtools.app.ui.common.LocalHapticsEnabled
 import com.tvtools.app.ui.debloat.DebloatScreen
@@ -391,6 +392,7 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?,
         composable("debloat") { DebloatScreen(onBack = { nav.popBackStack() }, onOpenSource = { nav.navigate("debloat-source") }) }
         composable("debloat-source") { DebloatSourceScreen(onBack = { nav.popBackStack() }) }
         composable("tweaks") { TweaksScreen(onBack = { nav.popBackStack() }) }
+        composable("launchers") { LaunchersScreen(onBack = { nav.popBackStack() }) }
         composable("access") { DeviceAccessScreen(onBack = { nav.popBackStack() }) }
         composable("files") {
             FileManagerScreen(onBack = { nav.popBackStack() })

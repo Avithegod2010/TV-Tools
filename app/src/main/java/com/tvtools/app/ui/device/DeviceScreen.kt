@@ -588,6 +588,7 @@ fun DeviceScreen(
                                 onOpenTvTweaks = onOpenTweaks,
                                 onOpenDebloat = { onOpenLab("debloat") },
                                 onOpenStorage = onOpenStorage,
+                                onOpenLaunchers = { onOpenLab("launchers") },
                             )
                         }
                     }

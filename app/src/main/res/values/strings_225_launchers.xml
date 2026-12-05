@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launchers screen -->
+    <string name="launchers_225_title">Launchers</string>
+    <string name="launchers_225_tool_subtitle">Pick a cleaner home screen for the TV</string>
+    <string name="launchers_225_intro">This is what the TV opens to. Install a launcher on the TV, then choose it in the TV\'s Home settings.</string>
+    <string name="launchers_225_current_home">Current home</string>
+    <string name="launchers_225_checking">Checking the TV…</string>
+    <string name="launchers_225_current_unknown">Could not read the home app. Is the TV connected?</string>
+    <string name="launchers_225_read_failed">Read failed: %1$s</string>
+    <string name="launchers_225_change_home">How to change</string>
+    <string name="launchers_225_home_settings_opened">Home settings opened on the TV</string>
+    <string name="launchers_225_home_settings_failed">Could not open Home settings on this TV</string>
+    <string name="launchers_225_warning">Some operator boxes put their own launcher back after a restart. Changing the home app can also affect voice search and the stock remote\'s Home button.</string>
+    <string name="launchers_225_kind_launcher">TV launcher</string>
+    <string name="launchers_225_kind_companion">Phone app</string>
+    <string name="launchers_225_installed">Installed</string>
+    <string name="launchers_225_installed_tv">Installed on this TV</string>
+    <string name="launchers_225_installed_phone">Installed on this phone</string>
+    <string name="launchers_225_open_page">Open official page</string>
+    <string name="launchers_225_install_tv_hint">Download it on this phone, then use Install to put it on the TV.</string>
+    <string name="launchers_225_install_phone_hint">Install this on your phone; it changes the TV\'s home screen for you.</string>
+    <string name="launchers_225_source_play">Google Play</string>
+    <string name="launchers_225_source_github">GitHub</string>
+    <string name="launchers_225_source_fdroid">F-Droid</string>
+    <string name="launchers_225_projectivy_description">Ad-free, highly customizable home screen with categories, wallpapers and parental controls. Free, with an optional premium upgrade.</string>
+    <string name="launchers_225_tvos_description">A tvOS-style home screen with a liquid-glass dock, widgets and a built-in debloater. Apache-2.0 and actively maintained.</string>
+    <string name="launchers_225_cleanyourtv_description">A phone app that disables TV bloat and switches the TV to a clean home screen. It does not replace the launcher itself.</string>
+</resources>
