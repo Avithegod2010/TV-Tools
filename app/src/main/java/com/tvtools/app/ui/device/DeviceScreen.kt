@@ -8,6 +8,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,6 +37,7 @@ import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SettingsRemote
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.Button
@@ -70,6 +72,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -136,6 +139,7 @@ fun DeviceScreen(
         mutableStateOf(openRemoteOnStart && requestedTab != 4)
     }
     var showExitGuest by remember { mutableStateOf(false) }
+    var showAdvanced by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
     val haptics = rememberHaptics()
     val snackbar = remember { SnackbarHostState() }
@@ -274,96 +278,13 @@ fun DeviceScreen(
                                 },
                             )
                             if (!guest) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.screen_mirroring)) },
-                                leadingIcon = { Icon(Icons.Default.Cast, null) },
-                                onClick = { menuOpen = false; onOpenMirror() },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.save_look_for_this_tv)) },
-                                leadingIcon = { Icon(Icons.Default.Save, null) },
-                                onClick = {
-                                    menuOpen = false
-                                    val host = connectedDevice?.preferencesHost
-                                    if (host != null) {
-                                        coroutineScope.launch {
-                                            val existing = com.tvtools.app.AppServices.prefs
-                                                .loadDeviceProfile(host)
-                                            com.tvtools.app.AppServices.prefs.saveDeviceProfile(
-                                                host,
-                                                com.tvtools.app.AppServices.settings.currentProfile()
-                                                    .copy(
-                                                        layout = existing?.layout
-                                                            ?: com.tvtools.app.data.RemoteLayout(),
-                                                    ),
-                                            )
-                                            android.widget.Toast.makeText(
-                                                TvToolsApp.instance,
-                                                R.string.device_look_saved,
-                                                android.widget.Toast.LENGTH_SHORT,
-                                            ).show()
-                                        }
-                                    }
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.refresh_tv_palette)) },
-                                leadingIcon = { Icon(Icons.Default.Palette, null) },
-                                onClick = {
-                                    menuOpen = false
-                                    coroutineScope.launch {
-                                        val color = kotlinx.coroutines.withContext(
-                                            kotlinx.coroutines.Dispatchers.IO,
-                                        ) {
-                                            com.tvtools.app.ui.common.TvPalette.capture(ctx)
-                                        }
-                                        if (color != null) {
-                                            com.tvtools.app.AppServices.settings.setTvColor(color)
-                                            val host = com.tvtools.app.AppServices.adb.connectedDevice?.preferencesHost
-                                            if (host != null) {
-                                                val existing = com.tvtools.app.AppServices.prefs
-                                                    .loadDeviceProfile(host)
-                                                com.tvtools.app.AppServices.prefs.saveDeviceProfile(
-                                                    host,
-                                                    com.tvtools.app.AppServices.settings.currentProfile()
-                                                        .copy(
-                                                            layout = existing?.layout
-                                                                ?: com.tvtools.app.data.RemoteLayout(),
-                                                        ),
-                                                )
-                                            }
-                                            android.widget.Toast.makeText(
-                                                TvToolsApp.instance,
-                                                R.string.device_palette_refreshed,
-                                                android.widget.Toast.LENGTH_SHORT,
-                                            ).show()
-                                        } else {
-                                            android.widget.Toast.makeText(
-                                                TvToolsApp.instance,
-                                                R.string.device_connect_first,
-                                                android.widget.Toast.LENGTH_SHORT,
-                                            ).show()
-                                        }
-                                    }
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.forget_this_tvs_look)) },
-                                leadingIcon = { Icon(Icons.Default.Delete, null) },
-                                onClick = {
-                                    menuOpen = false
-                                    connectedDevice?.preferencesHost?.let { host ->
-                                        coroutineScope.launch {
-                                            com.tvtools.app.AppServices.prefs.forgetDeviceProfile(host)
-                                            android.widget.Toast.makeText(
-                                                TvToolsApp.instance,
-                                                R.string.device_saved_look_removed,
-                                                android.widget.Toast.LENGTH_SHORT,
-                                            ).show()
-                                        }
-                                    }
-                                },
-                            )
+                                // Less-used TV actions live behind one entry instead of
+                                // stretching the menu to eight rows.
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.settings_225_advanced)) },
+                                    leadingIcon = { Icon(Icons.Default.Tune, null) },
+                                    onClick = { menuOpen = false; showAdvanced = true },
+                                )
                             }
                             if (guest) {
                                 DropdownMenuItem(
@@ -515,6 +436,91 @@ fun DeviceScreen(
         }
     }
 
+    if (showAdvanced) {
+        AlertDialog(
+            onDismissRequest = { showAdvanced = false },
+            title = { Text(stringResource(R.string.settings_225_advanced)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    AdvancedAction(Icons.Default.Cast, stringResource(R.string.screen_mirroring)) {
+                        showAdvanced = false
+                        onOpenMirror()
+                    }
+                    AdvancedAction(Icons.Default.Save, stringResource(R.string.save_look_for_this_tv)) {
+                        showAdvanced = false
+                        val host = connectedDevice?.preferencesHost
+                        if (host != null) {
+                            coroutineScope.launch {
+                                val existing = com.tvtools.app.AppServices.prefs.loadDeviceProfile(host)
+                                com.tvtools.app.AppServices.prefs.saveDeviceProfile(
+                                    host,
+                                    com.tvtools.app.AppServices.settings.currentProfile().copy(
+                                        layout = existing?.layout ?: com.tvtools.app.data.RemoteLayout(),
+                                    ),
+                                )
+                                android.widget.Toast.makeText(
+                                    TvToolsApp.instance,
+                                    R.string.device_look_saved,
+                                    android.widget.Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        }
+                    }
+                    AdvancedAction(Icons.Default.Palette, stringResource(R.string.refresh_tv_palette)) {
+                        showAdvanced = false
+                        coroutineScope.launch {
+                            val color = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                com.tvtools.app.ui.common.TvPalette.capture(ctx)
+                            }
+                            if (color != null) {
+                                com.tvtools.app.AppServices.settings.setTvColor(color)
+                                val host = com.tvtools.app.AppServices.adb.connectedDevice?.preferencesHost
+                                if (host != null) {
+                                    val existing = com.tvtools.app.AppServices.prefs.loadDeviceProfile(host)
+                                    com.tvtools.app.AppServices.prefs.saveDeviceProfile(
+                                        host,
+                                        com.tvtools.app.AppServices.settings.currentProfile().copy(
+                                            layout = existing?.layout ?: com.tvtools.app.data.RemoteLayout(),
+                                        ),
+                                    )
+                                }
+                                android.widget.Toast.makeText(
+                                    TvToolsApp.instance,
+                                    R.string.device_palette_refreshed,
+                                    android.widget.Toast.LENGTH_SHORT,
+                                ).show()
+                            } else {
+                                android.widget.Toast.makeText(
+                                    TvToolsApp.instance,
+                                    R.string.device_connect_first,
+                                    android.widget.Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        }
+                    }
+                    AdvancedAction(Icons.Default.Delete, stringResource(R.string.forget_this_tvs_look)) {
+                        showAdvanced = false
+                        connectedDevice?.preferencesHost?.let { host ->
+                            coroutineScope.launch {
+                                com.tvtools.app.AppServices.prefs.forgetDeviceProfile(host)
+                                android.widget.Toast.makeText(
+                                    TvToolsApp.instance,
+                                    R.string.device_saved_look_removed,
+                                    android.widget.Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showAdvanced = false }) {
+                    Text(stringResource(R.string.close))
+                }
+            },
+        )
+    }
+
     if (showExitGuest) {
         AlertDialog(
             onDismissRequest = { showExitGuest = false },
@@ -542,6 +548,32 @@ fun DeviceScreen(
                 onOpenMirror()
             },
         )
+    }
+}
+
+/** One 48 dp row inside the Advanced dialog. */
+@Composable
+private fun AdvancedAction(
+    icon: ImageVector,
+    title: String,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        color = Color.Transparent,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(12.dp))
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+        }
     }
 }
 
