@@ -128,7 +128,8 @@ class AppsViewModel : ViewModel() {
      * Auto icon budget: only small APKs are pulled automatically. TV Wi-Fi is slow, so an
      * APK above this stays on the manual "Load icon" action.
      */
-    private val autoIconSizeLimit = 12L * 1024 * 1024
+    private val autoIconSizeLimit = 48L * 1024 * 1024
+    private val iconFailures = HashMap<String, Int>()
     private val iconDebounceMs = 250L
     private val iconGapMs = 80L
     private val detailGapMs = 90L
@@ -153,6 +154,7 @@ class AppsViewModel : ViewModel() {
         detailWorker?.cancel()
         iconTracked.clear()
         iconAttempted.clear()
+        iconFailures.clear()
         synchronized(detailLock) {
             detailQueue.clear()
             versionLookups.clear()
@@ -389,9 +391,11 @@ class AppsViewModel : ViewModel() {
                 it.iconPath == null &&
                     it.packageName !in iconAttempted &&
                     it.packageName !in iconIndex &&
-                    it.sizeBytes in 1..autoIconSizeLimit
+                    // Unknown sizes are allowed: cheap TVs often fail `stat`, and
+                    // gating on a size that never arrives meant no icons at all.
+                    (it.sizeBytes <= 0L || it.sizeBytes <= autoIconSizeLimit)
             }
-            .sortedBy { it.sizeBytes }
+            .sortedBy { if (it.sizeBytes > 0L) it.sizeBytes else Long.MAX_VALUE }
     }
 
     /**
@@ -410,8 +414,15 @@ class AppsViewModel : ViewModel() {
                     if (batch.isEmpty()) break
                     for (app in batch) {
                         if (!awaitLinkIdle()) return@launch
-                        iconAttempted.add(app.packageName)
-                        enrichOne(app, force = false)
+                        if (enrichOne(app, force = false)) {
+                            iconAttempted.add(app.packageName)
+                        } else {
+                            // One transient pull failure must not blacklist the app for
+                            // the whole session; give it a second chance, then move on.
+                            val failures = (iconFailures[app.packageName] ?: 0) + 1
+                            iconFailures[app.packageName] = failures
+                            if (failures >= 2) iconAttempted.add(app.packageName)
+                        }
                         delay(iconGapMs)
                     }
                 }
@@ -446,10 +457,13 @@ class AppsViewModel : ViewModel() {
         }
     }
 
-    private suspend fun enrichOne(app: TvApp, force: Boolean) {
-        // Without a known size the budget cannot be checked, so only a manual load may run.
-        if (!force && (app.sizeBytes <= 0L || app.sizeBytes > autoIconSizeLimit)) return
-        if (iconIndex.containsKey(app.packageName)) return
+    /** @return true when the APK was read, even if it only produced a label or version. */
+    private suspend fun enrichOne(app: TvApp, force: Boolean): Boolean {
+        // An unknown size (stat failed) is not a reason to skip: the pull itself is the
+        // only way to read the icon, and large APKs are capped for automatic loads.
+        if (!force && app.sizeBytes > autoIconSizeLimit) return false
+        if (iconIndex.containsKey(app.packageName)) return true
+        var produced = false
 
         val tmp = File(apkTmpDir, "${app.packageName}.apk")
         try {
@@ -458,8 +472,8 @@ class AppsViewModel : ViewModel() {
             }
             val pm = context.packageManager
             @Suppress("DEPRECATION")
-            val info = pm.getPackageArchiveInfo(tmp.absolutePath, 0) ?: return
-            val ai = info.applicationInfo ?: return
+            val info = pm.getPackageArchiveInfo(tmp.absolutePath, 0) ?: return false
+            val ai = info.applicationInfo ?: return false
             ai.sourceDir = tmp.absolutePath
             ai.publicSourceDir = tmp.absolutePath
 
@@ -472,6 +486,7 @@ class AppsViewModel : ViewModel() {
                 iconFile.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
             }
             iconIndex[app.packageName] = iconFile to tmp.lastModified()
+            produced = iconFile.exists() || label != null || version != null
 
             updateApp(app.packageName) {
                 it.copy(
@@ -488,6 +503,7 @@ class AppsViewModel : ViewModel() {
         } finally {
             tmp.delete()
         }
+        return produced
     }
 
     /**
