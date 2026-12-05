@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="96" alt="TV Tools app icon">
+<img src="docs/branding/tv-tools-icon.png" width="112" alt="TV Tools app icon">
 
 <h1>TV Tools</h1>
 
