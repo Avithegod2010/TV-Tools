@@ -5,4 +5,5 @@
     <string name="settings_225_advanced_summary">Setup, device access, lists and maintenance</string>
     <string name="settings_225_connection">Connection</string>
     <string name="settings_225_daily">Daily</string>
+    <string name="settings_225_offline">Offline</string>
 </resources>

@@ -1,6 +1,8 @@
 package com.tvtools.app.ui.device
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -70,15 +72,22 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -86,6 +95,7 @@ import com.tvtools.app.R
 import com.tvtools.app.TvToolsApp
 import com.tvtools.app.adb.ConnectionStatus
 import com.tvtools.app.ui.apps.AppsTab
+import com.tvtools.app.ui.common.BrandMark
 import com.tvtools.app.ui.common.PlaybackBar
 import com.tvtools.app.ui.common.TellyRemoteIcon
 import com.tvtools.app.ui.common.TvDock
@@ -155,6 +165,60 @@ fun DeviceScreen(
     val compactHeader = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
         android.content.res.Configuration.ORIENTATION_LANDSCAPE
 
+    // Pull the page down at the top and the TV identity grows into a half-screen hero;
+    // scroll back up and it folds into the normal 56 dp bar. The hero eats the gesture
+    // before the tab's own list, so it works for every tab that scrolls.
+    val density = LocalDensity.current
+    val collapsedHeroHeight = if (compactHeader) 48.dp else 56.dp
+    val expandedHeroHeight = (
+        androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.42f
+    ).coerceIn(240.dp, 340.dp)
+    val heroRangePx = with(density) { (expandedHeroHeight - collapsedHeroHeight).toPx() }
+    val heroFraction = remember { Animatable(0f) }
+    val heroScope = androidx.compose.runtime.rememberCoroutineScope()
+    val heroHeight = collapsedHeroHeight +
+        (expandedHeroHeight - collapsedHeroHeight) * heroFraction.value
+    val heroNestedScroll = remember(heroRangePx) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (available.y < 0f && heroFraction.value > 0f && heroRangePx > 0f) {
+                    val next = (heroFraction.value + available.y / heroRangePx)
+                        .coerceIn(0f, 1f)
+                    val consumed = (heroFraction.value - next) * heroRangePx
+                    heroScope.launch { heroFraction.snapTo(next) }
+                    return Offset(0f, -consumed)
+                }
+                return Offset.Zero
+            }
+
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: NestedScrollSource,
+            ): Offset {
+                if (available.y > 0f && heroFraction.value < 1f && heroRangePx > 0f) {
+                    val next = (heroFraction.value + available.y / heroRangePx)
+                        .coerceIn(0f, 1f)
+                    val consumed = (next - heroFraction.value) * heroRangePx
+                    heroScope.launch { heroFraction.snapTo(next) }
+                    return Offset(0f, consumed)
+                }
+                return Offset.Zero
+            }
+
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                if (heroFraction.value > 0f) {
+                    heroFraction.animateTo(
+                        targetValue = if (heroFraction.value > 0.35f || available.y > 900f) 1f else 0f,
+                        animationSpec = spring(dampingRatio = 0.85f, stiffness = 400f),
+                    )
+                }
+                return Velocity.Zero
+            }
+        }
+    }
+    LaunchedEffect(selectedTab) { heroFraction.animateTo(0f) }
+
     LaunchedEffect(wide, selectedTab) {
         // The Remote tab is its own surface; never stack the split pane on top of it.
         if (wide && selectedTab != 4) showRemote = true
@@ -196,24 +260,88 @@ fun DeviceScreen(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            Surface(
-                color = MaterialTheme.colorScheme.background,
-                modifier = Modifier.statusBarsPadding(),
-            ) {
-                Row(
-                    modifier = Modifier
+            Surface(color = MaterialTheme.colorScheme.background) {
+                Box(
+                    Modifier
                         .fillMaxWidth()
-                        .height(if (compactHeader) 48.dp else 56.dp)
-                        .padding(horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .statusBarsPadding()
+                        .height(heroHeight),
                 ) {
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .alpha(heroFraction.value)
+                            .padding(horizontal = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        BrandMark(size = 104.dp)
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            deviceName,
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
+                        if (!compactHeader) {
+                            Text(
+                                stringResource(R.string.device_heading),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                letterSpacing = androidx.compose.ui.unit.TextUnit(
+                                    1.5f,
+                                    androidx.compose.ui.unit.TextUnitType.Sp,
+                                ),
+                            )
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        val online = connectedDevice != null
+                        Surface(
+                            shape = CircleShape,
+                            color = if (online) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant
+                            },
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(
+                                    Modifier
+                                        .size(8.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            if (online) MaterialTheme.colorScheme.primary
+                                            else MaterialTheme.colorScheme.outline,
+                                        ),
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    stringResource(
+                                        if (online) R.string.conn_status_connected
+                                        else R.string.settings_225_offline,
+                                    ),
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            }
+                        }
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(collapsedHeroHeight)
+                            .padding(horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                     IconButton(onClick = { viewModel.disconnect() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.disconnect))
                     }
                     Surface(
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.primaryContainer,
-                        modifier = Modifier.size(28.dp),
+                        modifier = Modifier.size(28.dp).alpha(1f - heroFraction.value),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
@@ -223,7 +351,12 @@ fun DeviceScreen(
                             )
                         }
                     }
-                    Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .padding(start = 8.dp)
+                            .alpha(1f - heroFraction.value),
+                    ) {
                         Text(
                             deviceName,
                             modifier = if (sharedScope != null && animatedScope != null) {
@@ -306,6 +439,7 @@ fun DeviceScreen(
                         }
                     }
                 }
+                }
             }
         },
         bottomBar = {
@@ -369,7 +503,12 @@ fun DeviceScreen(
                     }
                 }
             }
-            Row(modifier = Modifier.fillMaxSize().weight(1f)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .weight(1f)
+                    .nestedScroll(heroNestedScroll),
+            ) {
                 Box(modifier = Modifier.weight(1f).fillMaxSize()) {
                     AnimatedContent(
                         targetState = selectedTab,
