@@ -25,5 +25,5 @@
     <string name="launchers_225_source_fdroid">F-Droid</string>
     <string name="launchers_225_projectivy_description">Ad-free, highly customizable home screen with categories, wallpapers and parental controls. Free, with an optional premium upgrade.</string>
     <string name="launchers_225_tvos_description">A tvOS-style home screen with a liquid-glass dock, widgets and a built-in debloater. Apache-2.0 and actively maintained.</string>
-    <string name="launchers_225_cleanyourtv_description">A phone app that disables TV bloat and switches the TV to a clean home screen. It does not replace the launcher itself.</string>
+    <string name="launchers_225_cleanyourtv_description">Gathin\'s calm, Apple TV-style home screen, installed by the CleanYourTV app. Light on resources and already running on this TV.</string>
 </resources>

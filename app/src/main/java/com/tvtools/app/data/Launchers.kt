@@ -53,15 +53,15 @@ object LauncherCatalog {
             latestVersion = "2.3.0",
         ),
         RecommendedLauncher(
-            id = "cleanyourtv",
-            name = "Clean YourTV",
-            packageName = "tv.cleanyour.app",
+            id = "cleanyourhome",
+            name = "CleanYourTV Home",
+            packageName = "com.gathin.tvhome",
             description = R.string.launchers_225_cleanyourtv_description,
-            homepage = "https://f-droid.org/en/packages/tv.cleanyour.app/",
-            source = R.string.launchers_225_source_fdroid,
-            license = "MIT",
-            kind = LauncherKind.COMPANION,
-            latestVersion = "0.4.8",
+            homepage = "https://github.com/Gathin23/cleanyourtv",
+            source = R.string.launchers_225_source_github,
+            license = "Other · source available",
+            kind = LauncherKind.LAUNCHER,
+            latestVersion = "3.4",
         ),
     )
 
