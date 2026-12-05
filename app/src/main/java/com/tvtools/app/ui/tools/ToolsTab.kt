@@ -10,10 +10,12 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -217,18 +219,22 @@ fun ToolsTab(
                 // Grid is the pinned tools plus a trailing "Add more" tile; null marks it.
                 val gridItems: List<ToolDef?> = quickTools + listOf(null)
                 gridItems.chunked(2).forEach { pair ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // Intrinsic height keeps "Add more" and every pinned tile in a row equal.
+                    Row(
+                        modifier = Modifier.height(IntrinsicSize.Max),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
                         pair.forEach { tool ->
                             if (tool == null) {
                                 AddMoreTile(
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
                                     onClick = { haptics(); showAllFeatures = true },
                                 )
                             } else {
                                 ToolAction(
                                     title = stringResource(tool.title),
                                     icon = { Icon(tool.icon, null) },
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
                                     onClick = { openTool(tool) },
                                     onLongClick = when (tool.id) {
                                         "install" -> ({

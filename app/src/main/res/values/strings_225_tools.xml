@@ -4,5 +4,5 @@
     <string name="tools_225_status_title">Tweaks</string>
     <string name="tools_225_status_subtitle">Storage, memory, CPU and network at a glance</string>
     <string name="tools_225_add_more">Add more</string>
-    <string name="tools_225_add_more_hint">Choose tools for this grid</string>
+    <string name="tools_225_add_more_hint">Choose tools</string>
 </resources>

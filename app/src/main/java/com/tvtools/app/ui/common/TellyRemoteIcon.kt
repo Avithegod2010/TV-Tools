@@ -40,7 +40,7 @@ internal fun TellyRemoteIcon(
 
         val centerX = 12f * u
         val arcCenterY = 10f * u
-        val arcStroke = Stroke(width = 1.9f * u, cap = StrokeCap.Round)
+        val arcStroke = Stroke(width = 2.25f * u, cap = StrokeCap.Round)
 
         translate(left = dx, top = dy) {
             // Two concentric arcs, opening downward toward the dock: in Compose's y-down
@@ -71,13 +71,13 @@ internal fun TellyRemoteIcon(
                 fillType = PathFillType.EvenOdd
                 addRoundRect(
                     RoundRect(
-                        left = 9.4f * u,
-                        top = 9.2f * u,
-                        right = 14.6f * u,
-                        bottom = 22.5f * u,
-                        // Radius equals half the 5.2u width, so the ends are semicircles.
-                        radiusX = 2.6f * u,
-                        radiusY = 2.6f * u,
+                        left = 9.2f * u,
+                        top = 9.1f * u,
+                        right = 14.8f * u,
+                        bottom = 22.6f * u,
+                        // Radius equals half the 5.6u width, so the ends are semicircles.
+                        radiusX = 2.8f * u,
+                        radiusY = 2.8f * u,
                     ),
                     Path.Direction.Clockwise,
                 )
