@@ -14,10 +14,15 @@ Versions before 1.2 were development milestones and were not published as signed
 
 ### Changed
 
-- Remote button in the dock now uses the signalling-remote icon in a deeper cut-out cradle with a dark recessed well, and the selection pill slides between destinations.
+- Remote button in the dock now uses a larger, bolder signalling-remote icon on a clean bar, and the selection pill slides between destinations.
+- Pull the device screen down and the TV artwork, name and connection status expand into a half-screen hero.
+- New pixel TV + remote artwork across the app, README and repository preview.
+- Settings keeps daily options on the surface and folds setup, device access, list source, maintenance and updates into one Advanced card; the device menu does the same for the TV look and palette actions.
+- "Add more" and every pinned quick tool in a row now share the same height.
 - Quick tools default to Install, Upload files, File manager, Music and Tweaks; existing customised grids are kept.
 - Debloat & clean is reduced to the essentials, and an already-disabled package can now be re-enabled from its row.
 - The apps list appears as soon as packages are listed; sizes, versions and icons stream in afterwards instead of blocking the screen.
+- App icons load again on TVs where the size lookup fails: the 48 MB budget accepts unknown sizes and a failed pull is retried once.
 
 ### Fixed
 
