@@ -220,8 +220,9 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?,
     val reducedMotion = LocalReducedMotion.current
     val destination by nav.currentBackStackEntryAsState()
     val startupOffer by StartupUpdates.offer.collectAsState()
-    val pendingPublicNotes = ReleaseHistory.currentPublicVersion
-        ?.takeIf { setupCompleted && pendingShare == null && it != lastSeenPublicNotesVersion }
+    val notesVersion = ReleaseHistory.currentNotesVersion
+    val pendingPublicNotes = notesVersion
+        .takeIf { setupCompleted && pendingShare == null && it != lastSeenPublicNotesVersion }
     val route = destination?.destination?.route
     val visibleOffer = startupOffer?.takeIf {
         setupCompleted && !guestMode && pendingShare == null && pendingPublicNotes == null &&
@@ -284,10 +285,18 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?,
             OnboardingScreen(
                 onSkip = {
                     AppServices.settings.setOnboardingDone()
+                    // A fresh install should not meet the "what's new" sheet; only a
+                    // version change after setup does.
+                    AppServices.settings.acknowledgePublicReleaseNotes(
+                        ReleaseHistory.currentNotesVersion,
+                    )
                     nav.popBackStack("home", inclusive = false)
                 },
                 onOpenRemote = { name ->
                     AppServices.settings.setOnboardingDone()
+                    AppServices.settings.acknowledgePublicReleaseNotes(
+                        ReleaseHistory.currentNotesVersion,
+                    )
                     nav.navigate("device/${Uri.encode(name)}?remote=true") { popUpTo("home") }
                 },
                 onBackToWelcome = { nav.popBackStack() },
@@ -469,6 +478,10 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?,
     pendingPublicNotes?.let { version ->
         PublicReleaseNotesSheet(
             onDismiss = { AppServices.settings.acknowledgePublicReleaseNotes(version) },
+            onOpenSupport = {
+                AppServices.settings.acknowledgePublicReleaseNotes(version)
+                nav.navigate("support") { launchSingleTop = true }
+            },
         )
     }
 

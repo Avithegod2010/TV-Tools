@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What's new after an update -->
+    <string name="about_note_225_hero">A TV header that comes to you</string>
+    <string name="about_note_225_hero_detail">Pull the device screen down and the TV artwork, name and connection state grow into a half-screen hero.</string>
+    <string name="about_note_225_dock">Bigger remote, cleaner dock</string>
+    <string name="about_note_225_dock_detail">The Remote button is larger and bolder, and the selection pill glides between destinations with no dark flash.</string>
+    <string name="about_note_225_tweaks">Tweaks shows device health</string>
+    <string name="about_note_225_tweaks_detail">Storage, RAM, CPU, network and uptime now live in the Tweaks tab, with the old TV tweaks one tap away.</string>
+    <string name="about_note_225_apps">Apps open faster</string>
+    <string name="about_note_225_apps_detail">The app list appears immediately, and icons, sizes and versions fill in behind it.</string>
+    <string name="about_note_225_debloat">A calmer debloat screen</string>
+    <string name="about_note_225_debloat_detail">Less text, whole-row selection and a proper Enable action for packages that are already off.</string>
+    <string name="about_note_225_settings">Settings stay out of the way</string>
+    <string name="about_note_225_settings_detail">Setup, device access, list sources, maintenance and updates moved under one Advanced card.</string>
+    <string name="whatsnew_support_title">Support development</string>
+    <string name="whatsnew_support_subtitle">Help keep TV Tools free, ad-free and independent.</string>
+</resources>
