@@ -61,10 +61,33 @@ jobs:
           ./gradlew testBetaUnitTest --stacktrace --console=plain
           -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8"
 
+      - name: Install stable beta signing key
+        env:
+          BETA_KEYSTORE_BASE64: ${{ secrets.BETA_KEYSTORE_BASE64 }}
+          BETA_STORE_PASSWORD: ${{ secrets.BETA_STORE_PASSWORD }}
+          BETA_KEY_ALIAS: ${{ secrets.BETA_KEY_ALIAS }}
+          BETA_KEY_PASSWORD: ${{ secrets.BETA_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          echo "$BETA_KEYSTORE_BASE64" | base64 -d > beta-ci.jks
+          cat > keystore.properties <<EOF
+          storeFile=beta-ci.jks
+          storePassword=$BETA_STORE_PASSWORD
+          keyAlias=$BETA_KEY_ALIAS
+          keyPassword=$BETA_KEY_PASSWORD
+          EOF
+
       - name: Assemble beta APK
         run: >-
-          ./gradlew assembleBeta -PbetaDebugSign --stacktrace --console=plain
+          ./gradlew assembleBeta --stacktrace --console=plain
           -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8"
+
+      - name: Verify beta signature
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+        run: >-
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs
+          app/build/outputs/apk/beta/app-beta.apk | head -4
 
       - name: Read version
         id: version
