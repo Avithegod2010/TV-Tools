@@ -377,7 +377,11 @@ private fun AdvancedSection(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        stringResource(title),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.semantics { heading() },
+                    )
                     SettingNote(summary)
                 }
                 val icon = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore

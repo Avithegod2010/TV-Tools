@@ -461,7 +461,9 @@ class AppsViewModel : ViewModel() {
     private suspend fun enrichOne(app: TvApp, force: Boolean): Boolean {
         // An unknown size (stat failed) is not a reason to skip: the pull itself is the
         // only way to read the icon, and large APKs are capped for automatic loads.
-        if (!force && app.sizeBytes > autoIconSizeLimit) return false
+        // Skipped on purpose (too large, or a manual load is needed): treat as done so
+        // the retry budget only counts genuine pull/parse failures.
+        if (!force && app.sizeBytes > autoIconSizeLimit) return true
         if (iconIndex.containsKey(app.packageName)) return true
         var produced = false
 

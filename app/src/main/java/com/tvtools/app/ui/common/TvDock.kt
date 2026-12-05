@@ -41,62 +41,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.tvtools.app.R
-import kotlin.math.atan2
-import kotlin.math.sqrt
 
 /** Height the floating Remote button rises above the dock's top edge. */
 internal val DockRise = 26.dp
 
 private val DockButtonSize = 56.dp
 
-/** Deep cradle cut: the bar's top edge dips well past the button, as in the reference. */
-private val DockNotchRadius = 40.dp
-
-/** Large shoulder radius so the cut eases out of the top edge instead of meeting it sharply. */
-private val DockFillet = 14.dp
-
 /** Widest the sliding selection pill may grow; narrower slots clamp it further. */
 private val DockPillMaxWidth = 64.dp
 private val DockPillInset = 8.dp
-
-/** A soft cut in the dock's top edge that cradles the raised Remote button. */
-internal class NotchedDockShape : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val notch = with(density) { DockNotchRadius.toPx() }
-        val fillet = with(density) { DockFillet.toPx() }
-        val center = size.width / 2f
-        val shoulder = sqrt((notch + fillet) * (notch + fillet) - fillet * fillet)
-        val meet = Math.toDegrees(atan2(fillet.toDouble(), shoulder.toDouble())).toFloat()
-        val path = Path().apply {
-            moveTo(0f, 0f)
-            lineTo(center - shoulder, 0f)
-            arcTo(Rect(Offset(center - shoulder, fillet), fillet), -90f, 90f - meet, false)
-            arcTo(Rect(Offset(center, 0f), notch), 180f - meet, -(180f - 2 * meet), false)
-            arcTo(Rect(Offset(center + shoulder, fillet), fillet), -180f + meet, 90f - meet, false)
-            lineTo(size.width, 0f)
-            lineTo(size.width, size.height)
-            lineTo(0f, size.height)
-            close()
-        }
-        return Outline.Generic(path)
-    }
-}
 
 /**
  * Five-destination dock with a sliding Material You selection pill and a notched centre
@@ -130,7 +91,7 @@ internal fun TvDock(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(barHeight)
-                .background(colors.surfaceContainerHigh, NotchedDockShape()),
+                .background(colors.surfaceContainerHigh),
         ) {
 
             // Slots are equal fractions of the bar, so the pill position is plain

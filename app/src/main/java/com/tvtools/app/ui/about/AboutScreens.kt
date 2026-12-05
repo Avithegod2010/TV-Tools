@@ -393,11 +393,12 @@ private fun VersionCard(title: String, subtitle: String) {
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            BrandMark(
-                size = 52.dp,
-                tint = colors.onPrimaryContainer,
-                screenTint = colors.primaryContainer,
-            )
+            Surface(shape = RoundedCornerShape(16.dp), color = colors.surface) {
+                BrandMark(
+                    size = 52.dp,
+                    modifier = Modifier.padding(6.dp),
+                )
+            }
             Text(
                 title,
                 style = MaterialTheme.typography.headlineSmall,

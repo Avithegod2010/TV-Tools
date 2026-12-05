@@ -1,7 +1,7 @@
 package com.tvtools.app.ui.device
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -65,6 +65,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -74,6 +75,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -83,6 +85,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -107,6 +110,7 @@ import com.tvtools.app.ui.remote.RemoteControlSheet
 import com.tvtools.app.data.RemoteLayout
 import com.tvtools.app.ui.shell.ShellTab
 import com.tvtools.app.ui.tools.ToolsTab
+import kotlinx.coroutines.Job
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -170,22 +174,30 @@ fun DeviceScreen(
     // before the tab's own list, so it works for every tab that scrolls.
     val density = LocalDensity.current
     val collapsedHeroHeight = if (compactHeader) 48.dp else 56.dp
-    val expandedHeroHeight = (
-        androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.42f
-    ).coerceIn(240.dp, 340.dp)
+    // No expander in landscape: the available height would leave no room for the tab.
+    val expandedHeroHeight = if (compactHeader) {
+        collapsedHeroHeight
+    } else {
+        (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.42f)
+            .coerceIn(240.dp, 320.dp)
+    }
     val heroRangePx = with(density) { (expandedHeroHeight - collapsedHeroHeight).toPx() }
-    val heroFraction = remember { Animatable(0f) }
+    // Plain state, written synchronously: an Animatable snap is posted to the UI
+    // dispatcher, so reading it inside the next scroll callback sees a stale value
+    // and both the bar and the list consume the same delta.
+    var heroFraction by remember { mutableFloatStateOf(0f) }
     val heroScope = androidx.compose.runtime.rememberCoroutineScope()
+    var heroSettle by remember { mutableStateOf<Job?>(null) }
     val heroHeight = collapsedHeroHeight +
-        (expandedHeroHeight - collapsedHeroHeight) * heroFraction.value
+        (expandedHeroHeight - collapsedHeroHeight) * heroFraction
     val heroNestedScroll = remember(heroRangePx) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (available.y < 0f && heroFraction.value > 0f && heroRangePx > 0f) {
-                    val next = (heroFraction.value + available.y / heroRangePx)
-                        .coerceIn(0f, 1f)
-                    val consumed = (heroFraction.value - next) * heroRangePx
-                    heroScope.launch { heroFraction.snapTo(next) }
+                if (available.y < 0f && heroFraction > 0f && heroRangePx > 0f) {
+                    heroSettle?.cancel()
+                    val next = (heroFraction + available.y / heroRangePx).coerceIn(0f, 1f)
+                    val consumed = (heroFraction - next) * heroRangePx
+                    heroFraction = next
                     return Offset(0f, -consumed)
                 }
                 return Offset.Zero
@@ -196,28 +208,42 @@ fun DeviceScreen(
                 available: Offset,
                 source: NestedScrollSource,
             ): Offset {
-                if (available.y > 0f && heroFraction.value < 1f && heroRangePx > 0f) {
-                    val next = (heroFraction.value + available.y / heroRangePx)
-                        .coerceIn(0f, 1f)
-                    val consumed = (next - heroFraction.value) * heroRangePx
-                    heroScope.launch { heroFraction.snapTo(next) }
+                if (available.y > 0f && heroFraction < 1f && heroRangePx > 0f) {
+                    heroSettle?.cancel()
+                    val next = (heroFraction + available.y / heroRangePx).coerceIn(0f, 1f)
+                    val consumed = (next - heroFraction) * heroRangePx
+                    heroFraction = next
                     return Offset(0f, consumed)
                 }
                 return Offset.Zero
             }
 
             override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-                if (heroFraction.value > 0f) {
-                    heroFraction.animateTo(
-                        targetValue = if (heroFraction.value > 0.35f || available.y > 900f) 1f else 0f,
-                        animationSpec = spring(dampingRatio = 0.85f, stiffness = 400f),
-                    )
+                if (heroFraction > 0f) {
+                    val target = if (heroFraction > 0.35f || available.y > 900f) 1f else 0f
+                    heroSettle?.cancel()
+                    heroSettle = heroScope.launch {
+                        animate(
+                            initialValue = heroFraction,
+                            targetValue = target,
+                            animationSpec = spring(dampingRatio = 0.85f, stiffness = 400f),
+                        ) { value, _ -> heroFraction = value }
+                    }
                 }
                 return Velocity.Zero
             }
         }
     }
-    LaunchedEffect(selectedTab) { heroFraction.animateTo(0f) }
+    LaunchedEffect(selectedTab) {
+        heroSettle?.cancel()
+        heroSettle = heroScope.launch {
+            animate(
+                initialValue = heroFraction,
+                targetValue = 0f,
+                animationSpec = spring(dampingRatio = 0.85f, stiffness = 400f),
+            ) { value, _ -> heroFraction = value }
+        }
+    }
 
     LaunchedEffect(wide, selectedTab) {
         // The Remote tab is its own surface; never stack the split pane on top of it.
@@ -265,12 +291,17 @@ fun DeviceScreen(
                     Modifier
                         .fillMaxWidth()
                         .statusBarsPadding()
+                        .clipToBounds()
                         .height(heroHeight),
                 ) {
                     Column(
                         modifier = Modifier
                             .align(Alignment.Center)
-                            .alpha(heroFraction.value)
+                            .alpha(heroFraction)
+                            .then(
+                                if (heroFraction < 0.05f) Modifier.clearAndSetSemantics {}
+                                else Modifier,
+                            )
                             .padding(horizontal = 24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
@@ -341,7 +372,7 @@ fun DeviceScreen(
                     Surface(
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.primaryContainer,
-                        modifier = Modifier.size(28.dp).alpha(1f - heroFraction.value),
+                        modifier = Modifier.size(28.dp).alpha(1f - heroFraction),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
@@ -355,7 +386,11 @@ fun DeviceScreen(
                         Modifier
                             .weight(1f)
                             .padding(start = 8.dp)
-                            .alpha(1f - heroFraction.value),
+                            .alpha(1f - heroFraction)
+                            .then(
+                                if (heroFraction > 0.95f) Modifier.clearAndSetSemantics {}
+                                else Modifier,
+                            ),
                     ) {
                         Text(
                             deviceName,
