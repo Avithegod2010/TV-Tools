@@ -19,6 +19,7 @@ Versions before 1.2 were development milestones and were not published as signed
 - New pixel TV + remote artwork across the app, README and repository preview.
 - Settings keeps daily options on the surface and folds setup, device access, list source, maintenance and updates into one Advanced card; the device menu does the same for the TV look and palette actions.
 - "Add more" and every pinned quick tool in a row now share the same height.
+- First-run customisation step: pick a theme, accent, haptics and reduced motion before connecting; light lavender is now the default look to match the icon.
 - Launchers screen: shows the TV's current home app, marks installed recommendations, links Projectivy, tvOS Launcher and Clean YourTV to their official pages, and opens the TV's Home settings without switching anything automatically.
 - Quick tools default to Install, Upload files, File manager, Music and Tweaks; existing customised grids are kept.
 - Debloat & clean is reduced to the essentials, and an already-disabled package can now be re-enabled from its row.
