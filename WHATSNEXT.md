@@ -60,6 +60,6 @@ download and heart buttons, shuffle / previous / play / next / repeat, and
 
 ## 2. Smaller polish items carried over
 
-- Landscape: compact header and dock (in progress in 2.2.0).
-- Debloat: installed-only list with nested groups (in progress in 2.2.0).
-- Home: live storage / RAM / CPU / network card (in progress in 2.2.0).
+All three shipped in 2.2.5: the compact landscape header and dock, the installed-only
+debloat list with nested groups, and the live storage / RAM / CPU / network card on Home.
+Nothing is outstanding here.
