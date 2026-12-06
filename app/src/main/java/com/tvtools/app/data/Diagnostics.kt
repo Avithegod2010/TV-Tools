@@ -67,6 +67,12 @@ object Diagnostics {
             appendLine("Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
             appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
             appendLine("ABIs: ${Build.SUPPORTED_ABIS.joinToString()}")
+            if (LocalNetworkPermission.isRequired()) {
+                appendLine(
+                    "Local network permission: " +
+                        if (LocalNetworkPermission.isGranted(context)) "granted" else "DENIED",
+                )
+            }
         }.trim()
     }
 
