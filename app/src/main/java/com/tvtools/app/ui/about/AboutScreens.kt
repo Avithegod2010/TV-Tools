@@ -76,6 +76,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -295,7 +296,7 @@ fun ReleaseNotesScreen(onBack: () -> Unit) {
 }
 
 @Composable
-fun PublicReleaseNotesSheet(onDismiss: () -> Unit) {
+fun PublicReleaseNotesSheet(onDismiss: () -> Unit, onOpenSupport: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     val openLink = rememberOpenLink(snackbar)
     ModalBottomSheet(
@@ -311,6 +312,7 @@ fun PublicReleaseNotesSheet(onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 CurrentReleaseNotes(openLink)
+                SupportDevelopmentCard(onClick = onOpenSupport)
                 FeedbackLinks(openLink)
                 Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.done))
@@ -357,6 +359,41 @@ private fun AboutPage(
     }
 }
 
+/** One card at the bottom of the update sheet, before the long feedback list. */
+@Composable
+private fun SupportDevelopmentCard(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.primaryContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                Icons.Default.Favorite,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.whatsnew_support_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    stringResource(R.string.whatsnew_support_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun CurrentReleaseNotes(openLink: (String) -> Unit) {
     VersionCard(
@@ -393,11 +430,12 @@ private fun VersionCard(title: String, subtitle: String) {
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            BrandMark(
-                size = 52.dp,
-                tint = colors.onPrimaryContainer,
-                screenTint = colors.primaryContainer,
-            )
+            Surface(shape = RoundedCornerShape(16.dp), color = colors.surface) {
+                BrandMark(
+                    size = 52.dp,
+                    modifier = Modifier.padding(6.dp),
+                )
+            }
             Text(
                 title,
                 style = MaterialTheme.typography.headlineSmall,

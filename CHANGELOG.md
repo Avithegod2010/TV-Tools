@@ -5,6 +5,43 @@ All notable changes to TV Tools are documented here.
 The project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 Versions before 1.2 were development milestones and were not published as signed releases.
 
+## [2.2.5] - 2026-12-04
+
+### Added
+
+- Tweaks destination in the dock: live storage, RAM, CPU, network and uptime for the connected TV, with one-tap links to TV tweaks, debloat and the storage analyzer.
+- "Add more" tile on the device overview, opening the full tool catalogue to pin or unpin quick tools.
+
+### Changed
+
+- Remote button in the dock now uses a larger, bolder signalling-remote icon on a clean bar, and the selection pill slides between destinations.
+- The remote's portrait pad is a fixed height, so the D-pad, navigation and volume rows sit together instead of floating apart.
+- The dock now gives the Remote a real middle slot: five equal destinations, a 60 dp button centred on the bar's top edge, and a round notch with rounded fillets cut into the surface around it.
+- The selection pill now hugs the icon only, leaving the label clear, and the button sits flat in the notch instead of casting a grey ring into the gap.
+- The launcher icon now uses the new pixel TV + remote artwork for both adaptive and legacy icons.
+- Uploads can go to any folder on the TV, chosen with a folder browser and remembered per TV, instead of always landing in Download.
+- Apps and Files keep their chosen sort (and Files its grid/list view) across launches.
+- The phone stays awake while an APK is being copied, pushed and installed.
+- Launchers marks the launcher the TV is currently using and refreshes when you come back from the TV's settings.
+- The in-app update sheet lists the tighter remote, chosen upload folder and remembered sorting.
+- Pull the device screen down and the TV artwork, name and connection status expand into a half-screen hero.
+- New pixel TV + remote artwork across the app, README and repository preview.
+- Settings keeps daily options on the surface and folds setup, device access, list source, maintenance and updates into one Advanced card; the device menu does the same for the TV look and palette actions.
+- "Add more" and every pinned quick tool in a row now share the same height.
+- First-run customisation step: pick a theme, accent, haptics and reduced motion before connecting; light lavender is now the default look to match the icon.
+- Launchers screen: shows the TV's current home app, marks installed recommendations, links Projectivy, tvOS Launcher and Clean YourTV to their official pages, and opens the TV's Home settings without switching anything automatically.
+- Quick tools default to Install, Upload files, File manager, Music and Tweaks; existing customised grids are kept.
+- Debloat & clean is reduced to the essentials, and an already-disabled package can now be re-enabled from its row.
+- The apps list appears as soon as packages are listed; sizes, versions and icons stream in afterwards instead of blocking the screen.
+- App icons load again on TVs where the size lookup fails: the 48 MB budget accepts unknown sizes and a failed pull is retried once.
+- Android 17: if the new local-network permission is denied, the home screen now explains it and offers Allow / Open settings instead of silently finding no TVs; the report also records the permission state.
+- Diagnostics now keep a rolling event journal (startup, ADB changes, install and upload failures) alongside the last crash; the report can include this app's last 200 log lines on request and is shared manually, never uploaded. Failure snackbars in Tools and Apps offer a Report action.
+
+### Fixed
+
+- Tapping a dock destination no longer flashes a dark ripple across the whole slot.
+- Debloat checkboxes are a normal size and the whole row toggles selection.
+
 ## [Unreleased]
 
 ### Added

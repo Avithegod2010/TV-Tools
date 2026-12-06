@@ -53,6 +53,7 @@ import com.tvtools.app.ui.about.StartupUpdateBanner
 import com.tvtools.app.ui.about.SupportScreen
 import com.tvtools.app.ui.about.UpdatesScreen
 import com.tvtools.app.ui.access.DeviceAccessScreen
+import com.tvtools.app.ui.launchers.LaunchersScreen
 import com.tvtools.app.ui.tweaks.TweaksScreen
 import com.tvtools.app.ui.common.LocalHapticsEnabled
 import com.tvtools.app.ui.debloat.DebloatScreen
@@ -213,6 +214,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?, guestMode: Boolean) {
     val nav = rememberNavController()
+    LaunchedEffect(Unit) {
+        AppServices.reportRequests.collect {
+            nav.navigate("diagnostics") { launchSingleTop = true }
+        }
+    }
     val hostLifecycle = LocalLifecycleOwner.current.lifecycle
     val navigationScope = rememberCoroutineScope()
     val didCompleteSetup by rememberUpdatedState(setupCompleted)
@@ -220,8 +226,9 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?,
     val reducedMotion = LocalReducedMotion.current
     val destination by nav.currentBackStackEntryAsState()
     val startupOffer by StartupUpdates.offer.collectAsState()
-    val pendingPublicNotes = ReleaseHistory.currentPublicVersion
-        ?.takeIf { setupCompleted && pendingShare == null && it != lastSeenPublicNotesVersion }
+    val notesVersion = ReleaseHistory.currentNotesVersion
+    val pendingPublicNotes = notesVersion
+        .takeIf { setupCompleted && pendingShare == null && it != lastSeenPublicNotesVersion }
     val route = destination?.destination?.route
     val visibleOffer = startupOffer?.takeIf {
         setupCompleted && !guestMode && pendingShare == null && pendingPublicNotes == null &&
@@ -284,10 +291,18 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?,
             OnboardingScreen(
                 onSkip = {
                     AppServices.settings.setOnboardingDone()
+                    // A fresh install should not meet the "what's new" sheet; only a
+                    // version change after setup does.
+                    AppServices.settings.acknowledgePublicReleaseNotes(
+                        ReleaseHistory.currentNotesVersion,
+                    )
                     nav.popBackStack("home", inclusive = false)
                 },
                 onOpenRemote = { name ->
                     AppServices.settings.setOnboardingDone()
+                    AppServices.settings.acknowledgePublicReleaseNotes(
+                        ReleaseHistory.currentNotesVersion,
+                    )
                     nav.navigate("device/${Uri.encode(name)}?remote=true") { popUpTo("home") }
                 },
                 onBackToWelcome = { nav.popBackStack() },
@@ -382,6 +397,7 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?,
         composable("debloat") { DebloatScreen(onBack = { nav.popBackStack() }, onOpenSource = { nav.navigate("debloat-source") }) }
         composable("debloat-source") { DebloatSourceScreen(onBack = { nav.popBackStack() }) }
         composable("tweaks") { TweaksScreen(onBack = { nav.popBackStack() }) }
+        composable("launchers") { LaunchersScreen(onBack = { nav.popBackStack() }) }
         composable("access") { DeviceAccessScreen(onBack = { nav.popBackStack() }) }
         composable("files") {
             FileManagerScreen(onBack = { nav.popBackStack() })
@@ -469,6 +485,10 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?,
     pendingPublicNotes?.let { version ->
         PublicReleaseNotesSheet(
             onDismiss = { AppServices.settings.acknowledgePublicReleaseNotes(version) },
+            onOpenSupport = {
+                AppServices.settings.acknowledgePublicReleaseNotes(version)
+                nav.navigate("support") { launchSingleTop = true }
+            },
         )
     }
 

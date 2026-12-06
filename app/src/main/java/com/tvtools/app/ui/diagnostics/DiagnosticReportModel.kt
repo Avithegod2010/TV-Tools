@@ -33,6 +33,8 @@ internal data class DiagnosticReportState(
     val report: String? = null,
     val reportReadFailed: Boolean = false,
     val attachments: List<DiagnosticAttachment> = emptyList(),
+    /** Off by default: system logs are the user's explicit choice. */
+    val includeSystemLog: Boolean = false,
     val phase: DiagnosticExportPhase = DiagnosticExportPhase.Idle,
     @StringRes val message: Int? = null,
 )
@@ -47,13 +49,21 @@ internal class DiagnosticReportModel(private val app: Application) : AndroidView
         loadReport()
     }
 
+    fun setIncludeSystemLog(value: Boolean) {
+        if (stateFlow.value.phase != DiagnosticExportPhase.Idle) return
+        if (stateFlow.value.includeSystemLog == value) return
+        stateFlow.update { it.copy(includeSystemLog = value) }
+        loadReport()
+    }
+
     fun loadReport() {
         stateFlow.update { it.copy(reportReadFailed = false, message = null) }
+        val includeLog = stateFlow.value.includeSystemLog
         viewModelScope.launch {
             val report = localOperation {
                 withContext(Dispatchers.IO) {
                     discardOldTemporaryArchives()
-                    Diagnostics.publicReport(app)
+                    Diagnostics.publicReport(app, includeLog)
                 }
             }.getOrNull()
             stateFlow.update { it.copy(report = report, reportReadFailed = report == null) }

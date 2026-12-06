@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What's new after an update -->
+    <string name="about_note_225_hero">A TV header that comes to you</string>
+    <string name="about_note_225_hero_detail">Pull the device screen down and the TV artwork, name and connection state grow into a half-screen hero.</string>
+    <string name="about_note_225_dock">Bigger remote, cleaner dock</string>
+    <string name="about_note_225_dock_detail">The Remote button is larger and bolder, and the selection pill glides between destinations with no dark flash.</string>
+    <string name="about_note_225_tweaks">Tweaks shows device health</string>
+    <string name="about_note_225_tweaks_detail">Storage, RAM, CPU, network and uptime now live in the Tweaks tab, with the old TV tweaks one tap away.</string>
+    <string name="about_note_225_apps">Apps open faster</string>
+    <string name="about_note_225_apps_detail">The app list appears immediately, and icons, sizes and versions fill in behind it.</string>
+    <string name="about_note_225_debloat">A calmer debloat screen</string>
+    <string name="about_note_225_debloat_detail">Less text, whole-row selection and a proper Enable action for packages that are already off.</string>
+    <string name="about_note_225_settings">Settings stay out of the way</string>
+    <string name="about_note_225_settings_detail">Setup, device access, list sources, maintenance and updates moved under one Advanced card.</string>
+    <string name="about_note_225_launchers">A launcher guide</string>
+    <string name="about_note_225_launchers_detail">Compare Projectivy, tvOS Launcher and Clean YourTV, see what is installed, and open the TV\'s Home settings safely.</string>
+    <string name="about_note_225_remote_space">A tighter remote</string>
+    <string name="about_note_225_remote_space_detail">The pad, navigation and volume keys now sit together instead of floating apart.</string>
+    <string name="about_note_225_upload">Upload anywhere</string>
+    <string name="about_note_225_upload_detail">Pick any folder on the TV; the app remembers it for that TV instead of always using Download.</string>
+    <string name="about_note_225_sort">Your order stays</string>
+    <string name="about_note_225_sort_detail">The Apps and Files lists keep the sort you chose, and Files keeps its grid or list view.</string>
+    <string name="whatsnew_support_title">Support development</string>
+    <string name="whatsnew_support_subtitle">Help keep TV Tools free, ad-free and independent.</string>
+</resources>

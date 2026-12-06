@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -139,6 +140,71 @@ fun DiagnosticReportScreen(onBack: () -> Unit, layoutSnapshot: String? = null) {
                         TextButton(onClick = model::loadReport) { Text(stringResource(R.string.retry)) }
                     }
                     else -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .toggleable(
+                            value = state.includeSystemLog,
+                            enabled = idle,
+                            role = Role.Checkbox,
+                            onValueChange = model::setIncludeSystemLog,
+                        ),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(checked = state.includeSystemLog, onCheckedChange = null, enabled = idle)
+                    Column(Modifier.padding(start = 4.dp)) {
+                        Text(stringResource(R.string.diagnostics_225_include_log))
+                        Text(
+                            stringResource(R.string.diagnostics_225_include_log_detail),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+
+                Text(
+                    stringResource(R.string.diagnostics_225_private_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                Button(
+                    onClick = {
+                        val text = state.report ?: return@Button
+                        val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(
+                                android.content.Intent.EXTRA_SUBJECT,
+                                context.getString(R.string.diagnostics_225_subject),
+                            )
+                            putExtra(android.content.Intent.EXTRA_TEXT, text)
+                        }
+                        try {
+                            context.startActivity(
+                                android.content.Intent.createChooser(
+                                    send,
+                                    context.getString(R.string.diagnostics_225_share_chooser),
+                                ),
+                            )
+                        } catch (_: android.content.ActivityNotFoundException) {
+                            scope.launch {
+                                snackbar.showSnackbar(
+                                    context.getString(R.string.diagnostics_225_share_failed),
+                                )
+                            }
+                        }
+                    },
+                    enabled = state.report != null && idle,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(Icons.Filled.Share, contentDescription = null)
+                    Text(
+                        stringResource(R.string.diagnostics_225_share),
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
                 }
 
                 if (layoutSnapshot != null) {

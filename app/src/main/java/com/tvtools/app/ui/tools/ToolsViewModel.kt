@@ -87,9 +87,14 @@ class ToolsViewModel : ViewModel() {
 
     init {
         viewModelScope.launch {
-            _favorites.value = AppServices.prefs.loadToolFavorites()
-                ?.let(ToolCatalog::normalized)
-                ?: ToolCatalog.defaultIds
+            val saved = AppServices.prefs.loadToolFavorites()
+            if (saved == ToolCatalog.legacyDefaultIds) {
+                // Never customised on an older build: adopt the 2.2.5 grid once.
+                _favorites.value = ToolCatalog.defaultIds
+                AppServices.prefs.saveToolFavorites(ToolCatalog.defaultIds)
+            } else {
+                _favorites.value = saved?.let(ToolCatalog::normalized) ?: ToolCatalog.defaultIds
+            }
         }
     }
 
@@ -110,10 +115,85 @@ class ToolsViewModel : ViewModel() {
 
     private var deviceName: String = "TV"
 
+    private val _uploadPath = MutableStateFlow("/sdcard/Download")
+    val uploadPath: StateFlow<String> = _uploadPath.asStateFlow()
+
+    private val _folderBrowser = MutableStateFlow<FolderBrowserState?>(null)
+    val folderBrowser: StateFlow<FolderBrowserState?> = _folderBrowser.asStateFlow()
+
     /** Set by the Tools tab so captures are filed per TV. */
     fun setDevice(name: String) {
         if (name.isNotBlank()) deviceName = name
+        val host = adb.connectedDevice?.preferencesHost ?: return
+        viewModelScope.launch {
+            AppServices.prefs.loadUploadPath(host)?.let { _uploadPath.value = it }
+        }
     }
+
+    fun openUploadDestination() {
+        browseUploadFolder(_uploadPath.value)
+    }
+
+    fun closeUploadDestination() {
+        _folderBrowser.value = null
+    }
+
+    fun browseUploadFolder(path: String) {
+        val clean = path.trim().trimEnd('/').ifBlank { "/sdcard" }
+        _folderBrowser.value = FolderBrowserState(path = clean, loading = true)
+        viewModelScope.launch {
+            try {
+                val session = adb.deviceSelection
+                    ?: throw java.io.IOException(context.getString(R.string.network_no_session))
+                val out = adb.withDeviceSession(session) {
+                    adb.exec("ls -p ${shellQuote(clean)} 2>/dev/null", timeoutMs = 15_000)
+                }
+                val folders = out.replace("\r\n", "\n").lineSequence()
+                    .map { it.trim() }
+                    .filter { it.endsWith("/") }
+                    .map { it.removeSuffix("/") }
+                    .filter { it.isNotBlank() && it != "." && it != ".." }
+                    .sortedWith(String.CASE_INSENSITIVE_ORDER)
+                    .toList()
+                _folderBrowser.value = FolderBrowserState(clean, folders)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _folderBrowser.value = FolderBrowserState(
+                    path = clean,
+                    error = context.getString(
+                        R.string.upload_destination_failed,
+                        context.transferErrorDetail(e),
+                    ),
+                )
+            }
+        }
+    }
+
+    fun createUploadFolder(name: String) {
+        val state = _folderBrowser.value ?: return
+        val safe = name.trim().replace("/", "").take(64)
+        if (safe.isBlank()) return
+        viewModelScope.launch {
+            runCatching { adb.mkdir(state.path.trimEnd('/') + "/" + safe) }
+            browseUploadFolder(state.path)
+        }
+    }
+
+    fun useUploadFolder() {
+        val path = _folderBrowser.value?.path?.trimEnd('/')?.ifBlank { "/sdcard/Download" }
+            ?: return
+        if (!path.startsWith("/")) return
+        _uploadPath.value = path
+        _folderBrowser.value = null
+        val host = adb.connectedDevice?.preferencesHost
+        viewModelScope.launch {
+            runCatching { adb.mkdir(path) }
+            if (host != null) AppServices.prefs.saveUploadPath(host, path)
+        }
+    }
+
+    private fun shellQuote(value: String): String = "'" + value.replace("'", "'\\''") + "'"
 
     val screenshotFile: File
         get() = File(File(context.cacheDir, "share/screenshot"), "tv_screenshot.png")
@@ -139,6 +219,14 @@ class ToolsViewModel : ViewModel() {
 
     fun onApkDocumentSelected(uri: Uri) {
         viewModelScope.launch {
+            // The picker can outlive the ADB session. Check before copying a
+            // potentially large APK, so the failure is immediate and specific.
+            val preflight = ensureInstallSession()
+            if (preflight != null) {
+                com.tvtools.app.data.Diagnostics.record("install", "picker blocked: $preflight")
+                _messages.emit(preflight)
+                return@launch
+            }
             if (DocumentsContract.isDocumentUri(context, uri)) {
                 try {
                     // The URI is a picker hint. Installing uses only the current read grant.
@@ -320,6 +408,11 @@ class ToolsViewModel : ViewModel() {
     fun uploadFiles(uris: List<Uri>) {
         if (uris.isEmpty() || _ui.value.busyLabel != null) return
         val session = uploadSession() ?: return
+        val base = _uploadPath.value.trimEnd('/')
+        com.tvtools.app.data.Diagnostics.record(
+            "upload",
+            "start ${uris.size} file(s) -> $base",
+        )
         _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.upload_start, uris.size), progress = 0f)
         viewModelScope.launch {
             var ok = 0
@@ -331,7 +424,10 @@ class ToolsViewModel : ViewModel() {
                         val name = queryDisplayName(uri) ?: "file_${System.currentTimeMillis()}"
                         requireUploadName(name)
                         withStagedUpload(context, uri) { temporary ->
-                            adb.withDeviceSession(session) { adb.pushFile(temporary, "/sdcard/Download/$name") }
+                            adb.withDeviceSession(session) {
+                                adb.mkdir(base)
+                                adb.pushFile(temporary, "$base/$name")
+                            }
                         }
                         ok++
                     } catch (e: CancellationException) {
@@ -352,6 +448,8 @@ class ToolsViewModel : ViewModel() {
     fun uploadFolder(treeUri: Uri) {
         if (_ui.value.busyLabel != null) return
         val session = uploadSession() ?: return
+        val base = _uploadPath.value.trimEnd('/')
+        com.tvtools.app.data.Diagnostics.record("upload", "start folder -> $base")
         _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.scanning_folder), progress = -1f)
         viewModelScope.launch {
             try {
@@ -374,7 +472,7 @@ class ToolsViewModel : ViewModel() {
                     val (doc, relPath) = item
                     _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.upload_named_progress, index + 1, files.size, doc.name.orEmpty()))
                     try {
-                        val target = "/sdcard/Download/" + relPath.trimStart('/')
+                        val target = base + "/" + relPath.trimStart('/')
                         val dir = target.substringBeforeLast('/')
                         withStagedUpload(context, doc.uri) { temporary ->
                             adb.withDeviceSession(session) {
@@ -492,6 +590,10 @@ class ToolsViewModel : ViewModel() {
 
     fun installApk(uri: Uri) {
         if (_ui.value.busyLabel != null || installActive()) return
+        com.tvtools.app.data.Diagnostics.record(
+            "install",
+            "picked ${queryDisplayName(uri) ?: uri.lastPathSegment ?: "APK"}",
+        )
         lastInstallUri = uri
         lastPhoneApp = null
         _ui.value = _ui.value.copy(
@@ -516,6 +618,7 @@ class ToolsViewModel : ViewModel() {
                 if (picked == null) {
                     // The grant may be gone; keep the card so Retry can be tried once
                     // the picker is used again, but do not log an install attempt.
+                    com.tvtools.app.data.Diagnostics.record("install", "could not read the picked APK")
                     _ui.update {
                         it.copy(
                             install = it.install?.copy(
@@ -585,6 +688,7 @@ class ToolsViewModel : ViewModel() {
                         _messages.emit(context.getString(R.string.installed_split_apks, apks.size))
                     } else {
                         val failure = installFailureText(result)
+                        com.tvtools.app.data.Diagnostics.record("install", "split failed: ${result.take(200)}")
                         failInstall(failure)
                         _messages.emit(failure)
                     }
@@ -621,6 +725,7 @@ class ToolsViewModel : ViewModel() {
                         _messages.emit(context.getString(R.string.installed_successfully))
                     } else {
                         val failure = installFailureText(result)
+                        com.tvtools.app.data.Diagnostics.record("install", "failed: ${result.take(200)}")
                         failInstall(failure)
                         _messages.emit(failure)
                     }
@@ -629,6 +734,10 @@ class ToolsViewModel : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 if (installCancelled) return@launch
+                com.tvtools.app.data.Diagnostics.record(
+                    "install",
+                    "exception ${e.javaClass.simpleName}: ${e.message.orEmpty().take(180)}",
+                )
                 val failure = installFailureText(context.transferErrorDetail(e))
                 failInstall(failure)
                 _messages.emit(context.getString(R.string.install_error, failure))
@@ -850,6 +959,7 @@ class ToolsViewModel : ViewModel() {
     fun uploadToDownloads(uri: Uri) {
         if (_ui.value.busyLabel != null) return
         val session = uploadSession() ?: return
+        val base = _uploadPath.value.trimEnd('/')
         _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.uploading), progress = 0f)
         viewModelScope.launch {
             try {
@@ -858,12 +968,13 @@ class ToolsViewModel : ViewModel() {
                 withStagedUpload(context, uri) { file ->
                     val total = file.length().coerceAtLeast(1)
                     adb.withDeviceSession(session) {
-                        adb.pushFile(file, "/sdcard/Download/$name") { done ->
+                        adb.mkdir(base)
+                        adb.pushFile(file, "$base/$name") { done ->
                             _ui.update { it.copy(progress = (done.toFloat() / total).coerceIn(0f, 1f)) }
                         }
                     }
                 }
-                _messages.emit(context.getString(R.string.uploaded_to_tvs_download_folder))
+                _messages.emit(context.getString(R.string.uploaded_to_path, base))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

@@ -175,23 +175,6 @@ fun SettingsScreen(
             SettingsSection(R.string.connection) {
                 SettingSwitch(R.string.auto_connect, R.string.reconnect_to_your_last_tv_on_launch,
                     settings.autoConnect, repo::setAutoConnect)
-                Surface(onClick = { haptics(); onOpenSetup() }, color = Color.Transparent) {
-                    ListItem(
-                        headlineContent = { Text(stringResource(R.string.settings_open_setup)) },
-                        leadingContent = { Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null) },
-                        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    )
-                }
-                Surface(onClick = { haptics(); onOpenAccess() }, color = Color.Transparent) {
-                    ListItem(
-                        headlineContent = { Text(stringResource(R.string.settings_device_access)) },
-                        supportingContent = { Text(stringResource(R.string.settings_device_access_summary)) },
-                        leadingContent = { Icon(Icons.Filled.VpnKey, contentDescription = null) },
-                        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    )
-                }
             }
             SettingsSection(R.string.appearance) {
                 AppearancePicker(
@@ -252,42 +235,83 @@ fun SettingsScreen(
                     RemoteOptions(settings)
                 }
             }
-            SettingsSection(R.string.debloat_title) {
-                val settingsContext = LocalContext.current
-                val sourceLabel by produceState(
-                    initialValue = com.tvtools.app.data.DebloatSource.BUNDLED_LABEL,
+            // Everything a normal user does not touch weekly lives behind one header:
+            // setup, device access, list source, maintenance and update checks.
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
                 ) {
-                    value = com.tvtools.app.data.DebloatSource.load(settingsContext).label
+                    AdvancedSection(
+                        R.string.settings_225_advanced,
+                        R.string.settings_225_advanced_summary,
+                    ) {
+                        val settingsContext = LocalContext.current
+                        val sourceLabel by produceState(
+                            initialValue = com.tvtools.app.data.DebloatSource.BUNDLED_LABEL,
+                        ) {
+                            value = com.tvtools.app.data.DebloatSource.load(settingsContext).label
+                        }
+                        Surface(
+                            onClick = { haptics(); onOpenSetup() },
+                            color = Color.Transparent,
+                        ) {
+                            ListItem(
+                                headlineContent = { Text(stringResource(R.string.settings_open_setup)) },
+                                leadingContent = {
+                                    Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null)
+                                },
+                                trailingContent = {
+                                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                                },
+                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            )
+                        }
+                        Surface(
+                            onClick = { haptics(); onOpenAccess() },
+                            color = Color.Transparent,
+                        ) {
+                            ListItem(
+                                headlineContent = { Text(stringResource(R.string.settings_device_access)) },
+                                supportingContent = { Text(stringResource(R.string.settings_device_access_summary)) },
+                                leadingContent = { Icon(Icons.Filled.VpnKey, contentDescription = null) },
+                                trailingContent = {
+                                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                                },
+                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            )
+                        }
+                        Surface(
+                            onClick = { haptics(); onOpenDebloatSource() },
+                            color = Color.Transparent,
+                        ) {
+                            ListItem(
+                                headlineContent = {
+                                    Text(stringResource(R.string.debloat_source_current, sourceLabel))
+                                },
+                                supportingContent = { Text(stringResource(R.string.debloat_source_about)) },
+                                leadingContent = { Icon(Icons.Filled.CleaningServices, contentDescription = null) },
+                                trailingContent = {
+                                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                                },
+                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                            )
+                        }
+                        Text(
+                            stringResource(R.string.settings_maintenance_details_title),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        MaintenanceOptions(settings, onOpenDiagnostics)
+                        SettingSwitch(
+                            R.string.check_updates_on_startup,
+                            R.string.check_updates_on_startup_summary,
+                            settings.checkUpdatesOnStartup,
+                            repo::setCheckUpdatesOnStartup,
+                        )
+                    }
                 }
-                Surface(
-                    onClick = { haptics(); onOpenDebloatSource() },
-                    color = Color.Transparent,
-                ) {
-                    ListItem(
-                        headlineContent = {
-                            Text(stringResource(R.string.debloat_source_current, sourceLabel))
-                        },
-                        supportingContent = { Text(stringResource(R.string.debloat_source_about)) },
-                        leadingContent = { Icon(Icons.Filled.CleaningServices, contentDescription = null) },
-                        trailingContent = {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                        },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    )
-                }
-            }
-            SettingsSection(R.string.settings_maintenance_title) {
-                AdvancedSection(R.string.settings_maintenance_details_title, R.string.settings_maintenance_advanced_summary) {
-                    MaintenanceOptions(settings, onOpenDiagnostics)
-                }
-            }
-            SettingsSection(R.string.settings_updates_title) {
-                SettingSwitch(
-                    R.string.check_updates_on_startup,
-                    R.string.check_updates_on_startup_summary,
-                    settings.checkUpdatesOnStartup,
-                    repo::setCheckUpdatesOnStartup,
-                )
             }
             SupportSettingsEntry(onClick = { haptics(); onOpenSupport() })
         }
@@ -353,7 +377,11 @@ private fun AdvancedSection(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        stringResource(title),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.semantics { heading() },
+                    )
                     SettingNote(summary)
                 }
                 val icon = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore

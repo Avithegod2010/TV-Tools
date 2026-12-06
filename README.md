@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="96" alt="TV Tools app icon">
+<img src="docs/branding/tv-tools-icon.png" width="112" alt="TV Tools app icon">
 
 <h1>TV Tools</h1>
 
@@ -9,7 +9,7 @@
 <p><sub>Android 8.0+ · Android TV, Google TV, Xiaomi TV, Fire TV · Same Wi-Fi · No root or account</sub></p>
 
 <p>
-  <img src="https://img.shields.io/badge/size-under%2020%20MB-2F6F6B?style=flat-square" alt="APK size: under 20 MB">
+  <img src="https://img.shields.io/badge/size-under%2035%20MB-2F6F6B?style=flat-square" alt="APK size: under 35 MB">
   <img src="https://img.shields.io/badge/tracking-none-2F6F6B?style=flat-square" alt="No tracking">
   <img src="https://img.shields.io/badge/root-not%20needed-2F6F6B?style=flat-square" alt="No root needed">
   <img src="https://img.shields.io/badge/languages-6-2F6F6B?style=flat-square" alt="6 languages">
@@ -37,31 +37,46 @@
 
 <table>
 <tr>
-<td width="25%" align="center"><a href="docs/screenshots/01-home.png"><img src="docs/screenshots/01-home.png" width="100%" alt="TV discovery and pairing dashboard"></a><br><sub><b>Your TV at a glance</b></sub></td>
-<td width="25%" align="center"><a href="docs/screenshots/03-remote.png"><img src="docs/screenshots/03-remote.png" width="100%" alt="D-pad remote with navigation and playback controls"></a><br><sub><b>Control the TV from your phone</b></sub></td>
-<td width="25%" align="center"><a href="docs/screenshots/02-tools.png"><img src="docs/screenshots/02-tools.png" width="100%" alt="Quick tools for apps, file transfers and mirroring"></a><br><sub><b>Every tool in one place</b></sub></td>
-<td width="25%" align="center"><a href="docs/screenshots/04-info.png"><img src="docs/screenshots/04-info.png" width="100%" alt="Device information and health"></a><br><sub><b>The TV in detail</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/home-connect.jpg"><img src="docs/screenshots/home-connect.jpg" width="100%" alt="Home screen with the connected TV, storage, CPU, memory and network at a glance"></a><br><sub><b>Your TV at a glance</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/tv-tweaks.jpg"><img src="docs/screenshots/tv-tweaks.jpg" width="100%" alt="TV tweaks with Private DNS, faster animations, cache clearing and power controls"></a><br><sub><b>Tweaks in one tap</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/shell.jpg"><img src="docs/screenshots/shell.jpg" width="100%" alt="A shell session on the TV with keyboard and command buttons"></a><br><sub><b>A real shell on the TV</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/launchers.jpg"><img src="docs/screenshots/launchers.jpg" width="100%" alt="Launcher recommendations with the current home screen and install state"></a><br><sub><b>Pick the home screen</b></sub></td>
 </tr>
 <tr>
-<td width="25%" align="center"><a href="docs/screenshots/05-files.png"><img src="docs/screenshots/05-files.png" width="100%" alt="File manager and transfers"></a><br><sub><b>Send files to the TV</b></sub></td>
-<td width="25%" align="center"><a href="docs/screenshots/13-music.png"><img src="docs/screenshots/13-music.png" width="100%" alt="Music player and manager"></a><br><sub><b>Play music on the TV</b></sub></td>
-<td width="25%" align="center"><a href="docs/screenshots/06-labs.png"><img src="docs/screenshots/06-labs.png" width="100%" alt="Labs tools and experiments"></a><br><sub><b>Labs and experiments</b></sub></td>
-<td width="25%" align="center"><a href="docs/screenshots/07-shell.png"><img src="docs/screenshots/07-shell.png" width="100%" alt="Remote shell on the TV"></a><br><sub><b>A real shell on the TV</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/apps.jpg"><img src="docs/screenshots/apps.jpg" width="100%" alt="Installed apps list with search, sorting and a running apps filter"></a><br><sub><b>Every app on the TV</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/remote-dpad.jpg"><img src="docs/screenshots/remote-dpad.jpg" width="100%" alt="D-pad remote with navigation, volume, power and quick keys"></a><br><sub><b>A real remote</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/files.jpg"><img src="docs/screenshots/files.jpg" width="100%" alt="File manager browsing the TV's folders"></a><br><sub><b>Browse the TV's files</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/tweaks.jpg"><img src="docs/screenshots/tweaks.jpg" width="100%" alt="Device status rings for storage, RAM, CPU and network"></a><br><sub><b>Live device status</b></sub></td>
 </tr>
 <tr>
-<td width="25%" align="center"><a href="docs/screenshots/08-rooms.png"><img src="docs/screenshots/08-rooms.png" width="100%" alt="TVs grouped by room"></a><br><sub><b>Group TVs by room</b></sub></td>
-<td width="25%" align="center"><a href="docs/screenshots/09-qr.png"><img src="docs/screenshots/09-qr.png" width="100%" alt="QR handoff to another phone"></a><br><sub><b>Hand off to another phone</b></sub></td>
-<td width="25%" align="center"><a href="docs/screenshots/10-mdns.png"><img src="docs/screenshots/10-mdns.png" width="100%" alt="mDNS and ADB service browser"></a><br><sub><b>Find every ADB service</b></sub></td>
-<td width="25%" align="center"><a href="docs/screenshots/11-settings.png"><img src="docs/screenshots/11-settings.png" width="100%" alt="App settings and themes"></a><br><sub><b>Make it yours</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/settings.jpg"><img src="docs/screenshots/settings.jpg" width="100%" alt="Appearance settings with quick looks and accent colours"></a><br><sub><b>Make it yours</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/upload-dialog.jpg"><img src="docs/screenshots/upload-dialog.jpg" width="100%" alt="Upload to TV dialog with the destination folder and file pickers"></a><br><sub><b>Send files anywhere</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/music.jpg"><img src="docs/screenshots/music.jpg" width="100%" alt="Music library from the TV with a playback bar"></a><br><sub><b>Play the TV's music</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/support.jpg"><img src="docs/screenshots/support.jpg" width="100%" alt="Support and other projects screen with GitHub links"></a><br><sub><b>Help and updates</b></sub></td>
+</tr>
+</table>
+
+<h3 align="center">12 themes, one app</h3>
+
+<table>
+<tr>
+<td width="16%" align="center"><a href="docs/screenshots/themes/forest-light.jpg"><img src="docs/screenshots/themes/forest-light.jpg" width="100%" alt="Forest light theme"></a><br><sub>Forest light</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/paper-white.jpg"><img src="docs/screenshots/themes/paper-white.jpg" width="100%" alt="Paper white theme"></a><br><sub>Paper white</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/warm-sand.jpg"><img src="docs/screenshots/themes/warm-sand.jpg" width="100%" alt="Warm sand theme"></a><br><sub>Warm sand</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/rose.jpg"><img src="docs/screenshots/themes/rose.jpg" width="100%" alt="Rose theme"></a><br><sub>Rose</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/cinema-blue.jpg"><img src="docs/screenshots/themes/cinema-blue.jpg" width="100%" alt="Cinema blue theme"></a><br><sub>Cinema blue</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/ocean.jpg"><img src="docs/screenshots/themes/ocean.jpg" width="100%" alt="Ocean theme"></a><br><sub>Ocean</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center"><a href="docs/screenshots/12-all-features.png"><img src="docs/screenshots/12-all-features.png" width="100%" alt="Full feature list"></a><br><sub><b>Every feature, one tap away</b></sub></td>
-<td width="25%" align="center"></td>
-<td width="25%" align="center"></td>
-<td width="25%" align="center"></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/oled-violet.jpg"><img src="docs/screenshots/themes/oled-violet.jpg" width="100%" alt="OLED violet theme"></a><br><sub>OLED violet</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/midnight.jpg"><img src="docs/screenshots/themes/midnight.jpg" width="100%" alt="Midnight theme"></a><br><sub>Midnight</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/sandstone.jpg"><img src="docs/screenshots/themes/sandstone.jpg" width="100%" alt="Sandstone theme"></a><br><sub>Sandstone</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/blush.jpg"><img src="docs/screenshots/themes/blush.jpg" width="100%" alt="Blush theme"></a><br><sub>Blush</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/deep-ocean.jpg"><img src="docs/screenshots/themes/deep-ocean.jpg" width="100%" alt="Deep ocean theme"></a><br><sub>Deep ocean</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/graphite.jpg"><img src="docs/screenshots/themes/graphite.jpg" width="100%" alt="Graphite theme"></a><br><sub>Graphite</sub></td>
 </tr>
 <tr>
-<td colspan="4" align="center"><sub>All screenshots are from the phone app. Tap an image to open it at full size.</sub></td>
+<td colspan="6" align="center"><sub>Shot on the phone app in 2.2.5. Tap any image to open it at full size.</sub></td>
 </tr>
 </table>
 

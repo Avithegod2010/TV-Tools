@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 2.2.5 settings and device menu consolidation -->
+    <string name="settings_225_advanced">Advanced</string>
+    <string name="settings_225_advanced_summary">Setup, device access, lists and maintenance</string>
+    <string name="settings_225_offline">Offline</string>
+</resources>

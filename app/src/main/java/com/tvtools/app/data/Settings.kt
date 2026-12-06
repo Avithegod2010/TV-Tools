@@ -78,8 +78,9 @@ enum class ColorBlindMode(@StringRes val labelRes: Int) {
 }
 
 data class AppSettings(
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val accent: Accent = Accent.GREEN,
+    // Light lavender, matching the launcher artwork.
+    val themeMode: ThemeMode = ThemeMode.LIGHT,
+    val accent: Accent = Accent.VIOLET,
     val haptics: Boolean = true,
     val hapticStrength: HapticStrength = HapticStrength.MEDIUM,
     val sounds: Boolean = false,

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Diagnostics journal and report -->
+    <string name="diagnostics_225_include_log">Include system log</string>
+    <string name="diagnostics_225_include_log_detail">Last 200 lines from this app only. Off by default.</string>
+    <string name="diagnostics_225_share">Share report</string>
+    <string name="diagnostics_225_share_chooser">Send diagnostics with</string>
+    <string name="diagnostics_225_share_failed">No app can share the report</string>
+    <string name="diagnostics_225_private_note">Nothing is uploaded automatically. The report leaves this phone only when you pick an app to send it with.</string>
+    <string name="diagnostics_225_report_action">Report</string>
+    <string name="diagnostics_225_subject">TV Tools diagnostics</string>
+</resources>

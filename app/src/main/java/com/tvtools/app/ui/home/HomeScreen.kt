@@ -59,6 +59,8 @@ import androidx.compose.material.icons.filled.WifiTethering
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -107,6 +109,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -122,6 +125,7 @@ import com.tvtools.app.data.TvDevice
 import com.tvtools.app.data.LocalAnnouncement
 import com.tvtools.app.data.currentAnnouncement
 import com.tvtools.app.ui.common.AnnouncementCard
+import com.tvtools.app.data.LocalNetworkPermission
 import com.tvtools.app.ui.common.BrandMark
 import com.tvtools.app.ui.common.EmptyState
 import com.tvtools.app.ui.common.rememberHaptics
@@ -502,6 +506,9 @@ fun HomeScreen(
                 }
                 Spacer(Modifier.height(16.dp))
             }
+
+            LocalNetworkAccessCard()
+            Spacer(Modifier.height(12.dp))
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,

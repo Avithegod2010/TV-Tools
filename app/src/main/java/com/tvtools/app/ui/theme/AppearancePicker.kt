@@ -184,12 +184,10 @@ fun AppearancePicker(
 private fun AppearancePreview(settings: AppSettings, palette: ColorScheme) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Surface(shape = MaterialTheme.shapes.medium, color = palette.primaryContainer) {
+            Surface(shape = MaterialTheme.shapes.medium, color = palette.surfaceContainerHighest) {
                 BrandMark(
                     modifier = Modifier.padding(8.dp),
                     size = 26.dp,
-                    tint = palette.onPrimaryContainer,
-                    screenTint = palette.primaryContainer,
                 )
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

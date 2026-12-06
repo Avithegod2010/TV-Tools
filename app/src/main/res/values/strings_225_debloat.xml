@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debloat & clean: compact layout and per-package re-enable (2.2.5) -->
+    <string name="debloat_225_lists_attribution">Lists: CleanYourTV (MIT)</string>
+    <string name="debloat_225_device_line">%1$s · %2$s · Android %3$s</string>
+    <string name="debloat_225_safety_body">Undo works above. If the TV gets stuck, run this on it:</string>
+    <string name="debloat_225_enable">Enable</string>
+    <string name="debloat_225_enable_package">Enable %1$s</string>
+    <string name="debloat_225_enable_hint">Already off — enable it to manage it again</string>
+    <string name="debloat_225_enable_one_done">Enabled %1$s</string>
+    <string name="debloat_225_enable_one_failed">Could not enable %1$s</string>
+    <string name="debloat_225_disable_one">Disable 1 app</string>
+</resources>

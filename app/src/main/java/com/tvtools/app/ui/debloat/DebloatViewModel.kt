@@ -49,6 +49,11 @@ data class DebloatRow(
     val canDisable: Boolean
         get() = installed && !alreadyDisabled && !protectedByHome &&
             !DebloatSafety.isProtected(packageName)
+
+    /** A package that is already off on the TV and that this screen may turn back on. */
+    val canEnable: Boolean
+        get() = installed && alreadyDisabled && !protectedByHome &&
+            !DebloatSafety.isProtected(packageName)
 }
 
 data class DebloatUiState(
@@ -335,6 +340,45 @@ class DebloatViewModel : ViewModel() {
                             ?: context.getString(R.string.debloat_disable_result, ok, failed),
                     )
                 }
+            }
+        }
+    }
+
+    /**
+     * Turn a single package back on, for one that was already disabled when the list
+     * loaded. It is recorded as an enable, so "Undo" never re-disables it.
+     */
+    fun enable(pkg: String) {
+        if (_ui.value.busy) return
+        val row = _ui.value.rows.firstOrNull { it.packageName == pkg } ?: return
+        if (!row.canEnable) return
+        val generation = ++actionGeneration
+        _ui.update {
+            it.copy(busy = true, progressDone = 0, progressTotal = 1, message = null, error = null)
+        }
+        actionJob = viewModelScope.launch(Dispatchers.IO) {
+            if (generation != actionGeneration) return@launch
+            try {
+                currentCoroutineContext().ensureActive()
+                val succeeded = enableOne(pkg)
+                recordEnable(pkg, succeeded)
+                _ui.update {
+                    it.copy(
+                        message = context.getString(
+                            if (succeeded) R.string.debloat_225_enable_one_done
+                            else R.string.debloat_225_enable_one_failed,
+                            pkg,
+                        ),
+                    )
+                }
+            } catch (e: CancellationException) {
+                _ui.update { it.copy(message = context.getString(R.string.debloat_cancelled)) }
+            } catch (e: Exception) {
+                _ui.update {
+                    it.copy(error = context.getString(R.string.debloat_load_failed, messageOf(e)))
+                }
+            } finally {
+                _ui.update { it.copy(busy = false, progressDone = 0, progressTotal = 0) }
             }
         }
     }
