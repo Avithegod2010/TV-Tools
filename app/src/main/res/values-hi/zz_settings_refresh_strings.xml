@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_white">सफ़ेद</string>
+    <string name="appearance_paper_white">Paper white</string>
+    <string name="appearance_warm_sand">Warm sand</string>
+    <string name="appearance_rose">Rose</string>
+    <string name="appearance_ocean">Ocean</string>
+    <string name="appearance_midnight">Midnight</string>
+    <string name="pure_white_surfaces_with_a_touch_of_gray">हल्के ग्रे पैनल के साथ शुद्ध सफ़ेद सतहें</string>
+    <string name="settings_appearance_more_title">और रूप विकल्प</string>
+    <string name="settings_display_details_title">डिस्प्ले विवरण</string>
+    <string name="settings_remote_options_title">रिमोट विकल्प</string>
+    <string name="settings_maintenance_title">रखरखाव</string>
+    <string name="settings_maintenance_details_title">स्क्रीनशॉट और डायग्नोस्टिक्स</string>
+    <string name="settings_updates_title">अपडेट</string>
+</resources>

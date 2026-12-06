@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="upload_destination_label">Destination : %1$s</string>
+    <string name="upload_destination_change">Changer la destination</string>
+    <string name="upload_destination_title">Envoyer vers</string>
+    <string name="upload_destination_up">Monter</string>
+    <string name="upload_destination_new">Nouveau dossier</string>
+    <string name="upload_destination_create">Créer</string>
+    <string name="upload_destination_use">Utiliser ce dossier</string>
+    <string name="upload_destination_failed">Impossible de lister les dossiers : %1$s</string>
+    <string name="uploaded_to_path">Envoyé vers %1$s</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debloat_225_lists_attribution">Listes : CleanYourTV (MIT)</string>
+    <string name="debloat_225_device_line">%1$s · %2$s · Android %3$s</string>
+    <string name="debloat_225_safety_body">L’annulation fonctionne ci-dessus. Si le téléviseur se bloque, exécutez ceci dessus :</string>
+    <string name="debloat_225_enable">Activer</string>
+    <string name="debloat_225_enable_package">Activer %1$s</string>
+    <string name="debloat_225_enable_hint">Déjà désactivé — activez-le pour le gérer à nouveau</string>
+    <string name="debloat_225_enable_one_done">%1$s activé</string>
+    <string name="debloat_225_enable_one_failed">Impossible d’activer %1$s</string>
+    <string name="debloat_225_disable_one">Désactiver 1 application</string>
+</resources>

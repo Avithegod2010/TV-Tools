@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debloat_show_not_installed">न इंस्टॉल दिखाएँ</string>
+    <string name="debloat_packages_on_tv">इस टीवी पर पैकेज</string>
+    <string name="debloat_no_installed">इस सूची का कोई पैकेज टीवी पर इंस्टॉल नहीं है। दूसरी सूची चुनें या न इंस्टॉल पैकेज दिखाएँ।</string>
+</resources>

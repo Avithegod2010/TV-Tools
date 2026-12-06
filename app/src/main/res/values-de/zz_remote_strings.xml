@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_preview_key_sound">Tastenton anhören</string>
+    <string name="remote_test_vibration">Vibration testen</string>
+    <string name="remote_preview_hint">Beide Vorschauen nutzen Pack, Intensität, Lautstärke und Haptikstärke von oben, damit du genau hörst und fühlst, was die Fernbedienungstasten tun.</string>
+    <string name="remote_preview_sound_volume_zero">Die Lautstärke ist 0. Erhöhe sie, um den Tastenklick zu hören.</string>
+    <string name="remote_tips_button">Fernbedienungstipps</string>
+    <string name="remote_tips_title">Fernbedienungstipps</string>
+    <string name="remote_tips_repeat">Halte einen Pfeil oder eine Lautstärketaste gedrückt, um sie zu wiederholen.</string>
+    <string name="remote_tips_modes">Wechsle oben zwischen D-Pad, Touch, Spiel und Gesten.</string>
+    <string name="remote_tips_layout">Tippe auf Layout, um Spalten, D-Pad-Größe und ausgeblendete Bereiche für diesen Fernseher zu wählen.</string>
+    <string name="remote_tips_quick_keys">Nutze Bearbeiten in der Schnelltastenleiste, um Verknüpfungen hinzuzufügen, umzusortieren oder zu entfernen.</string>
+    <string name="remote_tips_dismiss">Verstanden</string>
+    <string name="remote_no_session_title">Kein Fernseher verbunden</string>
+    <string name="remote_no_session_message">Verbinde dich im Home-Tab mit einem Fernseher und öffne dann die Fernbedienung erneut. Jetzt gesendete Tasten erreichen keinen Fernseher.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debloat_225_lists_attribution">Списки: CleanYourTV (MIT)</string>
+    <string name="debloat_225_device_line">%1$s · %2$s · Android %3$s</string>
+    <string name="debloat_225_safety_body">Отмена работает выше. Если телевизор зависнет, выполните на нём:</string>
+    <string name="debloat_225_enable">Включить</string>
+    <string name="debloat_225_enable_package">Включить %1$s</string>
+    <string name="debloat_225_enable_hint">Уже выключено — включите, чтобы снова управлять</string>
+    <string name="debloat_225_enable_one_done">%1$s включено</string>
+    <string name="debloat_225_enable_one_failed">Не удалось включить %1$s</string>
+    <string name="debloat_225_disable_one">Отключить 1 приложение</string>
+</resources>

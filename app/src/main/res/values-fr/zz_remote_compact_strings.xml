@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rc_more">Plus d’options</string>
+    <string name="rc_num_0_9">0–9</string>
+    <string name="rc_add_tv_app">Ajouter une application du téléviseur</string>
+    <string name="rc_remove_app">Retirer l’application</string>
+    <string name="rc_remove_app_confirm">Retirer %1$s de vos raccourcis du téléviseur ?</string>
+    <string name="rc_remove">Retirer</string>
+    <string name="rc_picker_title">Ajouter des applications du téléviseur</string>
+    <string name="rc_search_apps">Rechercher des applications</string>
+    <string name="rc_apps_loading">Lecture des applications installées…</string>
+    <string name="rc_apps_empty">Aucune application utilisateur trouvée sur ce téléviseur</string>
+    <string name="rc_apps_error">Impossible de lire la liste des applications du téléviseur</string>
+    <string name="rc_app_launch_failed">Impossible d’ouvrir %1$s sur le téléviseur</string>
+</resources>

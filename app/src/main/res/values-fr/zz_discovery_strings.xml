@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_discovery_no_network_title">Aucune connexion au réseau local</string>
+    <string name="home_discovery_no_network_body">Connectez le téléphone au Wi-Fi ou à Ethernet, puis relancez l’analyse. Vous pouvez aussi ajouter le téléviseur par adresse IP.</string>
+    <string name="home_discovery_mdns_failed_title">Découverte indisponible</string>
+    <string name="home_discovery_mdns_failed_body">La découverte mDNS n’a pas pu démarrer. Connectez-vous par adresse IP, ou vérifiez que le téléphone est sur le même Wi-Fi non invité et que le débogage sans fil est activé.</string>
+    <string name="home_discovery_connection_help">Aide à la connexion</string>
+</resources>

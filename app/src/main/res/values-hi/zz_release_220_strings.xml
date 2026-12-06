@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_220_looks">बारह लुक, Paper white सहित</string>
+    <string name="about_note_220_looks_detail">शुद्ध सफ़ेद, हल्का, गहरा, AMOLED, Sand, Rose, Ocean night और Graphite पैलेट, एक्सेंट रंगों और चुनने से पहले लाइव प्रीव्यू के साथ।</string>
+    <string name="about_note_220_settings">सेटिंग जो साँस लेती है</string>
+    <string name="about_note_220_settings_detail">समूहित कार्ड, खुलने वाले विवरण और कोई ओवरलैपिंग सेक्शन नहीं। Quick looks और डिस्प्ले विकल्प ढूँढना आसान है।</string>
+    <string name="about_note_220_remote">एक रिमोट जो फ़िट बैठे</string>
+    <string name="about_note_220_remote_detail">बिना स्क्रॉल किए एक स्क्रीन पर हर कुंजी, और कस्टम ऐप टाइल जो किसी भी टीवी ऐप को एक टैप में खोलें।</string>
+    <string name="about_note_220_tweaks">टीवी ट्वीक्स</string>
+    <string name="about_note_220_tweaks_detail">Private DNS से विज्ञापन ब्लॉक करें, एनिमेशन तेज़ करें, हर ऐप का कैश साफ़ करें और स्क्रीनशॉट लें — सब फ़ोन से।</string>
+    <string name="about_note_220_lists">आपके नियंत्रण वाली डीब्लोट सूचियाँ</string>
+    <string name="about_note_220_lists_detail">बंडल किया गया CleanYourTV कैटलॉग रखें या ऐप को index.json और टेक्स्ट सूचियों वाले अपने HTTPS फ़ोल्डर पर सेट करें।</string>
+    <string name="about_note_220_speed">तेज़ डिवाइस जानकारी</string>
+    <string name="about_note_220_speed_detail">आँकड़े एक ही ADB राउंड ट्रिप में लोड होते हैं, और Home एक पेज की तरह स्क्रॉल होता है ताकि कुछ भी पहुँच से बाहर न रहे।</string>
+</resources>

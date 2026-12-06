@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="install_kind_new">नया इंस्टॉल</string>
+    <string name="install_kind_update">%1$s → %2$s अपडेट करें</string>
+    <string name="install_kind_update_unknown">अपडेट</string>
+    <string name="install_kind_reinstall">रीइंस्टॉल</string>
+    <string name="install_kind_downgrade">डाउनग्रेड रोका गया</string>
+    <string name="install_kind_downgrade_blocked">टीवी पर पहले से नया वर्शन (कोड %1$s) इंस्टॉल है। अगर आपको यह पुराना वर्शन चाहिए तो पहले उसे अनइंस्टॉल करें।</string>
+    <string name="transfer_cancelled">ट्रांसफ़र रद्द हुआ। कुछ इंस्टॉल नहीं हुआ।</string>
+    <string name="transfer_tv_disconnected">टीवी डिस्कनेक्ट हो गया। दोबारा कनेक्ट करें और इंस्टॉल दोहराएँ।</string>
+</resources>

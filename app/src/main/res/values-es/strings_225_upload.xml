@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="upload_destination_label">Destino: %1$s</string>
+    <string name="upload_destination_change">Cambiar destino</string>
+    <string name="upload_destination_title">Subir a</string>
+    <string name="upload_destination_up">Subir nivel</string>
+    <string name="upload_destination_new">Nueva carpeta</string>
+    <string name="upload_destination_create">Crear</string>
+    <string name="upload_destination_use">Usar esta carpeta</string>
+    <string name="upload_destination_failed">No se pudieron listar las carpetas: %1$s</string>
+    <string name="uploaded_to_path">Subido a %1$s</string>
+</resources>

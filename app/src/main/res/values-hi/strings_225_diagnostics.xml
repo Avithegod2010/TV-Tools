@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostics_225_include_log">सिस्टम लॉग शामिल करें</string>
+    <string name="diagnostics_225_include_log_detail">सिर्फ़ इस ऐप की आखिरी 200 लाइनें। डिफ़ॉल्ट रूप से बंद।</string>
+    <string name="diagnostics_225_share">रिपोर्ट शेयर करें</string>
+    <string name="diagnostics_225_share_chooser">डायग्नोस्टिक्स इसके साथ भेजें</string>
+    <string name="diagnostics_225_share_failed">रिपोर्ट शेयर करने वाला कोई ऐप नहीं है</string>
+    <string name="diagnostics_225_private_note">कुछ भी अपने आप अपलोड नहीं होता। रिपोर्ट तभी इस फ़ोन से जाती है जब आप भेजने के लिए कोई ऐप चुनते हैं।</string>
+    <string name="diagnostics_225_report_action">रिपोर्ट करें</string>
+    <string name="diagnostics_225_subject">TV Tools डायग्नोस्टिक्स</string>
+</resources>

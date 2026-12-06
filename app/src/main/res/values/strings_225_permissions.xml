@@ -5,5 +5,5 @@
     <string name="permission_225_local_body">Android 17 blocks TV discovery and IP connections until TV Tools is allowed on your Wi-Fi. Nothing leaves your network.</string>
     <string name="permission_225_local_allow">Allow</string>
     <string name="permission_225_local_settings">Open settings</string>
-    <string name="permission_225_local_denied">Still blocked? Open Settings → Apps → TV Tools Beta → Permissions and allow Nearby devices / Local network.</string>
+    <string name="permission_225_local_denied">Still blocked? Open Settings → Apps → TV Tools → Permissions and allow Nearby devices / Local network.</string>
 </resources>

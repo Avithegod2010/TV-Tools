@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_sand">Arena</string>
+    <string name="theme_rose">Rosa</string>
+    <string name="theme_ocean">Noche oceánica</string>
+    <string name="theme_graphite">Grafito</string>
+    <string name="theme_sand_note">Superficies de papel cálido con acento terracota.</string>
+    <string name="theme_rose_note">Superficies suaves de rubor con acento de baya.</string>
+    <string name="theme_ocean_note">Superficies azul marino y turquesa con acento aguamarina.</string>
+    <string name="theme_graphite_note">Superficies de pizarra neutra con acento plateado.</string>
+    <string name="appearance_sandstone">Arenisca</string>
+    <string name="appearance_blush">Rubor</string>
+    <string name="appearance_deep_ocean">Océano profundo</string>
+    <string name="appearance_graphite">Grafito</string>
+</resources>

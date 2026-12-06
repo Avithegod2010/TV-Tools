@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="install_kind_new">Nouvelle installation</string>
+    <string name="install_kind_update">Mettre à jour %1$s → %2$s</string>
+    <string name="install_kind_update_unknown">Mise à jour</string>
+    <string name="install_kind_reinstall">Réinstaller</string>
+    <string name="install_kind_downgrade">Rétrogradation bloquée</string>
+    <string name="install_kind_downgrade_blocked">Une version plus récente (code %1$s) est déjà installée sur le téléviseur. Désinstallez-la d’abord si vous avez besoin de cette version plus ancienne.</string>
+    <string name="transfer_cancelled">Transfert annulé. Rien n’a été installé.</string>
+    <string name="transfer_tv_disconnected">Le téléviseur s’est déconnecté. Reconnectez-vous et relancez l’installation.</string>
+</resources>

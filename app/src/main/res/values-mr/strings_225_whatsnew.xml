@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_225_hero">तुमच्यापर्यंत येणारा टीव्ही हेडर</string>
+    <string name="about_note_225_hero_detail">डिव्हाइस स्क्रीन खाली ओढा आणि टीव्ही आर्टवर्क, नाव आणि कनेक्शन स्थिती अर्ध्या स्क्रीनचे हिरो बनतात.</string>
+    <string name="about_note_225_dock">मोठा रिमोट, स्वच्छ डॉक</string>
+    <string name="about_note_225_dock_detail">रिमोट बटण मोठे आणि ठळक आहे, आणि निवडीची गोळी गडद फ्लॅशशिवाय गंतव्यांमध्ये सरकते.</string>
+    <string name="about_note_225_tweaks">ट्वीक्समध्ये डिव्हाइस आरोग्य</string>
+    <string name="about_note_225_tweaks_detail">स्टोरेज, RAM, CPU, नेटवर्क आणि अपटाइम आता ट्वीक्स टॅबमध्ये, जुने TV ट्वीक्स एका टॅपवर.</string>
+    <string name="about_note_225_apps">अ‍ॅप्स जलद उघडतात</string>
+    <string name="about_note_225_apps_detail">अ‍ॅप यादी लगेच दिसते, आणि आयकॉन, आकार आणि आवृत्त्या मागे भरतात.</string>
+    <string name="about_note_225_debloat">शांत डीब्लोट स्क्रीन</string>
+    <string name="about_note_225_debloat_detail">कमी मजकूर, संपूर्ण ओळ निवड आणि आधीच बंद असलेल्या पॅकेजेसाठी योग्य सुरू करा क्रिया.</string>
+    <string name="about_note_225_settings">सेटिंग मार्गातून बाजूला</string>
+    <string name="about_note_225_settings_detail">सेटअप, डिव्हाइस प्रवेश, यादी स्रोत, देखभाल आणि अपडेट एका प्रगत कार्डात गेले.</string>
+    <string name="about_note_225_launchers">लाँचर मार्गदर्शक</string>
+    <string name="about_note_225_launchers_detail">Projectivy, tvOS Launcher आणि Clean YourTV ची तुलना करा, काय इंस्टॉल आहे ते पहा, आणि टीव्हीची होम सेटिंग सुरक्षितपणे उघडा.</string>
+    <string name="about_note_225_remote_space">अधिक घट्ट रिमोट</string>
+    <string name="about_note_225_remote_space_detail">पॅड, नेव्हिगेशन आणि व्हॉल्यूम की आता एकत्र बसतात, वेगळ्या तरंगत नाहीत.</string>
+    <string name="about_note_225_upload">कुठेही अपलोड करा</string>
+    <string name="about_note_225_upload_detail">टीव्हीवर कोणतेही फोल्डर निवडा; अ‍ॅप ते त्या टीव्हीसाठी लक्षात ठेवते, नेहमी Download वापरत नाही.</string>
+    <string name="about_note_225_sort">तुमचा क्रम टिकतो</string>
+    <string name="about_note_225_sort_detail">अ‍ॅप्स आणि फाइल्स याद्या तुमचा निवडलेला क्रम ठेवतात, आणि फाइल्स त्याचे ग्रिड किंवा यादी दृश्य ठेवते.</string>
+    <string name="whatsnew_support_title">विकासाला मदत करा</string>
+    <string name="whatsnew_support_subtitle">TV Tools मोफत, जाहिरातमुक्त आणि स्वतंत्र ठेवण्यास मदत करा.</string>
+</resources>

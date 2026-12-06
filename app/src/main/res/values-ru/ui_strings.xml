@@ -1040,4 +1040,5 @@
     <string name="community_footer">Бесплатно · Open Source · Сообщество</string>
     <string name="apps_tool_summary">Установка, запуск и управление приложениями ТВ</string>
     <string name="shell_tool_summary">Выполнение команд на телевизоре</string>
+    <string name="telegram_channel_url">https://t.me/avithegod_github</string>
 </resources>

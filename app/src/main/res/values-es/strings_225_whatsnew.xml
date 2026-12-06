@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_225_hero">Un encabezado del televisor que se acerca</string>
+    <string name="about_note_225_hero_detail">Desliza la pantalla del dispositivo hacia abajo y la ilustración del televisor, el nombre y el estado de conexión crecen hasta ocupar media pantalla.</string>
+    <string name="about_note_225_dock">Mando más grande, dock más limpio</string>
+    <string name="about_note_225_dock_detail">El botón del mando es más grande y contundente, y la píldora de selección se desliza entre destinos sin destellos oscuros.</string>
+    <string name="about_note_225_tweaks">Mejoras muestra el estado del dispositivo</string>
+    <string name="about_note_225_tweaks_detail">Almacenamiento, RAM, CPU, red y tiempo activo ahora están en la pestaña Mejoras, con los antiguos ajustes de TV a un toque.</string>
+    <string name="about_note_225_apps">Las aplicaciones abren más rápido</string>
+    <string name="about_note_225_apps_detail">La lista aparece al instante y los iconos, tamaños y versiones se cargan detrás.</string>
+    <string name="about_note_225_debloat">Una pantalla de debloat más tranquila</string>
+    <string name="about_note_225_debloat_detail">Menos texto, selección de toda la fila y una acción Habilitar adecuada para paquetes ya desactivados.</string>
+    <string name="about_note_225_settings">Los ajustes no estorban</string>
+    <string name="about_note_225_settings_detail">Configuración, acceso a dispositivos, fuentes de listas, mantenimiento y actualizaciones se agrupan en una tarjeta Avanzado.</string>
+    <string name="about_note_225_launchers">Una guía de lanzadores</string>
+    <string name="about_note_225_launchers_detail">Compara Projectivy, tvOS Launcher y Clean YourTV, mira qué está instalado y abre los ajustes de Inicio del televisor de forma segura.</string>
+    <string name="about_note_225_remote_space">Un mando más compacto</string>
+    <string name="about_note_225_remote_space_detail">El pad, la navegación y las teclas de volumen ahora están juntos en lugar de flotar separados.</string>
+    <string name="about_note_225_upload">Sube a cualquier sitio</string>
+    <string name="about_note_225_upload_detail">Elige cualquier carpeta del televisor; la aplicación la recuerda para ese televisor en vez de usar siempre Download.</string>
+    <string name="about_note_225_sort">Tu orden se mantiene</string>
+    <string name="about_note_225_sort_detail">Las listas de Aplicaciones y Archivos conservan el orden elegido, y Archivos mantiene su vista de cuadrícula o lista.</string>
+    <string name="whatsnew_support_title">Apoya el desarrollo</string>
+    <string name="whatsnew_support_subtitle">Ayuda a que TV Tools siga siendo gratis, sin anuncios e independiente.</string>
+</resources>

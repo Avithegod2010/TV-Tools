@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_health_connected">Connecté</string>
+    <string name="home_health_reconnecting">Reconnexion</string>
+    <string name="home_health_offline">Hors ligne</string>
+    <string name="home_quick_remote">Télécommande</string>
+    <string name="home_quick_files">Fichiers</string>
+    <string name="home_quick_mirror">Miroir</string>
+    <string name="home_quick_apps">Applications</string>
+    <string name="home_scanning_title">Recherche de téléviseurs…</string>
+    <string name="home_scanning_body">Laissez le téléviseur allumé et sur le même réseau Wi-Fi. Cela prend généralement quelques secondes.</string>
+    <string name="home_empty_no_saved_title">Aucun téléviseur enregistré</string>
+    <string name="home_empty_no_saved_body">Ajoutez l’adresse affichée sur votre téléviseur, ou relancez l’analyse pendant que le téléviseur est sur le même Wi-Fi avec le débogage activé.</string>
+    <string name="home_empty_no_devices_title">Aucun téléviseur trouvé sur ce réseau</string>
+    <string name="home_empty_no_devices_body">Vérifiez que le téléviseur est allumé, sur le même Wi-Fi non invité et que ADB ou le débogage sans fil est activé. Relancez ensuite l’analyse ou ajoutez l’adresse affichée sur le téléviseur.</string>
+    <string name="home_empty_add_by_ip">Ajouter par adresse IP</string>
+    <string name="home_empty_scan_again">Relancer l’analyse</string>
+    <string name="home_setup_intro">Quatre étapes courtes : choisissez le téléviseur, rejoignez le même Wi-Fi, activez le débogage, puis connectez-vous. Cela prend environ deux minutes, et vous pouvez passer et vous connecter plus tard depuis l’écran d’accueil.</string>
+    <string name="home_setup_skip">Passer la configuration</string>
+    <string name="home_welcome_steps">Quatre étapes courtes, environ deux minutes. Vous pouvez passer et vous connecter plus tard.</string>
+</resources>

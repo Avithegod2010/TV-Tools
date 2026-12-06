@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_225_local_title">Lokales Netzwerk erlauben</string>
+    <string name="permission_225_local_body">Android 17 blockiert TV-Suche und IP-Verbindungen, bis TV Tools in deinem WLAN erlaubt ist. Nichts verlässt dein Netzwerk.</string>
+    <string name="permission_225_local_allow">Erlauben</string>
+    <string name="permission_225_local_settings">Einstellungen öffnen</string>
+    <string name="permission_225_local_denied">Weiterhin blockiert? Öffne Einstellungen → Apps → TV Tools → Berechtigungen und erlaube Geräte in der Nähe / Lokales Netzwerk.</string>
+</resources>

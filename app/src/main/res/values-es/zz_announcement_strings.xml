@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="announcement_beta_title">Únete al grupo de Telegram de TV Tools</string>
+    <string name="announcement_beta_body">Este es un aviso de prueba. Únete a nuestro canal de Telegram para seguir las compilaciones beta, informar de problemas y enviar comentarios.</string>
+    <string name="announcement_beta_join">Únete a \@avithegod_github</string>
+    <string name="announcement_close">Descartar aviso</string>
+    <string name="telegram_channel_handle">\@avithegod_github</string>
+</resources>

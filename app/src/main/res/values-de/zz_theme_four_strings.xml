@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_sand">Sand</string>
+    <string name="theme_rose">Rose</string>
+    <string name="theme_ocean">Ozean-Nacht</string>
+    <string name="theme_graphite">Graphit</string>
+    <string name="theme_sand_note">Warme Papieroberflächen mit Terrakotta-Akzent.</string>
+    <string name="theme_rose_note">Sanfte Rouge-Oberflächen mit Beeren-Akzent.</string>
+    <string name="theme_ocean_note">Tiefe Marine-Türkis-Oberflächen mit Aqua-Akzent.</string>
+    <string name="theme_graphite_note">Neutrale Schiefer-Oberflächen mit Silber-Akzent.</string>
+    <string name="appearance_sandstone">Sandstein</string>
+    <string name="appearance_blush">Blush</string>
+    <string name="appearance_deep_ocean">Tiefer Ozean</string>
+    <string name="appearance_graphite">Graphit</string>
+</resources>

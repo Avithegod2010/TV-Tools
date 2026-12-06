@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostics_225_include_log">Incluir registro del sistema</string>
+    <string name="diagnostics_225_include_log_detail">Solo las últimas 200 líneas de esta aplicación. Desactivado por defecto.</string>
+    <string name="diagnostics_225_share">Compartir informe</string>
+    <string name="diagnostics_225_share_chooser">Enviar diagnóstico con</string>
+    <string name="diagnostics_225_share_failed">Ninguna aplicación puede compartir el informe</string>
+    <string name="diagnostics_225_private_note">Nada se sube automáticamente. El informe solo sale de este teléfono cuando eliges una aplicación para enviarlo.</string>
+    <string name="diagnostics_225_report_action">Informar</string>
+    <string name="diagnostics_225_subject">Diagnóstico de TV Tools</string>
+</resources>

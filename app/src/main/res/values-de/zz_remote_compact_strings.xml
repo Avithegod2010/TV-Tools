@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rc_more">Weitere Optionen</string>
+    <string name="rc_num_0_9">0–9</string>
+    <string name="rc_add_tv_app">TV-App hinzufügen</string>
+    <string name="rc_remove_app">App entfernen</string>
+    <string name="rc_remove_app_confirm">%1$s aus deinen TV-Verknüpfungen entfernen?</string>
+    <string name="rc_remove">Entfernen</string>
+    <string name="rc_picker_title">TV-Apps hinzufügen</string>
+    <string name="rc_search_apps">Apps suchen</string>
+    <string name="rc_apps_loading">Installierte Apps werden gelesen…</string>
+    <string name="rc_apps_empty">Keine Benutzer-Apps auf diesem Fernseher gefunden</string>
+    <string name="rc_apps_error">Die App-Liste konnte nicht vom Fernseher gelesen werden</string>
+    <string name="rc_app_launch_failed">%1$s konnte auf dem Fernseher nicht geöffnet werden</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_225_hero">Un en-tête de téléviseur qui vient à vous</string>
+    <string name="about_note_225_hero_detail">Tirez l’écran de l’appareil vers le bas : l’illustration du téléviseur, son nom et l’état de connexion deviennent un hero plein demi-écran.</string>
+    <string name="about_note_225_dock">Télécommande plus grande, dock plus propre</string>
+    <string name="about_note_225_dock_detail">Le bouton Télécommande est plus grand et plus affirmé, et la pastille de sélection glisse entre les destinations sans flash sombre.</string>
+    <string name="about_note_225_tweaks">Les ajustements affichent l’état de l’appareil</string>
+    <string name="about_note_225_tweaks_detail">Stockage, RAM, CPU, réseau et disponibilité sont désormais dans l’onglet Ajustements, avec les anciens réglages TV à un geste.</string>
+    <string name="about_note_225_apps">Les applications s’ouvrent plus vite</string>
+    <string name="about_note_225_apps_detail">La liste apparaît immédiatement, puis les icônes, tailles et versions se chargent derrière.</string>
+    <string name="about_note_225_debloat">Un écran de débloat plus calme</string>
+    <string name="about_note_225_debloat_detail">Moins de texte, sélection sur toute la ligne et une vraie action Activer pour les paquets déjà désactivés.</string>
+    <string name="about_note_225_settings">Les paramètres restent discrets</string>
+    <string name="about_note_225_settings_detail">Configuration, accès aux appareils, sources de listes, maintenance et mises à jour sont regroupés dans une carte Avancé.</string>
+    <string name="about_note_225_launchers">Un guide des lanceurs</string>
+    <string name="about_note_225_launchers_detail">Comparez Projectivy, tvOS Launcher et Clean YourTV, voyez ce qui est installé et ouvrez les réglages d’accueil du téléviseur en toute sécurité.</string>
+    <string name="about_note_225_remote_space">Une télécommande plus compacte</string>
+    <string name="about_note_225_remote_space_detail">Le pad, la navigation et les touches de volume sont maintenant regroupés au lieu de flotter séparément.</string>
+    <string name="about_note_225_upload">Envoyer n’importe où</string>
+    <string name="about_note_225_upload_detail">Choisissez n’importe quel dossier du téléviseur ; l’application le retient pour ce téléviseur au lieu d’utiliser toujours Download.</string>
+    <string name="about_note_225_sort">Votre ordre reste</string>
+    <string name="about_note_225_sort_detail">Les listes Applications et Fichiers conservent le tri choisi, et Fichiers garde sa vue grille ou liste.</string>
+    <string name="whatsnew_support_title">Soutenir le développement</string>
+    <string name="whatsnew_support_subtitle">Aidez TV Tools à rester gratuit, sans publicité et indépendant.</string>
+</resources>

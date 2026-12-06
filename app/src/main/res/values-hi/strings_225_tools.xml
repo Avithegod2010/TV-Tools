@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_225_status_title">ट्वीक्स</string>
+    <string name="tools_225_status_subtitle">स्टोरेज, मेमोरी, CPU और नेटवर्क एक नज़र में</string>
+    <string name="tools_225_add_more">और जोड़ें</string>
+    <string name="tools_225_add_more_hint">टूल चुनें</string>
+</resources>
