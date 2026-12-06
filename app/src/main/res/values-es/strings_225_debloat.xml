@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debloat_225_lists_attribution">Listas: CleanYourTV (MIT)</string>
+    <string name="debloat_225_device_line">%1$s · %2$s · Android %3$s</string>
+    <string name="debloat_225_safety_body">Deshacer funciona arriba. Si el televisor se queda atascado, ejecuta esto en él:</string>
+    <string name="debloat_225_enable">Habilitar</string>
+    <string name="debloat_225_enable_package">Habilitar %1$s</string>
+    <string name="debloat_225_enable_hint">Ya está desactivado: habilítalo para volver a gestionarlo</string>
+    <string name="debloat_225_enable_one_done">%1$s habilitado</string>
+    <string name="debloat_225_enable_one_failed">No se pudo habilitar %1$s</string>
+    <string name="debloat_225_disable_one">Deshabilitar 1 aplicación</string>
+</resources>

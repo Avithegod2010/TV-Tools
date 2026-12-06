@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launchers_225_title">लॉन्चर</string>
+    <string name="launchers_225_tool_subtitle">टीवी के लिए ज़्यादा साफ़ होम स्क्रीन चुनें</string>
+    <string name="launchers_225_intro">टीवी खुलने पर यही दिखता है। टीवी पर लॉन्चर इंस्टॉल करें, फिर टीवी की होम सेटिंग में उसे चुनें।</string>
+    <string name="launchers_225_current_home">मौजूदा होम</string>
+    <string name="launchers_225_checking">टीवी जाँचा जा रहा है…</string>
+    <string name="launchers_225_current_unknown">होम ऐप नहीं पढ़ा जा सका। क्या टीवी कनेक्ट है?</string>
+    <string name="launchers_225_read_failed">पढ़ने में विफल: %1$s</string>
+    <string name="launchers_225_change_home">कैसे बदलें</string>
+    <string name="launchers_225_home_settings_opened">टीवी पर होम सेटिंग खुल गई</string>
+    <string name="launchers_225_home_settings_failed">इस टीवी पर होम सेटिंग नहीं खोल सके</string>
+    <string name="launchers_225_warning">कुछ ऑपरेटर बॉक्स रीस्टार्ट के बाद अपना लॉन्चर वापस लगा देते हैं। होम ऐप बदलने से वॉइस सर्च और असली रिमोट का होम बटन भी प्रभावित हो सकता है।</string>
+    <string name="launchers_225_kind_launcher">टीवी लॉन्चर</string>
+    <string name="launchers_225_kind_companion">फ़ोन ऐप</string>
+    <string name="launchers_225_installed">इंस्टॉल है</string>
+    <string name="launchers_225_current">मौजूदा</string>
+    <string name="launchers_225_installed_tv">इस टीवी पर इंस्टॉल</string>
+    <string name="launchers_225_installed_phone">इस फ़ोन पर इंस्टॉल</string>
+    <string name="launchers_225_open_page">आधिकारिक पेज खोलें</string>
+    <string name="launchers_225_install_tv_hint">इसे इस फ़ोन पर डाउनलोड करें, फिर Install से टीवी पर लगाएँ।</string>
+    <string name="launchers_225_install_phone_hint">इसे अपने फ़ोन पर इंस्टॉल करें; यह आपके लिए टीवी की होम स्क्रीन बदल देगा।</string>
+    <string name="launchers_225_source_play">Google Play</string>
+    <string name="launchers_225_source_github">GitHub</string>
+    <string name="launchers_225_source_fdroid">F-Droid</string>
+    <string name="launchers_225_projectivy_description">विज्ञापन-मुक्त, काफ़ी अनुकूलन योग्य होम स्क्रीन, श्रेणियों, वॉलपेपर और पैरेंटल कंट्रोल के साथ। मुफ़्त, वैकल्पिक प्रीमियम अपग्रेड के साथ।</string>
+    <string name="launchers_225_tvos_description">tvOS जैसी होम स्क्रीन, लिक्विड-ग्लास डॉक, विजेट और अंदरूनी डीब्लोटर के साथ। Apache-2.0 और सक्रिय रूप से मेंटेन की गई।</string>
+    <string name="launchers_225_cleanyourtv_description">Gathin की शांत, Apple TV जैसी होम स्क्रीन, CleanYourTV ऐप से इंस्टॉल। कम संसाधन लेती है और इस टीवी पर पहले से चल रही है।</string>
+</resources>

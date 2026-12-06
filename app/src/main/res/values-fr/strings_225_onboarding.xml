@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_225_customise_title">À votre image</string>
+    <string name="setup_225_customise_body">Choisissez un thème et un accent maintenant. Vous pourrez tout modifier plus tard dans les paramètres.</string>
+    <string name="setup_225_haptics">Retour haptique</string>
+    <string name="setup_225_haptics_body">Vibration sur les touches et les boutons</string>
+    <string name="setup_225_reduced_motion">Mouvement réduit</string>
+    <string name="setup_225_reduced_motion_body">Pas de mise à l’échelle à l’appui ni de mouvement à ressort</string>
+</resources>

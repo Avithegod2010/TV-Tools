@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="install_kind_new">Neue Installation</string>
+    <string name="install_kind_update">Update %1$s → %2$s</string>
+    <string name="install_kind_update_unknown">Update</string>
+    <string name="install_kind_reinstall">Neu installieren</string>
+    <string name="install_kind_downgrade">Downgrade blockiert</string>
+    <string name="install_kind_downgrade_blocked">Auf dem Fernseher ist bereits eine neuere Version (Code %1$s) installiert. Deinstalliere sie zuerst, wenn du diese ältere Version brauchst.</string>
+    <string name="transfer_cancelled">Übertragung abgebrochen. Es wurde nichts installiert.</string>
+    <string name="transfer_tv_disconnected">Der Fernseher hat die Verbindung getrennt. Verbinde dich erneut und wiederhole die Installation.</string>
+</resources>

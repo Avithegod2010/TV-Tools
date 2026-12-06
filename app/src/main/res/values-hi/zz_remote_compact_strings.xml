@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rc_more">और विकल्प</string>
+    <string name="rc_num_0_9">0–9</string>
+    <string name="rc_add_tv_app">टीवी ऐप जोड़ें</string>
+    <string name="rc_remove_app">ऐप हटाएँ</string>
+    <string name="rc_remove_app_confirm">%1$s को अपने टीवी शॉर्टकट से हटाएँ?</string>
+    <string name="rc_remove">हटाएँ</string>
+    <string name="rc_picker_title">टीवी ऐप जोड़ें</string>
+    <string name="rc_search_apps">ऐप खोजें</string>
+    <string name="rc_apps_loading">इंस्टॉल ऐप पढ़े जा रहे हैं…</string>
+    <string name="rc_apps_empty">इस टीवी पर कोई यूज़र ऐप नहीं मिला</string>
+    <string name="rc_apps_error">टीवी से ऐप सूची नहीं पढ़ी जा सकी</string>
+    <string name="rc_app_launch_failed">%1$s टीवी पर नहीं खुल सका</string>
+</resources>

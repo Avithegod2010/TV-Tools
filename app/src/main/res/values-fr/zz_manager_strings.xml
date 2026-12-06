@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="manager_search_apps">Rechercher des applications</string>
+    <string name="manager_no_matching_apps">Aucune application correspondante</string>
+    <string name="manager_no_running_apps">Aucune application en cours</string>
+    <string name="manager_show_all_apps">Afficher toutes les applications</string>
+    <plurals name="manager_apps_summary">
+        <item quantity="one">%1$d application · %2$s</item>
+        <item quantity="other">%1$d applications · %2$s</item>
+    </plurals>
+    <string name="manager_search_files">Rechercher dans ce dossier</string>
+    <string name="manager_no_matching_files">Aucun fichier correspondant</string>
+    <plurals name="manager_files_summary">
+        <item quantity="one">%1$d élément · %2$s</item>
+        <item quantity="other">%1$d éléments · %2$s</item>
+    </plurals>
+    <string name="manager_sort_title">Tri : %1$s</string>
+    <string name="manager_sort_by_name">Nom</string>
+    <string name="manager_sort_by_size">Taille</string>
+    <string name="manager_sort_by_updated">Modifié</string>
+    <string name="manager_sort_by_date">Date</string>
+</resources>

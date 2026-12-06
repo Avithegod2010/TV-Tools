@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tweaks_225_device_status">Estado del dispositivo</string>
+    <string name="tweaks_225_section">Mejoras</string>
+    <string name="tweaks_225_ram">RAM</string>
+</resources>

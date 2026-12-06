@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_banner_title_lost">टीवी कनेक्ट नहीं है</string>
+    <string name="conn_banner_title_no_lan">लोकल नेटवर्क नहीं</string>
+    <string name="conn_banner_title_changed">नेटवर्क बदला</string>
+    <string name="conn_banner_title_interrupted">कनेक्शन बाधित</string>
+    <string name="conn_banner_title_unreachable">टीवी तक नहीं पहुँच</string>
+    <string name="conn_banner_title_authorize">अनुमति चाहिए</string>
+    <string name="conn_banner_action_retry">फिर कोशिश करें</string>
+    <string name="conn_banner_action_retry_now">अभी फिर कोशिश करें</string>
+    <string name="conn_health_title">कनेक्शन की स्थिति</string>
+    <string name="conn_health_endpoint">एंडपॉइंट</string>
+    <string name="conn_health_handshake">पिछला हैंडशेक</string>
+    <string name="conn_health_unknown">—</string>
+    <string name="conn_status_connected">कनेक्ट है</string>
+    <string name="conn_status_not_connected">कनेक्ट नहीं है</string>
+    <string name="conn_status_no_network">लोकल नेटवर्क नहीं</string>
+    <string name="conn_status_network_changed">नेटवर्क बदला</string>
+    <string name="conn_status_reconnecting">फिर कनेक्ट हो रहा है…</string>
+    <string name="conn_status_unreachable">पहुँच से बाहर</string>
+    <string name="conn_status_authorization">अनुमति चाहिए</string>
+    <string name="conn_doctor_checklist_title">क्या जाँचें</string>
+    <string name="conn_doctor_check_tv">टीवी चालू है, स्टैंडबाय में नहीं है, और इस फ़ोन के साथ उसी Wi-Fi पर है।</string>
+    <string name="conn_doctor_check_debugging">डेवलपर विकल्प → वायरलेस डीबगिंग चालू है (पुराने टीवी: नेटवर्क पर ADB या USB डीबगिंग)।</string>
+    <string name="conn_doctor_check_single_client">कोई दूसरा कंप्यूटर या ऐप ADB से इस टीवी से कनेक्ट नहीं है। कई टीवी बॉक्स एक ही क्लाइंट की अनुमति देते हैं।</string>
+    <string name="conn_doctor_check_network">इस फ़ोन पर कोई VPN या फ़ायरवॉल लोकल ट्रैफ़िक नहीं रोक रहा है।</string>
+    <string name="conn_doctor_check_prompt">अगर टीवी डीबगिंग प्रॉम्प्ट दिखाए, तो उसे स्वीकार करें, फिर जाँच दोबारा चलाएँ।</string>
+    <string name="conn_doctor_run_again">जाँच फिर चलाएँ</string>
+    <string name="conn_diag_review_title">शेयर करने से पहले जाँचें</string>
+    <string name="conn_diag_included_title">शामिल है</string>
+    <string name="conn_diag_included_body">TV Tools वर्शन और बिल्ड, Android वर्शन, फ़ोन का मेक और मॉडल, CPU ABI, और क्रैश का प्रकार उसके स्टैक फ़्रेम के साथ।</string>
+    <string name="conn_diag_stripped_title">हटाया गया</string>
+    <string name="conn_diag_stripped_body">क्रैश संदेश, Wi-Fi नाम और IP पते, आपकी सेव की गई टीवी सूची, ADB कुंजी, और वह कोई भी फ़ाइल जो आप खुद अटैच नहीं करते।</string>
+    <string name="conn_diag_layout_note">रिमोट लेआउट तभी जोड़ा जाता है जब आप “रिमोट लेआउट शामिल करें” चुनते हैं।</string>
+    <string name="conn_diag_attachments_note">अटैच की गई फ़ाइलें जैसी हैं वैसी ही ज़िप होती हैं — हर एक को जाँचें।</string>
+    <string name="conn_diag_share_note">इस ZIP को पाने वाला कोई भी इसे पढ़ सकता है। पोस्ट करने से पहले रिपोर्ट खोलकर जाँचें।</string>
+</resources>

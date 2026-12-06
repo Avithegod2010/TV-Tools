@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_225_advanced">प्रगत</string>
+    <string name="settings_225_advanced_summary">सेटअप, डिव्हाइस प्रवेश, याद्या आणि देखभाल</string>
+    <string name="settings_225_offline">ऑफलाइन</string>
+</resources>

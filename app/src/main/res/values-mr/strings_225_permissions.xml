@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_225_local_title">स्थानिक नेटवर्कला परवानगी द्या</string>
+    <string name="permission_225_local_body">Android 17 तुमच्या Wi-Fi वर TV Tools ला परवानगी मिळेपर्यंत टीव्ही शोध आणि IP कनेक्शन थांबवते. काहीही तुमच्या नेटवर्कबाहेर जात नाही.</string>
+    <string name="permission_225_local_allow">परवानगी द्या</string>
+    <string name="permission_225_local_settings">सेटिंग उघडा</string>
+    <string name="permission_225_local_denied">अजूनही ब्लॉक आहे? सेटिंग → अ‍ॅप्स → TV Tools → परवानग्या उघडा आणि जवळपासची उपकरणे / स्थानिक नेटवर्कला परवानगी द्या.</string>
+</resources>

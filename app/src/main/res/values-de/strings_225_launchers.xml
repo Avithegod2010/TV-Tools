@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launchers_225_title">Launcher</string>
+    <string name="launchers_225_tool_subtitle">Wähle einen aufgeräumteren Startbildschirm für den Fernseher</string>
+    <string name="launchers_225_intro">Das öffnet der Fernseher. Installiere einen Launcher auf dem Fernseher und wähle ihn dann in den Startseiten-Einstellungen des Fernsehers.</string>
+    <string name="launchers_225_current_home">Aktuelle Startseite</string>
+    <string name="launchers_225_checking">Fernseher wird geprüft…</string>
+    <string name="launchers_225_current_unknown">Start-App konnte nicht gelesen werden. Ist der Fernseher verbunden?</string>
+    <string name="launchers_225_read_failed">Lesen fehlgeschlagen: %1$s</string>
+    <string name="launchers_225_change_home">So änderst du es</string>
+    <string name="launchers_225_home_settings_opened">Startseiten-Einstellungen auf dem Fernseher geöffnet</string>
+    <string name="launchers_225_home_settings_failed">Startseiten-Einstellungen konnten auf diesem Fernseher nicht geöffnet werden</string>
+    <string name="launchers_225_warning">Manche Betreiber-Boxen setzen nach einem Neustart ihren eigenen Launcher zurück. Das Ändern der Start-App kann auch die Sprachsuche und die Home-Taste der Original-Fernbedienung beeinflussen.</string>
+    <string name="launchers_225_kind_launcher">TV-Launcher</string>
+    <string name="launchers_225_kind_companion">Telefon-App</string>
+    <string name="launchers_225_installed">Installiert</string>
+    <string name="launchers_225_current">Aktuell</string>
+    <string name="launchers_225_installed_tv">Auf diesem Fernseher installiert</string>
+    <string name="launchers_225_installed_phone">Auf diesem Telefon installiert</string>
+    <string name="launchers_225_open_page">Offizielle Seite öffnen</string>
+    <string name="launchers_225_install_tv_hint">Lade es auf diesem Telefon herunter und nutze dann Installieren, um es auf den Fernseher zu bringen.</string>
+    <string name="launchers_225_install_phone_hint">Installiere dies auf deinem Telefon; es ändert den Startbildschirm des Fernsehers für dich.</string>
+    <string name="launchers_225_source_play">Google Play</string>
+    <string name="launchers_225_source_github">GitHub</string>
+    <string name="launchers_225_source_fdroid">F-Droid</string>
+    <string name="launchers_225_projectivy_description">Werbefreier, stark anpassbarer Startbildschirm mit Kategorien, Hintergründen und Kindersicherung. Kostenlos, mit optionalem Premium-Upgrade.</string>
+    <string name="launchers_225_tvos_description">Startbildschirm im tvOS-Stil mit Liquid-Glass-Dock, Widgets und integriertem Debloater. Apache-2.0 und aktiv gepflegt.</string>
+    <string name="launchers_225_cleanyourtv_description">Gathins ruhiger Startbildschirm im Apple-TV-Stil, installiert von der CleanYourTV-App. Ressourcenschonend und läuft bereits auf diesem Fernseher.</string>
+</resources>

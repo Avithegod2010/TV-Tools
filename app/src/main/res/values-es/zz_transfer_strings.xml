@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_install_no_space">No hay suficiente espacio libre en el televisor. Esta instalación necesita %1$s y el televisor tiene %2$s libres. Limpia cachés o elimina una app y vuelve a intentarlo.</string>
+    <string name="transfer_install_error_storage">El televisor se quedó sin almacenamiento al instalar. Limpia cachés o elimina una app y vuelve a intentarlo.</string>
+    <string name="transfer_install_error_signature">Ya hay en el televisor una copia de esta app firmada con otra clave. Desinstálala en el televisor y vuelve a instalar este APK.</string>
+    <string name="transfer_install_error_downgrade">El televisor ya tiene una versión más reciente de esta app. Desinstálala primero si necesitas esta versión anterior.</string>
+    <string name="transfer_install_error_invalid_apk">El televisor no pudo leer este APK. Puede estar dañado, incompleto o compilado para otro dispositivo.</string>
+    <string name="transfer_install_error_conflict">El televisor rechazó la instalación porque este paquete entra en conflicto con uno ya instalado. Desinstala la otra copia y vuelve a intentarlo.</string>
+    <string name="transfer_install_error_detail">%1$s\n\nEl televisor dijo: %2$s</string>
+    <string name="transfer_couldnt_read_apk">No se pudo leer el APK seleccionado. Elígelo de nuevo.</string>
+    <string name="transfer_retry_unavailable">No hay nada que reintentar. Elige el APK de nuevo.</string>
+    <string name="transfer_recent_installs">Instalaciones recientes</string>
+    <string name="transfer_recent_installed">Instalado</string>
+    <string name="transfer_recent_failed">Fallido</string>
+    <string name="transfer_recent_row">%1$s · %2$s</string>
+    <string name="transfer_recent_just_now">ahora mismo</string>
+    <string name="transfer_recent_minutes_ago">hace %1$d min</string>
+    <string name="transfer_recent_hours_ago">hace %1$d h</string>
+    <string name="transfer_recent_days_ago">hace %1$d d</string>
+</resources>

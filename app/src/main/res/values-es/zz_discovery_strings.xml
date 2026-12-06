@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_discovery_no_network_title">Sin conexión de red local</string>
+    <string name="home_discovery_no_network_body">Conecta el teléfono a Wi-Fi o Ethernet y vuelve a escanear. También puedes añadir el televisor por dirección IP.</string>
+    <string name="home_discovery_mdns_failed_title">Detección no disponible</string>
+    <string name="home_discovery_mdns_failed_body">La detección mDNS no pudo iniciarse. Conéctate por dirección IP o comprueba que el teléfono está en la misma Wi-Fi que no sea de invitados y que la depuración inalámbrica está activada.</string>
+    <string name="home_discovery_connection_help">Ayuda de conexión</string>
+</resources>

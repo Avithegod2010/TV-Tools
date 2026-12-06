@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="manager_search_apps">Apps suchen</string>
+    <string name="manager_no_matching_apps">Keine passenden Apps</string>
+    <string name="manager_no_running_apps">Keine laufenden Apps</string>
+    <string name="manager_show_all_apps">Alle Apps anzeigen</string>
+    <string name="manager_search_files">Diesen Ordner durchsuchen</string>
+    <string name="manager_no_matching_files">Keine passenden Dateien</string>
+    <string name="manager_sort_title">Sortierung: %1$s</string>
+    <string name="manager_sort_by_name">Name</string>
+    <string name="manager_sort_by_size">Größe</string>
+    <string name="manager_sort_by_updated">Aktualisiert</string>
+    <string name="manager_sort_by_date">Datum</string>
+    <plurals name="manager_apps_summary">
+        <item quantity="one">%1$d App · %2$s</item>
+        <item quantity="other">%1$d Apps · %2$s</item>
+    </plurals>
+    <plurals name="manager_files_summary">
+        <item quantity="one">%1$d Element · %2$s</item>
+        <item quantity="other">%1$d Elemente · %2$s</item>
+    </plurals>
+</resources>

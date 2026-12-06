@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="upload_destination_label">Назначение: %1$s</string>
+    <string name="upload_destination_change">Изменить назначение</string>
+    <string name="upload_destination_title">Загрузить в</string>
+    <string name="upload_destination_up">Вверх</string>
+    <string name="upload_destination_new">Новая папка</string>
+    <string name="upload_destination_create">Создать</string>
+    <string name="upload_destination_use">Использовать эту папку</string>
+    <string name="upload_destination_failed">Не удалось показать папки: %1$s</string>
+    <string name="uploaded_to_path">Загружено в %1$s</string>
+</resources>

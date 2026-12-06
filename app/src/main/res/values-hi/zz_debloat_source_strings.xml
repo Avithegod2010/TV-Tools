@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debloat_source_title">डीब्लोट सूचियाँ</string>
+    <string name="debloat_source_current">%1$s की सूचियाँ</string>
+    <string name="debloat_source_change">बदलें</string>
+    <string name="debloat_source_fallback_warning">बंडल की गई सूचियाँ इस्तेमाल हो रही हैं — %1$s</string>
+    <string name="debloat_source_cached_warning">आखिरी डाउनलोड की गई सूचियाँ इस्तेमाल हो रही हैं — %1$s</string>
+    <string name="debloat_source_refresh">सूचियाँ रीफ़्रेश करें</string>
+    <string name="debloat_source_hero_title">%1$s की सूचियाँ</string>
+    <string name="debloat_source_hero_subtitle">TV Tools के साथ आने वाला डिफ़ॉल्ट कैटलॉग।</string>
+    <string name="debloat_source_stars">40K+</string>
+    <string name="debloat_source_about">ये सूचियाँ CleanYourTV प्रोजेक्ट से हैं और MIT लाइसेंस के तहत वितरित हैं। बंडल कैटलॉग इस्तेमाल करें या TV Tools को अपने HTTPS फ़ोल्डर पर सेट करें।</string>
+    <string name="debloat_source_project_link">CleanYourTV प्रोजेक्ट</string>
+    <string name="debloat_source_change_title">अपना सूची फ़ोल्डर इस्तेमाल करें</string>
+    <string name="debloat_source_url_label">HTTPS फ़ोल्डर URL</string>
+    <string name="debloat_source_url_hint">index.json और .txt सूचियों वाला फ़ोल्डर, जैसे https://example.com/debloat/</string>
+    <string name="debloat_source_invalid_url">https:// फ़ोल्डर URL इस्तेमाल करें।</string>
+    <string name="debloat_source_apply">लागू करें</string>
+    <string name="debloat_source_reset">CleanYourTV सूचियाँ इस्तेमाल करें</string>
+    <string name="debloat_source_saved">कस्टम सूचियाँ सेव हुईं</string>
+    <string name="debloat_source_reset_done">CleanYourTV सूचियाँ बहाल हुईं</string>
+    <string name="debloat_source_help_title">अपनी सूचियाँ कैसे इस्तेमाल करें</string>
+    <string name="debloat_source_help_detail">index.json फ़ॉर्मैट की गाइड खोलें।</string>
+    <string name="debloat_source_preview_title">उपलब्ध सूचियाँ</string>
+    <string name="debloat_source_preview_count">%2$s से %1$d सूचियाँ</string>
+    <string name="debloat_source_preview_empty">इस स्रोत से कोई सूची उपलब्ध नहीं है।</string>
+    <string name="debloat_source_preview_error">यह स्रोत जाँचा नहीं जा सका: %1$s</string>
+    <string name="debloat_source_cache_note">आखिरी डाउनलोड की गई कॉपी दिख रही है।</string>
+    <string name="debloat_source_current_url">मौजूदा स्रोत URL</string>
+    <string name="debloat_source_open_source">स्रोत पेज खोलें</string>
+    <string name="debloat_source_error_fetch">सूची इंडेक्स डाउनलोड नहीं हो सका: %1$s</string>
+    <string name="debloat_source_error_parse">अमान्य सूची इंडेक्स: %1$s</string>
+    <string name="debloat_source_error_bundled">बंडल की गई सूचियाँ पढ़ी नहीं जा सकीं: %1$s</string>
+    <string name="debloat_source_error_no_index">इंडेक्स में कोई उपयोगी सूची नहीं है।</string>
+    <string name="debloat_source_error_list_fetch">सूची डाउनलोड नहीं हो सकी: %1$s</string>
+    <string name="debloat_source_error_too_large">डाउनलोड की गई फ़ाइल बहुत बड़ी है।</string>
+    <string name="debloat_source_error_empty">स्रोत ने खाली जवाब दिया।</string>
+    <string name="debloat_source_error_unknown">डीब्लोट सूचियाँ लोड नहीं हो सकीं।</string>
+</resources>

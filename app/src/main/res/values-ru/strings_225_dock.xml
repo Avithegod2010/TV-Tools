@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Пункт дока на экране устройства -->
     <string name="dock_tweaks">Твики</string>
 </resources>

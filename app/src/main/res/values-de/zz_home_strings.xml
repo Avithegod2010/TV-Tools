@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_health_connected">Verbunden</string>
+    <string name="home_health_reconnecting">Verbinde erneut</string>
+    <string name="home_health_offline">Offline</string>
+    <string name="home_quick_remote">Fernbedienung</string>
+    <string name="home_quick_files">Dateien</string>
+    <string name="home_quick_mirror">Spiegeln</string>
+    <string name="home_quick_apps">Apps</string>
+    <string name="home_scanning_title">Suche nach Fernsehern…</string>
+    <string name="home_scanning_body">Lass den Fernseher an und im selben WLAN. Das dauert normalerweise ein paar Sekunden.</string>
+    <string name="home_empty_no_saved_title">Noch keine Fernseher gespeichert</string>
+    <string name="home_empty_no_saved_body">Füge die auf deinem Fernseher angezeigte Adresse hinzu oder suche erneut, während der Fernseher im selben WLAN ist und Debugging aktiviert hat.</string>
+    <string name="home_empty_no_devices_title">Keine Fernseher in diesem Netzwerk gefunden</string>
+    <string name="home_empty_no_devices_body">Prüfe, ob der Fernseher wach ist, im selben Nicht-Gast-WLAN und ob ADB oder Drahtloses Debugging an ist. Suche dann erneut oder füge die angezeigte Adresse hinzu.</string>
+    <string name="home_empty_add_by_ip">Per IP-Adresse hinzufügen</string>
+    <string name="home_empty_scan_again">Erneut suchen</string>
+    <string name="home_setup_intro">Vier kurze Schritte: Fernseher wählen, demselben WLAN beitreten, Debugging einschalten, dann verbinden. Es dauert etwa zwei Minuten, und du kannst es überspringen und später vom Startbildschirm aus verbinden.</string>
+    <string name="home_setup_skip">Einrichtung überspringen</string>
+    <string name="home_welcome_steps">Vier kurze Schritte, etwa zwei Minuten. Du kannst es überspringen und später verbinden.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="announcement_beta_title">TV Tools Telegram ग्रुप से जुड़ें</string>
+    <string name="announcement_beta_body">यह एक टेस्टिंग संदेश है। बीटा बिल्ड देखने, समस्याएँ बताने और फ़ीडबैक भेजने के लिए हमारे Telegram चैनल से जुड़ें।</string>
+    <string name="announcement_beta_join">\@avithegod_github से जुड़ें</string>
+    <string name="announcement_close">घोषणा हटाएँ</string>
+    <string name="telegram_channel_handle">\@avithegod_github</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_225_customise_title">Сделайте по-своему</string>
+    <string name="setup_225_customise_body">Выберите тему и акцент сейчас. Позже всё можно изменить в настройках.</string>
+    <string name="setup_225_haptics">Тактильная отдача</string>
+    <string name="setup_225_haptics_body">Вибрация на клавишах и кнопках</string>
+    <string name="setup_225_reduced_motion">Меньше движения</string>
+    <string name="setup_225_reduced_motion_body">Без масштабирования при нажатии и пружинной анимации</string>
+</resources>

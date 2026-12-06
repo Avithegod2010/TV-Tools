@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_225_advanced">Дополнительно</string>
+    <string name="settings_225_advanced_summary">Настройка, доступ к устройствам, списки и обслуживание</string>
+    <string name="settings_225_offline">Не в сети</string>
+</resources>

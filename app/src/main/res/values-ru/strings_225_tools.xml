@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_225_status_title">Твики</string>
+    <string name="tools_225_status_subtitle">Память, ОЗУ, ЦП и сеть одним взглядом</string>
+    <string name="tools_225_add_more">Добавить ещё</string>
+    <string name="tools_225_add_more_hint">Выбрать инструменты</string>
+</resources>

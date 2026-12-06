@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="manager_search_apps">Buscar apps</string>
+    <string name="manager_no_matching_apps">No hay apps coincidentes</string>
+    <string name="manager_no_running_apps">No hay apps en ejecución</string>
+    <string name="manager_show_all_apps">Mostrar todas las apps</string>
+    <plurals name="manager_apps_summary">
+        <item quantity="one">%1$d app · %2$s</item>
+        <item quantity="other">%1$d apps · %2$s</item>
+    </plurals>
+    <string name="manager_search_files">Buscar en esta carpeta</string>
+    <string name="manager_no_matching_files">No hay archivos coincidentes</string>
+    <plurals name="manager_files_summary">
+        <item quantity="one">%1$d elemento · %2$s</item>
+        <item quantity="other">%1$d elementos · %2$s</item>
+    </plurals>
+    <string name="manager_sort_title">Orden: %1$s</string>
+    <string name="manager_sort_by_name">Nombre</string>
+    <string name="manager_sort_by_size">Tamaño</string>
+    <string name="manager_sort_by_updated">Actualizado</string>
+    <string name="manager_sort_by_date">Fecha</string>
+</resources>

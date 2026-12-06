@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launchers_225_title">Lanzadores</string>
+    <string name="launchers_225_tool_subtitle">Elige una pantalla de inicio más limpia para el televisor</string>
+    <string name="launchers_225_intro">Esto es lo que abre el televisor. Instala un lanzador en el televisor y luego elígelo en los ajustes de Inicio del televisor.</string>
+    <string name="launchers_225_current_home">Inicio actual</string>
+    <string name="launchers_225_checking">Comprobando el televisor…</string>
+    <string name="launchers_225_current_unknown">No se pudo leer la aplicación de inicio. ¿Está conectado el televisor?</string>
+    <string name="launchers_225_read_failed">Error de lectura: %1$s</string>
+    <string name="launchers_225_change_home">Cómo cambiar</string>
+    <string name="launchers_225_home_settings_opened">Ajustes de Inicio abiertos en el televisor</string>
+    <string name="launchers_225_home_settings_failed">No se pudieron abrir los ajustes de Inicio en este televisor</string>
+    <string name="launchers_225_warning">Algunos decodificadores de operador vuelven a poner su propio lanzador tras reiniciar. Cambiar la aplicación de inicio también puede afectar a la búsqueda por voz y al botón Inicio del mando original.</string>
+    <string name="launchers_225_kind_launcher">Lanzador de TV</string>
+    <string name="launchers_225_kind_companion">Aplicación de teléfono</string>
+    <string name="launchers_225_installed">Instalado</string>
+    <string name="launchers_225_current">Actual</string>
+    <string name="launchers_225_installed_tv">Instalado en este televisor</string>
+    <string name="launchers_225_installed_phone">Instalado en este teléfono</string>
+    <string name="launchers_225_open_page">Abrir página oficial</string>
+    <string name="launchers_225_install_tv_hint">Descárgalo en este teléfono y usa Instalar para ponerlo en el televisor.</string>
+    <string name="launchers_225_install_phone_hint">Instálalo en tu teléfono; cambiará la pantalla de inicio del televisor por ti.</string>
+    <string name="launchers_225_source_play">Google Play</string>
+    <string name="launchers_225_source_github">GitHub</string>
+    <string name="launchers_225_source_fdroid">F-Droid</string>
+    <string name="launchers_225_projectivy_description">Pantalla de inicio sin anuncios y muy personalizable, con categorías, fondos de pantalla y control parental. Gratis, con mejora premium opcional.</string>
+    <string name="launchers_225_tvos_description">Pantalla de inicio estilo tvOS con dock liquid glass, widgets y desbloqueador integrado. Apache-2.0 y con mantenimiento activo.</string>
+    <string name="launchers_225_cleanyourtv_description">La tranquila pantalla de inicio de Gathin, estilo Apple TV, instalada por la aplicación CleanYourTV. Ligera en recursos y ya activa en este televisor.</string>
+</resources>

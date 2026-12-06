@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_white">Blanco</string>
+    <string name="appearance_paper_white">Papel blanco</string>
+    <string name="appearance_warm_sand">Arena cálida</string>
+    <string name="appearance_rose">Rosa</string>
+    <string name="appearance_ocean">Océano</string>
+    <string name="appearance_midnight">Medianoche</string>
+    <string name="pure_white_surfaces_with_a_touch_of_gray">Superficies blancas puras con paneles gris claro</string>
+    <string name="settings_appearance_more_title">Más opciones de apariencia</string>
+    <string name="settings_display_details_title">Detalles de pantalla</string>
+    <string name="settings_remote_options_title">Opciones del mando</string>
+    <string name="settings_maintenance_title">Mantenimiento</string>
+    <string name="settings_maintenance_details_title">Capturas y diagnóstico</string>
+    <string name="settings_updates_title">Actualizaciones</string>
+</resources>

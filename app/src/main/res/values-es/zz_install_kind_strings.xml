@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="install_kind_new">Instalación nueva</string>
+    <string name="install_kind_update">Actualizar %1$s → %2$s</string>
+    <string name="install_kind_update_unknown">Actualización</string>
+    <string name="install_kind_reinstall">Reinstalar</string>
+    <string name="install_kind_downgrade">Degradación bloqueada</string>
+    <string name="install_kind_downgrade_blocked">Ya hay una versión más reciente (código %1$s) instalada en el televisor. Desinstálala primero si necesitas esta versión anterior.</string>
+    <string name="transfer_cancelled">Transferencia cancelada. No se instaló nada.</string>
+    <string name="transfer_tv_disconnected">El televisor se desconectó. Vuelve a conectarte y repite la instalación.</string>
+</resources>

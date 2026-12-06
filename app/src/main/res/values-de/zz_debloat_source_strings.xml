@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debloat_source_title">Debloat-Listen</string>
+    <string name="debloat_source_current">Listen von %1$s</string>
+    <string name="debloat_source_change">Ändern</string>
+    <string name="debloat_source_fallback_warning">Mitgelieferte Listen werden verwendet — %1$s</string>
+    <string name="debloat_source_cached_warning">Zuletzt heruntergeladene Listen werden verwendet — %1$s</string>
+    <string name="debloat_source_refresh">Listen aktualisieren</string>
+    <string name="debloat_source_hero_title">Listen von %1$s</string>
+    <string name="debloat_source_hero_subtitle">Der Standardkatalog, der mit TV Tools geliefert wird.</string>
+    <string name="debloat_source_stars">40K+</string>
+    <string name="debloat_source_about">Diese Listen stammen aus dem CleanYourTV-Projekt und stehen unter der MIT-Lizenz. Nutze den mitgelieferten Katalog oder richte TV Tools auf deinen eigenen HTTPS-Ordner.</string>
+    <string name="debloat_source_project_link">CleanYourTV-Projekt</string>
+    <string name="debloat_source_change_title">Eigenen Listenordner verwenden</string>
+    <string name="debloat_source_url_label">HTTPS-Ordner-URL</string>
+    <string name="debloat_source_url_hint">Ein Ordner mit index.json und den .txt-Listen, z. B. https://example.com/debloat/</string>
+    <string name="debloat_source_invalid_url">Verwende eine https://-Ordner-URL.</string>
+    <string name="debloat_source_apply">Anwenden</string>
+    <string name="debloat_source_reset">CleanYourTV-Listen verwenden</string>
+    <string name="debloat_source_saved">Eigene Listen gespeichert</string>
+    <string name="debloat_source_reset_done">CleanYourTV-Listen wiederhergestellt</string>
+    <string name="debloat_source_help_title">Eigene Listen verwenden</string>
+    <string name="debloat_source_help_detail">Öffne die Anleitung zum index.json-Format.</string>
+    <string name="debloat_source_preview_title">Verfügbare Listen</string>
+    <string name="debloat_source_preview_count">%1$d Listen von %2$s</string>
+    <string name="debloat_source_preview_empty">Von dieser Quelle sind keine Listen verfügbar.</string>
+    <string name="debloat_source_preview_error">Diese Quelle konnte nicht geprüft werden: %1$s</string>
+    <string name="debloat_source_cache_note">Die zuletzt heruntergeladene Kopie wird angezeigt.</string>
+    <string name="debloat_source_current_url">Aktuelle Quell-URL</string>
+    <string name="debloat_source_open_source">Quellseite öffnen</string>
+    <string name="debloat_source_error_fetch">Der Listenindex konnte nicht heruntergeladen werden: %1$s</string>
+    <string name="debloat_source_error_parse">Ungültiger Listenindex: %1$s</string>
+    <string name="debloat_source_error_bundled">Die mitgelieferten Listen konnten nicht gelesen werden: %1$s</string>
+    <string name="debloat_source_error_no_index">Der Index enthält keine nutzbaren Listen.</string>
+    <string name="debloat_source_error_list_fetch">Die Liste konnte nicht heruntergeladen werden: %1$s</string>
+    <string name="debloat_source_error_too_large">Die heruntergeladene Datei ist zu groß.</string>
+    <string name="debloat_source_error_empty">Die Quelle hat eine leere Antwort zurückgegeben.</string>
+    <string name="debloat_source_error_unknown">Die Debloat-Listen konnten nicht geladen werden.</string>
+</resources>

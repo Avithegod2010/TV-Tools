@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_white">Weiß</string>
+    <string name="appearance_paper_white">Papierweiß</string>
+    <string name="appearance_warm_sand">Warmer Sand</string>
+    <string name="appearance_rose">Rose</string>
+    <string name="appearance_ocean">Ozean</string>
+    <string name="appearance_midnight">Mitternacht</string>
+    <string name="pure_white_surfaces_with_a_touch_of_gray">Reinweiße Oberflächen mit hellgrauen Panels</string>
+    <string name="settings_appearance_more_title">Weitere Darstellungsoptionen</string>
+    <string name="settings_display_details_title">Anzeigedetails</string>
+    <string name="settings_remote_options_title">Fernbedienungsoptionen</string>
+    <string name="settings_maintenance_title">Wartung</string>
+    <string name="settings_maintenance_details_title">Screenshots &amp; Diagnose</string>
+    <string name="settings_updates_title">Updates</string>
+</resources>
