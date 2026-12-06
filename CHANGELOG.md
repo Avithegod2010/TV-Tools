@@ -16,6 +16,9 @@ Versions before 1.2 were development milestones and were not published as signed
 
 - Remote button in the dock now uses a larger, bolder signalling-remote icon on a clean bar, and the selection pill slides between destinations.
 - The remote's portrait pad is a fixed height, so the D-pad, navigation and volume rows sit together instead of floating apart.
+- The dock now gives the Remote a real middle slot: five equal destinations, a 60 dp button centred on the bar's top edge, and a round notch with rounded fillets cut into the surface around it.
+- The selection pill now hugs the icon only, leaving the label clear, and the button sits flat in the notch instead of casting a grey ring into the gap.
+- The launcher icon now uses the new pixel TV + remote artwork for both adaptive and legacy icons.
 - Uploads can go to any folder on the TV, chosen with a folder browser and remembered per TV, instead of always landing in Download.
 - Apps and Files keep their chosen sort (and Files its grid/list view) across launches.
 - The phone stays awake while an APK is being copied, pushed and installed.
