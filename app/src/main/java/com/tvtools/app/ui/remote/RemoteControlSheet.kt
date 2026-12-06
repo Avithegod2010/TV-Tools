@@ -799,10 +799,12 @@ fun RemoteControlSheet(
                     contentAlignment = Alignment.Center,
                 ) { padContent() }
             } else {
+                // Fixed pad height keeps the keys directly under the pad instead of
+                // letting a weight(1f) box spread one large gap across the sheet.
                 Box(
                     Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
+                        .fillMaxWidth()
+                        .height(layout.dpadSize.dp),
                     contentAlignment = Alignment.Center,
                 ) { padContent() }
                 Spacer(Modifier.height(6.dp))
@@ -828,6 +830,11 @@ fun RemoteControlSheet(
                     )
                     Spacer(Modifier.height(4.dp))
                 }
+            }
+            // The portrait stack is content-sized now; keep the spare room at the
+            // bottom so the keys never float apart.
+            if (!compactRemote && !layout.oneHanded) {
+                Spacer(Modifier.weight(1f))
             }
         }
     }

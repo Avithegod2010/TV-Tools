@@ -137,6 +137,11 @@ class AppsViewModel : ViewModel() {
 
     init {
         viewModelScope.launch {
+            AppServices.prefs.loadAppSort()?.let { saved ->
+                runCatching { AppSort.valueOf(saved) }.getOrNull()?.let { sort ->
+                    _ui.update { it.copy(sort = sort) }
+                }
+            }
             adb.connections.collect { loadApps() }
         }
     }
@@ -585,8 +590,10 @@ class AppsViewModel : ViewModel() {
 
     fun setSearch(q: String) { _ui.value = _ui.value.copy(search = q) }
 
-    /** In-memory only — the chosen order is intentionally not persisted. */
-    fun setSort(sort: AppSort) { _ui.value = _ui.value.copy(sort = sort) }
+    fun setSort(sort: AppSort) {
+        _ui.value = _ui.value.copy(sort = sort)
+        viewModelScope.launch { AppServices.prefs.saveAppSort(sort.name) }
+    }
 
     // ---------------- selection & backup ----------------
 

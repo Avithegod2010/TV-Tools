@@ -97,7 +97,19 @@ class FilesViewModel : ViewModel() {
     private var listedOn: AdbClient.DeviceSelection? = null
     private var listRequest = 0
 
-    init { refresh() }
+    init {
+        viewModelScope.launch {
+            AppServices.prefs.loadFileSort()?.let { saved ->
+                runCatching { FileSort.valueOf(saved) }.getOrNull()?.let { sort ->
+                    _ui.value = _ui.value.copy(sort = sort)
+                }
+            }
+            AppServices.prefs.loadFileGrid()?.let { saved ->
+                _ui.value = _ui.value.copy(grid = saved)
+            }
+            refresh()
+        }
+    }
 
     val isAtRoot: Boolean get() = _ui.value.path.trimEnd('/') == "/sdcard"
 
@@ -197,7 +209,9 @@ class FilesViewModel : ViewModel() {
     }
 
     fun toggleGrid() {
-        _ui.value = _ui.value.copy(grid = !_ui.value.grid)
+        val next = !_ui.value.grid
+        _ui.value = _ui.value.copy(grid = next)
+        viewModelScope.launch { AppServices.prefs.saveFileGrid(next) }
     }
 
     fun setSearch(q: String) {
@@ -208,9 +222,9 @@ class FilesViewModel : ViewModel() {
         if (_ui.value.search.isNotEmpty()) _ui.value = _ui.value.copy(search = "")
     }
 
-    /** In-memory only — the chosen order is intentionally not persisted. */
     fun setSort(sort: FileSort) {
         _ui.value = _ui.value.copy(sort = sort)
+        viewModelScope.launch { AppServices.prefs.saveFileSort(sort.name) }
     }
 
     fun selectAll() {

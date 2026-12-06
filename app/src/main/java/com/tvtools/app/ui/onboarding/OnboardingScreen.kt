@@ -321,6 +321,11 @@ fun OnboardingScreen(
                         checked = settings.reducedMotion,
                         onCheckedChange = AppServices.settings::setReducedMotion,
                     )
+                    if (onOpenSupport != null) {
+                        TextButton(onClick = onOpenSupport) {
+                            Text(stringResource(R.string.about_support_title))
+                        }
+                    }
                 }
                 SetupStep.HDMI -> {
                     SetupText(if (platform == Platform.LG) R.string.setup_lg_body else R.string.setup_samsung_body)

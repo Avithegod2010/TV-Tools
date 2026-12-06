@@ -2,6 +2,7 @@ package com.tvtools.app.data
 
 import android.content.Context
 import android.net.Uri
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -25,6 +26,10 @@ class Prefs(private val context: Context) {
     private val KEY_DISCOVERY_ID = stringPreferencesKey("last_discovery_id")
     private val KEY_MAC = stringPreferencesKey("last_mac")
     private val KEY_LAST_APK_DOCUMENT = stringPreferencesKey("last_apk_document")
+private val KEY_APP_SORT = stringPreferencesKey("app_sort")
+private val KEY_FILE_SORT = stringPreferencesKey("file_sort")
+private val KEY_FILE_GRID = booleanPreferencesKey("file_grid")
+private val KEY_UPLOAD_PATHS = stringPreferencesKey("upload_paths")
     private val KEY_DISMISSED_ANNOUNCEMENTS = stringSetPreferencesKey("dismissed_announcements")
 
     suspend fun saveLastDevice(device: TvDevice) {
@@ -402,6 +407,46 @@ class Prefs(private val context: Context) {
             array.put(JSONObject().put("p", app.packageName).put("l", app.label))
         }
         return array.toString()
+    }
+
+    // ---------------- remembered lists ----------------
+
+    suspend fun loadAppSort(): String? = context.dataStore.data.first()[KEY_APP_SORT]
+
+    suspend fun saveAppSort(value: String) {
+        context.dataStore.edit { it[KEY_APP_SORT] = value }
+    }
+
+    suspend fun loadFileSort(): String? = context.dataStore.data.first()[KEY_FILE_SORT]
+
+    suspend fun saveFileSort(value: String) {
+        context.dataStore.edit { it[KEY_FILE_SORT] = value }
+    }
+
+    suspend fun loadFileGrid(): Boolean? = context.dataStore.data.first()[KEY_FILE_GRID]
+
+    suspend fun saveFileGrid(value: Boolean) {
+        context.dataStore.edit { it[KEY_FILE_GRID] = value }
+    }
+
+    /** Last upload folder for each TV, so switching TVs does not reuse a path. */
+    suspend fun loadUploadPath(host: String): String? {
+        val lines = context.dataStore.data.first()[KEY_UPLOAD_PATHS].orEmpty()
+        return lines.lineSequence()
+            .firstOrNull { it.substringBefore('=') == host }
+            ?.substringAfter('=', "")
+            ?.takeIf { it.isNotBlank() }
+    }
+
+    suspend fun saveUploadPath(host: String, path: String) {
+        context.dataStore.edit { p ->
+            val lines = p[KEY_UPLOAD_PATHS].orEmpty()
+                .lineSequence()
+                .filter { it.isNotBlank() && it.substringBefore('=') != host }
+                .toMutableList()
+            lines.add("$host=$path")
+            p[KEY_UPLOAD_PATHS] = lines.joinToString("\n")
+        }
     }
 
     private fun decodeRemoteApps(raw: String): List<RemoteApp> = runCatching {

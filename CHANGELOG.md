@@ -15,6 +15,10 @@ Versions before 1.2 were development milestones and were not published as signed
 ### Changed
 
 - Remote button in the dock now uses a larger, bolder signalling-remote icon on a clean bar, and the selection pill slides between destinations.
+- The remote's portrait pad is a fixed height, so the D-pad, navigation and volume rows sit together instead of floating apart.
+- Uploads can go to any folder on the TV, chosen with a folder browser and remembered per TV, instead of always landing in Download.
+- Apps and Files keep their chosen sort (and Files its grid/list view) across launches.
+- The phone stays awake while an APK is being copied, pushed and installed.
 - Pull the device screen down and the TV artwork, name and connection status expand into a half-screen hero.
 - New pixel TV + remote artwork across the app, README and repository preview.
 - Settings keeps daily options on the surface and folds setup, device access, list source, maintenance and updates into one Advanced card; the device menu does the same for the TV look and palette actions.

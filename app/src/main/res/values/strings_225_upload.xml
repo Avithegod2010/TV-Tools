@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Upload destination picker -->
+    <string name="upload_destination_label">Destination: %1$s</string>
+    <string name="upload_destination_change">Change destination</string>
+    <string name="upload_destination_title">Upload to</string>
+    <string name="upload_destination_up">Up</string>
+    <string name="upload_destination_new">New folder</string>
+    <string name="upload_destination_create">Create</string>
+    <string name="upload_destination_use">Use this folder</string>
+    <string name="upload_destination_failed">Could not list folders: %1$s</string>
+    <string name="uploaded_to_path">Uploaded to %1$s</string>
+</resources>

@@ -70,6 +70,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -86,6 +87,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -116,6 +118,20 @@ fun ToolsTab(
     viewModel: ToolsViewModel = viewModel(),
 ) {
     val ui by viewModel.ui.collectAsState()
+    val uploadPath by viewModel.uploadPath.collectAsState()
+    val folderBrowser by viewModel.folderBrowser.collectAsState()
+    // Keep the phone awake through copy/push/pm install so the session cannot idle out.
+    val hostView = LocalView.current
+    val installing = ui.install?.stage in setOf(
+        InstallStage.PREPARING,
+        InstallStage.SENDING,
+        InstallStage.VERIFYING,
+        InstallStage.INSTALLING,
+    )
+    DisposableEffect(installing) {
+        hostView.keepScreenOn = installing
+        onDispose { hostView.keepScreenOn = false }
+    }
     val phoneApps by viewModel.phoneApps.collectAsState()
     val phoneAppsLoading by viewModel.phoneAppsLoading.collectAsState()
     val favorites by viewModel.favorites.collectAsState()
@@ -411,6 +427,17 @@ fun ToolsTab(
             title = { Text(stringResource(R.string.upload_to_tv)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        stringResource(R.string.upload_destination_label, uploadPath),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TextButton(
+                        onClick = {
+                            showUploadOptions = false
+                            viewModel.openUploadDestination()
+                        },
+                    ) { Text(stringResource(R.string.upload_destination_change)) }
                     Button(
                         onClick = { showUploadOptions = false; multiPicker.launch("*/*") },
                         modifier = Modifier.fillMaxWidth(),
@@ -422,6 +449,16 @@ fun ToolsTab(
                 }
             },
             confirmButton = { TextButton(onClick = { showUploadOptions = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+
+    folderBrowser?.let { state ->
+        UploadDestinationDialog(
+            state = state,
+            onBrowse = viewModel::browseUploadFolder,
+            onUse = viewModel::useUploadFolder,
+            onCreate = viewModel::createUploadFolder,
+            onDismiss = viewModel::closeUploadDestination,
         )
     }
 
@@ -779,6 +816,86 @@ private fun PhoneAppIcon(item: PhoneAppItem) {
             }
         }
     }
+}
+
+@Composable
+private fun UploadDestinationDialog(
+    state: FolderBrowserState,
+    onBrowse: (String) -> Unit,
+    onUse: () -> Unit,
+    onCreate: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var newFolder by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.upload_destination_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    state.path,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    TextButton(
+                        onClick = {
+                            onBrowse(state.path.substringBeforeLast('/', "/sdcard"))
+                        },
+                    ) { Text(stringResource(R.string.upload_destination_up)) }
+                    listOf("/sdcard/Download", "/sdcard/Movies", "/sdcard/Pictures").forEach { path ->
+                        TextButton(onClick = { onBrowse(path) }) {
+                            Text(path.substringAfterLast('/'))
+                        }
+                    }
+                }
+                if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+                state.error?.let { message ->
+                    Text(
+                        message,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 240.dp)) {
+                    items(state.folders, key = { it }) { folder ->
+                        TextButton(
+                            onClick = { onBrowse(state.path.trimEnd('/') + "/" + folder) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                folder,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = newFolder,
+                        onValueChange = { newFolder = it },
+                        label = { Text(stringResource(R.string.upload_destination_new)) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(
+                        onClick = { onCreate(newFolder); newFolder = "" },
+                        enabled = newFolder.isNotBlank(),
+                    ) { Text(stringResource(R.string.upload_destination_create)) }
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = onUse) { Text(stringResource(R.string.upload_destination_use)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    )
 }
 
 @Composable
