@@ -19,6 +19,8 @@ Versions before 1.2 were development milestones and were not published as signed
 - Uploads can go to any folder on the TV, chosen with a folder browser and remembered per TV, instead of always landing in Download.
 - Apps and Files keep their chosen sort (and Files its grid/list view) across launches.
 - The phone stays awake while an APK is being copied, pushed and installed.
+- Launchers marks the launcher the TV is currently using and refreshes when you come back from the TV's settings.
+- The in-app update sheet lists the tighter remote, chosen upload folder and remembered sorting.
 - Pull the device screen down and the TV artwork, name and connection status expand into a half-screen hero.
 - New pixel TV + remote artwork across the app, README and repository preview.
 - Settings keeps daily options on the surface and folds setup, device access, list source, maintenance and updates into one Advanced card; the device menu does the same for the TV look and palette actions.

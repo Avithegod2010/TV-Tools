@@ -28,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -57,6 +58,15 @@ fun LaunchersScreen(onBack: () -> Unit, vm: LaunchersViewModel = viewModel()) {
     val ui by vm.ui.collectAsState()
     val context = LocalContext.current
     val uri = LocalUriHandler.current
+    // Coming back from the TV's Home settings should update the Current badge.
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) vm.refresh()
+        }
+        lifecycle.lifecycle.addObserver(observer)
+        onDispose { lifecycle.lifecycle.removeObserver(observer) }
+    }
 
     LaunchedEffect(ui.message) {
         val message = ui.message ?: return@LaunchedEffect
@@ -93,6 +103,7 @@ fun LaunchersScreen(onBack: () -> Unit, vm: LaunchersViewModel = viewModel()) {
                 LauncherCard(
                     launcher = launcher,
                     installed = launcher.packageName in ui.installed,
+                    current = launcher.packageName == ui.currentHomePackage,
                     onChangeHome = vm::openHomeSettings,
                     onOpenPage = { uri.openUri(launcher.homepage) },
                 )
@@ -189,6 +200,7 @@ private fun CurrentHomeCard(
 private fun LauncherCard(
     launcher: RecommendedLauncher,
     installed: Boolean,
+    current: Boolean,
     onChangeHome: () -> Unit,
     onOpenPage: () -> Unit,
 ) {
@@ -223,13 +235,23 @@ private fun LauncherCard(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
+                    val kindLabel = stringResource(
+                        if (companion) R.string.launchers_225_kind_companion
+                        else R.string.launchers_225_kind_launcher,
+                    )
+                    val currentLabel = if (current) {
+                        " · " + stringResource(R.string.launchers_225_current)
+                    } else {
+                        ""
+                    }
                     Text(
-                        stringResource(
-                            if (companion) R.string.launchers_225_kind_companion
-                            else R.string.launchers_225_kind_launcher,
-                        ),
+                        kindLabel + currentLabel,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (current) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                     )
                 }
                 if (installed) {

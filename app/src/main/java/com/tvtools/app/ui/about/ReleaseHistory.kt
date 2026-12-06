@@ -37,6 +37,9 @@ object ReleaseHistory {
         ReleaseHighlight(R.string.about_note_225_debloat, R.string.about_note_225_debloat_detail),
         ReleaseHighlight(R.string.about_note_225_settings, R.string.about_note_225_settings_detail),
         ReleaseHighlight(R.string.about_note_225_launchers, R.string.about_note_225_launchers_detail),
+        ReleaseHighlight(R.string.about_note_225_remote_space, R.string.about_note_225_remote_space_detail),
+        ReleaseHighlight(R.string.about_note_225_upload, R.string.about_note_225_upload_detail),
+        ReleaseHighlight(R.string.about_note_225_sort, R.string.about_note_225_sort_detail),
     )
 
     private val highlightsByVersion = mapOf(
