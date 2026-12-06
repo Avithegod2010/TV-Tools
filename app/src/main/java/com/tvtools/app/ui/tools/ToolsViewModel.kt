@@ -219,6 +219,14 @@ class ToolsViewModel : ViewModel() {
 
     fun onApkDocumentSelected(uri: Uri) {
         viewModelScope.launch {
+            // The picker can outlive the ADB session. Check before copying a
+            // potentially large APK, so the failure is immediate and specific.
+            val preflight = ensureInstallSession()
+            if (preflight != null) {
+                com.tvtools.app.data.Diagnostics.record("install", "picker blocked: $preflight")
+                _messages.emit(preflight)
+                return@launch
+            }
             if (DocumentsContract.isDocumentUri(context, uri)) {
                 try {
                     // The URI is a picker hint. Installing uses only the current read grant.
