@@ -5,12 +5,42 @@ All notable changes to TV Tools are documented here.
 The project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 Versions before 1.2 were development milestones and were not published as signed releases.
 
+## [2.2.6] - 2026-12-07
+
+### Fixed
+
+- Every string added in 2.2.5 is now translated into German, Hindi, Russian, Marathi, French and Spanish, and the older 2.2.0 screens that had stayed in English are translated into German, Spanish, French and Hindi.
+- Stable builds no longer tell you to open "TV Tools Beta" in Android settings when the local-network permission is blocked.
+- Android lint now reports zero missing translations, so the check stays green.
+
+### Changed
+
+- The Telegram channel URL is shared by every locale instead of only some.
+
 ## [2.2.5] - 2026-12-04
 
 ### Added
 
 - Tweaks destination in the dock: live storage, RAM, CPU, network and uptime for the connected TV, with one-tap links to TV tweaks, debloat and the storage analyzer.
 - "Add more" tile on the device overview, opening the full tool catalogue to pin or unpin quick tools.
+- Detailed APK install progress with app/package/version, stage, percentage, bytes, speed, ETA, failure point and retry.
+- TV tweaks screen: Private DNS ad blocking (`dns.adguard-dns.com`), faster system animations, one-tap cache clearing, screenshot capture, and restart/sleep.
+- Custom remote app shortcuts: add up to eight TV apps to the remote and launch any of them with one tap, with real icons pulled from the TV when available.
+- Custom debloat list sources: keep the bundled CleanYourTV catalog or point the app at your own HTTPS folder containing `index.json`, with offline cache fallback and attribution.
+- In-app announcements fed from `announcements.json`, with a beta test notice linking the Telegram group.
+- Four additional named themes: Sand, Rose, Ocean night and Graphite, each with its own palette, plus matching quick looks.
+- One unified theme: the appearance picker now writes a single global look, and connecting a TV no longer overwrites it with a saved per-TV theme.
+- Landscape remote: the tool icons move into the More sheet and the pad sits beside the keys so nothing is squeezed.
+- Paper white theme and seven more appearance presets; twelve quick looks in total.
+- Debloat & clean screen with 529 per-model package lists from CleanYourTV (MIT), package preview, group selection, protected-package guard, per-TV history, undo last, and restore all. It only disables with `pm disable-user`; nothing is uninstalled.
+- Install-kind preview before upload: new install, update, reinstall, or a blocked downgrade.
+- Cancel button for the upload phase of an install.
+- Links to CleanYourTV (official), the community CleanYourTV app on F-Droid, and Tellyscope, plus a safety checklist.
+- Device access screen showing this phone's ADB SHA-256 fingerprint, current endpoint, and how to revoke access on the TV.
+- Undo for disabling or enabling an app.
+- Tabular numerals for live stats so values do not jitter.
+- Community & Support page with a Telegram community card, feedback links, project links and share action.
+- Opt-in setting for update checks on launch (off by default).
 
 ### Changed
 
@@ -36,38 +66,6 @@ Versions before 1.2 were development milestones and were not published as signed
 - App icons load again on TVs where the size lookup fails: the 48 MB budget accepts unknown sizes and a failed pull is retried once.
 - Android 17: if the new local-network permission is denied, the home screen now explains it and offers Allow / Open settings instead of silently finding no TVs; the report also records the permission state.
 - Diagnostics now keep a rolling event journal (startup, ADB changes, install and upload failures) alongside the last crash; the report can include this app's last 200 log lines on request and is shared manually, never uploaded. Failure snackbars in Tools and Apps offer a Report action.
-
-### Fixed
-
-- Tapping a dock destination no longer flashes a dark ripple across the whole slot.
-- Debloat checkboxes are a normal size and the whole row toggles selection.
-
-## [Unreleased]
-
-### Added
-
-- Detailed APK install progress with app/package/version, stage, percentage, bytes, speed, ETA, failure point and retry.
-- TV tweaks screen: Private DNS ad blocking (`dns.adguard-dns.com`), faster system animations, one-tap cache clearing, screenshot capture, and restart/sleep.
-- Custom remote app shortcuts: add up to eight TV apps to the remote and launch any of them with one tap, with real icons pulled from the TV when available.
-- Custom debloat list sources: keep the bundled CleanYourTV catalog or point the app at your own HTTPS folder containing `index.json`, with offline cache fallback and attribution.
-- In-app announcements fed from `announcements.json`, with a beta test notice linking the Telegram group.
-- Four additional named themes: Sand, Rose, Ocean night and Graphite, each with its own palette, plus matching quick looks.
-- One unified theme: the appearance picker now writes a single global look, and connecting a TV no longer overwrites it with a saved per-TV theme.
-- Landscape remote: the tool icons move into the More sheet and the pad sits beside the keys so nothing is squeezed.
-- Paper white theme and seven more appearance presets; twelve quick looks in total.
-- Debloat & clean screen with 529 per-model package lists from CleanYourTV (MIT), package preview, group selection, protected-package guard, per-TV history, undo last, and restore all. It only disables with `pm disable-user`; nothing is uninstalled.
-- Install-kind preview before upload: new install, update, reinstall, or a blocked downgrade.
-- Cancel button for the upload phase of an install.
-- Links to CleanYourTV (official), the community CleanYourTV app on F-Droid, and Tellyscope, plus a safety checklist.
-- Device access screen showing this phone's ADB SHA-256 fingerprint, current endpoint, and how to revoke access on the TV.
-- Undo for disabling or enabling an app.
-- Tabular numerals for live stats so values do not jitter.
-- Community & Support page with a Telegram community card, feedback links, project links and share action.
-- New purple TV + phone launcher icon (adaptive and legacy densities).
-- Opt-in setting for update checks on launch (off by default).
-
-### Changed
-
 - Landscape now uses a 48 dp header and an icon-only dock, and the remote splits into pad + keys side by side instead of squeezing the pad.
 - One appearance picker: a theme chosen in Settings or setup stays the same in every screen and across reconnects.
 - The device name sits at the top-left with a small TV badge, like Tellyscope, instead of a centred title block.
@@ -75,7 +73,6 @@ Versions before 1.2 were development milestones and were not published as signed
 - Debloat lists only packages actually installed on the TV by default, with a "Show not installed" filter, and package rows are nested under their group with a guide line.
 - Settings is rebuilt as grouped cards with expandable details; the overlapping divider sections and duplicate "Advanced" headings are gone.
 - The remote fits on one screen without scrolling: the channel row is removed, secondary cards (now playing, app shortcuts, quick keys) moved to a "More" sheet, and custom app tiles sit under the volume row.
-- The dock's Remote button is smaller (48 dp) with a shorter label.
 - Home scrolls as one page, so the saved and discovered devices are always reachable.
 - Device information loads in one ADB round trip instead of six.
 - The Telegram link now points to @avithegod_github throughout the app.
@@ -89,6 +86,8 @@ Versions before 1.2 were development milestones and were not published as signed
 
 ### Fixed
 
+- Tapping a dock destination no longer flashes a dark ripple across the whole slot.
+- Debloat checkboxes are a normal size and the whole row toggles selection.
 - Installing APKs larger than ~150 MB no longer drops at around one percent.
 - Install retries do not re-upload a verified APK.
 - A cancelled or dropped upload removes its temporary staging file from the TV and its cached copy from the phone.
