@@ -23,10 +23,9 @@ Artifacts (kept for 14 days):
   prove that minification and shrinking succeed; release signing stays local.
 - `lint-report` — `lint-results-debug.html` and, when generated, `.sarif`.
 
-Once a pull request has run on GitHub, select `Unit tests and debug build`,
-`Release build (unsigned)`, and `Connected debug Android tests` as required checks in the
-main branch rule. Add `Android lint` after CI produces a usable report and the existing
-findings are fixed or narrowly baselined.
+Once a pull request has run on GitHub, the `main` branch ruleset requires
+`Gitleaks`, `Unit tests and debug build`, `Release build (unsigned)`,
+`Connected debug Android tests` and `Android lint`. All five pass on `main`.
 
 CI overrides `org.gradle.jvmargs` to 2 GB for the test, release and lint tasks. The repository's
 `gradle.properties` is tuned for a low-RAM development machine (1 GB heap), which is too tight

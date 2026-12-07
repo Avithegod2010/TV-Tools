@@ -73,7 +73,6 @@ sealed interface HomeEvent {
     data class Error(val message: String, val connectionFailure: HomeConnectionFailure? = null) : HomeEvent
     data class Message(val text: String) : HomeEvent
     data class PairingRequested(val device: TvDevice) : HomeEvent
-    data object PairSuccessConnect : HomeEvent
 }
 
 enum class HomeConnectionFailure { CONNECT, PAIR, PAIRED_NEEDS_PORT, PAIRED_CONNECT }
