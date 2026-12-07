@@ -956,35 +956,6 @@ class ToolsViewModel : ViewModel() {
         return dir.listFiles { f -> f.extension.equals("apk", true) }?.toList() ?: emptyList()
     }
 
-    fun uploadToDownloads(uri: Uri) {
-        if (_ui.value.busyLabel != null) return
-        val session = uploadSession() ?: return
-        val base = _uploadPath.value.trimEnd('/')
-        _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.uploading), progress = 0f)
-        viewModelScope.launch {
-            try {
-                val name = queryDisplayName(uri) ?: "upload_${System.currentTimeMillis()}"
-                requireUploadName(name)
-                withStagedUpload(context, uri) { file ->
-                    val total = file.length().coerceAtLeast(1)
-                    adb.withDeviceSession(session) {
-                        adb.mkdir(base)
-                        adb.pushFile(file, "$base/$name") { done ->
-                            _ui.update { it.copy(progress = (done.toFloat() / total).coerceIn(0f, 1f)) }
-                        }
-                    }
-                }
-                _messages.emit(context.getString(R.string.uploaded_to_path, base))
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _messages.emit(context.getString(R.string.upload_failed_detail, context.transferErrorDetail(e)))
-            } finally {
-                _ui.value = _ui.value.copy(busyLabel = null, progress = -1f)
-            }
-        }
-    }
-
     private fun uploadSession(): AdbClient.DeviceSelection? = adb.deviceSelection.also { session ->
         if (session == null) _messages.tryEmit(context.getString(R.string.network_no_session))
     }
