@@ -44,6 +44,17 @@ Local signed builds use the Git-ignored `keystore.properties` and `tvtools-relea
 key on the signing machine. The expected release signing certificate SHA-256 is
 `810cb903ef272f3bb4ad4dcfbe3a5d7b273484a26a16d96480480ad99d634a7b`.
 
+Back up the key before changing machines or media. The helper verifies the certificate, bundles the
+keystore and properties, encrypts the bundle with AES-256-CBC/PBKDF2, decrypts it again to compare
+hashes, and deletes the plaintext staging copy:
+
+```powershell
+pwsh -NoProfile -File scripts/release/backup_signing_key.ps1 -Destination E:\backups\tv-tools
+```
+
+Type the passphrase at the prompt (it is never written or logged) and keep it separate from the
+backup medium.
+
 Use PowerShell 7 to verify and prepare a signed APK. This creates the named APK and
 `tv-tools-update.json` in a new directory. Set `ANDROID_HOME` first or pass `-AndroidSdk`.
 
