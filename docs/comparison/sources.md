@@ -19,4 +19,4 @@ Evidence used by the comparison, last checked 2026-12-07. This file is generated
 | <a id="s13"></a>[s13] | [tellyscope-devices list repository](https://github.com/man15h/tellyscope-devices) | Tellyscope project | Primary | List provenance, MIT licence of the data repository and logo licensing rules. |
 | <a id="s14"></a>[s14] | [CleanYourTV](https://github.com/Gathin23/cleanyourtv) | Gathin23 | Primary | Upstream per-model debloat lists used by both TV Tools and Tellyscope (MIT). |
 
-Community posts and store reviews were read during the original research but are not used to support a feature row, because they describe single devices rather than documented behaviour.
+Community posts and store reviews were read while preparing this comparison, but they are not used to support a feature row: they describe single devices rather than documented behaviour.

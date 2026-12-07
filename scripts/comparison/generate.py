@@ -325,7 +325,7 @@ def render_sources(data: dict, heading: str | None = "# Sources") -> str:
         )
     lines += [
         "",
-        "Community posts and store reviews were read during the original research but are not used to support a feature row, because they describe single devices rather than documented behaviour.",
+        "Community posts and store reviews were read while preparing this comparison, but they are not used to support a feature row: they describe single devices rather than documented behaviour.",
         "",
     ]
     return "\n".join(lines)
