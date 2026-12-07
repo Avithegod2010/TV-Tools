@@ -40,7 +40,8 @@ Rules used throughout:
 
 ## Features by area
 
-### Availability, price and platform
+<details open>
+<summary><strong>Availability, price and platform</strong> — 5 features</summary>
 
 What each app is, what it costs, and which phones it runs on.
 
@@ -52,7 +53,10 @@ What each app is, what it costs, and which phones it runs on.
 | **No advertising**<br><sub>The app does not show ads anywhere in its own interface.<br>Evidence: [s1](#s1), [s8](#s8), [s9](#s9), [s11](#s11)</sub> | **Yes** — No ads stated in the README and no ad SDK in the build. | **No** — Google Play lists the app as containing ads. | **Yes** — README states no ads, tracking or accounts. |
 | **Open-source code**<br><sub>The full app source is published under an open licence.<br>Evidence: [s1](#s1), [s7](#s7), [s11](#s11)</sub> | **Yes** — MIT; Kotlin source on GitHub. | **No** — Closed source; no public repository found. | **Yes** — GPL-3.0; Kotlin source on GitHub. |
 
-### Connection and discovery
+</details>
+
+<details>
+<summary><strong>Connection and discovery</strong> — 11 features</summary>
 
 Finding a TV, pairing with it, and keeping several TVs connected.
 
@@ -70,7 +74,10 @@ Finding a TV, pairing with it, and keeping several TVs connected.
 | **Scheduled Wake-on-LAN**<br><sub>Wakes a TV at a set time or when Wi-Fi returns.<br>Evidence: [s3](#s3), [s7](#s7), [s11](#s11)</sub> | **Yes** — Daily wake schedule, wake when Wi-Fi returns, manual WOL. | **Unknown** — Power control is documented; Wake-on-LAN is not. | **Unknown** — Power control is documented; Wake-on-LAN is not. |
 | **Review ADB access on the TV**<br><sub>Shows which computers the TV allows and removes the others.<br>Evidence: [s2](#s2), [s7](#s7), [s11](#s11)</sub> | **Yes** — Device access screen with this phone's fingerprint and revoke steps. | **Unknown** — Not described in official documentation. | **Yes** — Who has access lists keys and removes all but this phone. |
 
-### Remote control
+</details>
+
+<details>
+<summary><strong>Remote control</strong> — 12 features</summary>
 
 Turning the phone into a remote, and how far that remote can be customised.
 
@@ -89,7 +96,10 @@ Turning the phone into a remote, and how far that remote can be customised.
 | **Floating remote over other apps**<br><sub>A small remote bubble that stays on screen.<br>Evidence: [s3](#s3), [s4](#s4), [s7](#s7), [s11](#s11)</sub> | **Yes** — Overlay bubble service, opt-in. | **Partial** — Floating and full-screen remote are Android only. | **Unknown** — Not described in official documentation. |
 | **Home-screen widget and quick tile**<br><sub>Remote controls outside the app.<br>Evidence: [s3](#s3), [s4](#s4), [s7](#s7), [s11](#s11)</sub> | **Yes** — Remote widget, compact widget, now-playing widget and a Quick Settings tile. | **Partial** — Widgets and shortcuts are Android only. | **Unknown** — Not described in official documentation. |
 
-### Screen mirroring and capture
+</details>
+
+<details>
+<summary><strong>Screen mirroring and capture</strong> — 5 features</summary>
 
 Seeing the TV screen on the phone, plus screenshots and recordings.
 
@@ -101,7 +111,10 @@ Seeing the TV screen on the phone, plus screenshots and recordings.
 | **Screen recording**<br><sub>Records video of the TV screen to the phone.<br>Evidence: [s3](#s3), [s7](#s7), [s11](#s11)</sub> | **Yes** — 15, 30 or 60 second recordings saved to Movies. | **Yes** — Recording with share and save. | **Unknown** — Not listed among documented features. |
 | **Recording with audio**<br><sub>Captures the TV's sound alongside its picture.<br>Evidence: [s3](#s3), [s7](#s7), [s11](#s11)</sub> | **Unknown** — Recording is documented; audio capture is not. | **Yes** — Audio capture when the TV runs Android 11 or newer. | **Unknown** — Recording is not documented. |
 
-### App installation and management
+</details>
+
+<details>
+<summary><strong>App installation and management</strong> — 10 features</summary>
 
 Sideloading, updating, backing up and managing apps on the TV.
 
@@ -118,7 +131,10 @@ Sideloading, updating, backing up and managing apps on the TV.
 | **Save an app's APK**<br><sub>Copies an installed app's APK off the TV.<br>Evidence: [s3](#s3), [s7](#s7), [s11](#s11)</sub> | **Yes** — Backup base and split APKs with metadata. | **Yes** — Download an app's APK from the app menu. | **Unknown** — Not listed among documented features. |
 | **Restore backed-up apps**<br><sub>Reinstalls a previous backup in one step.<br>Evidence: [s3](#s3), [s7](#s7), [s11](#s11)</sub> | **Yes** — One-tap restore through pm install-multiple. | **Unknown** — APK saving is documented; a backup library is not. | **Unknown** — Not listed among documented features. |
 
-### Files and media
+</details>
+
+<details>
+<summary><strong>Files and media</strong> — 6 features</summary>
 
 Browsing the TV's storage and moving files both ways.
 
@@ -131,7 +147,10 @@ Browsing the TV's storage and moving files both ways.
 | **Play the TV's media**<br><sub>Opens videos, music or pictures from the TV on the TV.<br>Evidence: [s3](#s3), [s7](#s7), [s11](#s11), [s12](#s12)</sub> | **Yes** — Music player with queue, plus Show on TV for captures. | **Unknown** — Not listed among documented features. | **Yes** — Open on TV, falling back to VLC only when nothing can play it. |
 | **SFTP browser**<br><sub>Browses and pushes files to an SFTP server.<br>Evidence: [s3](#s3), [s4](#s4), [s7](#s7), [s11](#s11)</sub> | **Yes** — SFTP screen with host-key pinning. | **Unknown** — Not listed among documented features. | **Unknown** — Not listed among documented features. |
 
-### Debloating and safety
+</details>
+
+<details>
+<summary><strong>Debloating and safety</strong> — 10 features</summary>
 
 Turning off unwanted built-in apps, and the safeguards around it.
 
@@ -148,7 +167,10 @@ Turning off unwanted built-in apps, and the safeguards around it.
 | **Signature-checked list data**<br><sub>Refuses list data that cannot be verified.<br>Evidence: [s2](#s2), [s7](#s7), [s11](#s11), [s12](#s12)</sub> | **Unknown** — A custom HTTPS source is supported; signature checking is not documented. | **n/a** — No list-download feature. | **Yes** — Signed data/ list; an unsigned list never replaces it. |
 | **Reset the TV to how it shipped**<br><sub>One action that puts apps, Home and tweaks back.<br>Evidence: [s5](#s5), [s7](#s7), [s11](#s11), [s12](#s12)</sub> | **Unknown** — Restore covers debloat changes; a full reset is not documented. | **Unknown** — Not described in official documentation. | **Yes** — Reset TV with one Undo. |
 
-### TV tweaks and customisation
+</details>
+
+<details>
+<summary><strong>TV tweaks and customisation</strong> — 7 features</summary>
 
 Small system changes that change how the TV behaves.
 
@@ -162,7 +184,10 @@ Small system changes that change how the TV behaves.
 | **Scheduled maintenance**<br><sub>Runs routine jobs such as cache trims on a schedule.<br>Evidence: [s3](#s3), [s7](#s7), [s11](#s11)</sub> | **Yes** — Daily cache trim and daily screenshot jobs. | **Unknown** — Not listed among documented features. | **Unknown** — Not listed among documented features. |
 | **App themes and per-TV looks**<br><sub>Changes the app's own appearance, optionally per TV.<br>Evidence: [s2](#s2), [s7](#s7), [s11](#s11)</sub> | **Yes** — Twelve themes, per-TV accent and portable look sharing. | **Unknown** — Native platform styling; no theme picker documented. | **Unknown** — Material 3 styling; no theme picker documented. |
 
-### Monitoring and diagnostics
+</details>
+
+<details>
+<summary><strong>Monitoring and diagnostics</strong> — 4 features</summary>
 
 Live information about the TV and what runs on it.
 
@@ -173,7 +198,10 @@ Live information about the TV and what runs on it.
 | **Network speed and signal**<br><sub>Measures or displays the TV's network.<br>Evidence: [s3](#s3), [s7](#s7), [s11](#s11)</sub> | **Yes** — Throughput test plus live network usage. | **Partial** — Network usage is shown; a speed test and signal details are not documented. | **Yes** — Network speed, Wi-Fi, signal and MAC. |
 | **What is plugged into the TV**<br><sub>Lists paired or connected devices and inputs.<br>Evidence: [s3](#s3), [s7](#s7), [s11](#s11)</sub> | **Partial** — Live TV input sources are listed; a general connected-device list is not documented. | **Partial** — HDMI input selector (Android only); no device list documented. | **Yes** — Shows what is paired or plugged into the TV. |
 
-### Privacy
+</details>
+
+<details>
+<summary><strong>Privacy</strong> — 2 features</summary>
 
 What leaves the phone, and what the apps say about it.
 
@@ -182,7 +210,10 @@ What leaves the phone, and what the apps say about it.
 | **No analytics or usage tracking**<br><sub>Nothing about app use is sent to the developer.<br>Evidence: [s1](#s1), [s8](#s8), [s9](#s9), [s11](#s11)</sub> | **Yes** — No analytics, telemetry or cloud; stated in README and SECURITY.md. | **Partial** — Android sends anonymous crash reports via Firebase Crashlytics; iOS sends nothing. Play's Data safety panel says no data collected. | **Yes** — No ads, tracking or accounts; only list fetches and an optional update check. |
 | **Stays on the local network**<br><sub>The app talks to the TV directly, without a cloud account.<br>Evidence: [s1](#s1), [s8](#s8), [s11](#s11)</sub> | **Yes** — ADB traffic only, plus an opt-in update check. | **Yes** — ADB between phone and TV; crash reports on Android are the exception. | **Partial** — Fetches debloat lists from GitHub and checks for updates every 30 minutes in the GitHub build; the Play build does neither. |
 
-### Accessibility and languages
+</details>
+
+<details>
+<summary><strong>Accessibility and languages</strong> — 4 features</summary>
 
 Reachability beyond the default look, feel and language.
 
@@ -193,7 +224,10 @@ Reachability beyond the default look, feel and language.
 | **High contrast and colour-blind signals**<br><sub>Options for contrast and non-colour status cues.<br>Evidence: [s3](#s3), [s7](#s7), [s11](#s11)</sub> | **Yes** — High contrast, colour-blind-safe signals and reduced motion. | **Unknown** — Not described in official documentation. | **Unknown** — Not described in official documentation. |
 | **Interface translations**<br><sub>Languages the interface is translated into.<br>Evidence: [s2](#s2), [s10](#s10), [s11](#s11), [s13](#s13)</sub> | **Yes** — Six languages, including German, Hindi, Russian, Marathi, French and Spanish. | **Yes** — English and five more per the App Store listing. | **Yes** — Eight languages in the README; the Play listing names six. |
 
-### Community and distribution
+</details>
+
+<details>
+<summary><strong>Community and distribution</strong> — 4 features</summary>
 
 Where the app comes from, and how it updates.
 
@@ -203,6 +237,8 @@ Where the app comes from, and how it updates.
 | **Google Play listing**<br><sub>Available from Google Play.<br>Evidence: [s1](#s1), [s9](#s9), [s11](#s11), [s13](#s13)</sub> | **No** — Sideload only; F-Droid packaging is prepared but the app is not published there either. | **Yes** — dev.vodik7.atvtools, 100K+ downloads. | **Yes** — app.tellyscope, 1K+ downloads; the same app with store updates. |
 | **Update checks**<br><sub>How the app learns about a new version.<br>Evidence: [s1](#s1), [s7](#s7), [s11](#s11)</sub> | **Yes** — Opt-in on launch, plus a manual check in Settings. | **Partial** — Store updates; no in-app update check is documented. | **Partial** — The GitHub build checks every 30 minutes; the Play build has no update check. |
 | **Public beta channel**<br><sub>Test builds published separately from stable.<br>Evidence: [s2](#s2), [s7](#s7), [s11](#s11), [s12](#s12)</sub> | **Yes** — Beta releases and a beta distribution workflow. | **Unknown** — No public beta channel documented. | **Yes** — Alpha builds install next to the stable app. |
+
+</details>
 
 ## Which one fits
 

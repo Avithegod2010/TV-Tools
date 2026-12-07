@@ -135,6 +135,153 @@ TV Tools is one of several apps that manage an Android TV over ADB. The table be
 
 **Reading the table.** A feature counts as supported only when the project documents it. `Unknown` means the project's public documentation did not cover it when checked — not that it is missing. The full comparison explains every row, keeps partial features partial, and links the evidence.
 
+<details>
+<summary><strong>See all 80 rows</strong> — the same dataset, in full</summary>
+
+The compact table above is a selection. Notes and evidence for every row are in the [full comparison](docs/COMPARISON.md).
+
+**Availability, price and platform**
+
+| Feature | TV Tools | atvTools | Tellyscope |
+| --- | :---: | :---: | :---: |
+| **Android phone app** | ● Yes | ● Yes | ● Yes |
+| **iPhone and iPad app** | ○ No | ● Yes | ○ No |
+| **Free to use** | ● Yes | ◐ Partial | ● Yes |
+| **No advertising** | ● Yes | ○ No | ● Yes |
+| **Open-source code** | ● Yes | ○ No | ● Yes |
+
+**Connection and discovery**
+
+| Feature | TV Tools | atvTools | Tellyscope |
+| --- | :---: | :---: | :---: |
+| **Automatic TV discovery** | ● Yes | ● Yes | ● Yes |
+| **Add a TV by IP address** | ● Yes | ● Yes | ● Yes |
+| **Android 11+ pairing code** | ● Yes | ? Unknown | ● Yes |
+| **Amazon Fire TV support** | ● Yes | ● Yes | ● Yes |
+| **Keep several TVs** | ● Yes | ● Yes | ● Yes |
+| **Automatic reconnect** | ● Yes | ? Unknown | ● Yes |
+| **QR hand-off between phones** | ● Yes | ? Unknown | ? Unknown |
+| **Connection troubleshooting** | ● Yes | ? Unknown | ◐ Partial |
+| **Rooms and TV groups** | ● Yes | ? Unknown | ? Unknown |
+| **Scheduled Wake-on-LAN** | ● Yes | ? Unknown | ? Unknown |
+| **Review ADB access on the TV** | ● Yes | ? Unknown | ● Yes |
+
+**Remote control**
+
+| Feature | TV Tools | atvTools | Tellyscope |
+| --- | :---: | :---: | :---: |
+| **D-pad and media keys** | ● Yes | ● Yes | ● Yes |
+| **Touchpad, pointer and mouse** | ● Yes | ● Yes | ● Yes |
+| **Game controller mode** | ● Yes | ◐ Partial | ● Yes |
+| **Phone keyboard input** | ● Yes | ● Yes | ● Yes |
+| **Voice input** | ● Yes | ● Yes | ? Unknown |
+| **Now playing and transport** | ● Yes | ● Yes | ? Unknown |
+| **App shortcuts on the remote** | ● Yes | ● Yes | ● Yes |
+| **Macro recorder** | ● Yes | ? Unknown | ? Unknown |
+| **Remote layout editor** | ● Yes | ◐ Partial | ? Unknown |
+| **Remote skins and themes** | ● Yes | ? Unknown | ? Unknown |
+| **Floating remote over other apps** | ● Yes | ◐ Partial | ? Unknown |
+| **Home-screen widget and quick tile** | ● Yes | ◐ Partial | ? Unknown |
+
+**Screen mirroring and capture**
+
+| Feature | TV Tools | atvTools | Tellyscope |
+| --- | :---: | :---: | :---: |
+| **Screen mirroring** | ● Yes | ● Yes | ? Unknown |
+| **Tap and swipe on the mirrored screen** | ● Yes | ● Yes | ? Unknown |
+| **Screenshot of the TV** | ● Yes | ● Yes | ● Yes |
+| **Screen recording** | ● Yes | ● Yes | ? Unknown |
+| **Recording with audio** | ? Unknown | ● Yes | ? Unknown |
+
+**App installation and management**
+
+| Feature | TV Tools | atvTools | Tellyscope |
+| --- | :---: | :---: | :---: |
+| **Install an APK** | ● Yes | ● Yes | ● Yes |
+| **Split APKs and app bundles** | ● Yes | ● Yes | ● Yes |
+| **New, update or downgrade preview** | ● Yes | ? Unknown | ● Yes |
+| **Detailed install progress** | ● Yes | ? Unknown | ◐ Partial |
+| **App list with icons and sizes** | ● Yes | ● Yes | ● Yes |
+| **Batch app actions** | ● Yes | ? Unknown | ? Unknown |
+| **Force-stop a running app** | ● Yes | ● Yes | ● Yes |
+| **Grant or revoke app permissions** | ? Unknown | ● Yes | ? Unknown |
+| **Save an app's APK** | ● Yes | ● Yes | ? Unknown |
+| **Restore backed-up apps** | ● Yes | ? Unknown | ? Unknown |
+
+**Files and media**
+
+| Feature | TV Tools | atvTools | Tellyscope |
+| --- | :---: | :---: | :---: |
+| **Browse TV storage** | ● Yes | ● Yes | ● Yes |
+| **Send files to the TV** | ● Yes | ● Yes | ● Yes |
+| **Save files from the TV** | ● Yes | ? Unknown | ● Yes |
+| **Copy, move, rename and delete** | ◐ Partial | ● Yes | ◐ Partial |
+| **Play the TV's media** | ● Yes | ? Unknown | ● Yes |
+| **SFTP browser** | ● Yes | ? Unknown | ? Unknown |
+
+**Debloating and safety**
+
+| Feature | TV Tools | atvTools | Tellyscope |
+| --- | :---: | :---: | :---: |
+| **Per-model debloat lists** | ● Yes | ? Unknown | ● Yes |
+| **Disable built-in apps, never uninstall** | ● Yes | ○ No | ● Yes |
+| **Protected packages** | ● Yes | ? Unknown | ● Yes |
+| **Per-TV change history** | ● Yes | ? Unknown | ● Yes |
+| **Undo the last change** | ● Yes | ? Unknown | ● Yes |
+| **Restore everything** | ● Yes | ? Unknown | ● Yes |
+| **What may break before you disable** | ◐ Partial | ? Unknown | ● Yes |
+| **Your own list source** | ● Yes | ? Unknown | ● Yes |
+| **Signature-checked list data** | ? Unknown | – n/a | ● Yes |
+| **Reset the TV to how it shipped** | ? Unknown | ? Unknown | ● Yes |
+
+**TV tweaks and customisation**
+
+| Feature | TV Tools | atvTools | Tellyscope |
+| --- | :---: | :---: | :---: |
+| **Private DNS ad blocking** | ● Yes | ? Unknown | ● Yes |
+| **Faster system animations** | ● Yes | ? Unknown | ● Yes |
+| **Clear every app cache** | ● Yes | ● Yes | ● Yes |
+| **Change the TV's home screen** | ● Yes | ? Unknown | ● Yes |
+| **ADB shell** | ● Yes | ● Yes | ● Yes |
+| **Scheduled maintenance** | ● Yes | ? Unknown | ? Unknown |
+| **App themes and per-TV looks** | ● Yes | ? Unknown | ? Unknown |
+
+**Monitoring and diagnostics**
+
+| Feature | TV Tools | atvTools | Tellyscope |
+| --- | :---: | :---: | :---: |
+| **Storage, RAM and CPU gauges** | ● Yes | ● Yes | ● Yes |
+| **Per-app resource usage** | ? Unknown | ? Unknown | ● Yes |
+| **Network speed and signal** | ● Yes | ◐ Partial | ● Yes |
+| **What is plugged into the TV** | ◐ Partial | ◐ Partial | ● Yes |
+
+**Privacy**
+
+| Feature | TV Tools | atvTools | Tellyscope |
+| --- | :---: | :---: | :---: |
+| **No analytics or usage tracking** | ● Yes | ◐ Partial | ● Yes |
+| **Stays on the local network** | ● Yes | ● Yes | ◐ Partial |
+
+**Accessibility and languages**
+
+| Feature | TV Tools | atvTools | Tellyscope |
+| --- | :---: | :---: | :---: |
+| **Screen-reader labels** | ● Yes | ? Unknown | ? Unknown |
+| **Text size and display density** | ● Yes | ? Unknown | ◐ Partial |
+| **High contrast and colour-blind signals** | ● Yes | ? Unknown | ? Unknown |
+| **Interface translations** | ● Yes | ● Yes | ● Yes |
+
+**Community and distribution**
+
+| Feature | TV Tools | atvTools | Tellyscope |
+| --- | :---: | :---: | :---: |
+| **Signed APK on GitHub** | ● Yes | ○ No | ● Yes |
+| **Google Play listing** | ○ No | ● Yes | ● Yes |
+| **Update checks** | ● Yes | ◐ Partial | ◐ Partial |
+| **Public beta channel** | ● Yes | ? Unknown | ● Yes |
+
+</details>
+
 **Strengths, briefly.** atvTools is the only one of the three with a native iPhone and iPad app, and it has the widest install-format coverage. Tellyscope has the most conservative debloat workflow: disable-only, protected packages, per-TV history and a one-tap reset. TV Tools focuses on the whole workflow around the TV — rooms and groups, scheduled Wake-on-LAN, a deeply customisable remote, interactive mirroring, install progress and maintenance tools in one app.
 
 Verified 2026-12-07 against TV Tools 2.2.6, atvTools 1.3.2 Android / 1.7.1 iOS and Tellyscope 0.17.0. TV Tools is developed by Avi, who maintains this repository; the other two apps are independent projects. If something here is out of date or unfair, please [open an issue](https://github.com/Avithegod2010/TV-Tools/issues) — corrections are welcome and will be applied to the dataset.

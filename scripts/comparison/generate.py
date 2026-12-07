@@ -265,17 +265,28 @@ def render_app_table(data: dict) -> str:
     return "\n".join(lines)
 
 
-def render_category_tables(data: dict) -> str:
+def render_category_tables(data: dict, collapsible: bool = False) -> str:
     anchors = source_anchors(data)
     apps = data["apps"]
     blocks: list[str] = []
-    for cat in data["categories"]:
+    for index, cat in enumerate(data["categories"]):
         features = [f for f in data["features"] if f["category"] == cat["id"]]
         if not features:
             continue
         header = "| Feature | " + " | ".join(a["shortName"] for a in apps) + " |"
         divider = "| --- | " + " | ".join("---" for _ in apps) + " |"
-        lines = [f"### {cat['name']}", "", cat["intro"], "", header, divider]
+        if collapsible:
+            lines = [
+                "<details" + (" open" if index == 0 else "") + ">",
+                f"<summary><strong>{cell(cat['name'])}</strong> — {len(features)} features</summary>",
+                "",
+                cat["intro"],
+                "",
+                header,
+                divider,
+            ]
+        else:
+            lines = [f"### {cat['name']}", "", cat["intro"], "", header, divider]
         for feature in features:
             refs: list[str] = []
             cells: list[str] = []
@@ -289,8 +300,41 @@ def render_category_tables(data: dict) -> str:
                 + "".join(f"| {c} " for c in cells)
                 + "|"
             )
+        if collapsible:
+            lines += ["", "</details>"]
         blocks.append("\n".join(lines))
     return "\n\n".join(blocks)
+
+
+def render_readme_full_table(data: dict) -> str:
+    """Every row, natively rendered inside a <details> block in the README."""
+    apps = data["apps"]
+    lines = [
+        "<details>",
+        f"<summary><strong>See all {len(data['features'])} rows</strong> — the same dataset, in full</summary>",
+        "",
+        "The compact table above is a selection. Notes and evidence for every row are in the [full comparison](docs/COMPARISON.md).",
+        "",
+    ]
+    for cat in data["categories"]:
+        features = [f for f in data["features"] if f["category"] == cat["id"]]
+        if not features:
+            continue
+        lines += [
+            f"**{cell(cat['name'])}**",
+            "",
+            "| Feature | " + " | ".join(a["shortName"] for a in apps) + " |",
+            "| --- | " + " | ".join(":---:" for _ in apps) + " |",
+        ]
+        for feature in features:
+            cells = []
+            for app in apps:
+                value = feature["values"][app["id"]]
+                cells.append(f"{VALID_STATUS[value['status']][1]} {status_label(value['status'])}")
+            lines.append("| " + f"**{cell(feature['name'])}** | " + " | ".join(cells) + " |")
+        lines.append("")
+    lines += ["</details>"]
+    return "\n".join(lines)
 
 
 def render_readme_table(data: dict) -> str:
@@ -839,7 +883,7 @@ def main() -> None:
         "{{ATV_VERSION}}": apps["atvtools"]["version"],
         "{{TEL_VERSION}}": apps["tellyscope"]["version"],
         "{{APP_TABLE}}": render_app_table(data),
-        "{{CATEGORY_TABLES}}": render_category_tables(data),
+        "{{CATEGORY_TABLES}}": render_category_tables(data, collapsible=True),
         "{{TOTALS}}": render_totals(data),
         "{{SOURCES}}": render_sources(data, heading=None),
     }
@@ -849,6 +893,7 @@ def main() -> None:
     readme_block = readme_tmpl
     for key, value in {
         "{{TABLE}}": render_readme_table(data),
+        "{{FULL_TABLE}}": render_readme_full_table(data),
         "{{DATE}}": data["verificationDate"],
         "{{TV_VERSION}}": apps["tv-tools"]["version"],
         "{{ATV_VERSION}}": apps["atvtools"]["version"],
