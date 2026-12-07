@@ -55,6 +55,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PowerSettingsNew
@@ -63,8 +64,11 @@ import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VolumeOff
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -116,17 +120,23 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.drawable.toBitmap
 import com.tvtools.app.AppServices
 import com.tvtools.app.R
 import com.tvtools.app.adb.AdbClient
+import com.tvtools.app.data.RemoteApp
 import com.tvtools.app.data.RemoteLayout
+import com.tvtools.app.data.parseUserAppListing
+import com.tvtools.app.data.prettifyPackageLabel
 import com.tvtools.app.ui.common.rememberHaptics
 import com.tvtools.app.ui.theme.LocalReducedMotion
 import com.tvtools.app.util.Wol
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
 
@@ -144,6 +154,8 @@ fun RemoteControlSheet(
     val adb = AppServices.adb
     val settings by AppServices.settings.state.collectAsState()
     val skin = settings.remoteSkin
+    val compactRemote = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
+        android.content.res.Configuration.ORIENTATION_LANDSCAPE
 
     // Open the shared input shell now, not on the first key press.
     LaunchedEffect(Unit) { runCatching { adb.warmUpInput() } }
@@ -172,6 +184,10 @@ fun RemoteControlSheet(
     // Quick-key strip
     var showQuickKeyEditor by remember { mutableStateOf(false) }
 
+    // Tips sheet and the live session state (drives the inline empty state).
+    var showTips by remember { mutableStateOf(false) }
+    val session by adb.connections.collectAsState()
+
     // Per-TV remote layout (columns, D-pad size, hidden sections, quick order)
     var layout by remember { mutableStateOf(com.tvtools.app.data.RemoteLayout()) }
     var layoutHost by remember { mutableStateOf<String?>(null) }
@@ -179,6 +195,7 @@ fun RemoteControlSheet(
     var layoutBackup by remember { mutableStateOf(layout) }
     var showLayoutEditor by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
+    val appHost = layoutHost ?: deviceName
     val reducedMotion = LocalReducedMotion.current
 
     // Multi-TV broadcast
@@ -196,6 +213,17 @@ fun RemoteControlSheet(
     // Which app is on the TV right now (drives the contextual shortcut row).
     var foregroundApp by remember { mutableStateOf<String?>(null) }
     var nowPlaying by remember { mutableStateOf<com.tvtools.app.data.NowPlaying?>(null) }
+
+    // Compact remote: the secondary sheet and the custom app shortcut strip.
+    var showMore by remember { mutableStateOf(false) }
+    val moreSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var remoteApps by remember { mutableStateOf<List<RemoteApp>>(emptyList()) }
+    var showAppPicker by remember { mutableStateOf(false) }
+    var appListing by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var appIcons by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var pickerLoading by remember { mutableStateOf(false) }
+    var pickerError by remember { mutableStateOf<String?>(null) }
+    var pendingRemoveApp by remember { mutableStateOf<RemoteApp?>(null) }
 
     LaunchedEffect(Unit) {
         // Give the sheet a moment before the first (fairly heavy) dumpsys runs.
@@ -302,16 +330,17 @@ fun RemoteControlSheet(
         }
     }
 
-    // One-handed mode lives at the bottom of the scroller; jump there on open.
-    LaunchedEffect(layout.oneHanded) {
-        if (layout.oneHanded) {
-            if (reducedMotion) {
-                scrollState.scrollTo(scrollState.maxValue)
-            } else {
-                delay(350)
-                scrollState.animateScrollTo(scrollState.maxValue)
-            }
-        }
+    // Custom app shortcuts are per-TV, like the look and layout profile.
+    LaunchedEffect(layoutHost) {
+        val host = layoutHost ?: return@LaunchedEffect
+        remoteApps = AppServices.prefs.loadRemoteApps(host)
+    }
+
+    LaunchedEffect(Unit) {
+        val dir = java.io.File(context.cacheDir, "app_icons")
+        appIcons = dir.listFiles { file -> file.name.endsWith(".png") }
+            ?.associate { it.name.removeSuffix(".png") to it.absolutePath }
+            ?: emptyMap()
     }
 
     /** Maps a physical controller to TV key codes. Returns true when handled. */
@@ -375,22 +404,108 @@ fun RemoteControlSheet(
         }
     }
 
+    // App shortcuts: listing, persistence, best-effort icon enrichment and launch.
+    fun saveApps(apps: List<RemoteApp>) {
+        scope.launch(Dispatchers.IO) { AppServices.prefs.saveRemoteApps(appHost, apps) }
+    }
+
+    fun openAppPicker() {
+        showAppPicker = true
+        pickerLoading = true
+        pickerError = null
+        scope.launch(Dispatchers.IO) {
+            val result = runCatching { adb.exec("pm list packages -f -3", timeoutMs = 30_000) }
+            withContext(Dispatchers.Main) {
+                pickerLoading = false
+                result.fold(
+                    onSuccess = { appListing = parseUserAppListing(it) },
+                    onFailure = {
+                        appListing = emptyList()
+                        pickerError = context.getString(R.string.rc_apps_error)
+                    },
+                )
+            }
+        }
+    }
+
+    fun enrichAppIcon(app: RemoteApp, apkPath: String) {
+        if (apkPath.isBlank()) return
+        scope.launch(Dispatchers.IO) {
+            val tmp = java.io.File(context.cacheDir, "remote_${app.packageName}.apk")
+            try {
+                val size = runCatching { adb.statFile(apkPath).size }.getOrDefault(0L)
+                if (size !in 1..60L * 1024 * 1024) return@launch
+                adb.pullFile(apkPath, tmp)
+                val pm = context.packageManager
+                @Suppress("DEPRECATION")
+                val info = pm.getPackageArchiveInfo(tmp.absolutePath, 0) ?: return@launch
+                val ai = info.applicationInfo ?: return@launch
+                ai.sourceDir = tmp.absolutePath
+                ai.publicSourceDir = tmp.absolutePath
+                val label = runCatching { ai.loadLabel(pm)?.toString() }.getOrNull()
+                val iconFile = java.io.File(context.cacheDir, "app_icons/${app.packageName}.png")
+                iconFile.parentFile?.mkdirs()
+                val bitmap = ai.loadIcon(pm).toBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888)
+                iconFile.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                val updated = remoteApps.map { item ->
+                    if (item.packageName == app.packageName && !label.isNullOrBlank()) {
+                        item.copy(label = label)
+                    } else item
+                }
+                withContext(Dispatchers.Main) {
+                    remoteApps = updated
+                    appIcons = appIcons + (app.packageName to iconFile.absolutePath)
+                }
+                AppServices.prefs.saveRemoteApps(appHost, updated)
+            } catch (_: Exception) {
+                // Icons and labels are a nice-to-have: the shortcut itself already works.
+            } finally {
+                tmp.delete()
+            }
+        }
+    }
+
+    fun addRemoteApp(pkg: String, label: String, apkPath: String) {
+        showAppPicker = false
+        if (remoteApps.any { it.packageName == pkg }) return
+        val app = RemoteApp(pkg, label)
+        val next = (remoteApps + app).takeLast(8)
+        remoteApps = next
+        saveApps(next)
+        enrichAppIcon(app, apkPath)
+    }
+
+    fun removeRemoteApp(app: RemoteApp) {
+        pendingRemoveApp = null
+        val next = remoteApps.filterNot { it.packageName == app.packageName }
+        remoteApps = next
+        saveApps(next)
+    }
+
+    fun launchRemoteApp(pkg: String) {
+        scope.launch {
+            if (runCatching { adb.launchApp(pkg) }.isFailure) {
+                powerMessage = context.getString(R.string.rc_app_launch_failed, prettifyPackageLabel(pkg))
+            }
+        }
+    }
+
     val renderPad: @Composable (RemoteMode) -> Unit = { current ->
         BoxWithConstraints(contentAlignment = Alignment.Center) {
-            val dpadSize = minOf(layout.dpadSize.dp, maxWidth)
+            val padSize = minOf(layout.dpadSize.dp, maxWidth, maxHeight).coerceAtLeast(180.dp)
             when (current) {
                 RemoteMode.DPAD -> when (skin) {
                     com.tvtools.app.data.RemoteSkin.CLASSIC -> PhysicalRemotePad(onSend = ::send)
                     com.tvtools.app.data.RemoteSkin.MINIMAL -> MinimalPad(onSend = ::send)
                     com.tvtools.app.data.RemoteSkin.GLASS -> DPadPad(
                         onSend = ::send,
-                        size = dpadSize,
+                        size = padSize,
                         expressive = layout.expressive,
                         style = PadStyle.GLASS,
                     )
                     com.tvtools.app.data.RemoteSkin.NEON -> DPadPad(
                         onSend = ::send,
-                        size = dpadSize,
+                        size = padSize,
                         expressive = layout.expressive,
                         style = PadStyle.NEON,
                     )
@@ -400,13 +515,13 @@ fun RemoteControlSheet(
                     )
                     else -> DPadPad(
                         onSend = ::send,
-                        size = dpadSize,
+                        size = padSize,
                         expressive = layout.expressive,
                     )
                 }
-                RemoteMode.TOUCHPAD -> TouchPad(onSend = ::send)
-                RemoteMode.GAMEPAD -> GamepadPad(onSend = ::send)
-                RemoteMode.GESTURE -> GestureMode(onSend = ::send)
+                RemoteMode.TOUCHPAD -> TouchPad(onSend = ::send, size = padSize)
+                RemoteMode.GAMEPAD -> GamepadPad(onSend = ::send, size = padSize)
+                RemoteMode.GESTURE -> GestureMode(onSend = ::send, size = padSize)
             }
         }
     }
@@ -420,6 +535,34 @@ fun RemoteControlSheet(
         )
     }
 
+    // One source of truth for the six secondary actions: the portrait tool row and
+    // the landscape More sheet must do exactly the same thing.
+    val toolActions = listOf(
+        RemoteToolAction(Icons.Default.Bolt, R.string.macros, { showMacros = true }),
+        RemoteToolAction(Icons.Default.Keyboard, R.string.send_text, { showTextDialog = true }),
+        RemoteToolAction(
+            Icons.Default.Mic,
+            R.string.google_assistant_on_the_tv,
+            { scope.launch { adb.assistant() } },
+        ),
+        RemoteToolAction(Icons.Default.Cast, R.string.screen_mirroring, onOpenMirror),
+        RemoteToolAction(
+            Icons.Default.Tune,
+            R.string.layout,
+            { layoutBackup = layout; showLayoutEditor = true },
+            enabled = layoutHost != null,
+        ),
+        RemoteToolAction(
+            Icons.Outlined.Info,
+            R.string.remote_tips_button,
+            {
+                showTips = true
+                if (!settings.remoteTipsSeen) AppServices.settings.setRemoteTipsSeen()
+            },
+            badgeWhenUnseen = true,
+        ),
+    )
+
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val focusRequester = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(Unit) {
@@ -429,78 +572,117 @@ fun RemoteControlSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .fillMaxHeight()
                 .focusRequester(focusRequester)
                 .focusable()
                 .onPreviewKeyEvent { event -> gamepadToTv(event.nativeKeyEvent) }
-                .verticalScroll(scrollState)
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // Header
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            // Compact header.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         stringResource(R.string.remote),
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         deviceName,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
-                TextButton(
-                    onClick = { layoutBackup = layout; showLayoutEditor = true },
-                    enabled = layoutHost != null,
+                IconButton(
+                    onClick = { showMore = true },
+                    modifier = Modifier.size(48.dp),
                 ) {
-                    Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.layout))
-                }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                IconButton(onClick = { showMacros = true }) {
-                    Icon(Icons.Default.Bolt, contentDescription = stringResource(R.string.macros))
-                }
-                IconButton(onClick = { showTextDialog = true }) {
-                    Icon(Icons.Default.Keyboard, contentDescription = stringResource(R.string.send_text))
-                }
-                IconButton(onClick = { scope.launch { adb.assistant() } }) {
-                    Icon(Icons.Default.Mic, contentDescription = stringResource(R.string.google_assistant_on_the_tv))
-                }
-                IconButton(onClick = onOpenMirror) {
-                    Icon(Icons.Default.Cast, contentDescription = stringResource(R.string.screen_mirroring))
+                    if (compactRemote && !settings.remoteTipsSeen) {
+                        BadgedBox(badge = { Badge() }) {
+                            Icon(
+                                Icons.Default.MoreVert,
+                                contentDescription = stringResource(R.string.rc_more),
+                            )
+                        }
+                    } else {
+                        Icon(
+                            Icons.Default.MoreVert,
+                            contentDescription = stringResource(R.string.rc_more),
+                        )
+                    }
                 }
             }
 
-            Spacer(Modifier.height(8.dp))
+            // Portrait keeps the tool row; landscape moves these into the More sheet
+            // so the pad and keys get the whole short window.
+            if (!compactRemote) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    toolActions.forEach { action ->
+                        IconButton(
+                            onClick = action.onClick,
+                            enabled = action.enabled,
+                            modifier = Modifier.size(48.dp),
+                        ) {
+                            if (action.badgeWhenUnseen && !settings.remoteTipsSeen) {
+                                BadgedBox(badge = { Badge() }) {
+                                    Icon(action.icon, contentDescription = stringResource(action.label))
+                                }
+                            } else {
+                                Icon(action.icon, contentDescription = stringResource(action.label))
+                            }
+                        }
+                    }
+                }
+            }
 
-            // Mode switch — replaced by the recorder bar while recording so the sheet height stays stable.
+            if (session == null) {
+                Surface(
+                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        stringResource(R.string.remote_no_session_title),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
+            }
+
+            // Macro recorder replaces the mode selector while recording, as before.
             if (macroRecording) {
                 Surface(
                     color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(
                             Modifier
-                                .size(10.dp)
+                                .size(8.dp)
                                 .background(MaterialTheme.colorScheme.error, CircleShape)
                         )
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
                                 stringResource(R.string.recording_macro),
-                                style = MaterialTheme.typography.labelLarge,
+                                style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
                             )
                             Text(
@@ -515,7 +697,7 @@ fun RemoteControlSheet(
                         IconButton(onClick = {
                             macroRecording = false
                             recordedSteps = emptyList()
-                        }) {
+                        }, modifier = Modifier.size(48.dp)) {
                             Icon(Icons.Default.Close, contentDescription = stringResource(R.string.discard_recording))
                         }
                     }
@@ -544,30 +726,178 @@ fun RemoteControlSheet(
                     ) { Text(stringResource(R.string.gest)) }
                 }
             }
+            Spacer(Modifier.height(6.dp))
 
-            Spacer(Modifier.height(12.dp))
-
-            if (!layout.oneHanded) {
-                padContent()
-                Spacer(Modifier.height(12.dp))
-            }
-
-            // The three primary navigation keys always share a row.
-            if ("nav" !in layout.hidden) {
-                Column(Modifier.fillMaxWidth()) {
-                    RemoteNavigationRow(layout, onSend = ::send)
-                    FlowRow(
+            val volumeKeys: @Composable () -> Unit = {
+                if ("volume" !in layout.hidden) {
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        maxItemsInEachRow = layout.columns,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceEvenly,
                     ) {
-                        TextButton(onClick = { send(KEY_CH_DOWN) }) { Text(stringResource(R.string.ch)) }
-                        TextButton(onClick = { send(KEY_CH_UP) }) { Text(stringResource(R.string.ch_2)) }
-                        TextButton(onClick = { showNumberPad = true }) { Text("0–9") }
+                        CircleKey(Icons.AutoMirrored.Filled.VolumeDown, stringResource(R.string.volume_down), repeatable = true) {
+                            send(KEY_VOL_DOWN)
+                        }
+                        CircleKey(Icons.Default.VolumeOff, stringResource(R.string.mute)) { send(KEY_MUTE) }
+                        CircleKey(Icons.AutoMirrored.Filled.VolumeUp, stringResource(R.string.volume_up), repeatable = true) {
+                            send(KEY_VOL_UP)
+                        }
+                        TextButton(
+                            onClick = { showNumberPad = true },
+                            modifier = Modifier.height(48.dp),
+                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+                        ) { Text(stringResource(R.string.rc_num_0_9), fontSize = 13.sp) }
+                        CircleKey(
+                            Icons.Default.PowerSettingsNew,
+                            stringResource(R.string.power_menu),
+                            container = MaterialTheme.colorScheme.errorContainer,
+                            tint = MaterialTheme.colorScheme.onErrorContainer,
+                        ) { showPowerMenu = true }
                     }
                 }
-                Spacer(Modifier.height(4.dp))
+            }
+
+            if (compactRemote) {
+                // Landscape: pad on the left, keys on the right, so neither is squeezed.
+                Row(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        Modifier
+                            .weight(1.15f)
+                            .fillMaxHeight(),
+                        contentAlignment = Alignment.Center,
+                    ) { padContent() }
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        if ("nav" !in layout.hidden) {
+                            RemoteNavigationRow(layout, onSend = ::send)
+                        }
+                        volumeKeys()
+                    }
+                }
+            } else if (layout.oneHanded) {
+                if ("nav" !in layout.hidden) {
+                    RemoteNavigationRow(layout, onSend = ::send)
+                    Spacer(Modifier.height(6.dp))
+                }
+                volumeKeys()
+                Spacer(Modifier.height(6.dp))
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) { padContent() }
+            } else {
+                // Fixed pad height keeps the keys directly under the pad instead of
+                // letting a weight(1f) box spread one large gap across the sheet.
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(layout.dpadSize.dp),
+                    contentAlignment = Alignment.Center,
+                ) { padContent() }
+                Spacer(Modifier.height(6.dp))
+                if ("nav" !in layout.hidden) {
+                    RemoteNavigationRow(layout, onSend = ::send)
+                    Spacer(Modifier.height(6.dp))
+                }
+                volumeKeys()
+                Spacer(Modifier.height(6.dp))
+            }
+
+            // App shortcuts hide first on very short windows and always in landscape;
+            // nav and volume never clip.
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val shortWindow = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp < 560.dp
+                if (maxHeight >= 48.dp && !shortWindow && !compactRemote) {
+                    RemoteAppsStrip(
+                        apps = remoteApps,
+                        iconPath = { pkg -> appIcons[pkg] },
+                        onLaunch = ::launchRemoteApp,
+                        onRemove = { pendingRemoveApp = it },
+                        onAdd = ::openAppPicker,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                }
+            }
+            // The portrait stack is content-sized now; keep the spare room at the
+            // bottom so the keys never float apart.
+            if (!compactRemote && !layout.oneHanded) {
+                Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+
+    // Secondary blocks live in their own sheet so the remote itself never scrolls.
+    val moreBody: @Composable () -> Unit = {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(scrollState)
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            // Landscape has no tool row, so the same six actions live here.
+            if (compactRemote) {
+                Text(
+                    stringResource(R.string.rc_landscape_tools),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    maxItemsInEachRow = 3,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    toolActions.forEach { action ->
+                        Column(
+                            modifier = Modifier.width(96.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            FilledIconButton(
+                                onClick = action.onClick,
+                                enabled = action.enabled,
+                                modifier = Modifier.size(48.dp),
+                                colors = IconButtonDefaults.filledIconButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                ),
+                            ) {
+                                if (action.badgeWhenUnseen && !settings.remoteTipsSeen) {
+                                    BadgedBox(badge = { Badge() }) {
+                                        Icon(action.icon, contentDescription = stringResource(action.label))
+                                    }
+                                } else {
+                                    Icon(action.icon, contentDescription = stringResource(action.label))
+                                }
+                            }
+                            Text(
+                                stringResource(action.label),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                            )
+                        }
+                    }
+                }
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                )
             }
 
             // Quick keys + broadcast target
@@ -608,8 +938,6 @@ fun RemoteControlSheet(
                 }
             }
 
-            Spacer(Modifier.height(12.dp))
-
             // Media controls
             if ("media" !in layout.hidden) {
                 Card(
@@ -647,7 +975,6 @@ fun RemoteControlSheet(
                         }
                     }
                 }
-                Spacer(Modifier.height(12.dp))
             }
 
             // Contextual shortcuts for the app currently on the TV
@@ -678,47 +1005,9 @@ fun RemoteControlSheet(
                             }
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
                 }
             }
-
-            // One-handed dock: the pad sits below the media/nav cluster, near the thumb.
-            if (layout.oneHanded) {
-                Text(
-                    stringResource(R.string.one_handed_pad),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(6.dp))
-                padContent()
-                Spacer(Modifier.height(12.dp))
-            }
-
-            // Volume + power
-            if ("volume" !in layout.hidden) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    CircleKey(Icons.AutoMirrored.Filled.VolumeDown, stringResource(R.string.volume_down), repeatable = true) {
-                        send(KEY_VOL_DOWN)
-                    }
-                    CircleKey(Icons.Default.VolumeOff, stringResource(R.string.mute)) { send(KEY_MUTE) }
-                    CircleKey(Icons.AutoMirrored.Filled.VolumeUp, stringResource(R.string.volume_up), repeatable = true) {
-                        send(KEY_VOL_UP)
-                    }
-                    Spacer(Modifier.width(6.dp))
-                    CircleKey(
-                        Icons.Default.PowerSettingsNew,
-                        stringResource(R.string.power_menu),
-                        container = MaterialTheme.colorScheme.errorContainer,
-                        tint = MaterialTheme.colorScheme.onErrorContainer,
-                    ) { showPowerMenu = true }
-                }
-            }
-
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(16.dp))
         }
     }
 
@@ -737,6 +1026,24 @@ fun RemoteControlSheet(
             containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.93f),
         ) {
             body()
+        }
+    }
+
+    if (showMore) {
+        ModalBottomSheet(
+            onDismissRequest = { showMore = false },
+            sheetState = moreSheetState,
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f),
+        ) {
+            Text(
+                stringResource(R.string.rc_more),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+            moreBody()
         }
     }
 
@@ -845,6 +1152,10 @@ fun RemoteControlSheet(
         )
     }
 
+    if (showTips) {
+        RemoteTipsDialog(onDismiss = { showTips = false })
+    }
+
     if (showQuickKeyEditor) {
         QuickKeyEditorDialog(
             selected = layout.quickOrder,
@@ -937,4 +1248,63 @@ fun RemoteControlSheet(
             },
         )
     }
+
+    if (showAppPicker) {
+        RemoteAppsPickerDialog(
+            apps = appListing,
+            iconPaths = appIcons,
+            loading = pickerLoading,
+            error = pickerError,
+            onAdd = { pkg, label, apkPath -> addRemoteApp(pkg, label, apkPath) },
+            onDismiss = { showAppPicker = false },
+        )
+    }
+
+    pendingRemoveApp?.let { app ->
+        RemoteAppRemoveDialog(
+            app = app,
+            onConfirm = { removeRemoteApp(app) },
+            onDismiss = { pendingRemoveApp = null },
+        )
+    }
+}
+
+/** A secondary remote action, shared by the portrait tool row and the landscape More sheet. */
+private data class RemoteToolAction(
+    val icon: ImageVector,
+    val label: Int,
+    val onClick: () -> Unit,
+    val enabled: Boolean = true,
+    val badgeWhenUnseen: Boolean = false,
+)
+
+/** Four short, non-blocking tips: the things people miss on a TV remote. */
+@Composable
+private fun RemoteTipsDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.remote_tips_title), fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                listOf(
+                    R.string.remote_tips_repeat,
+                    R.string.remote_tips_modes,
+                    R.string.remote_tips_layout,
+                    R.string.remote_tips_quick_keys,
+                ).forEach { tip ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            "\u2022",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(stringResource(tip), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.remote_tips_dismiss)) }
+        },
+    )
 }

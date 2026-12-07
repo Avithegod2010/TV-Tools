@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="announcements_title">Ankündigungen</string>
+    <string name="announcements_summary">Hinweise von TV Tools lesen</string>
+    <string name="announcements_refresh">Ankündigungen aktualisieren</string>
+    <string name="announcements_loading">Ankündigungen werden geladen...</string>
+    <string name="announcements_empty">Es gibt noch keine Ankündigungen.</string>
+    <string name="announcements_unavailable">Ankündigungen konnten nicht aktualisiert werden. Prüfe deine Internetverbindung und versuche es erneut.</string>
+</resources>

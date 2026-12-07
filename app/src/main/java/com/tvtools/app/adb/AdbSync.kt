@@ -22,10 +22,20 @@ import java.io.OutputStream
  *  - RECV    : stream of (DATA,size,bytes) terminated by DONE, or FAIL
  *  - SEND    : DATA chunks (<= 64K), then DONE+mtime; answered by OKAY or FAIL
  */
-class AdbSync(stream: AdbStream, private val context: Context) {
+class AdbSync internal constructor(
+    private val input: InputStream,
+    private val output: OutputStream,
+    private val sendChunkSize: Int = SYNC_DATA_MAX,
+    private val localize: (Int, Array<out Any>) -> String,
+) {
+    constructor(stream: AdbStream, context: Context, maxPayload: Int = SYNC_DATA_MAX) : this(
+        BufferedInputStream(stream.openInputStream(), SYNC_DATA_MAX),
+        BufferedOutputStream(stream.openOutputStream(), maxPayload.coerceIn(1, SYNC_DATA_MAX)),
+        maxPayload.coerceIn(1, SYNC_DATA_MAX),
+        { id, args -> context.getString(id, *args) },
+    )
 
-    private val input: InputStream = BufferedInputStream(stream.openInputStream(), 64 * 1024)
-    private val output: OutputStream = BufferedOutputStream(stream.openOutputStream(), 64 * 1024)
+    private fun message(id: Int, vararg args: Any): String = localize(id, args)
 
     data class RemoteEntry(
         val name: String,
@@ -52,7 +62,7 @@ class AdbSync(stream: AdbStream, private val context: Context) {
                 skipFully(16) // 4 zero fields
                 break
             }
-            if (id != ID_DENT) throw IOException(context.getString(R.string.adb_sync_unexpected_response, idString(id)))
+            if (id != ID_DENT) throw IOException(message(R.string.adb_sync_unexpected_response, idString(id)))
             val mode = readIntLe()
             val size = readIntLe()
             val mtime = readIntLe()
@@ -69,8 +79,8 @@ class AdbSync(stream: AdbStream, private val context: Context) {
         sendRequest(ID_STAT, path)
         val id = readId()
         if (id != ID_STAT) {
-            if (id == ID_FAIL) throw IOException(context.getString(R.string.adb_sync_operation_failed, "stat", readFailMessage()))
-            throw IOException(context.getString(R.string.adb_sync_unexpected_response, idString(id)))
+            if (id == ID_FAIL) throw IOException(message(R.string.adb_sync_operation_failed, "stat", readFailMessage()))
+            throw IOException(message(R.string.adb_sync_unexpected_response, idString(id)))
         }
         val mode = readIntLe()
         val size = readIntLe()
@@ -83,30 +93,36 @@ class AdbSync(stream: AdbStream, private val context: Context) {
     fun pull(remotePath: String, localFile: File, expectedSize: Long = -1,
              onProgress: ((bytesDone: Long) -> Unit)? = null) {
         sendRequest(ID_RECV, remotePath)
+        val buffer = ByteArray(SYNC_DATA_MAX)
         var done = 0L
-        FileOutputStream(localFile).buffered(64 * 1024).use { fos ->
+        FileOutputStream(localFile).buffered(SYNC_DATA_MAX).use { fos ->
             while (true) {
                 val id = readId()
                 when (id) {
                     ID_DATA -> {
-                        val size = readIntLe()
-                        var remaining = size
-                        val buf = ByteArray(minOf(64 * 1024, remaining))
+                        var remaining = readIntLe()
+                        if (remaining !in 0..SYNC_DATA_MAX) {
+                            throw IOException(message(R.string.adb_sync_unexpected_response, "DATA"))
+                        }
                         while (remaining > 0) {
-                            val n = input.read(buf, 0, minOf(buf.size, remaining))
-                            if (n < 0) throw IOException(context.getString(R.string.adb_sync_data_ended_early))
-                            fos.write(buf, 0, n)
+                            val n = input.read(buffer, 0, remaining)
+                            if (n <= 0) throw IOException(message(R.string.adb_sync_data_ended_early))
+                            fos.write(buffer, 0, n)
                             remaining -= n
                             done += n
+                            onProgress?.invoke(done)
                         }
-                        onProgress?.invoke(done)
                     }
                     ID_DONE -> {
-                        readIntLe() // length, should be 0
+                        readIntLe() // RECV's terminal length is unused by the sync v1 protocol.
+                        // `done` counts real bytes read; only listing/stat sizes are 32-bit.
+                        if (expectedSize >= 0 && done != expectedSize) {
+                            throw IOException(message(R.string.adb_sync_data_ended_early))
+                        }
                         return
                     }
-                    ID_FAIL -> throw IOException(context.getString(R.string.adb_sync_operation_failed, "pull", readFailMessage()))
-                    else -> throw IOException(context.getString(R.string.adb_sync_unexpected_response, idString(id)))
+                    ID_FAIL -> throw IOException(message(R.string.adb_sync_operation_failed, "pull", readFailMessage()))
+                    else -> throw IOException(message(R.string.adb_sync_unexpected_response, idString(id)))
                 }
             }
         }
@@ -118,7 +134,7 @@ class AdbSync(stream: AdbStream, private val context: Context) {
              onProgress: ((bytesDone: Long) -> Unit)? = null) {
         val payload = "$remotePath,${Integer.toString(mode, 10)}"
         sendRequest(ID_SEND, payload)
-        val buf = ByteArray(64 * 1024)
+        val buf = ByteArray(sendChunkSize)
         var done = 0L
         FileInputStream(localFile).buffered(64 * 1024).use { fis ->
             while (true) {
@@ -139,8 +155,8 @@ class AdbSync(stream: AdbStream, private val context: Context) {
         val id = readId()
         when (id) {
             ID_OKAY -> readIntLe() // length 0
-            ID_FAIL -> throw IOException(context.getString(R.string.adb_sync_operation_failed, "push", readFailMessage()))
-            else -> throw IOException(context.getString(R.string.adb_sync_unexpected_response, idString(id)))
+            ID_FAIL -> throw IOException(message(R.string.adb_sync_operation_failed, "push", readFailMessage()))
+            else -> throw IOException(message(R.string.adb_sync_unexpected_response, idString(id)))
         }
     }
 
@@ -167,7 +183,7 @@ class AdbSync(stream: AdbStream, private val context: Context) {
 
     private fun readIntLe(): Int {
         val b0 = input.read(); val b1 = input.read(); val b2 = input.read(); val b3 = input.read()
-        if (b3 < 0) throw IOException(context.getString(R.string.adb_sync_ended_early))
+        if (b3 < 0) throw IOException(message(R.string.adb_sync_ended_early))
         return (b0 and 0xFF) or ((b1 and 0xFF) shl 8) or ((b2 and 0xFF) shl 16) or ((b3 and 0xFF) shl 24)
     }
 
@@ -176,7 +192,7 @@ class AdbSync(stream: AdbStream, private val context: Context) {
         var off = 0
         while (off < n) {
             val r = input.read(out, off, n - off)
-            if (r < 0) throw IOException(context.getString(R.string.adb_sync_ended_early))
+            if (r < 0) throw IOException(message(R.string.adb_sync_ended_early))
             off += r
         }
         return out
@@ -187,7 +203,7 @@ class AdbSync(stream: AdbStream, private val context: Context) {
         while (left > 0) {
             val skipped = input.skip(left.toLong())
             if (skipped <= 0) {
-                if (input.read() < 0) throw IOException(context.getString(R.string.adb_sync_ended_early))
+                if (input.read() < 0) throw IOException(message(R.string.adb_sync_ended_early))
                 left--
             } else left -= skipped.toInt()
         }
@@ -203,6 +219,7 @@ class AdbSync(stream: AdbStream, private val context: Context) {
             ((id shr 16) and 0xFF).toByte(), ((id shr 24) and 0xFF).toByte()))
 
     companion object {
+        private const val SYNC_DATA_MAX = 64 * 1024
         private const val S_IFMT = 61440   // 0170000 octal
         private const val S_IFDIR = 16384  // 0040000 octal
 

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debloat & clean -->
+    <string name="debloat_title">Debloat &amp; clean</string>
+    <string name="debloat_subtitle">Cleanup guides and tools for your TV</string>
+    <string name="debloat_intro_title">Debloating is a separate job</string>
+    <string name="debloat_intro_body">Pick a bundled CleanYourTV list for your TV, then disable only the packages you choose. Changes are reversible and nothing is ever uninstalled. Debloating can still break TV features, so review the list before you apply it.</string>
+    <string name="debloat_links_title">Projects to look at</string>
+    <string name="debloat_official_title">CleanYourTV (official)</string>
+    <string name="debloat_official_desc">Guides, package lists and scripts - no official APK is published.</string>
+    <string name="debloat_app_title">CleanYourTV app (community, MIT)</string>
+    <string name="debloat_app_desc">An installable Android app from a different developer, on F-Droid.</string>
+    <string name="debloat_tellyscope_title">Tellyscope</string>
+    <string name="debloat_tellyscope_desc">Alternative tool with built-in debloat (GPL-3.0, separate app).</string>
+    <string name="debloat_link_error">Could not open the link. Check that a browser is installed.</string>
+    <string name="debloat_safety_title">Stay safe</string>
+    <string name="debloat_safety_body">Only disable packages you recognise. Disabling the wrong package can break TV features, and the history below is the easiest way to undo it.</string>
+    <string name="debloat_safety_restore">To restore a single package, run this on the TV:</string>
+    <string name="debloat_restore_command">pm enable &lt;package&gt;</string>
+
+    <!-- Debloat lists and safety -->
+    <string name="debloat_detected_title">Detected TV</string>
+    <string name="debloat_device_line">%1$s · %2$s</string>
+    <string name="debloat_unknown">Unknown</string>
+    <string name="debloat_profile_line">List: %1$s</string>
+    <string name="debloat_profile_meta">%1$s · %2$s</string>
+    <string name="debloat_profile_unmatched">No exact match was found. Choose the closest list yourself before disabling anything.</string>
+    <string name="debloat_change_list">Change list</string>
+    <string name="debloat_choose_tv">Choose your TV</string>
+    <string name="debloat_no_tv">Connect a TV first</string>
+    <string name="debloat_no_tv_body">This tool reads the installed packages over ADB. Connect to your TV, then come back here.</string>
+    <string name="debloat_load_failed">Could not read the TV details: %1$s</string>
+    <string name="debloat_index_empty">The bundled list catalog is empty.</string>
+    <string name="debloat_profile_load_failed">Could not load that list: %1$s</string>
+    <string name="debloat_summary">%1$d installed · %2$d already off · %3$d selected</string>
+    <string name="debloat_select_all">Select all</string>
+    <string name="debloat_clear_selection">Clear</string>
+    <string name="debloat_refresh">Refresh</string>
+    <string name="debloat_group_other">Other packages</string>
+    <string name="debloat_group_select">Select group</string>
+    <string name="debloat_entries_empty">This list has no supported package names.</string>
+    <string name="debloat_already_off">Already off</string>
+    <string name="debloat_not_installed">Not installed</string>
+    <string name="debloat_row_toggle">Select %1$s</string>
+    <string name="debloat_risk_caution">Caution</string>
+    <string name="debloat_risk_protected">Protected</string>
+    <string name="debloat_risk_home">Home</string>
+    <string name="debloat_reason_safe">Safe to disable and easy to re-enable.</string>
+    <string name="debloat_reason_caution">This looks like a setup, input, remote, sound or launcher component. Check that you do not need it.</string>
+    <string name="debloat_reason_core">A core Android package. TV Tools will never disable it here; use the Apps tab manually if you really must.</string>
+    <string name="debloat_reason_home">A home screen launcher. TV Tools will never disable it here; use the Apps tab manually if you really must.</string>
+    <string name="debloat_reason_home_live">This is the TV\'s current Home app. Disabling it would leave the TV without a launcher.</string>
+    <string name="debloat_disable">Disable %1$d apps</string>
+    <string name="debloat_cancel_work">Cancel</string>
+    <string name="debloat_progress">%1$d of %2$d</string>
+    <string name="debloat_confirm_title">Disable these apps?</string>
+    <string name="debloat_confirm_body">%1$d packages will be disabled. Nothing is uninstalled, and every change can be undone from this screen.</string>
+    <string name="debloat_confirm_more">and %1$d more</string>
+    <string name="debloat_confirm_warning">Only disable packages you recognise. The TV may lose features until you restore them.</string>
+    <string name="debloat_disable_none">No safe, installed packages are selected.</string>
+    <string name="debloat_disable_result">Disabled %1$d, failed %2$d</string>
+    <string name="debloat_enable_result">Re-enabled %1$d, failed %2$d</string>
+    <string name="debloat_undo_none">There is no successful change to undo.</string>
+    <string name="debloat_restore_none">There is nothing to restore.</string>
+    <string name="debloat_not_disabled">That package is not disabled right now.</string>
+    <string name="debloat_cancelled">Cancelled.</string>
+    <string name="debloat_history_title">Recently changed</string>
+    <string name="debloat_history_empty">No changes yet.</string>
+    <string name="debloat_action_disabled">Disabled</string>
+    <string name="debloat_action_enabled">Re-enabled</string>
+    <string name="debloat_history_failed">Failed</string>
+    <string name="debloat_undo_last">Undo last</string>
+    <string name="debloat_restore_all">Restore all</string>
+    <string name="debloat_picker_title">Choose a debloat list</string>
+    <string name="debloat_profile_search">Search TV model or brand</string>
+
+    <!-- Onboarding success step -->
+    <string name="setup_debloat">Debloat &amp; clean your TV</string>
+
+    <!-- Settings entry -->
+    <string name="settings_device_access">Device access</string>
+    <string name="settings_device_access_summary">This phone\'s ADB key and how to revoke it</string>
+
+    <!-- Device access screen -->
+    <string name="access_title">Device access</string>
+    <string name="access_identity_title">This phone\'s ADB identity</string>
+    <string name="access_identity_body">This fingerprint identifies the ADB key stored on this phone. The TV shows an authorisation prompt the first time this phone connects.</string>
+    <string name="access_fingerprint_label">Key fingerprint (SHA-256)</string>
+    <string name="access_fingerprint_loading">Reading ADB identity...</string>
+    <string name="access_copied">Fingerprint copied</string>
+    <string name="access_connection_title">Current connection</string>
+    <string name="access_endpoint_label">Endpoint</string>
+    <string name="access_endpoint_none">No TV connected</string>
+    <string name="access_status_label">Status</string>
+    <string name="access_status_connected">Connected</string>
+    <string name="access_status_not_connected">Not connected</string>
+    <string name="access_revoke_title">If a device you don\'t recognise has access</string>
+    <string name="access_revoke_body">On the TV, open Settings → System → Developer options → Revoke USB debugging authorisations (wording may vary). Then reconnect and accept the prompt only from this phone.</string>
+    <string name="access_one_client">Many TVs allow only one ADB client at a time — disconnect other computers first.</string>
+</resources>

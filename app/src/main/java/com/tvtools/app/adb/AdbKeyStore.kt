@@ -28,6 +28,7 @@ import java.security.KeyFactory
 import java.security.KeyPair
 import java.security.KeyPairGenerator
 import java.security.KeyStore
+import java.security.MessageDigest
 import java.security.SecureRandom
 import java.security.cert.Certificate
 import java.security.cert.CertificateFactory
@@ -67,12 +68,24 @@ class AdbKeyStore internal constructor(keyDir: File, private val keyAlias: Strin
         certificate = identity.second
     }
 
+    /** SHA-256 of the certificate's public key, as uppercase colon-separated hex. */
+    internal fun fingerprint(): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(certificate.publicKey.encoded)
+        val hex = "0123456789ABCDEF"
+        return digest.joinToString(":") { byte ->
+            val value = byte.toInt() and 0xFF
+            "${hex[value ushr 4]}${hex[value and 0x0F]}"
+        }
+    }
+
     private fun loadOrCreate(): Pair<KeyPair, Certificate> {
         val store = KeyStore.getInstance(ANDROID_KEY_STORE).apply { load(null) }
         val bytes = readStoredIdentity()
         try {
             if (bytes == null) {
-                check(!legacyCertFile.exists() && !store.containsAlias(keyAlias)) { "ADB identity is missing" }
+                // A restored legacy certificate is public and cannot authorize ADB on its own.
+                // If a wrapping key still exists, preserve the potentially recoverable identity state.
+                check(!store.containsAlias(keyAlias)) { "ADB identity is missing" }
                 // Write a durable marker before creating the wrapping key. If first-run creation
                 // is interrupted, the next attempt can resume without treating it as data loss.
                 writeStoredIdentity(INITIALIZING)
@@ -83,7 +96,6 @@ class AdbKeyStore internal constructor(keyDir: File, private val keyAlias: Strin
 
             val initializing = bytes == null || bytes.contentEquals(INITIALIZING)
             val identity = if (initializing) {
-                check(!legacyCertFile.exists()) { "ADB identity is incomplete" }
                 generate()
             } else {
                 checkNotNull(bytes)

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_install_no_space">Nicht genug freier Speicher auf dem Fernseher. Diese Installation braucht %1$s und der Fernseher hat %2$s frei. Leere Caches oder entferne eine App und versuche es erneut.</string>
+    <string name="transfer_install_error_storage">Dem Fernseher ging beim Installieren der Speicher aus. Leere Caches oder entferne eine App und versuche es erneut.</string>
+    <string name="transfer_install_error_signature">Auf dem Fernseher ist bereits eine Kopie dieser App mit einem anderen Schlüssel signiert. Deinstalliere sie auf dem Fernseher und installiere diese APK erneut.</string>
+    <string name="transfer_install_error_downgrade">Der Fernseher hat bereits eine neuere Version dieser App. Deinstalliere sie zuerst, wenn du diese ältere Version brauchst.</string>
+    <string name="transfer_install_error_invalid_apk">Der Fernseher konnte diese APK nicht lesen. Sie ist möglicherweise beschädigt, unvollständig oder für ein anderes Gerät gebaut.</string>
+    <string name="transfer_install_error_conflict">Der Fernseher hat die Installation abgelehnt, weil dieses Paket mit einem bereits installierten kollidiert. Deinstalliere die andere Kopie und versuche es erneut.</string>
+    <string name="transfer_install_error_detail">%1$s\n\nDer Fernseher sagte: %2$s</string>
+    <string name="transfer_couldnt_read_apk">Die ausgewählte APK konnte nicht gelesen werden. Wähle sie erneut.</string>
+    <string name="transfer_retry_unavailable">Es gibt nichts zum Wiederholen. Wähle die APK erneut.</string>
+    <string name="transfer_recent_installs">Letzte Installationen</string>
+    <string name="transfer_recent_installed">Installiert</string>
+    <string name="transfer_recent_failed">Fehlgeschlagen</string>
+    <string name="transfer_recent_row">%1$s · %2$s</string>
+    <string name="transfer_recent_just_now">gerade eben</string>
+    <string name="transfer_recent_minutes_ago">vor %1$d Min.</string>
+    <string name="transfer_recent_hours_ago">vor %1$d Std.</string>
+    <string name="transfer_recent_days_ago">vor %1$d Tagen</string>
+</resources>

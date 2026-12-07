@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="resources_storage">Внутренняя память</string>
+    <string name="resources_used">Использовано %1$s из %2$s</string>
+    <string name="resources_free">Свободно %1$s</string>
+    <string name="resources_cpu">ЦП</string>
+    <string name="resources_memory">Память</string>
+    <string name="resources_network">Сеть</string>
+</resources>

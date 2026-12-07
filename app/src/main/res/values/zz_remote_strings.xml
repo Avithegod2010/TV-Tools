@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Remote feedback previews (Settings → Remote → Advanced) -->
+    <string name="remote_preview_key_sound">Preview key sound</string>
+    <string name="remote_test_vibration">Test vibration</string>
+    <string name="remote_preview_hint">Both previews use the pack, intensity, volume and haptic strength set above, so you hear and feel exactly what the remote keys do.</string>
+    <string name="remote_preview_sound_volume_zero">Sound volume is 0. Raise it to hear the key click.</string>
+
+    <!-- Remote tips -->
+    <string name="remote_tips_button">Remote tips</string>
+    <string name="remote_tips_title">Remote tips</string>
+    <string name="remote_tips_repeat">Hold an arrow or a volume key to repeat it.</string>
+    <string name="remote_tips_modes">Switch between D-pad, touch, game and gesture modes at the top.</string>
+    <string name="remote_tips_layout">Tap Layout to pick columns, D-pad size and hidden sections for this TV.</string>
+    <string name="remote_tips_quick_keys">Use Edit on the quick-key strip to add, reorder or remove shortcuts.</string>
+    <string name="remote_tips_dismiss">Got it</string>
+
+    <!-- No device session -->
+    <string name="remote_no_session_title">No TV connected</string>
+    <string name="remote_no_session_message">Connect to a TV from the Home tab, then reopen the remote. Keys sent now will not reach a TV.</string>
+</resources>

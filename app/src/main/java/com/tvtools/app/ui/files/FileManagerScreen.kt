@@ -7,6 +7,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,12 +33,14 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ViewList
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material3.AlertDialog
@@ -72,7 +76,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -173,7 +180,9 @@ fun FileManagerScreen(
             Breadcrumbs(
                 path = ui.path,
                 onNavigate = { viewModel.navigateTo(it) },
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 2.dp),
             )
 
             if (ui.uploadProgress >= 0f) {
@@ -184,12 +193,82 @@ fun FileManagerScreen(
                 Spacer(Modifier.height(4.dp))
             }
 
+            OutlinedTextField(
+                value = ui.search,
+                onValueChange = viewModel::setSearch,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                placeholder = { Text(stringResource(R.string.manager_search_files)) },
+                leadingIcon = { Icon(Icons.Default.Search, null) },
+                trailingIcon = {
+                    if (ui.search.isNotEmpty()) {
+                        IconButton(onClick = { viewModel.clearSearch() }) {
+                            Icon(Icons.Default.Clear, stringResource(R.string.clear_search))
+                        }
+                    }
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(50),
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                var sortMenu by remember { mutableStateOf(false) }
+                Box {
+                    TextButton(onClick = { sortMenu = true }) {
+                        Text(
+                            stringResource(R.string.manager_sort_title, stringResource(ui.sort.labelRes())),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                    DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
+                        FileSort.entries.forEach { option ->
+                            DropdownMenuItem(
+                                modifier = Modifier.semantics { selected = option == ui.sort },
+                                text = { Text(stringResource(option.labelRes())) },
+                                trailingIcon = {
+                                    if (option == ui.sort) Icon(Icons.Default.Check, contentDescription = null)
+                                },
+                                onClick = {
+                                    sortMenu = false
+                                    viewModel.setSort(option)
+                                },
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                if (!ui.loading) {
+                    val shown = ui.visible
+                    Text(
+                        pluralStringResource(
+                            R.plurals.manager_files_summary,
+                            shown.size,
+                            shown.size,
+                            formatBytes(shown.sumOf { if (it.isDir) 0L else it.size }),
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+
             when {
                 ui.loading -> LoadingRow(stringResource(R.string.opening))
-                ui.entries.isEmpty() -> Text(
-                    stringResource(R.string.empty_folder),
-                    modifier = Modifier.padding(24.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                ui.visible.isEmpty() && ui.search.isNotBlank() -> CompactEmptyState(
+                    message = stringResource(R.string.manager_no_matching_files),
+                    actionLabel = stringResource(R.string.clear_search),
+                    onAction = { viewModel.clearSearch() },
+                )
+                ui.entries.isEmpty() -> CompactEmptyState(
+                    message = stringResource(R.string.empty_folder),
+                    actionLabel = null,
+                    onAction = {},
                 )
                 ui.grid -> androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                     columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(3),
@@ -197,7 +276,7 @@ fun FileManagerScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(ui.entries, key = { it.path }) { item ->
+                    items(ui.visible, key = { it.path }) { item ->
                         Column(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
@@ -226,7 +305,7 @@ fun FileManagerScreen(
                     item { Spacer(Modifier.height(80.dp)) }
                 }
                 else -> LazyColumn(Modifier.weight(1f)) {
-                    items(ui.entries, key = { it.path }) { item ->
+                    items(ui.visible, key = { it.path }) { item ->
                         FileRow(
                             item = item,
                             selected = item.path in ui.selection,
@@ -370,14 +449,23 @@ private fun PreviewDialog(p: FilePreview, onDismiss: () -> Unit) {
 private fun Breadcrumbs(path: String, onNavigate: (String) -> Unit, modifier: Modifier = Modifier) {
     val rel = path.removePrefix("/sdcard").trim('/')
     val parts = if (rel.isBlank()) emptyList() else rel.split("/")
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            stringResource(R.string.home),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = if (parts.isEmpty()) FontWeight.Bold else FontWeight.Normal,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.clickable { onNavigate("/sdcard") },
-        )
+    Row(
+        modifier = modifier.horizontalScroll(rememberScrollState()),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .clickable { onNavigate("/sdcard") },
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Text(
+                stringResource(R.string.home),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = if (parts.isEmpty()) FontWeight.Bold else FontWeight.Normal,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
         var accum = "/sdcard"
         parts.forEachIndexed { index, part ->
             accum += "/$part"
@@ -388,15 +476,49 @@ private fun Breadcrumbs(path: String, onNavigate: (String) -> Unit, modifier: Mo
                 modifier = Modifier.size(16.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(
-                part,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = if (index == parts.lastIndex) FontWeight.Bold else FontWeight.Normal,
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.clickable { onNavigate(target) },
-            )
+            Box(
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .clickable { onNavigate(target) },
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Text(
+                    part,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = if (index == parts.lastIndex) FontWeight.Bold else FontWeight.Normal,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+/** Label for the sort menu entries. */
+private fun FileSort.labelRes(): Int = when (this) {
+    FileSort.NAME -> R.string.manager_sort_by_name
+    FileSort.SIZE -> R.string.manager_sort_by_size
+    FileSort.DATE -> R.string.manager_sort_by_date
+}
+
+/** Compact "nothing to show" block with an optional one-tap escape (e.g. clear the search). */
+@Composable
+private fun CompactEmptyState(message: String, actionLabel: String?, onAction: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 28.dp),
+    ) {
+        Text(
+            message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (actionLabel != null) {
+            TextButton(onClick = onAction, modifier = Modifier.padding(top = 4.dp)) {
+                Text(actionLabel)
+            }
         }
     }
 }

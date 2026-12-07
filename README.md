@@ -1,12 +1,30 @@
 <div align="center">
 
+<img src="docs/branding/tv-tools-icon.png" width="112" alt="TV Tools app icon">
+
 <h1>TV Tools</h1>
 
-<p><strong>Turn your Android phone into a remote for your TV.</strong></p>
+<p><strong>Control your Android TV, install apps, transfer files, and clean it up — all from your phone. No root, no PC.</strong></p>
 
-<p><strong><a href="https://github.com/Avithegod2010/TV-Tools/releases/download/v1.8.1/TV-Tools-v1.8.1-release.apk">⬇️ Download APK v1.8.1</a></strong> · <a href="#pair-your-tv">📡 Pair your TV</a> · <a href="#screenshots">🎮 See the remote</a> · <a href="https://github.com/Avithegod2010/TV-Tools/releases/tag/v1.8.1">Release notes</a></p>
+<p><sub>Android 8.0+ · Android TV, Google TV, Xiaomi TV, Fire TV · Same Wi-Fi · No root or account</sub></p>
 
-<p><sub>Android 8.0+ · Android TV, Google TV, Xiaomi TV and Fire TV · Same Wi-Fi network · No root or account</sub></p>
+<p>
+  <img src="https://img.shields.io/badge/size-under%2035%20MB-2F6F6B?style=flat-square" alt="APK size: under 35 MB">
+  <img src="https://img.shields.io/badge/tracking-none-2F6F6B?style=flat-square" alt="No tracking">
+  <img src="https://img.shields.io/badge/root-not%20needed-2F6F6B?style=flat-square" alt="No root needed">
+  <img src="https://img.shields.io/badge/languages-6-2F6F6B?style=flat-square" alt="6 languages">
+  <img src="https://img.shields.io/badge/license-MIT-2F6F6B?style=flat-square" alt="MIT license">
+  <img src="https://img.shields.io/github/v/release/Avithegod2010/TV-Tools?style=flat-square&color=2F6F6B&label=release" alt="Latest release">
+</p>
+
+<p>
+  <a href="https://github.com/Avithegod2010/TV-Tools/releases/latest"><img src="https://img.shields.io/badge/Get_it_on-GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="Get it on GitHub"></a>
+  <a href="obtainium://add/https://github.com/Avithegod2010/TV-Tools"><img src="https://img.shields.io/badge/Get_it_on-Obtainium-5C2D91?style=for-the-badge" alt="Get it on Obtainium"></a>
+</p>
+
+<p><a href="https://github.com/Avithegod2010/TV-Tools/releases/latest">Download the latest signed APK →</a></p>
+
+<p><sub><a href="#pair-your-tv">Pair your TV</a> · <a href="#screenshots">Screenshots</a> · <a href="https://github.com/Avithegod2010/TV-Tools/releases">Release notes</a></sub></p>
 
 </div>
 
@@ -15,13 +33,52 @@
 
 <a name="screenshots"></a>
 
-## 🎮 Screenshots
+## Screenshots
 
-<p align="center">
-  <a href="docs/screenshots/03-remote.png"><img src="docs/screenshots/03-remote.png" width="42%" alt="D-pad remote with navigation and playback controls" /></a>
-  <a href="docs/screenshots/01-home.png"><img src="docs/screenshots/01-home.png" width="24%" alt="TV discovery and pairing dashboard" /></a>
-  <a href="docs/screenshots/02-tools.png"><img src="docs/screenshots/02-tools.png" width="24%" alt="Quick tools for apps, file transfers and screen mirroring" /></a>
-</p>
+<table>
+<tr>
+<td width="25%" align="center"><a href="docs/screenshots/home-connect.jpg"><img src="docs/screenshots/home-connect.jpg" width="100%" alt="Home screen with the connected TV, storage, CPU, memory and network at a glance"></a><br><sub><b>Your TV at a glance</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/tv-tweaks.jpg"><img src="docs/screenshots/tv-tweaks.jpg" width="100%" alt="TV tweaks with Private DNS, faster animations, cache clearing and power controls"></a><br><sub><b>Tweaks in one tap</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/shell.jpg"><img src="docs/screenshots/shell.jpg" width="100%" alt="A shell session on the TV with keyboard and command buttons"></a><br><sub><b>A real shell on the TV</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/launchers.jpg"><img src="docs/screenshots/launchers.jpg" width="100%" alt="Launcher recommendations with the current home screen and install state"></a><br><sub><b>Pick the home screen</b></sub></td>
+</tr>
+<tr>
+<td width="25%" align="center"><a href="docs/screenshots/apps.jpg"><img src="docs/screenshots/apps.jpg" width="100%" alt="Installed apps list with search, sorting and a running apps filter"></a><br><sub><b>Every app on the TV</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/remote-dpad.jpg"><img src="docs/screenshots/remote-dpad.jpg" width="100%" alt="D-pad remote with navigation, volume, power and quick keys"></a><br><sub><b>A real remote</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/files.jpg"><img src="docs/screenshots/files.jpg" width="100%" alt="File manager browsing the TV's folders"></a><br><sub><b>Browse the TV's files</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/tweaks.jpg"><img src="docs/screenshots/tweaks.jpg" width="100%" alt="Device status rings for storage, RAM, CPU and network"></a><br><sub><b>Live device status</b></sub></td>
+</tr>
+<tr>
+<td width="25%" align="center"><a href="docs/screenshots/settings.jpg"><img src="docs/screenshots/settings.jpg" width="100%" alt="Appearance settings with quick looks and accent colours"></a><br><sub><b>Make it yours</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/upload-dialog.jpg"><img src="docs/screenshots/upload-dialog.jpg" width="100%" alt="Upload to TV dialog with the destination folder and file pickers"></a><br><sub><b>Send files anywhere</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/music.jpg"><img src="docs/screenshots/music.jpg" width="100%" alt="Music library from the TV with a playback bar"></a><br><sub><b>Play the TV's music</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/support.jpg"><img src="docs/screenshots/support.jpg" width="100%" alt="Support and other projects screen with GitHub links"></a><br><sub><b>Help and updates</b></sub></td>
+</tr>
+</table>
+
+<h3 align="center">12 themes, one app</h3>
+
+<table>
+<tr>
+<td width="16%" align="center"><a href="docs/screenshots/themes/forest-light.jpg"><img src="docs/screenshots/themes/forest-light.jpg" width="100%" alt="Forest light theme"></a><br><sub>Forest light</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/paper-white.jpg"><img src="docs/screenshots/themes/paper-white.jpg" width="100%" alt="Paper white theme"></a><br><sub>Paper white</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/warm-sand.jpg"><img src="docs/screenshots/themes/warm-sand.jpg" width="100%" alt="Warm sand theme"></a><br><sub>Warm sand</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/rose.jpg"><img src="docs/screenshots/themes/rose.jpg" width="100%" alt="Rose theme"></a><br><sub>Rose</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/cinema-blue.jpg"><img src="docs/screenshots/themes/cinema-blue.jpg" width="100%" alt="Cinema blue theme"></a><br><sub>Cinema blue</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/ocean.jpg"><img src="docs/screenshots/themes/ocean.jpg" width="100%" alt="Ocean theme"></a><br><sub>Ocean</sub></td>
+</tr>
+<tr>
+<td width="16%" align="center"><a href="docs/screenshots/themes/oled-violet.jpg"><img src="docs/screenshots/themes/oled-violet.jpg" width="100%" alt="OLED violet theme"></a><br><sub>OLED violet</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/midnight.jpg"><img src="docs/screenshots/themes/midnight.jpg" width="100%" alt="Midnight theme"></a><br><sub>Midnight</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/sandstone.jpg"><img src="docs/screenshots/themes/sandstone.jpg" width="100%" alt="Sandstone theme"></a><br><sub>Sandstone</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/blush.jpg"><img src="docs/screenshots/themes/blush.jpg" width="100%" alt="Blush theme"></a><br><sub>Blush</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/deep-ocean.jpg"><img src="docs/screenshots/themes/deep-ocean.jpg" width="100%" alt="Deep ocean theme"></a><br><sub>Deep ocean</sub></td>
+<td width="16%" align="center"><a href="docs/screenshots/themes/graphite.jpg"><img src="docs/screenshots/themes/graphite.jpg" width="100%" alt="Graphite theme"></a><br><sub>Graphite</sub></td>
+</tr>
+<tr>
+<td colspan="6" align="center"><sub>Shot on the phone app in 2.2.5. Tap any image to open it at full size.</sub></td>
+</tr>
+</table>
 
 <details>
 <summary>Project illustration</summary>
@@ -33,51 +90,34 @@
 
 </details>
 
-<p align="center"><sub>Remote controls · Discover and pair · Apps and files</sub></p>
-
-<details>
-<summary>See 10 more screenshots</summary>
-
-<p align="center">
-  <a href="docs/screenshots/04-info.png"><img src="docs/screenshots/04-info.png" width="28%" alt="Device info" /></a>
-  <a href="docs/screenshots/05-files.png"><img src="docs/screenshots/05-files.png" width="28%" alt="File manager" /></a>
-  <a href="docs/screenshots/06-labs.png"><img src="docs/screenshots/06-labs.png" width="28%" alt="Labs" /></a>
-</p>
-
-<p align="center">
-  <a href="docs/screenshots/07-shell.png"><img src="docs/screenshots/07-shell.png" width="28%" alt="Shell" /></a>
-  <a href="docs/screenshots/08-rooms.png"><img src="docs/screenshots/08-rooms.png" width="28%" alt="Rooms and groups" /></a>
-  <a href="docs/screenshots/09-qr.png"><img src="docs/screenshots/09-qr.png" width="28%" alt="QR handoff" /></a>
-</p>
-
-<p align="center">
-  <a href="docs/screenshots/10-mdns.png"><img src="docs/screenshots/10-mdns.png" width="28%" alt="mDNS browser" /></a>
-  <a href="docs/screenshots/11-settings.png"><img src="docs/screenshots/11-settings.png" width="28%" alt="Settings" /></a>
-  <a href="docs/screenshots/12-all-features.png"><img src="docs/screenshots/12-all-features.png" width="28%" alt="All features" /></a>
-</p>
-
-<p align="center">
-  <a href="docs/screenshots/13-music.png"><img src="docs/screenshots/13-music.png" width="28%" alt="Music player" /></a>
-</p>
-
-</details>
-
 <a name="-features"></a>
 
 <a name="what-you-can-do"></a>
 
-## 📺 What you can do
+## What you can do
 
-| 🎮 Remote controls | 📦 Apps and files | 📺 Screen and rooms |
+| Remote controls | Apps and files | Screen and rooms |
 | --- | --- | --- |
 | Use a D-pad, touchpad or keyboard from your phone. | Install APKs, back up TV apps and move files over Wi-Fi. | Mirror the screen with tap and swipe controls, or group TVs by room. Send remote commands to a group and schedule Wake-on-LAN. |
+
+### Debloat & clean
+
+Use per-model package lists from [CleanYourTV](https://github.com/Gathin23/cleanyourtv) (MIT), or point the app at your own HTTPS list folder. The debloat screen only disables unwanted packages with `pm disable-user` — it never uninstalls anything — and you can undo or restore all changes. See [Debloat & clean](docs/DEBLOAT.md) and [Debloat lists](docs/DEBLOAT-LISTS.md).
+
+### TV tweaks
+
+Turn on Private DNS ad blocking, speed up system animations, clear every app cache in one tap, and save a screenshot of the TV — all from the phone, with no TV-side app.
+
+### One remote, your way
+
+Choose a D-pad, a touchpad, a pointer or a game controller, then tune size, layout, skin, haptics and sound. Every quick key can be reordered, saved per TV, and shared as a look.
 
 <a name="-install"></a>
 <a name="-enable-adb-on-your-tv"></a>
 
 <a name="pair-your-tv"></a>
 
-## 📡 Pair your TV
+## Pair your TV
 
 > [!TIP]
 > Install the signed APK on your **Android phone** and connect your phone and TV to the same Wi-Fi network.
@@ -98,9 +138,9 @@
 
 <a name="privacy-and-security"></a>
 
-## 🔒 Privacy and security
+## Privacy and security
 
-TV Tools talks to your TV over your local network. The ADB key stays on your phone, and the app uses no analytics or cloud account. Enable debugging only on TVs you trust. [Security policy](SECURITY.md)
+TV Tools talks to your TV over your local network. The ADB key stays on your phone. No analytics, no telemetry, no root and no account. Enable debugging only on TVs you trust. [Security policy](SECURITY.md)
 
 GitHub builds check for updates when you start the app. You can also check manually in
 **Settings → Support & other projects → App updates**. An APK downloads when you choose it,
@@ -110,7 +150,7 @@ and Android asks you to confirm installation. [Stable and beta releases](docs/RE
 
 <a name="build-from-source"></a>
 
-## 🛠️ Build from source
+## Build from source
 
 <details>
 <summary>Debug build instructions</summary>

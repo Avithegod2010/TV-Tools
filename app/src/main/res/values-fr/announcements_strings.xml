@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="announcements_title">Annonces</string>
+    <string name="announcements_summary">Lire les annonces de TV Tools</string>
+    <string name="announcements_refresh">Actualiser les annonces</string>
+    <string name="announcements_loading">Chargement des annonces...</string>
+    <string name="announcements_empty">Aucune annonce pour le moment.</string>
+    <string name="announcements_unavailable">Impossible d\'actualiser les annonces. Vérifiez votre connexion Internet et réessayez.</string>
+</resources>

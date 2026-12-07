@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,10 +20,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -39,6 +43,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -330,6 +336,8 @@ fun ConnectionDoctorScreen(onBack: () -> Unit, onConnected: (String) -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(12.dp))
+            WhatToCheckCard()
+            Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = host,
@@ -350,7 +358,13 @@ fun ConnectionDoctorScreen(onBack: () -> Unit, onConnected: (String) -> Unit) {
                 )
             }
             Spacer(Modifier.height(10.dp))
-            Button(onClick = { runChecks() }, enabled = !running, modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = { runChecks() },
+                enabled = !running,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+            ) {
                 if (running) {
                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(8.dp))
@@ -396,6 +410,21 @@ fun ConnectionDoctorScreen(onBack: () -> Unit, onConnected: (String) -> Unit) {
                             )
                         }
                     }
+                }
+            }
+
+            if (checks.any { it.state == CheckState.WARN || it.state == CheckState.FAIL }) {
+                Spacer(Modifier.height(14.dp))
+                Button(
+                    onClick = { runChecks() },
+                    enabled = !running,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                ) {
+                    Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.conn_doctor_run_again))
                 }
             }
 
@@ -462,6 +491,57 @@ fun ConnectionDoctorScreen(onBack: () -> Unit, onConnected: (String) -> Unit) {
             }
 
             Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+/**
+ * Short pre-flight checklist shown above the address fields, so the obvious
+ * causes are covered before the probes run.
+ */
+@Composable
+private fun WhatToCheckCard() {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+        ),
+        shape = RoundedCornerShape(14.dp),
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            Text(
+                stringResource(R.string.conn_doctor_checklist_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.semantics { heading() },
+            )
+            Spacer(Modifier.height(8.dp))
+            listOf(
+                R.string.conn_doctor_check_tv,
+                R.string.conn_doctor_check_debugging,
+                R.string.conn_doctor_check_single_client,
+                R.string.conn_doctor_check_network,
+            ).forEach { line ->
+                Row(Modifier.padding(bottom = 6.dp), verticalAlignment = Alignment.Top) {
+                    Box(
+                        Modifier
+                            .padding(top = 6.dp)
+                            .size(5.dp)
+                            .background(MaterialTheme.colorScheme.onSurfaceVariant, CircleShape)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        stringResource(line),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Text(
+                stringResource(R.string.conn_doctor_check_prompt),
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Medium,
+            )
         }
     }
 }

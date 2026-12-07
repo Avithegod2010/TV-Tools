@@ -13,6 +13,11 @@ import com.tvtools.app.R
 import com.tvtools.app.TvToolsApp
 import com.tvtools.app.adb.AdbClient
 import com.tvtools.app.data.ScreenshotStore
+import com.tvtools.app.ui.common.formatBytes
+import com.tvtools.app.ui.common.isTransferFileName
+import com.tvtools.app.ui.common.transferErrorDetail
+import com.tvtools.app.ui.common.withStagedUpload
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,8 +25,11 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.io.IOException
 
@@ -30,6 +38,9 @@ data class ToolsUiState(
     val screenshotLoading: Boolean = false,
     val busyLabel: String? = null,
     val progress: Float = -1f, // -1 = indeterminate/none
+    val install: InstallProgress? = null,
+    /** True while the last install can be started again from its remembered source. */
+    val canRetryInstall: Boolean = false,
 )
 
 data class PhoneAppItem(
@@ -47,6 +58,20 @@ class ToolsViewModel : ViewModel() {
     private val _ui = MutableStateFlow(ToolsUiState())
     val ui: StateFlow<ToolsUiState> = _ui.asStateFlow()
 
+    /** Kept so a failed install can be retried without picking the APK again. */
+    private var lastInstallUri: Uri? = null
+
+    /** Kept so a failed phone-app install can be retried without picking it again. */
+    private var lastPhoneApp: PhoneAppItem? = null
+
+    /** Live install so only PREPARING/SENDING can be cancelled, never `pm install`. */
+    private var installJob: Job? = null
+    @Volatile private var installCancelled = false
+
+    /** Newest-first history of finished installs for this session (never persisted). */
+    private val _installHistory = MutableStateFlow<List<InstallRecord>>(emptyList())
+    val installHistory: StateFlow<List<InstallRecord>> = _installHistory.asStateFlow()
+
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val messages: SharedFlow<String> = _messages.asSharedFlow()
 
@@ -62,9 +87,14 @@ class ToolsViewModel : ViewModel() {
 
     init {
         viewModelScope.launch {
-            _favorites.value = AppServices.prefs.loadToolFavorites()
-                ?.let(ToolCatalog::normalized)
-                ?: ToolCatalog.defaultIds
+            val saved = AppServices.prefs.loadToolFavorites()
+            if (saved == ToolCatalog.legacyDefaultIds) {
+                // Never customised on an older build: adopt the 2.2.5 grid once.
+                _favorites.value = ToolCatalog.defaultIds
+                AppServices.prefs.saveToolFavorites(ToolCatalog.defaultIds)
+            } else {
+                _favorites.value = saved?.let(ToolCatalog::normalized) ?: ToolCatalog.defaultIds
+            }
         }
     }
 
@@ -85,10 +115,85 @@ class ToolsViewModel : ViewModel() {
 
     private var deviceName: String = "TV"
 
+    private val _uploadPath = MutableStateFlow("/sdcard/Download")
+    val uploadPath: StateFlow<String> = _uploadPath.asStateFlow()
+
+    private val _folderBrowser = MutableStateFlow<FolderBrowserState?>(null)
+    val folderBrowser: StateFlow<FolderBrowserState?> = _folderBrowser.asStateFlow()
+
     /** Set by the Tools tab so captures are filed per TV. */
     fun setDevice(name: String) {
         if (name.isNotBlank()) deviceName = name
+        val host = adb.connectedDevice?.preferencesHost ?: return
+        viewModelScope.launch {
+            AppServices.prefs.loadUploadPath(host)?.let { _uploadPath.value = it }
+        }
     }
+
+    fun openUploadDestination() {
+        browseUploadFolder(_uploadPath.value)
+    }
+
+    fun closeUploadDestination() {
+        _folderBrowser.value = null
+    }
+
+    fun browseUploadFolder(path: String) {
+        val clean = path.trim().trimEnd('/').ifBlank { "/sdcard" }
+        _folderBrowser.value = FolderBrowserState(path = clean, loading = true)
+        viewModelScope.launch {
+            try {
+                val session = adb.deviceSelection
+                    ?: throw java.io.IOException(context.getString(R.string.network_no_session))
+                val out = adb.withDeviceSession(session) {
+                    adb.exec("ls -p ${shellQuote(clean)} 2>/dev/null", timeoutMs = 15_000)
+                }
+                val folders = out.replace("\r\n", "\n").lineSequence()
+                    .map { it.trim() }
+                    .filter { it.endsWith("/") }
+                    .map { it.removeSuffix("/") }
+                    .filter { it.isNotBlank() && it != "." && it != ".." }
+                    .sortedWith(String.CASE_INSENSITIVE_ORDER)
+                    .toList()
+                _folderBrowser.value = FolderBrowserState(clean, folders)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _folderBrowser.value = FolderBrowserState(
+                    path = clean,
+                    error = context.getString(
+                        R.string.upload_destination_failed,
+                        context.transferErrorDetail(e),
+                    ),
+                )
+            }
+        }
+    }
+
+    fun createUploadFolder(name: String) {
+        val state = _folderBrowser.value ?: return
+        val safe = name.trim().replace("/", "").take(64)
+        if (safe.isBlank()) return
+        viewModelScope.launch {
+            runCatching { adb.mkdir(state.path.trimEnd('/') + "/" + safe) }
+            browseUploadFolder(state.path)
+        }
+    }
+
+    fun useUploadFolder() {
+        val path = _folderBrowser.value?.path?.trimEnd('/')?.ifBlank { "/sdcard/Download" }
+            ?: return
+        if (!path.startsWith("/")) return
+        _uploadPath.value = path
+        _folderBrowser.value = null
+        val host = adb.connectedDevice?.preferencesHost
+        viewModelScope.launch {
+            runCatching { adb.mkdir(path) }
+            if (host != null) AppServices.prefs.saveUploadPath(host, path)
+        }
+    }
+
+    private fun shellQuote(value: String): String = "'" + value.replace("'", "'\\''") + "'"
 
     val screenshotFile: File
         get() = File(File(context.cacheDir, "share/screenshot"), "tv_screenshot.png")
@@ -114,6 +219,14 @@ class ToolsViewModel : ViewModel() {
 
     fun onApkDocumentSelected(uri: Uri) {
         viewModelScope.launch {
+            // The picker can outlive the ADB session. Check before copying a
+            // potentially large APK, so the failure is immediate and specific.
+            val preflight = ensureInstallSession()
+            if (preflight != null) {
+                com.tvtools.app.data.Diagnostics.record("install", "picker blocked: $preflight")
+                _messages.emit(preflight)
+                return@launch
+            }
             if (DocumentsContract.isDocumentUri(context, uri)) {
                 try {
                     // The URI is a picker hint. Installing uses only the current read grant.
@@ -205,9 +318,30 @@ class ToolsViewModel : ViewModel() {
     }
 
     fun installPhoneApp(item: PhoneAppItem) {
-        if (_ui.value.busyLabel != null) return
-        _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.preparing_app, item.label), progress = -1f)
-        viewModelScope.launch {
+        if (_ui.value.busyLabel != null || installActive()) return
+        lastInstallUri = null
+        lastPhoneApp = item
+        val localInfo = runCatching {
+            context.packageManager.getPackageInfo(item.packageName, 0)
+        }.getOrNull()
+        val versionName = localInfo?.versionName
+        val versionCode = localInfo?.let(::packageVersionCode)
+        _ui.value = _ui.value.copy(
+            canRetryInstall = true,
+            install = InstallProgress(
+                title = item.label,
+                packageName = item.packageName,
+                versionName = versionName,
+                stage = InstallStage.PREPARING,
+                startedAtMs = System.currentTimeMillis(),
+            ),
+        )
+        val previous = installJob
+        installJob = viewModelScope.launch {
+            // A cancelled install can still be unwinding; let it finish before this one
+            // reuses the cache paths or the shared cancellation flag.
+            previous?.join()
+            installCancelled = false
             val copied = ArrayList<File>()
             try {
                 withContext(Dispatchers.IO) {
@@ -215,30 +349,56 @@ class ToolsViewModel : ViewModel() {
                         val src = File(path)
                         if (!src.exists() || !src.canRead()) throw java.io.IOException(context.getString(R.string.phone_blocks_reading_this_apps_apk))
                         val dst = File(context.cacheDir, "phone_${item.packageName}_$i.apk")
-                        src.inputStream().use { input -> dst.outputStream().use { input.copyTo(it) } }
+                        // Track before copying so a mid-copy failure still cleans up.
                         copied.add(dst)
+                        src.inputStream().use { input -> dst.outputStream().use { input.copyTo(it) } }
                     }
                 }
-                _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.installing_app, item.label), progress = 0f)
+                val sessionProblem = ensureInstallSession()
+                if (sessionProblem != null) {
+                    failInstall(sessionProblem)
+                    _messages.emit(sessionProblem)
+                    return@launch
+                }
+                if (applyInstallKind(item.packageName, versionCode)) return@launch
                 val total = copied.sumOf { it.length() }.coerceAtLeast(1)
-                val result = if (copied.size > 1) {
-                    adb.installSplitApk(copied) { done ->
-                        _ui.value = _ui.value.copy(progress = done.toFloat() / total)
-                    }
-                } else {
-                    adb.installApk(copied.first()) { done ->
-                        _ui.value = _ui.value.copy(progress = done.toFloat() / total)
-                    }
+                val spaceProblem = installSpaceProblem(total)
+                if (spaceProblem != null) {
+                    failInstall(spaceProblem)
+                    _messages.emit(spaceProblem)
+                    return@launch
                 }
-                _messages.emit(
-                    if (result.contains("Success", true)) context.getString(R.string.installed_named_app, item.label)
-                    else result.trim().ifBlank { context.getString(R.string.install_failed) }
-                )
+                _ui.value = _ui.value.copy(install = _ui.value.install?.copy(totalBytes = total, stage = InstallStage.SENDING))
+                val result = if (copied.size > 1) {
+                    adb.installSplitApk(
+                        copied,
+                        onProgress = { done -> updateInstall(done, InstallStage.SENDING) },
+                        onInstalling = { updateInstall(total, InstallStage.INSTALLING) },
+                    )
+                } else {
+                    adb.installApk(
+                        copied.first(),
+                        onProgress = { done -> updateInstall(done, InstallStage.SENDING) },
+                        onInstalling = { updateInstall(total, InstallStage.INSTALLING) },
+                    )
+                }
+                if (result.contains("Success", true)) {
+                    finishInstall(total)
+                    _messages.emit(context.getString(R.string.installed_named_app, item.label))
+                } else {
+                    val failure = installFailureText(result)
+                    failInstall(failure)
+                    _messages.emit(failure)
+                }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _messages.emit(context.getString(R.string.install_error, e.message.orEmpty()))
+                if (installCancelled) return@launch
+                val failure = installFailureText(context.transferErrorDetail(e))
+                failInstall(failure)
+                _messages.emit(context.getString(R.string.install_error, failure))
             } finally {
                 copied.forEach { it.delete() }
-                _ui.value = _ui.value.copy(busyLabel = null, progress = -1f)
             }
         }
     }
@@ -247,28 +407,38 @@ class ToolsViewModel : ViewModel() {
 
     fun uploadFiles(uris: List<Uri>) {
         if (uris.isEmpty() || _ui.value.busyLabel != null) return
+        val session = uploadSession() ?: return
+        val base = _uploadPath.value.trimEnd('/')
+        com.tvtools.app.data.Diagnostics.record(
+            "upload",
+            "start ${uris.size} file(s) -> $base",
+        )
         _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.upload_start, uris.size), progress = 0f)
         viewModelScope.launch {
             var ok = 0
+            var failure: Exception? = null
             try {
-                uris.forEachIndexed { index, uri ->
+                for ((index, uri) in uris.withIndex()) {
                     _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.upload_progress, index + 1, uris.size))
                     try {
                         val name = queryDisplayName(uri) ?: "file_${System.currentTimeMillis()}"
-                        val tmp = withContext(Dispatchers.IO) {
-                            val f = File(context.cacheDir, "up_$name")
-                            context.contentResolver.openInputStream(uri)?.use { input ->
-                                f.outputStream().use { input.copyTo(it) }
+                        requireUploadName(name)
+                        withStagedUpload(context, uri) { temporary ->
+                            adb.withDeviceSession(session) {
+                                adb.mkdir(base)
+                                adb.pushFile(temporary, "$base/$name")
                             }
-                            f
                         }
-                        adb.pushFile(tmp, "/sdcard/Download/$name")
-                        tmp.delete()
                         ok++
-                    } catch (_: Exception) {
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        failure = e
+                        if (e is AdbClient.SelectedSessionLost) break
                     }
                 }
-                _messages.emit(context.getString(R.string.files_uploaded_progress, ok, uris.size))
+                val summary = context.getString(R.string.files_uploaded_progress, ok, uris.size)
+                _messages.emit(uploadSummary(summary, failure))
             } finally {
                 _ui.value = _ui.value.copy(busyLabel = null, progress = -1f)
             }
@@ -277,6 +447,9 @@ class ToolsViewModel : ViewModel() {
 
     fun uploadFolder(treeUri: Uri) {
         if (_ui.value.busyLabel != null) return
+        val session = uploadSession() ?: return
+        val base = _uploadPath.value.trimEnd('/')
+        com.tvtools.app.data.Diagnostics.record("upload", "start folder -> $base")
         _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.scanning_folder), progress = -1f)
         viewModelScope.launch {
             try {
@@ -286,36 +459,40 @@ class ToolsViewModel : ViewModel() {
                 fun walk(dir: androidx.documentfile.provider.DocumentFile, rel: String) {
                     if (files.size > 300) return
                     dir.listFiles().forEach { f ->
-                        val name = f.name ?: return@forEach
+                        val name = f.name?.takeIf(::isTransferFileName) ?: return@forEach
                         if (f.isDirectory) walk(f, "$rel/$name")
                         else files.add(f to "$rel/$name")
                     }
                 }
-                withContext(Dispatchers.IO) { walk(root, root.name ?: "folder") }
+                withContext(Dispatchers.IO) { walk(root, root.name?.takeIf(::isTransferFileName) ?: "folder") }
 
                 var ok = 0
-                files.forEachIndexed { index, (doc, relPath) ->
+                var failure: Exception? = null
+                for ((index, item) in files.withIndex()) {
+                    val (doc, relPath) = item
                     _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.upload_named_progress, index + 1, files.size, doc.name.orEmpty()))
                     try {
-                        val target = "/sdcard/Download/" + relPath.trimStart('/')
+                        val target = base + "/" + relPath.trimStart('/')
                         val dir = target.substringBeforeLast('/')
-                        adb.mkdir(dir)
-                        val tmp = withContext(Dispatchers.IO) {
-                            val f = File(context.cacheDir, "folder_${index}_${doc.name}")
-                            context.contentResolver.openInputStream(doc.uri)?.use { input ->
-                                f.outputStream().use { input.copyTo(it) }
+                        withStagedUpload(context, doc.uri) { temporary ->
+                            adb.withDeviceSession(session) {
+                                adb.mkdir(dir)
+                                adb.pushFile(temporary, target)
                             }
-                            f
                         }
-                        adb.pushFile(tmp, target)
-                        tmp.delete()
                         ok++
-                    } catch (_: Exception) {
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        failure = e
+                        if (e is AdbClient.SelectedSessionLost) break
                     }
                 }
-                _messages.emit(context.getString(R.string.uploaded_from_folder, ok))
+                _messages.emit(uploadSummary(context.getString(R.string.uploaded_from_folder, ok), failure))
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _messages.emit(context.getString(R.string.folder_upload_failed, e.message.orEmpty()))
+                _messages.emit(context.getString(R.string.folder_upload_failed, context.transferErrorDetail(e)))
             } finally {
                 _ui.value = _ui.value.copy(busyLabel = null)
             }
@@ -389,14 +566,17 @@ class ToolsViewModel : ViewModel() {
     }
 
     private fun copyUriToCache(uri: Uri, hint: String): File? {
+        val name = queryDisplayName(uri) ?: "file_${System.currentTimeMillis()}$hint"
+        val out = File(context.cacheDir, name)
         return try {
-            val name = queryDisplayName(uri) ?: "file_${System.currentTimeMillis()}$hint"
-            val out = File(context.cacheDir, name)
-            context.contentResolver.openInputStream(uri)?.use { input ->
-                out.outputStream().use { input.copyTo(it) }
-            } ?: return null
+            val input = context.contentResolver.openInputStream(uri) ?: run {
+                out.delete()
+                return null
+            }
+            input.use { source -> out.outputStream().use { source.copyTo(it) } }
             out
         } catch (e: Exception) {
+            out.delete()
             null
         }
     }
@@ -409,56 +589,352 @@ class ToolsViewModel : ViewModel() {
     }.getOrNull()
 
     fun installApk(uri: Uri) {
-        if (_ui.value.busyLabel != null) return
-        _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.installing), progress = 0f)
-        viewModelScope.launch {
+        if (_ui.value.busyLabel != null || installActive()) return
+        com.tvtools.app.data.Diagnostics.record(
+            "install",
+            "picked ${queryDisplayName(uri) ?: uri.lastPathSegment ?: "APK"}",
+        )
+        lastInstallUri = uri
+        lastPhoneApp = null
+        _ui.value = _ui.value.copy(
+            canRetryInstall = true,
+            install = InstallProgress(
+                title = context.getString(R.string.installing),
+                stage = InstallStage.PREPARING,
+                startedAtMs = System.currentTimeMillis(),
+            ),
+        )
+        val previous = installJob
+        installJob = viewModelScope.launch {
+            // A cancelled install can still be unwinding; let it finish before this one
+            // reuses the cache paths or the shared cancellation flag.
+            previous?.join()
+            installCancelled = false
             var apksToDelete = emptyList<java.io.File>()
+            var pickedToDelete: java.io.File? = null
             try {
                 val picked = withContext(Dispatchers.IO) { copyUriToCache(uri, ".apk") }
+                pickedToDelete = picked
                 if (picked == null) {
-                    _messages.emit(context.getString(R.string.couldnt_read_the_selected_file))
+                    // The grant may be gone; keep the card so Retry can be tried once
+                    // the picker is used again, but do not log an install attempt.
+                    com.tvtools.app.data.Diagnostics.record("install", "could not read the picked APK")
+                    _ui.update {
+                        it.copy(
+                            install = it.install?.copy(
+                                stage = InstallStage.FAILED,
+                                error = context.getString(R.string.transfer_couldnt_read_apk),
+                            ),
+                        )
+                    }
+                    _messages.emit(context.getString(R.string.transfer_couldnt_read_apk))
+                    return@launch
+                }
+                // The system file picker can leave the ADB session dead; recover before
+                // spending time reading the APK or asking the TV about its version.
+                val sessionProblem = ensureInstallSession()
+                if (sessionProblem != null) {
+                    failInstall(sessionProblem)
+                    _messages.emit(sessionProblem)
                     return@launch
                 }
                 val name = picked.name.lowercase()
                 if (name.endsWith(".apks") || name.endsWith(".xapk") || name.endsWith(".zip")) {
-                    _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.extracting), progress = -1f)
                     val dir = java.io.File(context.cacheDir, "split_${System.currentTimeMillis()}")
                     val apks = withContext(Dispatchers.IO) { unzipApks(picked, dir) }
                     picked.delete()
                     apksToDelete = apks
                     if (apks.isEmpty()) {
+                        _ui.update {
+                            it.copy(
+                                install = it.install?.copy(
+                                    stage = InstallStage.FAILED,
+                                    error = context.getString(R.string.no_apk_files_found_in_the_archive),
+                                ),
+                            )
+                        }
                         _messages.emit(context.getString(R.string.no_apk_files_found_in_the_archive))
                         return@launch
                     }
-                    _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.installing_split_apks, apks.size), progress = 0f)
+                    // The largest APK is the base; split payloads carry no manifest.
+                    val info = readApkInfo(apks.maxByOrNull { it.length() } ?: apks.first())
+                    if (applyInstallKind(info.packageName, info.versionCode)) return@launch
                     val total = apks.sumOf { it.length() }.coerceAtLeast(1)
-                    val result = adb.installSplitApk(apks) { done ->
-                        _ui.value = _ui.value.copy(progress = done.toFloat() / total)
+                    val spaceProblem = installSpaceProblem(total)
+                    if (spaceProblem != null) {
+                        failInstall(spaceProblem)
+                        _messages.emit(spaceProblem)
+                        return@launch
                     }
+                    _ui.update { state ->
+                        state.copy(
+                            install = state.install?.copy(
+                                title = info.label,
+                                packageName = info.packageName,
+                                versionName = info.versionName,
+                                totalBytes = total,
+                                stage = InstallStage.SENDING,
+                                startedAtMs = System.currentTimeMillis(),
+                            ),
+                        )
+                    }
+                    val result = adb.installSplitApk(
+                        apks,
+                        onProgress = { done -> updateInstall(done, InstallStage.SENDING) },
+                        onInstalling = { updateInstall(total, InstallStage.INSTALLING) },
+                    )
                     if (result.contains("Success", ignoreCase = true)) {
+                        finishInstall(total)
                         _messages.emit(context.getString(R.string.installed_split_apks, apks.size))
                     } else {
-                        _messages.emit(context.getString(R.string.install_result, result.trim().ifBlank { context.getString(R.string.unknown_result) }))
+                        val failure = installFailureText(result)
+                        com.tvtools.app.data.Diagnostics.record("install", "split failed: ${result.take(200)}")
+                        failInstall(failure)
+                        _messages.emit(failure)
                     }
                 } else {
+                    val info = readApkInfo(picked)
+                    if (applyInstallKind(info.packageName, info.versionCode)) return@launch
                     val total = picked.length().coerceAtLeast(1)
-                    val result = adb.installApk(picked) { done ->
-                        _ui.value = _ui.value.copy(progress = done.toFloat() / total)
+                    val spaceProblem = installSpaceProblem(total)
+                    if (spaceProblem != null) {
+                        failInstall(spaceProblem)
+                        _messages.emit(spaceProblem)
+                        return@launch
                     }
+                    _ui.update { state ->
+                        state.copy(
+                            install = state.install?.copy(
+                                title = info.label,
+                                packageName = info.packageName,
+                                versionName = info.versionName,
+                                totalBytes = total,
+                                stage = InstallStage.SENDING,
+                                startedAtMs = System.currentTimeMillis(),
+                            ),
+                        )
+                    }
+                    val result = adb.installApk(
+                        picked,
+                        onProgress = { done -> updateInstall(done, InstallStage.SENDING) },
+                        onInstalling = { updateInstall(total, InstallStage.INSTALLING) },
+                    )
                     picked.delete()
                     if (result.contains("Success", ignoreCase = true)) {
+                        finishInstall(total)
                         _messages.emit(context.getString(R.string.installed_successfully))
                     } else {
-                        _messages.emit(context.getString(R.string.install_result, result.trim().ifBlank { context.getString(R.string.unknown_result) }))
+                        val failure = installFailureText(result)
+                        com.tvtools.app.data.Diagnostics.record("install", "failed: ${result.take(200)}")
+                        failInstall(failure)
+                        _messages.emit(failure)
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _messages.emit(context.getString(R.string.install_error, e.message.orEmpty()))
+                if (installCancelled) return@launch
+                com.tvtools.app.data.Diagnostics.record(
+                    "install",
+                    "exception ${e.javaClass.simpleName}: ${e.message.orEmpty().take(180)}",
+                )
+                val failure = installFailureText(context.transferErrorDetail(e))
+                failInstall(failure)
+                _messages.emit(context.getString(R.string.install_error, failure))
             } finally {
+                pickedToDelete?.delete()
                 apksToDelete.forEach { it.parentFile?.deleteRecursively() }
-                _ui.value = _ui.value.copy(busyLabel = null, progress = -1f)
             }
         }
+    }
+
+    /** Cancel the upload, never an in-progress `pm install`. Retry stays available. */
+    fun cancelInstall() {
+        val stage = _ui.value.install?.stage
+        if (stage != InstallStage.PREPARING && stage != InstallStage.SENDING) return
+        val job = installJob ?: return
+        installCancelled = true
+        val message = context.getString(R.string.transfer_cancelled)
+        job.cancel(CancellationException(message))
+        _ui.update { state ->
+            state.copy(install = state.install?.copy(stage = InstallStage.FAILED, error = message))
+        }
+    }
+
+    /**
+     * The SAF picker can tear down the ADB session. Recover before an upload so a
+     * doomed transfer does not spend minutes pushing bytes to a dead socket.
+     */
+    private suspend fun ensureInstallSession(): String? {
+        if (adb.ping()) return null
+        val reconnected = withTimeoutOrNull(20_000) {
+            AppServices.recovery.reconnectManually() != null
+        } == true
+        if (!reconnected || !adb.ping()) {
+            return context.getString(R.string.transfer_tv_disconnected)
+        }
+        return null
+    }
+
+    /**
+     * Fill the preview on the visible card. Returns true when the install is
+     * blocked because the TV already holds a newer version of the same package.
+     */
+    private suspend fun applyInstallKind(packageName: String?, versionCode: Long?): Boolean {
+        if (packageName.isNullOrBlank()) return false
+        val installedCode = adb.installedVersionCode(packageName)
+        val kind = classifyInstallKind(installedCode, versionCode)
+        // The display name costs another read; only fetch it where the label uses it.
+        val installedName = if (kind == InstallKind.UPDATE) {
+            withTimeoutOrNull(6_000) { adb.installedVersionName(packageName) }
+        } else null
+        _ui.update { state ->
+            state.copy(
+                install = state.install?.copy(
+                    kind = kind,
+                    installedVersionCode = installedCode,
+                    installedVersionName = installedName,
+                ),
+            )
+        }
+        if (kind != InstallKind.DOWNGRADE) return false
+        val version = installedName ?: installedCode?.toString().orEmpty()
+        val message = context.getString(R.string.install_kind_downgrade_blocked, version)
+        failInstall(message)
+        _messages.emit(message)
+        return true
+    }
+
+    private fun packageVersionCode(info: android.content.pm.PackageInfo): Long? =
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            info.longVersionCode
+        } else {
+            @Suppress("DEPRECATION") info.versionCode.toLong()
+        }
+
+    fun dismissInstallStatus() {
+        _ui.update { it.copy(install = null) }
+    }
+
+    fun retryInstall() {
+        if (_ui.value.busyLabel != null || installActive()) return
+        val uri = lastInstallUri
+        if (uri != null) {
+            installApk(uri)
+            return
+        }
+        val phoneApp = lastPhoneApp
+        if (phoneApp != null) {
+            installPhoneApp(phoneApp)
+            return
+        }
+        _ui.update { it.copy(canRetryInstall = false) }
+        _messages.tryEmit(context.getString(R.string.transfer_retry_unavailable))
+    }
+
+    /**
+     * Free-space preflight: a user-facing message when the TV is known to be too
+     * full, or null when there is room or the TV cannot report free space.
+     */
+    private suspend fun installSpaceProblem(bytes: Long): String? {
+        val free = adb.installFreeSpaceBytes() ?: return null
+        if (installHasRoom(bytes, free)) return null
+        return context.getString(
+            R.string.transfer_install_no_space,
+            formatBytes(installRequiredBytes(bytes)),
+            formatBytes(free),
+        )
+    }
+
+    /** Actionable explanation for a failed install, keeping the raw reply for support. */
+    private fun installFailureText(raw: String): String {
+        val detail = raw.replace(Regex("\\s+"), " ").trim().take(240)
+        val friendly = when (classifyInstallFailure(raw)) {
+            InstallFailureKind.STORAGE -> context.getString(R.string.transfer_install_error_storage)
+            InstallFailureKind.SIGNATURE -> context.getString(R.string.transfer_install_error_signature)
+            InstallFailureKind.DOWNGRADE -> context.getString(R.string.transfer_install_error_downgrade)
+            InstallFailureKind.INVALID_APK -> context.getString(R.string.transfer_install_error_invalid_apk)
+            InstallFailureKind.CONFLICT -> context.getString(R.string.transfer_install_error_conflict)
+            InstallFailureKind.UNKNOWN -> null
+        }
+        return when {
+            friendly == null -> detail.ifBlank { context.getString(R.string.install_failed) }
+            detail.isBlank() -> friendly
+            else -> context.getString(R.string.transfer_install_error_detail, friendly, detail)
+        }
+    }
+
+    private fun installActive(): Boolean {
+        val stage = _ui.value.install?.stage ?: return false
+        return stage != InstallStage.DONE && stage != InstallStage.FAILED
+    }
+
+    private fun updateInstall(done: Long, stage: InstallStage) {
+        // A progress callback can still be in flight on the IO thread when the user
+        // cancels. Never let it move a finished or cancelled card back to SENDING.
+        if (installCancelled) return
+        _ui.update { state ->
+            val current = state.install ?: return@update state
+            if (current.stage == InstallStage.DONE || current.stage == InstallStage.FAILED) state
+            else state.copy(install = current.copy(doneBytes = done, stage = stage))
+        }
+    }
+
+    private fun finishInstall(total: Long) {
+        val progress = _ui.value.install
+        _ui.update { state ->
+            state.copy(
+                canRetryInstall = false,
+                install = state.install?.copy(doneBytes = total, stage = InstallStage.DONE, error = null),
+            )
+        }
+        progress?.let { addInstallRecord(it, total, succeeded = true) }
+    }
+
+    private fun failInstall(reason: String) {
+        val progress = _ui.value.install
+        _ui.update { state ->
+            state.copy(install = state.install?.copy(stage = InstallStage.FAILED, error = reason))
+        }
+        progress?.let { addInstallRecord(it, it.totalBytes, succeeded = false) }
+    }
+
+    private fun addInstallRecord(progress: InstallProgress, bytes: Long, succeeded: Boolean) {
+        val record = InstallRecord(
+            title = progress.title,
+            packageName = progress.packageName,
+            versionName = progress.versionName,
+            totalBytes = if (bytes > 0L) bytes else progress.totalBytes,
+            succeeded = succeeded,
+            finishedAtMs = System.currentTimeMillis(),
+        )
+        _installHistory.update { withInstallRecord(it, record) }
+    }
+
+    private data class ApkInfo(
+        val label: String,
+        val packageName: String?,
+        val versionName: String?,
+        val versionCode: Long?,
+    )
+
+    private fun readApkInfo(file: File): ApkInfo {
+        val info = runCatching {
+            context.packageManager.getPackageArchiveInfo(file.absolutePath, 0)
+        }.getOrNull()
+        val label = runCatching {
+            info?.applicationInfo?.let { application ->
+                application.sourceDir = file.absolutePath
+                application.publicSourceDir = file.absolutePath
+                context.packageManager.getApplicationLabel(application).toString()
+            }
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: file.nameWithoutExtension
+        return ApkInfo(
+            label,
+            info?.packageName,
+            info?.versionName,
+            info?.let(::packageVersionCode),
+        )
     }
 
     private fun unzipApks(archive: java.io.File, dir: java.io.File): List<java.io.File> {
@@ -482,27 +958,44 @@ class ToolsViewModel : ViewModel() {
 
     fun uploadToDownloads(uri: Uri) {
         if (_ui.value.busyLabel != null) return
+        val session = uploadSession() ?: return
+        val base = _uploadPath.value.trimEnd('/')
         _ui.value = _ui.value.copy(busyLabel = context.getString(R.string.uploading), progress = 0f)
         viewModelScope.launch {
             try {
-                val file = withContext(Dispatchers.IO) { copyUriToCache(uri, "") }
-                if (file == null) {
-                    _messages.emit(context.getString(R.string.couldnt_read_the_selected_file))
-                    return@launch
+                val name = queryDisplayName(uri) ?: "upload_${System.currentTimeMillis()}"
+                requireUploadName(name)
+                withStagedUpload(context, uri) { file ->
+                    val total = file.length().coerceAtLeast(1)
+                    adb.withDeviceSession(session) {
+                        adb.mkdir(base)
+                        adb.pushFile(file, "$base/$name") { done ->
+                            _ui.update { it.copy(progress = (done.toFloat() / total).coerceIn(0f, 1f)) }
+                        }
+                    }
                 }
-                val total = file.length().coerceAtLeast(1)
-                adb.pushFile(file, "/sdcard/Download/${file.name}") { done ->
-                    _ui.value = _ui.value.copy(progress = done.toFloat() / total)
-                }
-                file.delete()
-                _messages.emit(context.getString(R.string.uploaded_to_tvs_download_folder))
+                _messages.emit(context.getString(R.string.uploaded_to_path, base))
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _messages.emit(context.getString(R.string.upload_failed_detail, e.message.orEmpty()))
+                _messages.emit(context.getString(R.string.upload_failed_detail, context.transferErrorDetail(e)))
             } finally {
                 _ui.value = _ui.value.copy(busyLabel = null, progress = -1f)
             }
         }
     }
+
+    private fun uploadSession(): AdbClient.DeviceSelection? = adb.deviceSelection.also { session ->
+        if (session == null) _messages.tryEmit(context.getString(R.string.network_no_session))
+    }
+
+    private fun requireUploadName(name: String) {
+        if (!isTransferFileName(name)) throw IOException(context.getString(R.string.couldnt_read_the_selected_file))
+    }
+
+    private fun uploadSummary(summary: String, failure: Exception?): String =
+        failure?.let { context.transferErrorDetail(it).takeIf(String::isNotBlank) }
+            ?.let { "$summary\n$it" } ?: summary
 
     fun clearCache() {
         if (_ui.value.busyLabel != null) return

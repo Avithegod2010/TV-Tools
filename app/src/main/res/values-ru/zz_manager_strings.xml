@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Строки для менеджера приложений и файлового менеджера (TV Tools 2.2). -->
+<resources>
+    <!-- Менеджер приложений -->
+    <string name="manager_search_apps">Поиск приложений</string>
+    <string name="manager_no_matching_apps">Подходящих приложений нет</string>
+    <string name="manager_no_running_apps">Нет запущенных приложений</string>
+    <string name="manager_show_all_apps">Показать все приложения</string>
+    <plurals name="manager_apps_summary">
+        <item quantity="one">%1$d приложение · %2$s</item>
+        <item quantity="few">%1$d приложения · %2$s</item>
+        <item quantity="many">%1$d приложений · %2$s</item>
+        <item quantity="other">%1$d приложения · %2$s</item>
+    </plurals>
+
+    <!-- Файловый менеджер -->
+    <string name="manager_search_files">Поиск в этой папке</string>
+    <string name="manager_no_matching_files">Подходящих файлов нет</string>
+    <plurals name="manager_files_summary">
+        <item quantity="one">%1$d элемент · %2$s</item>
+        <item quantity="few">%1$d элемента · %2$s</item>
+        <item quantity="many">%1$d элементов · %2$s</item>
+        <item quantity="other">%1$d элемента · %2$s</item>
+    </plurals>
+
+    <!-- Общие элементы сортировки -->
+    <string name="manager_sort_title">Сортировка: %1$s</string>
+    <string name="manager_sort_by_name">Имя</string>
+    <string name="manager_sort_by_size">Размер</string>
+    <string name="manager_sort_by_updated">Обновлено</string>
+    <string name="manager_sort_by_date">Дата</string>
+</resources>

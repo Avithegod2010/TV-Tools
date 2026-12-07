@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debloat list sources -->
+    <string name="debloat_source_title">Debloat lists</string>
+    <string name="debloat_source_current">Lists from %1$s</string>
+    <string name="debloat_source_change">Change</string>
+    <string name="debloat_source_fallback_warning">Using the bundled lists — %1$s</string>
+    <string name="debloat_source_cached_warning">Using the last downloaded lists — %1$s</string>
+    <string name="debloat_source_refresh">Refresh lists</string>
+    <string name="debloat_source_hero_title">Lists from %1$s</string>
+    <string name="debloat_source_hero_subtitle">The default catalog bundled with TV Tools.</string>
+    <string name="debloat_source_stars">40K+</string>
+    <string name="debloat_source_about">These lists come from the CleanYourTV project and are distributed under the MIT license. Use the bundled catalog or point TV Tools at your own HTTPS folder.</string>
+    <string name="debloat_source_project_link">CleanYourTV project</string>
+    <string name="debloat_source_change_title">Use your own list folder</string>
+    <string name="debloat_source_url_label">HTTPS folder URL</string>
+    <string name="debloat_source_url_hint">A folder containing index.json and the .txt lists, e.g. https://example.com/debloat/</string>
+    <string name="debloat_source_invalid_url">Use an https:// folder URL.</string>
+    <string name="debloat_source_apply">Apply</string>
+    <string name="debloat_source_reset">Use CleanYourTV lists</string>
+    <string name="debloat_source_saved">Custom lists saved</string>
+    <string name="debloat_source_reset_done">CleanYourTV lists restored</string>
+    <string name="debloat_source_help_title">How to use your own lists</string>
+    <string name="debloat_source_help_detail">Open the guide to the index.json format.</string>
+    <string name="debloat_source_preview_title">Available lists</string>
+    <string name="debloat_source_preview_count">%1$d lists from %2$s</string>
+    <string name="debloat_source_preview_empty">No lists are available from this source.</string>
+    <string name="debloat_source_preview_error">Could not check this source: %1$s</string>
+    <string name="debloat_source_cache_note">Showing the last downloaded copy.</string>
+    <string name="debloat_source_current_url">Current source URL</string>
+    <string name="debloat_source_open_source">Open source page</string>
+    <string name="debloat_source_error_fetch">Could not download the list index: %1$s</string>
+    <string name="debloat_source_error_parse">Invalid list index: %1$s</string>
+    <string name="debloat_source_error_bundled">Could not read the bundled lists: %1$s</string>
+    <string name="debloat_source_error_no_index">The index contains no usable lists.</string>
+    <string name="debloat_source_error_list_fetch">Could not download the list: %1$s</string>
+    <string name="debloat_source_error_too_large">The downloaded file is too large.</string>
+    <string name="debloat_source_error_empty">The source returned an empty response.</string>
+    <string name="debloat_source_error_unknown">Could not load the debloat lists.</string>
+</resources>

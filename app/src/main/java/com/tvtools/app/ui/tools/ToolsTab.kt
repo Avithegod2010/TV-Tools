@@ -5,14 +5,17 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,6 +33,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
@@ -57,13 +61,16 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -80,7 +87,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -105,13 +112,32 @@ fun ToolsTab(
     onOpenMusic: () -> Unit,
     onOpenGallery: () -> Unit,
     onOpenLab: (String) -> Unit,
+    onOpenApps: () -> Unit,
+    onOpenShell: () -> Unit,
+    onOpenTweaksTab: () -> Unit = {},
     viewModel: ToolsViewModel = viewModel(),
 ) {
     val ui by viewModel.ui.collectAsState()
+    val uploadPath by viewModel.uploadPath.collectAsState()
+    val folderBrowser by viewModel.folderBrowser.collectAsState()
+    // Keep the phone awake through copy/push/pm install so the session cannot idle out.
+    val hostView = LocalView.current
+    val installing = ui.install?.stage in setOf(
+        InstallStage.PREPARING,
+        InstallStage.SENDING,
+        InstallStage.VERIFYING,
+        InstallStage.INSTALLING,
+    )
+    DisposableEffect(installing) {
+        hostView.keepScreenOn = installing
+        onDispose { hostView.keepScreenOn = false }
+    }
     val phoneApps by viewModel.phoneApps.collectAsState()
     val phoneAppsLoading by viewModel.phoneAppsLoading.collectAsState()
     val favorites by viewModel.favorites.collectAsState()
+    val installHistory by viewModel.installHistory.collectAsState()
     val snackbar = remember { SnackbarHostState() }
+    val reportLabel = stringResource(R.string.diagnostics_225_report_action)
     val context = TvToolsApp.instance
     val haptics = rememberHaptics()
     val pickerScope = rememberCoroutineScope()
@@ -122,7 +148,15 @@ fun ToolsTab(
     var showAllFeatures by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        viewModel.messages.collect { snackbar.showSnackbar(it) }
+        viewModel.messages.collect { message ->
+            val result = snackbar.showSnackbar(
+                message = message,
+                actionLabel = reportLabel,
+                withDismissAction = true,
+                duration = SnackbarDuration.Long,
+            )
+            if (result == SnackbarResult.ActionPerformed) AppServices.requestReport()
+        }
     }
     LaunchedEffect(deviceName) { viewModel.setDevice(deviceName) }
 
@@ -158,12 +192,15 @@ fun ToolsTab(
             }
             "upload" -> filePicker.launch("*/*")
             "files" -> onOpenFiles()
+            "apps" -> onOpenApps()
+            "shell" -> onOpenShell()
             "cache" -> viewModel.clearCache()
             "mirror" -> onOpenMirror()
             "storage" -> onOpenStorage()
             "music" -> onOpenMusic()
             "record" -> showRecordDialog = true
             "gallery" -> onOpenGallery()
+            "status" -> onOpenTweaksTab()
             else -> tool.labRoute?.let(onOpenLab)
         }
     }
@@ -206,62 +243,53 @@ fun ToolsTab(
                     Button(onClick = { showAllFeatures = true }) { Text(stringResource(R.string.choose_tools)) }
                 }
             } else {
-                quickTools.chunked(2).forEach { pair ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Grid is the pinned tools plus a trailing "Add more" tile; null marks it.
+                val gridItems: List<ToolDef?> = quickTools + listOf(null)
+                gridItems.chunked(2).forEach { pair ->
+                    // Intrinsic height keeps "Add more" and every pinned tile in a row equal.
+                    Row(
+                        modifier = Modifier.height(IntrinsicSize.Max),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
                         pair.forEach { tool ->
-                            ToolAction(
-                                title = stringResource(tool.title),
-                                icon = { Icon(tool.icon, null) },
-                                modifier = Modifier.weight(1f),
-                                onClick = { openTool(tool) },
-                                onLongClick = when (tool.id) {
-                                    "install" -> ({
-                                        viewModel.loadPhoneApps()
-                                        showPhoneApps = true
-                                    })
-                                    "upload" -> ({ showUploadOptions = true })
-                                    else -> null
-                                },
-                            )
+                            if (tool == null) {
+                                AddMoreTile(
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                    onClick = { haptics(); showAllFeatures = true },
+                                )
+                            } else {
+                                ToolAction(
+                                    title = stringResource(tool.title),
+                                    icon = { Icon(tool.icon, null) },
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                    onClick = { openTool(tool) },
+                                    onLongClick = when (tool.id) {
+                                        "install" -> ({
+                                            viewModel.loadPhoneApps()
+                                            showPhoneApps = true
+                                        })
+                                        "upload" -> ({ showUploadOptions = true })
+                                        else -> null
+                                    },
+                                )
+                            }
                         }
                         if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }
 
-            Card(
-                onClick = { haptics(); showAllFeatures = true },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-                ),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            stringResource(R.string.all_features),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            pluralStringResource(R.plurals.available_tools_count, ToolCatalog.all.size, ToolCatalog.all.size),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Icon(
-                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+            ui.install?.let { progress ->
+                InstallProgressCard(
+                    progress = progress,
+                    canRetry = ui.canRetryInstall,
+                    onRetry = viewModel::retryInstall,
+                    onDismiss = viewModel::dismissInstallStatus,
+                    onCancel = viewModel::cancelInstall,
+                )
             }
+
+            InstallHistoryCard(records = installHistory)
 
             ui.busyLabel?.let { label ->
                 InfoCard(Modifier.fillMaxWidth()) {
@@ -399,6 +427,17 @@ fun ToolsTab(
             title = { Text(stringResource(R.string.upload_to_tv)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        stringResource(R.string.upload_destination_label, uploadPath),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TextButton(
+                        onClick = {
+                            showUploadOptions = false
+                            viewModel.openUploadDestination()
+                        },
+                    ) { Text(stringResource(R.string.upload_destination_change)) }
                     Button(
                         onClick = { showUploadOptions = false; multiPicker.launch("*/*") },
                         modifier = Modifier.fillMaxWidth(),
@@ -410,6 +449,16 @@ fun ToolsTab(
                 }
             },
             confirmButton = { TextButton(onClick = { showUploadOptions = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+
+    folderBrowser?.let { state ->
+        UploadDestinationDialog(
+            state = state,
+            onBrowse = viewModel::browseUploadFolder,
+            onUse = viewModel::useUploadFolder,
+            onCreate = viewModel::createUploadFolder,
+            onDismiss = viewModel::closeUploadDestination,
         )
     }
 
@@ -668,6 +717,43 @@ private fun ToolAction(
 }
 
 @Composable
+private fun AddMoreTile(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val haptics = rememberHaptics()
+    Card(
+        onClick = { haptics(); onClick() },
+        modifier = modifier.heightIn(min = 48.dp),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
+    ) {
+        Column(modifier = Modifier.padding(18.dp)) {
+            Icon(
+                Icons.Default.Add,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.tools_225_add_more),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                stringResource(R.string.tools_225_add_more_hint),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
 private fun PhoneAppsDialog(
     apps: List<PhoneAppItem>,
     loading: Boolean,
@@ -730,6 +816,86 @@ private fun PhoneAppIcon(item: PhoneAppItem) {
             }
         }
     }
+}
+
+@Composable
+private fun UploadDestinationDialog(
+    state: FolderBrowserState,
+    onBrowse: (String) -> Unit,
+    onUse: () -> Unit,
+    onCreate: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var newFolder by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.upload_destination_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    state.path,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    TextButton(
+                        onClick = {
+                            onBrowse(state.path.substringBeforeLast('/', "/sdcard"))
+                        },
+                    ) { Text(stringResource(R.string.upload_destination_up)) }
+                    listOf("/sdcard/Download", "/sdcard/Movies", "/sdcard/Pictures").forEach { path ->
+                        TextButton(onClick = { onBrowse(path) }) {
+                            Text(path.substringAfterLast('/'))
+                        }
+                    }
+                }
+                if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+                state.error?.let { message ->
+                    Text(
+                        message,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 240.dp)) {
+                    items(state.folders, key = { it }) { folder ->
+                        TextButton(
+                            onClick = { onBrowse(state.path.trimEnd('/') + "/" + folder) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                folder,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = newFolder,
+                        onValueChange = { newFolder = it },
+                        label = { Text(stringResource(R.string.upload_destination_new)) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(
+                        onClick = { onCreate(newFolder); newFolder = "" },
+                        enabled = newFolder.isNotBlank(),
+                    ) { Text(stringResource(R.string.upload_destination_create)) }
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = onUse) { Text(stringResource(R.string.upload_destination_use)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    )
 }
 
 @Composable

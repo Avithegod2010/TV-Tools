@@ -20,8 +20,8 @@ android {
         applicationId = "com.tvtools.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 17
-        versionName = "2.0.0"
+        versionCode = 21
+        versionName = "2.2.6"
         buildConfigField("boolean", "IS_BETA", "false")
         buildConfigField("boolean", "GITHUB_UPDATES", "false")
         manifestPlaceholders["launcherLabel"] = "@string/app_name"
@@ -56,6 +56,11 @@ android {
             isDebuggable = false
             isMinifyEnabled = false
             isShrinkResources = false
+            // CI beta builds install beside the stable app, so they may use the
+            // throwaway debug key instead of the private release keystore.
+            if (project.hasProperty("betaDebugSign")) {
+                signingConfig = signingConfigs.getByName("debug")
+            }
             buildConfigField("boolean", "IS_BETA", "true")
             manifestPlaceholders["launcherLabel"] = "@string/updates_beta_app_name"
         }
@@ -110,6 +115,7 @@ dependencies {
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     implementation("com.github.mwiede:jsch:2.28.8")
     implementation("com.google.zxing:core:3.5.4")
+    implementation("com.google.code.gson:gson:2.11.0")
 
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
@@ -130,5 +136,5 @@ dependencies {
     // Wireless ADB
     implementation("com.github.MuntashirAkon:libadb-android:3.1.1")
     implementation("com.github.MuntashirAkon:sun-security-android:1.1")
-    implementation("org.conscrypt:conscrypt-android:2.9.0")
+    implementation("org.conscrypt:conscrypt-android:2.10.0")
 }

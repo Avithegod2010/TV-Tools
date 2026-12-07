@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostics_225_include_log">Systemprotokoll einschließen</string>
+    <string name="diagnostics_225_include_log_detail">Nur die letzten 200 Zeilen dieser App. Standardmäßig aus.</string>
+    <string name="diagnostics_225_share">Bericht teilen</string>
+    <string name="diagnostics_225_share_chooser">Diagnose senden mit</string>
+    <string name="diagnostics_225_share_failed">Keine App kann den Bericht teilen</string>
+    <string name="diagnostics_225_private_note">Nichts wird automatisch hochgeladen. Der Bericht verlässt dieses Telefon nur, wenn du eine App zum Senden auswählst.</string>
+    <string name="diagnostics_225_report_action">Melden</string>
+    <string name="diagnostics_225_subject">TV Tools-Diagnose</string>
+</resources>

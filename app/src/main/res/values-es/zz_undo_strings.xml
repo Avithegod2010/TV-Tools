@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_disabled_undo">%1$s desactivado</string>
+    <string name="app_enabled_undo">%1$s activado</string>
+    <string name="undo">Deshacer</string>
+</resources>

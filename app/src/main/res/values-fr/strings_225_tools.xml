@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_225_status_title">Ajustements</string>
+    <string name="tools_225_status_subtitle">Stockage, mémoire, CPU et réseau en un coup d’œil</string>
+    <string name="tools_225_add_more">Ajouter</string>
+    <string name="tools_225_add_more_hint">Choisir des outils</string>
+</resources>

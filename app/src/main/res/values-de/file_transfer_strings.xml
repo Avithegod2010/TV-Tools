@@ -1,0 +1,4 @@
+<resources>
+    <string name="network_transfer_stalled">Die Übertragung kommt nicht mehr voran. Versuche, die Datei erneut zu übertragen.</string>
+    <string name="network_transfer_size_mismatch">Der Fernseher hat die vollständige Dateigröße nicht bestätigt. Versuche, die Datei erneut zu übertragen.</string>
+</resources>

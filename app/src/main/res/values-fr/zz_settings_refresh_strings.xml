@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_white">Blanc</string>
+    <string name="appearance_paper_white">Blanc papier</string>
+    <string name="appearance_warm_sand">Sable chaud</string>
+    <string name="appearance_rose">Rose</string>
+    <string name="appearance_ocean">Océan</string>
+    <string name="appearance_midnight">Minuit</string>
+    <string name="pure_white_surfaces_with_a_touch_of_gray">Surfaces blanc pur avec panneaux gris clair</string>
+    <string name="settings_appearance_more_title">Plus d’options d’apparence</string>
+    <string name="settings_display_details_title">Détails d’affichage</string>
+    <string name="settings_remote_options_title">Options de la télécommande</string>
+    <string name="settings_maintenance_title">Maintenance</string>
+    <string name="settings_maintenance_details_title">Captures et diagnostics</string>
+    <string name="settings_updates_title">Mises à jour</string>
+</resources>

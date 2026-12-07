@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_health_connected">Conectado</string>
+    <string name="home_health_reconnecting">Reconectando</string>
+    <string name="home_health_offline">Sin conexión</string>
+    <string name="home_quick_remote">Control remoto</string>
+    <string name="home_quick_files">Archivos</string>
+    <string name="home_quick_mirror">Espejo</string>
+    <string name="home_quick_apps">Apps</string>
+    <string name="home_scanning_title">Buscando televisores…</string>
+    <string name="home_scanning_body">Mantén el televisor encendido y en la misma red Wi-Fi. Suele tardar unos segundos.</string>
+    <string name="home_empty_no_saved_title">Aún no hay televisores guardados</string>
+    <string name="home_empty_no_saved_body">Añade la dirección que aparece en tu televisor o vuelve a escanear mientras el televisor está en la misma Wi-Fi con la depuración activada.</string>
+    <string name="home_empty_no_devices_title">No se encontraron televisores en esta red</string>
+    <string name="home_empty_no_devices_body">Comprueba que el televisor está despierto, en la misma Wi-Fi que no sea de invitados y que ADB o la depuración inalámbrica están activados. Luego vuelve a escanear o añade la dirección que aparece en el televisor.</string>
+    <string name="home_empty_add_by_ip">Añadir por dirección IP</string>
+    <string name="home_empty_scan_again">Volver a escanear</string>
+    <string name="home_setup_intro">Cuatro pasos cortos: elige el televisor, únete a la misma Wi-Fi, activa la depuración y conéctate. Tarda unos dos minutos, y puedes omitirlo y conectarte luego desde la pantalla de inicio.</string>
+    <string name="home_setup_skip">Omitir configuración</string>
+    <string name="home_welcome_steps">Cuatro pasos cortos, unos dos minutos. Puedes omitirlo y conectarte más tarde.</string>
+</resources>

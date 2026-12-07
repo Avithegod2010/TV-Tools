@@ -36,7 +36,6 @@ import com.tvtools.app.adb.adbShellQuote
 import com.tvtools.app.ui.common.formatBytes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
@@ -271,32 +270,7 @@ private suspend fun uploadSharedFile(
 ): String {
     val id = UUID.randomUUID().toString()
     val directory = "/sdcard/Download"
-    val stagedPath = "$directory/.tvtools-share-$id.part"
-    val staged = adbShellQuote(stagedPath)
-    val original = "$directory/$filename"
-    val originalQuoted = adbShellQuote(original)
-    val originalAvailable = adb.exec(
-        "if [ ! -e $originalQuoted ] && [ ! -L $originalQuoted ]; then printf available; fi",
-        timeoutMs = 8_000,
-    ) == "available"
-    val destination = if (originalAvailable) original else "$directory/$id-$filename"
-    val quotedDestination = adbShellQuote(destination)
-    var saved = false
-    try {
-        adb.pushFile(local, stagedPath, onProgress)
-        val result = adb.exec(
-            "if [ \"\$(stat -c %s $staged 2>/dev/null)\" = '${local.length()}' ] && " +
-                "mv -nT $staged $quotedDestination && [ ! -e $staged ]; then printf saved; fi",
-            timeoutMs = 8_000,
-        )
-        check(result == "saved")
-        saved = true
-        return destination
-    } finally {
-        if (!saved) withContext(NonCancellable) {
-            runCatching { adb.exec("rm -f $staged", timeoutMs = 5_000, detachOnTimeout = false) }
-        }
-    }
+    return adb.pushSharedFile(local, "$directory/$filename", "$directory/$id-$filename", onProgress)
 }
 
 private fun queryMeta(context: Context, uri: Uri): Pair<String, Long> {

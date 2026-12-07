@@ -196,12 +196,12 @@ private fun WelcomeHero() {
                 Modifier.padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Surface(shape = MaterialTheme.shapes.large, color = colors.primary) {
+                // Neutral tile: the artwork carries its own colour, so a tinted
+                // primary surface would swallow it in light and dark themes alike.
+                Surface(shape = MaterialTheme.shapes.large, color = colors.surface) {
                     BrandMark(
                         modifier = Modifier.padding(10.dp),
                         size = 38.dp,
-                        tint = colors.onPrimary,
-                        screenTint = colors.primary,
                     )
                 }
                 Text(
@@ -210,6 +210,11 @@ private fun WelcomeHero() {
                     style = MaterialTheme.typography.headlineMedium,
                 )
                 Text(stringResource(R.string.welcome_description), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    stringResource(R.string.home_welcome_steps),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onPrimaryContainer.copy(alpha = 0.8f),
+                )
             }
         }
     }

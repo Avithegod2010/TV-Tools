@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_banner_title_lost">Téléviseur non connecté</string>
+    <string name="conn_banner_title_no_lan">Aucun réseau local</string>
+    <string name="conn_banner_title_changed">Réseau modifié</string>
+    <string name="conn_banner_title_interrupted">Connexion interrompue</string>
+    <string name="conn_banner_title_unreachable">Téléviseur injoignable</string>
+    <string name="conn_banner_title_authorize">Autorisation requise</string>
+    <string name="conn_banner_action_retry">Réessayer</string>
+    <string name="conn_banner_action_retry_now">Réessayer maintenant</string>
+    <string name="conn_health_title">État de la connexion</string>
+    <string name="conn_health_endpoint">Point de connexion</string>
+    <string name="conn_health_handshake">Dernier handshake</string>
+    <string name="conn_health_unknown">—</string>
+    <string name="conn_status_connected">Connecté</string>
+    <string name="conn_status_not_connected">Non connecté</string>
+    <string name="conn_status_no_network">Aucun réseau local</string>
+    <string name="conn_status_network_changed">Réseau modifié</string>
+    <string name="conn_status_reconnecting">Reconnexion…</string>
+    <string name="conn_status_unreachable">Injoignable</string>
+    <string name="conn_status_authorization">Autorisation requise</string>
+    <string name="conn_doctor_checklist_title">Ce qu’il faut vérifier</string>
+    <string name="conn_doctor_check_tv">Le téléviseur est allumé, sorti de veille et sur le même Wi-Fi que ce téléphone.</string>
+    <string name="conn_doctor_check_debugging">Options pour les développeurs → Débogage sans fil activé (téléviseurs plus anciens : ADB par réseau ou débogage USB).</string>
+    <string name="conn_doctor_check_single_client">Aucun autre ordinateur ni application n’est connecté à ce téléviseur via ADB. Beaucoup de box TV n’autorisent qu’un seul client.</string>
+    <string name="conn_doctor_check_network">Aucun VPN ni pare-feu sur ce téléphone ne bloque le trafic local.</string>
+    <string name="conn_doctor_check_prompt">Si le téléviseur affiche une demande de débogage, acceptez-la, puis relancez les vérifications.</string>
+    <string name="conn_doctor_run_again">Relancer les vérifications</string>
+    <string name="conn_diag_review_title">Vérifier avant de partager</string>
+    <string name="conn_diag_included_title">Inclus</string>
+    <string name="conn_diag_included_body">Version et build de TV Tools, version d’Android, marque et modèle du téléphone, ABI du processeur et type de plantage avec ses frames de pile.</string>
+    <string name="conn_diag_stripped_title">Retiré</string>
+    <string name="conn_diag_stripped_body">Messages de plantage, noms Wi-Fi et adresses IP, votre liste de téléviseurs enregistrée, la clé ADB et tout fichier que vous n’ajoutez pas vous-même.</string>
+    <string name="conn_diag_layout_note">La disposition de la télécommande n’est ajoutée que si vous cochez « Inclure la disposition de la télécommande ».</string>
+    <string name="conn_diag_attachments_note">Les fichiers joints sont compressés tels quels : vérifiez chacun d’eux.</string>
+    <string name="conn_diag_share_note">Toute personne recevant ce ZIP peut le lire. Ouvrez le rapport et vérifiez-le avant de le publier.</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launchers_225_title">Lanceurs</string>
+    <string name="launchers_225_tool_subtitle">Choisissez un écran d’accueil plus propre pour le téléviseur</string>
+    <string name="launchers_225_intro">C’est ce que le téléviseur ouvre. Installez un lanceur sur le téléviseur, puis choisissez-le dans les réglages d’accueil du téléviseur.</string>
+    <string name="launchers_225_current_home">Accueil actuel</string>
+    <string name="launchers_225_checking">Vérification du téléviseur…</string>
+    <string name="launchers_225_current_unknown">Impossible de lire l’application d’accueil. Le téléviseur est-il connecté ?</string>
+    <string name="launchers_225_read_failed">Échec de la lecture : %1$s</string>
+    <string name="launchers_225_change_home">Comment changer</string>
+    <string name="launchers_225_home_settings_opened">Réglages d’accueil ouverts sur le téléviseur</string>
+    <string name="launchers_225_home_settings_failed">Impossible d’ouvrir les réglages d’accueil sur ce téléviseur</string>
+    <string name="launchers_225_warning">Certaines box opérateur remettent leur propre lanceur après un redémarrage. Changer l’application d’accueil peut aussi affecter la recherche vocale et le bouton Accueil de la télécommande d’origine.</string>
+    <string name="launchers_225_kind_launcher">Lanceur TV</string>
+    <string name="launchers_225_kind_companion">Application téléphone</string>
+    <string name="launchers_225_installed">Installé</string>
+    <string name="launchers_225_current">Actuel</string>
+    <string name="launchers_225_installed_tv">Installé sur ce téléviseur</string>
+    <string name="launchers_225_installed_phone">Installé sur ce téléphone</string>
+    <string name="launchers_225_open_page">Ouvrir la page officielle</string>
+    <string name="launchers_225_install_tv_hint">Téléchargez-le sur ce téléphone, puis utilisez Installer pour le placer sur le téléviseur.</string>
+    <string name="launchers_225_install_phone_hint">Installez-le sur votre téléphone ; il change l’écran d’accueil du téléviseur pour vous.</string>
+    <string name="launchers_225_source_play">Google Play</string>
+    <string name="launchers_225_source_github">GitHub</string>
+    <string name="launchers_225_source_fdroid">F-Droid</string>
+    <string name="launchers_225_projectivy_description">Écran d’accueil sans publicité, très personnalisable, avec catégories, fonds d’écran et contrôle parental. Gratuit, avec une mise à niveau premium facultative.</string>
+    <string name="launchers_225_tvos_description">Écran d’accueil façon tvOS avec dock liquid glass, widgets et débloater intégré. Apache-2.0 et activement maintenu.</string>
+    <string name="launchers_225_cleanyourtv_description">L’écran d’accueil calme de Gathin, façon Apple TV, installé par l’application CleanYourTV. Léger en ressources et déjà actif sur ce téléviseur.</string>
+</resources>

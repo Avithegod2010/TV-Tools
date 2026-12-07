@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_discovery_no_network_title">Keine lokale Netzwerkverbindung</string>
+    <string name="home_discovery_no_network_body">Verbinde das Telefon mit WLAN oder Ethernet und suche dann erneut. Du kannst den Fernseher auch per IP-Adresse hinzufügen.</string>
+    <string name="home_discovery_mdns_failed_title">Erkennung nicht verfügbar</string>
+    <string name="home_discovery_mdns_failed_body">Die mDNS-Erkennung konnte nicht starten. Verbinde dich per IP-Adresse oder prüfe, ob das Telefon im selben Nicht-Gast-WLAN ist und Drahtloses Debugging an ist.</string>
+    <string name="home_discovery_connection_help">Verbindungshilfe</string>
+</resources>

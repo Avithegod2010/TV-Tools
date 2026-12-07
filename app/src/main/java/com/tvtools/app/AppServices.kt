@@ -16,7 +16,9 @@ import com.tvtools.app.data.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 
 /** Simple service locator — one place that owns long-lived singletons. */
 object AppServices {
@@ -40,6 +42,14 @@ object AppServices {
 
     /** Incoming Android share-sheet payload (uri + mime). */
     val pendingShare = MutableStateFlow<Pair<Uri, String?>?>(null)
+
+    /** A screen asked for the diagnostics report (from an error snackbar). */
+    private val _reportRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val reportRequests = _reportRequests.asSharedFlow()
+
+    fun requestReport() {
+        _reportRequests.tryEmit(Unit)
+    }
 
     fun init(context: Context) {
         if (::adb.isInitialized) return

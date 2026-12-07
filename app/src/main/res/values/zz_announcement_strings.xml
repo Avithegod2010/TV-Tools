@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Beta-only announcement. A future remote feed can replace the local copy. -->
+    <string name="announcement_beta_title">Join the TV Tools Telegram group</string>
+    <string name="announcement_beta_body">This is a testing prompt. Join our Telegram channel to follow beta builds, report issues, and send feedback.</string>
+    <string name="announcement_beta_join">Join \@avithegod_github</string>
+    <string name="announcement_close">Dismiss announcement</string>
+    <string name="telegram_channel_handle">\@avithegod_github</string>
+</resources>

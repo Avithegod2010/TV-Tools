@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_install_no_space">Pas assez d’espace libre sur le téléviseur. Cette installation nécessite %1$s et le téléviseur dispose de %2$s libres. Videz des caches ou supprimez une application, puis réessayez.</string>
+    <string name="transfer_install_error_storage">Le téléviseur a manqué d’espace pendant l’installation. Videz des caches ou supprimez une application, puis réessayez.</string>
+    <string name="transfer_install_error_signature">Une copie de cette application signée avec une autre clé est déjà sur le téléviseur. Désinstallez-la sur le téléviseur, puis réinstallez cette APK.</string>
+    <string name="transfer_install_error_downgrade">Le téléviseur a déjà une version plus récente de cette application. Désinstallez-la d’abord si vous avez besoin de cette version plus ancienne.</string>
+    <string name="transfer_install_error_invalid_apk">Le téléviseur n’a pas pu lire cette APK. Elle est peut-être corrompue, incomplète ou compilée pour un autre appareil.</string>
+    <string name="transfer_install_error_conflict">Le téléviseur a refusé l’installation car ce paquet entre en conflit avec un paquet déjà installé. Désinstallez l’autre copie, puis réessayez.</string>
+    <string name="transfer_install_error_detail">%1$s\n\nLe téléviseur a répondu : %2$s</string>
+    <string name="transfer_couldnt_read_apk">Impossible de lire l’APK sélectionnée. Choisissez-la à nouveau.</string>
+    <string name="transfer_retry_unavailable">Il n’y a rien à réessayer. Choisissez à nouveau l’APK.</string>
+    <string name="transfer_recent_installs">Installations récentes</string>
+    <string name="transfer_recent_installed">Installé</string>
+    <string name="transfer_recent_failed">Échec</string>
+    <string name="transfer_recent_row">%1$s · %2$s</string>
+    <string name="transfer_recent_just_now">à l’instant</string>
+    <string name="transfer_recent_minutes_ago">il y a %1$d min</string>
+    <string name="transfer_recent_hours_ago">il y a %1$d h</string>
+    <string name="transfer_recent_days_ago">il y a %1$d j</string>
+</resources>

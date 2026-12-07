@@ -50,7 +50,7 @@ class DeviceViewModel : ViewModel() {
             val host = adb.connectedDevice?.preferencesHost ?: return@launch
             runCatching {
                 AppServices.prefs.loadDeviceProfile(host)?.let {
-                    AppServices.settings.applyProfile(it)
+                    AppServices.settings.applyProfile(it, includeAppearance = false)
                 }
             }
         }
@@ -77,14 +77,20 @@ class DeviceViewModel : ViewModel() {
                 if (!state.isAtLeast(Lifecycle.State.STARTED)) return@collectLatest
                 while (true) {
                     try {
-                        if (adb.isConnected) {
+                        // A status read competes with the transfer's ADB stream on cheap TVs.
+                        if (adb.isConnected && !adb.isTransferActive) {
                             _stats.value = infoProvider.getStats()
+                            _statsLoading.value = false
+                        } else if (adb.isTransferActive && _stats.value != null) {
+                            // Keep the last snapshot visible instead of a loading row for the whole transfer.
                             _statsLoading.value = false
                         }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {
-                        // Keep the last stats while the shared recovery checks the connection.
+                        // Keep the last stats while the shared recovery checks the connection,
+                        // and never leave the Info tab on a loading row forever.
+                        _statsLoading.value = false
                     }
                     delay(3000)
                 }

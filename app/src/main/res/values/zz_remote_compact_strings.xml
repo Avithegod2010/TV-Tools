@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compact remote: overflow, app shortcuts and secondary sheet -->
+    <string name="rc_more">More options</string>
+    <string name="rc_num_0_9">0–9</string>
+    <string name="rc_add_tv_app">Add TV app</string>
+    <string name="rc_remove_app">Remove app</string>
+    <string name="rc_remove_app_confirm">Remove %1$s from your TV shortcuts?</string>
+    <string name="rc_remove">Remove</string>
+
+    <string name="rc_picker_title">Add TV apps</string>
+    <string name="rc_search_apps">Search apps</string>
+    <string name="rc_apps_loading">Reading installed apps…</string>
+    <string name="rc_apps_empty">No user apps found on this TV</string>
+    <string name="rc_apps_error">Couldn\'t read the app list from the TV</string>
+    <string name="rc_app_launch_failed">Couldn\'t open %1$s on the TV</string>
+</resources>

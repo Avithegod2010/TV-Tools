@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_preview_key_sound">Écouter le son des touches</string>
+    <string name="remote_test_vibration">Tester la vibration</string>
+    <string name="remote_preview_hint">Les deux aperçus utilisent le pack, l’intensité, le volume et la force haptique définis ci-dessus, pour que vous entendiez et ressentiez exactement ce que font les touches.</string>
+    <string name="remote_preview_sound_volume_zero">Le volume est à 0. Augmentez-le pour entendre le clic des touches.</string>
+    <string name="remote_tips_button">Astuces de la télécommande</string>
+    <string name="remote_tips_title">Astuces de la télécommande</string>
+    <string name="remote_tips_repeat">Maintenez une flèche ou une touche de volume pour la répéter.</string>
+    <string name="remote_tips_modes">Basculez en haut entre D-pad, tactile, jeu et gestes.</string>
+    <string name="remote_tips_layout">Touchez Disposition pour choisir les colonnes, la taille du D-pad et les sections masquées pour ce téléviseur.</string>
+    <string name="remote_tips_quick_keys">Utilisez Modifier dans la barre de raccourcis pour ajouter, réordonner ou retirer des raccourcis.</string>
+    <string name="remote_tips_dismiss">Compris</string>
+    <string name="remote_no_session_title">Aucun téléviseur connecté</string>
+    <string name="remote_no_session_message">Connectez-vous à un téléviseur depuis l’onglet Accueil, puis rouvrez la télécommande. Les touches envoyées maintenant n’atteindront aucun téléviseur.</string>
+</resources>

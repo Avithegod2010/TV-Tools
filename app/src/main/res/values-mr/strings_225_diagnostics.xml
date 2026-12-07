@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostics_225_include_log">सिस्टम लॉग समाविष्ट करा</string>
+    <string name="diagnostics_225_include_log_detail">फक्त या अ‍ॅपच्या शेवटच्या 200 ओळी. डीफॉल्टनुसार बंद.</string>
+    <string name="diagnostics_225_share">अहवाल शेअर करा</string>
+    <string name="diagnostics_225_share_chooser">डायग्नोस्टिक्स यासह पाठवा</string>
+    <string name="diagnostics_225_share_failed">अहवाल शेअर करणारे अ‍ॅप नाही</string>
+    <string name="diagnostics_225_private_note">काहीही आपोआप अपलोड होत नाही. तुम्ही पाठवण्यासाठी अ‍ॅप निवडल्यावरच अहवाल हा फोन सोडतो.</string>
+    <string name="diagnostics_225_report_action">तक्रार करा</string>
+    <string name="diagnostics_225_subject">TV Tools डायग्नोस्टिक्स</string>
+</resources>

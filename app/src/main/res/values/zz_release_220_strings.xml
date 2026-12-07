@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- In-app release highlights for 2.2.0 -->
+    <string name="about_note_220_looks">Twelve looks, including Paper white</string>
+    <string name="about_note_220_looks_detail">Pure white, light, dark, AMOLED, Sand, Rose, Ocean night and Graphite palettes with accent colours and a live preview before you choose.</string>
+    <string name="about_note_220_settings">Settings that breathe</string>
+    <string name="about_note_220_settings_detail">Grouped cards, expandable details and no overlapping sections. Quick looks and display options are easier to find.</string>
+    <string name="about_note_220_remote">A remote that fits</string>
+    <string name="about_note_220_remote_detail">Every key on one screen with no scrolling, and custom app tiles that launch any TV app in one tap.</string>
+    <string name="about_note_220_tweaks">TV tweaks</string>
+    <string name="about_note_220_tweaks_detail">Block ads with Private DNS, speed up animations, clear every app cache and take a screenshot, all from the phone.</string>
+    <string name="about_note_220_lists">Debloat lists you control</string>
+    <string name="about_note_220_lists_detail">Keep the bundled CleanYourTV catalog or point the app at your own HTTPS folder with index.json and text lists.</string>
+    <string name="about_note_220_speed">Faster device info</string>
+    <string name="about_note_220_speed_detail">Stats load in a single ADB round trip, and Home scrolls as one page so nothing is out of reach.</string>
+</resources>

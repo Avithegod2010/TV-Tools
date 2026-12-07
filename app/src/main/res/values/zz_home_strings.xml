@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home: connection health chip -->
+    <string name="home_health_connected">Connected</string>
+    <string name="home_health_reconnecting">Reconnecting</string>
+    <string name="home_health_offline">Offline</string>
+
+    <!-- Home: quick actions shown while a TV is connected -->
+    <string name="home_quick_remote">Remote</string>
+    <string name="home_quick_files">Files</string>
+    <string name="home_quick_mirror">Mirror</string>
+    <string name="home_quick_apps">Apps</string>
+
+    <!-- Home: scanning and empty states -->
+    <string name="home_scanning_title">Looking for TVs…</string>
+    <string name="home_scanning_body">Keep the TV on and on the same Wi-Fi network. This usually takes a few seconds.</string>
+    <string name="home_empty_no_saved_title">No TVs saved yet</string>
+    <string name="home_empty_no_saved_body">Add the address shown on your TV, or scan again while the TV is on the same Wi-Fi with debugging enabled.</string>
+    <string name="home_empty_no_devices_title">No TVs found on this network</string>
+    <string name="home_empty_no_devices_body">Check that the TV is awake, on the same non-guest Wi-Fi, and that ADB or Wireless debugging is on. Then scan again or add the address shown on the TV.</string>
+    <string name="home_empty_add_by_ip">Add by IP address</string>
+    <string name="home_empty_scan_again">Scan again</string>
+
+    <!-- Onboarding -->
+    <string name="home_setup_intro">Four short steps: pick the TV, join the same Wi-Fi, turn on debugging, then connect. It takes about two minutes, and you can skip and connect from the home screen later.</string>
+    <string name="home_setup_skip">Skip setup</string>
+    <string name="home_welcome_steps">Four short steps, about two minutes. You can skip and connect later.</string>
+</resources>

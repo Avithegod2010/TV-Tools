@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launchers_225_title">Лаунчеры</string>
+    <string name="launchers_225_tool_subtitle">Выберите более чистый главный экран для телевизора</string>
+    <string name="launchers_225_intro">Это то, что открывается на телевизоре. Установите лаунчер на телевизор, затем выберите его в настройках главного экрана телевизора.</string>
+    <string name="launchers_225_current_home">Текущий главный экран</string>
+    <string name="launchers_225_checking">Проверка телевизора…</string>
+    <string name="launchers_225_current_unknown">Не удалось прочитать приложение главного экрана. Телевизор подключён?</string>
+    <string name="launchers_225_read_failed">Ошибка чтения: %1$s</string>
+    <string name="launchers_225_change_home">Как изменить</string>
+    <string name="launchers_225_home_settings_opened">Настройки главного экрана открыты на телевизоре</string>
+    <string name="launchers_225_home_settings_failed">Не удалось открыть настройки главного экрана на этом телевизоре</string>
+    <string name="launchers_225_warning">Некоторые приставки операторов возвращают свой лаунчер после перезагрузки. Смена приложения главного экрана также может повлиять на голосовой поиск и кнопку «Домой» на штатном пульте.</string>
+    <string name="launchers_225_kind_launcher">Лаунчер для ТВ</string>
+    <string name="launchers_225_kind_companion">Приложение для телефона</string>
+    <string name="launchers_225_installed">Установлено</string>
+    <string name="launchers_225_current">Текущий</string>
+    <string name="launchers_225_installed_tv">Установлено на этом телевизоре</string>
+    <string name="launchers_225_installed_phone">Установлено на этом телефоне</string>
+    <string name="launchers_225_open_page">Открыть официальную страницу</string>
+    <string name="launchers_225_install_tv_hint">Скачайте на этот телефон, затем используйте «Установить», чтобы отправить на телевизор.</string>
+    <string name="launchers_225_install_phone_hint">Установите на телефон; оно само сменит главный экран телевизора.</string>
+    <string name="launchers_225_source_play">Google Play</string>
+    <string name="launchers_225_source_github">GitHub</string>
+    <string name="launchers_225_source_fdroid">F-Droid</string>
+    <string name="launchers_225_projectivy_description">Главный экран без рекламы с широкими возможностями настройки, категориями, обоями и родительским контролем. Бесплатно, с необязательным премиум-обновлением.</string>
+    <string name="launchers_225_tvos_description">Главный экран в стиле tvOS с доком liquid glass, виджетами и встроенным деблотером. Apache-2.0, активно поддерживается.</string>
+    <string name="launchers_225_cleanyourtv_description">Спокойный главный экран Gathin в стиле Apple TV, устанавливается приложением CleanYourTV. Экономит ресурсы и уже работает на этом телевизоре.</string>
+</resources>

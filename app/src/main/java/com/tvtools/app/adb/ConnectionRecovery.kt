@@ -21,12 +21,18 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.jvm.Volatile
 
 internal enum class ConnectionStatus {
     IDLE, NO_NETWORK, NETWORK_CHANGED, RECONNECTING, UNAVAILABLE, AUTHORIZATION_REQUIRED, CONNECTED,
 }
 
-/** Owns the one foreground watchdog and one bounded recovery sequence for the app. */
+/**
+ * Owns the one foreground watchdog and one bounded recovery sequence for the app.
+ * A failed sequence retries on a flat 5 s cadence while UNAVAILABLE; two consecutive
+ * pairing refusals hold further automatic attempts until an explicit retry or a live
+ * connection, so a logged-out TV is not prompted in a loop.
+ */
 internal class ConnectionRecovery(
     private val adb: AdbClient,
     private val networks: LanNetworkMonitor,
@@ -43,6 +49,8 @@ internal class ConnectionRecovery(
 
     private val attempt = Mutex()
     private var initialAttempt = true
+    @Volatile private var authFailureCount = 0
+    @Volatile private var authorizationHold = false
 
     init {
         scope.launch { networks.current.collect { adb.dropUnhealthyConnection() } }
@@ -65,6 +73,9 @@ internal class ConnectionRecovery(
                 initialAttempt = false
                 val active = adb.connections.value
                 if (adb.ping()) {
+                    // A live session proves authorization, so clear any stale refusal streak.
+                    authFailureCount = nextAuthFailureCount(authFailureCount, false, connected = true)
+                    authorizationHold = false
                     _status.value = ConnectionStatus.CONNECTED
                     if (++healthyChecks >= 2) tried = false
                     withTimeoutOrNull(15_000) { adb.connections.first { it != active } }
@@ -77,13 +88,15 @@ internal class ConnectionRecovery(
                 lan == null -> _status.value = ConnectionStatus.NO_NETWORK
                 !adb.mayResumeSavedDevice || (!autoConnect && adb.previousDevice == null) ->
                     _status.value = ConnectionStatus.IDLE
-                !tried -> {
+                // The first attempt after activation is not a retry; a refusal hold still blocks it.
+                !tried && !authorizationHold -> {
                     tried = true
+                    val revision = adb.recoveryRevision
                     val target = target()
                     if (target != null) {
                         val openOnSuccess = initialAttempt && adb.previousDevice == null
                         initialAttempt = false
-                        if (recover(target, lan, automatically = true, wakeOnWifi = wakeOnWifi)) {
+                        if (recover(target, lan, revision, automatically = true, wakeOnWifi = wakeOnWifi)) {
                             if (openOnSuccess) _initialConnection.trySend(target)
                             continue
                         }
@@ -93,12 +106,20 @@ internal class ConnectionRecovery(
                 }
                 _status.value == ConnectionStatus.CONNECTED -> _status.value = ConnectionStatus.UNAVAILABLE
             }
-            // The next foreground entry, topology change or explicit connection grants a new budget.
-            adb.connections.filterNotNull().first()
+            // Retry on a flat 5 s cadence instead of waiting only for a foreground or topology change.
+            // Other statuses still re-evaluate on the same tick, but never touch the TV.
+            val awakened = withTimeoutOrNull(RECONNECT_RETRY_MS) { adb.connections.filterNotNull().first() }
+            if (awakened == null && shouldAutoRetry(_status.value, autoConnect, authorizationHold)) {
+                tried = false
+            }
         }
     }
 
     suspend fun reconnectManually(expectedPreferencesHost: String? = null): TvDevice? {
+        // An explicit retry starts a fresh refusal streak and lifts the automatic-retry hold.
+        authorizationHold = false
+        authFailureCount = 0
+        val revision = adb.recoveryRevision
         val lan = networks.current.value
         if (lan == null) {
             _status.value = ConnectionStatus.NO_NETWORK
@@ -106,7 +127,7 @@ internal class ConnectionRecovery(
         }
         val target = target() ?: return null
         if (expectedPreferencesHost != null && target.host != expectedPreferencesHost) return null
-        return target.takeIf { recover(it, lan, automatically = false, wakeOnWifi = false) }
+        return target.takeIf { recover(it, lan, revision, automatically = false, wakeOnWifi = false) }
     }
 
     private suspend fun target(): TvDevice? {
@@ -120,24 +141,39 @@ internal class ConnectionRecovery(
     private suspend fun recover(
         target: TvDevice,
         lan: LanNetwork,
+        revision: Long,
         automatically: Boolean,
         wakeOnWifi: Boolean,
     ): Boolean {
-        if (!attempt.tryLock()) return false
-        val revision = adb.recoveryRevision
+        if (automatically) {
+            if (!attempt.tryLock()) return false
+        } else {
+            // A Retry can race the foreground watchdog. Wait for its result and reuse
+            // a successful connection to this TV instead of reporting failure immediately.
+            attempt.lock()
+        }
         try {
+            if (adb.recoveryRevision != revision || networks.current.value != lan) return false
+            if (automatically && !adb.mayResumeSavedDevice) return false
+            adb.connectedDevice?.let { return it.preferencesHost == target.host }
             val previousLan = adb.previousNetwork
-            if (previousLan != null && !lan.isSameLanAs(previousLan)) {
+            if (!adb.canRecoverOn(lan)) {
                 _status.value = ConnectionStatus.NETWORK_CHANGED
                 return false
             }
-            val directEndpoint = target.takeIf { lan.containsHost(it.host) }
+            val previousEndpoint = adb.previousDevice?.takeIf {
+                previousLan?.handle == lan.handle && it.preferencesHost == target.host && lan.containsHost(it.host)
+            }
+            val directEndpoint = previousEndpoint?.let { target.copy(host = it.host, port = it.port) }
+                ?: target.takeIf { lan.containsHost(it.host) }
             _status.value = ConnectionStatus.RECONNECTING
-            val backoff = if (automatically) longArrayOf(600, 1_500, 4_000) else longArrayOf(0)
+            // Keep the in-sequence retries short so the outer 5 s loop stays close to its
+            // cadence instead of waiting ~11 s between attempts.
+            val backoff = if (automatically) longArrayOf(600, 1_500) else longArrayOf(0)
             for ((index, waitMs) in backoff.withIndex()) {
                 delay(waitMs)
                 if (adb.recoveryRevision != revision || networks.current.value != lan) return false
-                if (adb.isConnected) return false
+                adb.connectedDevice?.let { return it.preferencesHost == target.host }
 
                 if (index == 1 && wakeOnWifi && directEndpoint != null) {
                     prefs.loadLastMac()?.let { Wol.send(it) }
@@ -158,14 +194,24 @@ internal class ConnectionRecovery(
                 )
                 when (result) {
                     AdbClient.ConnectResult.Success -> {
+                        authFailureCount = nextAuthFailureCount(authFailureCount, false, connected = true)
+                        authorizationHold = false
                         _status.value = ConnectionStatus.CONNECTED
                         return true
                     }
                     AdbClient.ConnectResult.PairingRequired -> {
-                        _status.value = ConnectionStatus.AUTHORIZATION_REQUIRED
+                        // Two consecutive refusals look like a logged-out TV: hold instead of prompting again.
+                        authFailureCount = nextAuthFailureCount(authFailureCount, true, connected = false)
+                        if (authFailureCount >= AUTHORIZATION_HOLD_FAILURES) {
+                            authorizationHold = true
+                            _status.value = ConnectionStatus.AUTHORIZATION_REQUIRED
+                        } else {
+                            _status.value = ConnectionStatus.UNAVAILABLE
+                        }
                         return false
                     }
-                    is AdbClient.ConnectResult.Error -> Unit
+                    is AdbClient.ConnectResult.Error ->
+                        authFailureCount = nextAuthFailureCount(authFailureCount, false, connected = false)
                 }
             }
             _status.value = ConnectionStatus.UNAVAILABLE

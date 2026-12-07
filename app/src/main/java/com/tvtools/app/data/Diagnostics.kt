@@ -2,11 +2,16 @@ package com.tvtools.app.data
 
 import android.content.Context
 import android.os.Build
+import android.os.Process
 import android.util.AtomicFile
 import com.tvtools.app.R
 import java.io.File
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Collections
 import java.util.IdentityHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /** Local crash capture. Persist only the exception metadata that can appear in a report. */
 object Diagnostics {
@@ -18,6 +23,21 @@ object Diagnostics {
     private const val LEGACY_FILE_NAME = "last-crash.txt"
     private const val FILE_NAME = "last-crash-summary-v1.txt"
     private const val DIR_NAME = "diagnostics"
+    private const val EVENTS_FILE = "events-v1.txt"
+    private const val MAX_EVENTS = 400
+    private const val MAX_EVENT_CHARS = 240
+    private const val MAX_REPORT_EVENTS = 120
+    private const val MAX_SYSTEM_LOG_CHARS = 48_000
+    private val eventTime = DateTimeFormatter.ofPattern("MM-dd HH:mm:ss")
+    private val ipv4 = Regex("""\b(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}\b""")
+    private val mac = Regex("""(?i)\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\b""")
+    private val eventsLock = Any()
+    private val eventWriter = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "tv-tools-diagnostics").apply { isDaemon = true }
+    }
+
+    @Volatile
+    private var appContext: Context? = null
     private val className = Regex("""[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*""")
     private val methodName = Regex("""(?:[A-Za-z_$][\w$-]*|<init>|<clinit>)""")
     private val sourceFile = Regex("""[A-Za-z_$][\w$.-]*\.(?:kt|java)""")
@@ -25,6 +45,7 @@ object Diagnostics {
     /** Chains onto the previous handler so the system still shows its crash dialog. */
     fun install(context: Context) {
         val app = context.applicationContext
+        appContext = app
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             runCatching { writeCrash(app, error) }
@@ -46,6 +67,12 @@ object Diagnostics {
             appendLine("Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
             appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
             appendLine("ABIs: ${Build.SUPPORTED_ABIS.joinToString()}")
+            if (LocalNetworkPermission.isRequired()) {
+                appendLine(
+                    "Local network permission: " +
+                        if (LocalNetworkPermission.isGranted(context)) "granted" else "DENIED",
+                )
+            }
         }.trim()
     }
 
@@ -118,10 +145,77 @@ object Diagnostics {
     fun clear(context: Context) {
         summaryFile(context).delete()
         legacyFile(context).delete()
+        synchronized(eventsLock) { eventsFile(context).delete() }
     }
 
+    /**
+     * One line in the rolling journal. Called from startup, ADB and the install/upload
+     * flows, so a failure has a trail even when it is not an exception.
+     */
+    fun record(category: String, message: String) {
+        val context = appContext ?: return
+        val line = buildString {
+            append(eventTime.format(LocalDateTime.now()))
+            append(" | ")
+            append(category.take(24))
+            append(" | ")
+            append(redactForReport(message).take(MAX_EVENT_CHARS))
+        }
+        // File IO never runs on the caller's thread (often the main thread).
+        eventWriter.execute {
+            synchronized(eventsLock) {
+                val file = eventsFile(context)
+                runCatching {
+                    val existing = if (file.exists()) file.readLines() else emptyList()
+                    val next = (existing + line).takeLast(MAX_EVENTS).joinToString("\n")
+                    file.parentFile?.mkdirs()
+                    val temporary = File(file.parentFile, "${file.name}.tmp")
+                    temporary.writeText(next)
+                    if (!temporary.renameTo(file)) file.writeText(next)
+                }
+            }
+        }
+    }
+
+    /** Lets a report include events that were queued a moment ago. */
+    private fun flushEvents() {
+        runCatching { eventWriter.submit {}.get(2, TimeUnit.SECONDS) }
+    }
+
+    /** Masks LAN addresses and MACs without removing the shape of a failure. */
+    internal fun redactForReport(value: String): String {
+        val noAddresses = ipv4.replace(value) { match ->
+            "${match.groupValues[1]}.x"
+        }
+        return mac.replace(noAddresses, "xx:xx:xx:xx:xx:xx")
+    }
+
+    private fun eventsFile(context: Context) = File(File(context.filesDir, DIR_NAME), EVENTS_FILE)
+
+    private fun recentEvents(context: Context): List<String> {
+        // Flush before taking the lock the writer needs, otherwise this would wait
+        // for a task that is blocked behind the same monitor.
+        flushEvents()
+        return synchronized(eventsLock) {
+            runCatching {
+                val file = eventsFile(context)
+                if (!file.exists()) emptyList() else file.readLines().takeLast(MAX_REPORT_EVENTS)
+            }.getOrDefault(emptyList())
+        }
+    }
+
+    /** Our own process only; never other apps' logs. */
+    private fun systemLog(): String = runCatching {
+        val process = ProcessBuilder(
+            "logcat", "-d", "-t", "200", "--pid=${Process.myPid()}",
+        ).redirectErrorStream(true).start()
+        val text = process.inputStream.bufferedReader().use { it.readText() }
+        process.waitFor()
+        redactForReport(text).take(MAX_SYSTEM_LOG_CHARS)
+    }.getOrDefault("unavailable")
+
     /** The same limited report is used by the clipboard, preview, and ZIP export. */
-    fun publicReport(context: Context): String {
+    fun publicReport(context: Context, includeSystemLog: Boolean = false): String {
         val details = lastSummary(context)
         return buildString {
             appendLine("== ${context.getString(R.string.diagnostics_environment)} ==")
@@ -133,6 +227,15 @@ object Diagnostics {
                 hasSavedCrash(context) ->
                     appendLine(context.getString(R.string.diagnostic_attachment_no_public_crash_details))
                 else -> appendLine(context.getString(R.string.diagnostics_no_crash))
+            }
+            appendLine()
+            appendLine("== Recent events ==")
+            val events = recentEvents(context)
+            if (events.isEmpty()) appendLine("No events recorded.") else events.forEach { appendLine(it) }
+            if (includeSystemLog) {
+                appendLine()
+                appendLine("== System log (this app only, last 200 lines) ==")
+                append(systemLog())
             }
         }
     }

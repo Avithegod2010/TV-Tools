@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostics_225_include_log">Добавить системный журнал</string>
+    <string name="diagnostics_225_include_log_detail">Только последние 200 строк этого приложения. По умолчанию выключено.</string>
+    <string name="diagnostics_225_share">Поделиться отчётом</string>
+    <string name="diagnostics_225_share_chooser">Отправить диагностику через</string>
+    <string name="diagnostics_225_share_failed">Нет приложения, которое может поделиться отчётом</string>
+    <string name="diagnostics_225_private_note">Ничего не загружается автоматически. Отчёт покидает телефон, только когда вы выбираете приложение для отправки.</string>
+    <string name="diagnostics_225_report_action">Сообщить</string>
+    <string name="diagnostics_225_subject">Диагностика TV Tools</string>
+</resources>

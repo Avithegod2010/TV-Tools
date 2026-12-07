@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the app manager and file manager upgrades (TV Tools 2.2). -->
+<resources>
+    <!-- App manager -->
+    <string name="manager_search_apps">Search apps</string>
+    <string name="manager_no_matching_apps">No matching apps</string>
+    <string name="manager_no_running_apps">No running apps</string>
+    <string name="manager_show_all_apps">Show all apps</string>
+    <plurals name="manager_apps_summary">
+        <item quantity="one">%1$d app · %2$s</item>
+        <item quantity="other">%1$d apps · %2$s</item>
+    </plurals>
+
+    <!-- File manager -->
+    <string name="manager_search_files">Search this folder</string>
+    <string name="manager_no_matching_files">No matching files</string>
+    <plurals name="manager_files_summary">
+        <item quantity="one">%1$d item · %2$s</item>
+        <item quantity="other">%1$d items · %2$s</item>
+    </plurals>
+
+    <!-- Shared sorting controls -->
+    <string name="manager_sort_title">Sort: %1$s</string>
+    <string name="manager_sort_by_name">Name</string>
+    <string name="manager_sort_by_size">Size</string>
+    <string name="manager_sort_by_updated">Updated</string>
+    <string name="manager_sort_by_date">Date</string>
+</resources>

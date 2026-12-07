@@ -2,14 +2,19 @@ package com.tvtools.app.data
 
 import android.content.Context
 import android.net.Uri
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
+import org.json.JSONArray
+import org.json.JSONObject
 
 private val Context.dataStore by preferencesDataStore(name = "tvtools")
+
+private const val REMOTE_APP_LIMIT = 8
 
 /** Persists the last successfully connected device for quick reconnect. */
 class Prefs(private val context: Context) {
@@ -21,6 +26,11 @@ class Prefs(private val context: Context) {
     private val KEY_DISCOVERY_ID = stringPreferencesKey("last_discovery_id")
     private val KEY_MAC = stringPreferencesKey("last_mac")
     private val KEY_LAST_APK_DOCUMENT = stringPreferencesKey("last_apk_document")
+private val KEY_APP_SORT = stringPreferencesKey("app_sort")
+private val KEY_FILE_SORT = stringPreferencesKey("file_sort")
+private val KEY_FILE_GRID = booleanPreferencesKey("file_grid")
+private val KEY_UPLOAD_PATHS = stringPreferencesKey("upload_paths")
+    private val KEY_DISMISSED_ANNOUNCEMENTS = stringSetPreferencesKey("dismissed_announcements")
 
     suspend fun saveLastDevice(device: TvDevice) {
         context.dataStore.edit { p ->
@@ -355,4 +365,98 @@ class Prefs(private val context: Context) {
         .orEmpty()
         .split('\u001F')
         .filter { it.isNotBlank() }
+
+    // ---------------- announcements ----------------
+
+    suspend fun isAnnouncementDismissed(id: String): Boolean =
+        id in context.dataStore.data.first()[KEY_DISMISSED_ANNOUNCEMENTS].orEmpty()
+
+    suspend fun dismissAnnouncement(id: String) {
+        context.dataStore.edit { p ->
+            p[KEY_DISMISSED_ANNOUNCEMENTS] = p[KEY_DISMISSED_ANNOUNCEMENTS].orEmpty() + id
+        }
+    }
+
+    // ---------------- per-TV remote app shortcuts ----------------
+
+    /** One JSON line per preference host, matching the other per-TV settings above. */
+    private val KEY_REMOTE_APPS = stringPreferencesKey("remote_apps")
+
+    suspend fun loadRemoteApps(host: String): List<RemoteApp> {
+        val raw = context.dataStore.data.first()[KEY_REMOTE_APPS].orEmpty()
+        val line = raw.lineSequence().firstOrNull { it.substringBefore('=') == host }
+            ?: return emptyList()
+        return decodeRemoteApps(line.substringAfter('=', ""))
+    }
+
+    suspend fun saveRemoteApps(host: String, apps: List<RemoteApp>) {
+        val encoded = encodeRemoteApps(apps.take(REMOTE_APP_LIMIT))
+        context.dataStore.edit { p ->
+            val lines = p[KEY_REMOTE_APPS].orEmpty()
+                .lineSequence()
+                .filter { it.isNotBlank() && it.substringBefore('=') != host }
+                .toMutableList()
+            lines.add("$host=$encoded")
+            p[KEY_REMOTE_APPS] = lines.joinToString("\n")
+        }
+    }
+
+    private fun encodeRemoteApps(apps: List<RemoteApp>): String {
+        val array = JSONArray()
+        apps.forEach { app ->
+            array.put(JSONObject().put("p", app.packageName).put("l", app.label))
+        }
+        return array.toString()
+    }
+
+    // ---------------- remembered lists ----------------
+
+    suspend fun loadAppSort(): String? = context.dataStore.data.first()[KEY_APP_SORT]
+
+    suspend fun saveAppSort(value: String) {
+        context.dataStore.edit { it[KEY_APP_SORT] = value }
+    }
+
+    suspend fun loadFileSort(): String? = context.dataStore.data.first()[KEY_FILE_SORT]
+
+    suspend fun saveFileSort(value: String) {
+        context.dataStore.edit { it[KEY_FILE_SORT] = value }
+    }
+
+    suspend fun loadFileGrid(): Boolean? = context.dataStore.data.first()[KEY_FILE_GRID]
+
+    suspend fun saveFileGrid(value: Boolean) {
+        context.dataStore.edit { it[KEY_FILE_GRID] = value }
+    }
+
+    /** Last upload folder for each TV, so switching TVs does not reuse a path. */
+    suspend fun loadUploadPath(host: String): String? {
+        val lines = context.dataStore.data.first()[KEY_UPLOAD_PATHS].orEmpty()
+        return lines.lineSequence()
+            .firstOrNull { it.substringBefore('=') == host }
+            ?.substringAfter('=', "")
+            ?.takeIf { it.isNotBlank() }
+    }
+
+    suspend fun saveUploadPath(host: String, path: String) {
+        context.dataStore.edit { p ->
+            val lines = p[KEY_UPLOAD_PATHS].orEmpty()
+                .lineSequence()
+                .filter { it.isNotBlank() && it.substringBefore('=') != host }
+                .toMutableList()
+            lines.add("$host=$path")
+            p[KEY_UPLOAD_PATHS] = lines.joinToString("\n")
+        }
+    }
+
+    private fun decodeRemoteApps(raw: String): List<RemoteApp> = runCatching {
+        val array = JSONArray(raw)
+        (0 until array.length()).mapNotNull { index ->
+            val item = array.optJSONObject(index) ?: return@mapNotNull null
+            val pkg = item.optString("p").trim()
+            if (pkg.isBlank()) return@mapNotNull null
+            val label = item.optString("l").trim().ifBlank { prettifyPackageLabel(pkg) }
+            RemoteApp(pkg, label)
+        }.take(REMOTE_APP_LIMIT)
+    }.getOrDefault(emptyList())
 }

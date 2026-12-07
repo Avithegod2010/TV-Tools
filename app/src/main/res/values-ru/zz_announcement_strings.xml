@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Объявление для бета-версии. В будущем его может заменить удалённый источник. -->
+    <string name="announcement_beta_title">Присоединяйтесь к Telegram-группе TV Tools</string>
+    <string name="announcement_beta_body">Это тестовое сообщение. Присоединяйтесь к нашему Telegram-каналу, чтобы следить за бета-сборками, сообщать о проблемах и отправлять отзывы.</string>
+    <string name="announcement_beta_join">Перейти в \@avithegod_github</string>
+    <string name="announcement_close">Скрыть объявление</string>
+    <string name="telegram_channel_handle">\@avithegod_github</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_225_hero">Ein TV-Kopfbereich, der zu dir kommt</string>
+    <string name="about_note_225_hero_detail">Ziehe den Gerätebildschirm nach unten, und TV-Grafik, Name und Verbindungsstatus wachsen zu einem halbhohen Hero.</string>
+    <string name="about_note_225_dock">Größere Fernbedienung, saubereres Dock</string>
+    <string name="about_note_225_dock_detail">Die Fernbedienungstaste ist größer und kräftiger, und die Auswahlpille gleitet ohne dunkles Aufblitzen zwischen den Zielen.</string>
+    <string name="about_note_225_tweaks">Tweaks zeigt den Gerätezustand</string>
+    <string name="about_note_225_tweaks_detail">Speicher, RAM, CPU, Netzwerk und Laufzeit sind jetzt im Tweaks-Tab, mit den alten TV-Tweaks nur einen Tipp entfernt.</string>
+    <string name="about_note_225_apps">Apps öffnen schneller</string>
+    <string name="about_note_225_apps_detail">Die App-Liste erscheint sofort; Symbole, Größen und Versionen füllen sich dahinter.</string>
+    <string name="about_note_225_debloat">Ein ruhigerer Debloat-Bildschirm</string>
+    <string name="about_note_225_debloat_detail">Weniger Text, Auswahl über die ganze Zeile und eine richtige Aktivieren-Aktion für bereits deaktivierte Pakete.</string>
+    <string name="about_note_225_settings">Einstellungen halten sich zurück</string>
+    <string name="about_note_225_settings_detail">Einrichtung, Gerätezugriff, Listenquellen, Wartung und Updates sind unter einer Erweitert-Karte gebündelt.</string>
+    <string name="about_note_225_launchers">Ein Launcher-Leitfaden</string>
+    <string name="about_note_225_launchers_detail">Vergleiche Projectivy, tvOS Launcher und Clean YourTV, sieh, was installiert ist, und öffne die Startseiten-Einstellungen des Fernsehers sicher.</string>
+    <string name="about_note_225_remote_space">Eine kompaktere Fernbedienung</string>
+    <string name="about_note_225_remote_space_detail">Steuerkreuz, Navigation und Lautstärketasten sitzen jetzt zusammen, statt auseinanderzudriften.</string>
+    <string name="about_note_225_upload">Überallhin hochladen</string>
+    <string name="about_note_225_upload_detail">Wähle einen beliebigen Ordner auf dem Fernseher; die App merkt ihn sich für diesen Fernseher, statt immer Download zu verwenden.</string>
+    <string name="about_note_225_sort">Deine Reihenfolge bleibt</string>
+    <string name="about_note_225_sort_detail">Die Listen Apps und Dateien behalten die gewählte Sortierung, und Dateien behält die Raster- oder Listenansicht.</string>
+    <string name="whatsnew_support_title">Entwicklung unterstützen</string>
+    <string name="whatsnew_support_subtitle">Hilf mit, TV Tools kostenlos, werbefrei und unabhängig zu halten.</string>
+</resources>

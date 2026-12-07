@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_225_local_title">Разрешить локальную сеть</string>
+    <string name="permission_225_local_body">Android 17 блокирует поиск телевизоров и IP-подключения, пока TV Tools не разрешён в вашей сети Wi-Fi. Ничего не покидает вашу сеть.</string>
+    <string name="permission_225_local_allow">Разрешить</string>
+    <string name="permission_225_local_settings">Открыть настройки</string>
+    <string name="permission_225_local_denied">Всё ещё заблокировано? Откройте Настройки → Приложения → TV Tools → Разрешения и разрешите «Устройства поблизости» / «Локальная сеть».</string>
+</resources>

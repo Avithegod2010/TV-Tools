@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_health_connected">कनेक्ट है</string>
+    <string name="home_health_reconnecting">फिर कनेक्ट हो रहा है</string>
+    <string name="home_health_offline">ऑफ़लाइन</string>
+    <string name="home_quick_remote">रिमोट</string>
+    <string name="home_quick_files">फ़ाइलें</string>
+    <string name="home_quick_mirror">मिरर</string>
+    <string name="home_quick_apps">ऐप्स</string>
+    <string name="home_scanning_title">टीवी खोजे जा रहे हैं…</string>
+    <string name="home_scanning_body">टीवी चालू और उसी Wi-Fi पर रखें। इसमें आमतौर पर कुछ सेकंड लगते हैं।</string>
+    <string name="home_empty_no_saved_title">अभी कोई टीवी सेव नहीं है</string>
+    <string name="home_empty_no_saved_body">अपने टीवी पर दिख रहा पता जोड़ें, या टीवी के उसी Wi-Fi पर और डीबगिंग चालू होने पर दोबारा स्कैन करें।</string>
+    <string name="home_empty_no_devices_title">इस नेटवर्क पर कोई टीवी नहीं मिला</string>
+    <string name="home_empty_no_devices_body">जाँचें कि टीवी जगा है, उसी नॉन-गेस्ट Wi-Fi पर है, और ADB या वायरलेस डीबगिंग चालू है। फिर दोबारा स्कैन करें या टीवी पर दिख रहा पता जोड़ें।</string>
+    <string name="home_empty_add_by_ip">IP पते से जोड़ें</string>
+    <string name="home_empty_scan_again">दोबारा स्कैन करें</string>
+    <string name="home_setup_intro">चार छोटे चरण: टीवी चुनें, उसी Wi-Fi से जुड़ें, डीबगिंग चालू करें, फिर कनेक्ट करें। इसमें लगभग दो मिनट लगते हैं, और आप छोड़कर बाद में होम स्क्रीन से कनेक्ट कर सकते हैं।</string>
+    <string name="home_setup_skip">सेटअप छोड़ें</string>
+    <string name="home_welcome_steps">चार छोटे चरण, लगभग दो मिनट। आप छोड़कर बाद में कनेक्ट कर सकते हैं।</string>
+</resources>

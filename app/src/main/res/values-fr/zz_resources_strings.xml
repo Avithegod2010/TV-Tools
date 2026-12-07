@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="resources_storage">Stockage interne</string>
+    <string name="resources_used">%1$s sur %2$s utilisés</string>
+    <string name="resources_free">%1$s libres</string>
+    <string name="resources_cpu">Processeur</string>
+    <string name="resources_memory">Mémoire</string>
+    <string name="resources_network">Réseau</string>
+</resources>

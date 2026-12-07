@@ -1,0 +1,4 @@
+<resources>
+    <string name="network_transfer_stalled">फ़ाइल ट्रांसफ़र रुक गया है। फ़ाइल दोबारा भेजने की कोशिश करें।</string>
+    <string name="network_transfer_size_mismatch">टीवी ने फ़ाइल के पूरे आकार की पुष्टि नहीं की। फ़ाइल दोबारा भेजने की कोशिश करें।</string>
+</resources>

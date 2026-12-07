@@ -6,11 +6,15 @@ import com.tvtools.app.AppServices
 import com.tvtools.app.R
 import com.tvtools.app.TvToolsApp
 import com.tvtools.app.adb.AdbClient
+import com.tvtools.app.adb.DeviceInfoProvider
 import com.tvtools.app.data.DeviceProto
+import com.tvtools.app.data.DeviceStats
 import com.tvtools.app.data.Macro
 import com.tvtools.app.data.NowPlaying
 import com.tvtools.app.data.TvDevice
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -18,8 +22,22 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
+
+/**
+ * The default Home filter keeps every pairing advert unless the same TV also has a
+ * connect advert, so a TV that only broadcasts _adb-tls-pairing is never hidden.
+ * [showAll] keeps the duplicate pairing/connect pair and every other advert.
+ */
+internal fun shouldShowDevice(
+    device: TvDevice,
+    showAll: Boolean,
+    nonPairingIds: Set<String> = emptySet(),
+): Boolean = showAll || !device.pairing || device.discoveryId == null ||
+    device.discoveryId !in nonPairingIds
 
 data class HomeUiState(
     val devices: List<TvDevice> = emptyList(),
@@ -34,10 +52,16 @@ data class HomeUiState(
     val nowPlaying: NowPlaying? = null,
     val macros: List<Macro> = emptyList(),
     val previewBusy: Boolean = false,
+    /** All three mDNS advert types failed to start; Add by IP is the reliable path. */
+    val mdnsFailed: Boolean = false,
+    /** The phone has no Wi-Fi/Ethernet link, so no LAN scan could have run. */
+    val networkUnavailable: Boolean = false,
 ) {
     val visibleDevices: List<TvDevice>
-        get() = if (showAll) devices
-        else devices.filter { !it.pairing } // main filter hides pairing-only adverts
+        get() {
+            val nonPairingIds = devices.filter { !it.pairing }.mapNotNull { it.discoveryId }.toSet()
+            return devices.filter { shouldShowDevice(it, showAll, nonPairingIds) }
+        }
 
     /** Pinned TV wins; otherwise fall back to the last connected one. */
     val heroDevice: TvDevice?
@@ -53,6 +77,12 @@ sealed interface HomeEvent {
 }
 
 enum class HomeConnectionFailure { CONNECT, PAIR, PAIRED_NEEDS_PORT, PAIRED_CONNECT }
+
+/** Resource snapshot for the Home card, including a measured network rate. */
+data class HomeResources(
+    val stats: DeviceStats,
+    val bytesPerSecond: Long,
+)
 
 /** Result of the last batch check for a saved TV. */
 enum class BatchState { CHECKING, ONLINE, OFFLINE }
@@ -73,10 +103,64 @@ class HomeViewModel : ViewModel() {
     internal val connectionOutcome = _connectionOutcome.asStateFlow()
 
     private var discoveryJob: Job? = null
+    private var probeJob: Job? = null
+    private val probedDevice = MutableStateFlow<TvDevice?>(null)
     internal val connectionStatus = AppServices.recovery.status
     internal val initialConnection = AppServices.recovery.initialConnection
 
+    /** Live ADB selection for the Home status chip and quick actions (no polling). */
+    val liveDevice: StateFlow<AdbClient.ConnectedDevice?> = adb.connections
+
+    private val _resources = MutableStateFlow<HomeResources?>(null)
+    val resources: StateFlow<HomeResources?> = _resources.asStateFlow()
+    private var resourcesJob: Job? = null
+
+    /**
+     * Poll the connected TV for storage, RAM, CPU and network while Home is visible.
+     * Paused during transfers so the stats never compete with the single ADB stream.
+     */
+    fun startResourcesPolling() {
+        if (resourcesJob?.isActive == true) return
+        resourcesJob = viewModelScope.launch(Dispatchers.IO) {
+            val provider = DeviceInfoProvider(adb)
+            var lastTotal = -1L
+            var lastAt = 0L
+            while (isActive) {
+                if (adb.isConnected && !adb.isTransferActive) {
+                    runCatching { provider.getStats() }.onSuccess { stats ->
+                        val total = stats.netRxBytes + stats.netTxBytes
+                        val now = System.currentTimeMillis()
+                        val rate = if (lastTotal >= 0 && now > lastAt) {
+                            ((total - lastTotal).coerceAtLeast(0) * 1000 / (now - lastAt))
+                        } else {
+                            0L
+                        }
+                        lastTotal = total
+                        lastAt = now
+                        _resources.value = HomeResources(stats, rate)
+                    }
+                }
+                delay(5_000)
+            }
+        }
+    }
+
+    fun stopResourcesPolling() {
+        resourcesJob?.cancel()
+        resourcesJob = null
+    }
+
     init {
+        viewModelScope.launch {
+            discovery.mdnsFailed.collect { failed ->
+                _ui.value = _ui.value.copy(mdnsFailed = failed)
+            }
+        }
+        viewModelScope.launch {
+            AppServices.networks.current.collect { lan ->
+                _ui.value = _ui.value.copy(networkUnavailable = lan == null)
+            }
+        }
         viewModelScope.launch {
             val last = prefs.loadLastDevice()
             val saved = prefs.loadDevices()
@@ -269,11 +353,27 @@ class HomeViewModel : ViewModel() {
             return
         }
         _ui.value = _ui.value.copy(devices = emptyList(), scanning = true)
+        probeJob?.cancel()
+        probedDevice.value = null
+        // mDNS and the /24 scan can both miss a TV on a VPN or an unusual prefix.
+        // Show the last endpoint as soon as it answers a TCP probe.
+        probeJob = viewModelScope.launch {
+            val last = prefs.loadLastDevice() ?: return@launch
+            val reachable = discovery.probe(last.host, last.port)
+            if (!isActive) return@launch
+            probedDevice.value = last.takeIf { reachable }
+            if (reachable) {
+                _ui.update { it.copy(devices = mergeDevices(it.devices, last)) }
+            }
+        }
         discoveryJob = viewModelScope.launch {
             discovery.discover(scanSubnetToo = true)
                 .catch { _ui.value = _ui.value.copy(scanning = false) }
                 .collect { event ->
-                    _ui.value = _ui.value.copy(devices = event.devices, scanning = event.scanning)
+                    _ui.value = _ui.value.copy(
+                        devices = mergeDevices(event.devices, probedDevice.value),
+                        scanning = event.scanning,
+                    )
                     // Remember advertised pairing ports so re-pairing only needs the code.
                     event.devices.filter { it.pairing }.forEach { advert ->
                         val key = "${advert.host}:${advert.port}"
@@ -288,8 +388,15 @@ class HomeViewModel : ViewModel() {
     fun stopDiscovery() {
         discoveryJob?.cancel()
         discoveryJob = null
+        probeJob?.cancel()
+        probeJob = null
+        probedDevice.value = null
         _ui.value = _ui.value.copy(devices = emptyList(), scanning = false)
     }
+
+    private fun mergeDevices(discovered: List<TvDevice>, extra: TvDevice?): List<TvDevice> =
+        (discovered + listOfNotNull(extra))
+            .distinctBy { listOf(it.host, it.port, it.proto, it.pairing) }
 
     private val pairingPortsSaved = mutableSetOf<String>()
 

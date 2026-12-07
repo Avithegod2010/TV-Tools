@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_preview_key_sound">Escuchar el sonido de tecla</string>
+    <string name="remote_test_vibration">Probar vibración</string>
+    <string name="remote_preview_hint">Ambas vistas previas usan el paquete, la intensidad, el volumen y la fuerza háptica de arriba, para que oigas y sientas exactamente lo que hacen las teclas del mando.</string>
+    <string name="remote_preview_sound_volume_zero">El volumen es 0. Súbelo para oír el clic de la tecla.</string>
+    <string name="remote_tips_button">Consejos del mando</string>
+    <string name="remote_tips_title">Consejos del mando</string>
+    <string name="remote_tips_repeat">Mantén una flecha o una tecla de volumen para repetirla.</string>
+    <string name="remote_tips_modes">Cambia arriba entre D-pad, táctil, juego y gestos.</string>
+    <string name="remote_tips_layout">Toca Diseño para elegir columnas, tamaño del D-pad y secciones ocultas para este televisor.</string>
+    <string name="remote_tips_quick_keys">Usa Editar en la tira de teclas rápidas para añadir, reordenar o quitar accesos.</string>
+    <string name="remote_tips_dismiss">Entendido</string>
+    <string name="remote_no_session_title">Ningún televisor conectado</string>
+    <string name="remote_no_session_message">Conéctate a un televisor desde la pestaña Inicio y vuelve a abrir el mando. Las teclas enviadas ahora no llegarán a ningún televisor.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_225_customise_title">हे तुमचे करा</string>
+    <string name="setup_225_customise_body">आता थीम आणि अ‍ॅक्सेंट निवडा. नंतर सेटिंगमध्ये सर्व बदलू शकता.</string>
+    <string name="setup_225_haptics">हॅप्टिक फीडबॅक</string>
+    <string name="setup_225_haptics_body">की आणि बटणांवर कंपन</string>
+    <string name="setup_225_reduced_motion">कमी हालचाल</string>
+    <string name="setup_225_reduced_motion_body">प्रेसवर स्केलिंग किंवा स्प्रिंगसारखी हालचाल नाही</string>
+</resources>

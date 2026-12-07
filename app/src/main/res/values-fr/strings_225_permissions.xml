@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_225_local_title">Autoriser le réseau local</string>
+    <string name="permission_225_local_body">Android 17 bloque la découverte du téléviseur et les connexions IP tant que TV Tools n’est pas autorisé sur votre Wi-Fi. Rien ne quitte votre réseau.</string>
+    <string name="permission_225_local_allow">Autoriser</string>
+    <string name="permission_225_local_settings">Ouvrir les paramètres</string>
+    <string name="permission_225_local_denied">Toujours bloqué ? Ouvrez Paramètres → Applications → TV Tools → Autorisations et autorisez Appareils à proximité / Réseau local.</string>
+</resources>

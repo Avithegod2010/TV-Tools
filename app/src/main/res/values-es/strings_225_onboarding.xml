@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_225_customise_title">Hazlo tuyo</string>
+    <string name="setup_225_customise_body">Elige un tema y un acento ahora. Puedes cambiar todo más tarde en Ajustes.</string>
+    <string name="setup_225_haptics">Vibración táctil</string>
+    <string name="setup_225_haptics_body">Vibra al pulsar teclas y botones</string>
+    <string name="setup_225_reduced_motion">Movimiento reducido</string>
+    <string name="setup_225_reduced_motion_body">Sin escala al pulsar ni movimiento elástico</string>
+</resources>

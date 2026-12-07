@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostics_225_include_log">Inclure le journal système</string>
+    <string name="diagnostics_225_include_log_detail">Uniquement les 200 dernières lignes de cette application. Désactivé par défaut.</string>
+    <string name="diagnostics_225_share">Partager le rapport</string>
+    <string name="diagnostics_225_share_chooser">Envoyer les diagnostics avec</string>
+    <string name="diagnostics_225_share_failed">Aucune application ne peut partager le rapport</string>
+    <string name="diagnostics_225_private_note">Rien n’est envoyé automatiquement. Le rapport ne quitte ce téléphone que lorsque vous choisissez une application pour l’envoyer.</string>
+    <string name="diagnostics_225_report_action">Signaler</string>
+    <string name="diagnostics_225_subject">Diagnostics TV Tools</string>
+</resources>

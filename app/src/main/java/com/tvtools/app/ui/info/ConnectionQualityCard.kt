@@ -33,6 +33,8 @@ import com.tvtools.app.AppServices
 import com.tvtools.app.R
 import com.tvtools.app.ui.common.CardTitle
 import com.tvtools.app.ui.common.InfoCard
+import com.tvtools.app.ui.theme.StatNumber
+import com.tvtools.app.ui.theme.StatUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.InetSocketAddress
@@ -75,11 +77,11 @@ fun ConnectionQualityCard() {
             Spacer(Modifier.width(8.dp))
             Text(
                 "$score",
-                style = MaterialTheme.typography.titleMedium,
+                style = StatNumber,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
             )
-            Text("/100", style = MaterialTheme.typography.labelSmall,
+            Text("/100", style = StatUnit,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.height(8.dp))
@@ -106,7 +108,7 @@ fun ConnectionQualityCard() {
                 if (handshake > 0) stringResource(R.string.milliseconds, handshake) else "—",
                 rssi?.let { "$it dBm" } ?: "—",
             ),
-            style = MaterialTheme.typography.bodySmall,
+            style = StatUnit,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -5,7 +5,112 @@ All notable changes to TV Tools are documented here.
 The project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 Versions before 1.2 were development milestones and were not published as signed releases.
 
-## [Unreleased]
+## [2.2.6] - 2026-12-07
+
+### Fixed
+
+- Every string added in 2.2.5 is now translated into German, Hindi, Russian, Marathi, French and Spanish, and the older 2.2.0 screens that had stayed in English are translated into German, Spanish, French and Hindi.
+- Stable builds no longer tell you to open "TV Tools Beta" in Android settings when the local-network permission is blocked.
+- Android lint now reports zero missing translations, so the check stays green.
+
+### Changed
+
+- The Telegram channel URL is shared by every locale instead of only some.
+
+## [2.2.5] - 2026-12-04
+
+### Added
+
+- Tweaks destination in the dock: live storage, RAM, CPU, network and uptime for the connected TV, with one-tap links to TV tweaks, debloat and the storage analyzer.
+- "Add more" tile on the device overview, opening the full tool catalogue to pin or unpin quick tools.
+- Detailed APK install progress with app/package/version, stage, percentage, bytes, speed, ETA, failure point and retry.
+- TV tweaks screen: Private DNS ad blocking (`dns.adguard-dns.com`), faster system animations, one-tap cache clearing, screenshot capture, and restart/sleep.
+- Custom remote app shortcuts: add up to eight TV apps to the remote and launch any of them with one tap, with real icons pulled from the TV when available.
+- Custom debloat list sources: keep the bundled CleanYourTV catalog or point the app at your own HTTPS folder containing `index.json`, with offline cache fallback and attribution.
+- In-app announcements fed from `announcements.json`, with a beta test notice linking the Telegram group.
+- Four additional named themes: Sand, Rose, Ocean night and Graphite, each with its own palette, plus matching quick looks.
+- One unified theme: the appearance picker now writes a single global look, and connecting a TV no longer overwrites it with a saved per-TV theme.
+- Landscape remote: the tool icons move into the More sheet and the pad sits beside the keys so nothing is squeezed.
+- Paper white theme and seven more appearance presets; twelve quick looks in total.
+- Debloat & clean screen with 529 per-model package lists from CleanYourTV (MIT), package preview, group selection, protected-package guard, per-TV history, undo last, and restore all. It only disables with `pm disable-user`; nothing is uninstalled.
+- Install-kind preview before upload: new install, update, reinstall, or a blocked downgrade.
+- Cancel button for the upload phase of an install.
+- Links to CleanYourTV (official), the community CleanYourTV app on F-Droid, and Tellyscope, plus a safety checklist.
+- Device access screen showing this phone's ADB SHA-256 fingerprint, current endpoint, and how to revoke access on the TV.
+- Undo for disabling or enabling an app.
+- Tabular numerals for live stats so values do not jitter.
+- Community & Support page with a Telegram community card, feedback links, project links and share action.
+- Opt-in setting for update checks on launch (off by default).
+
+### Changed
+
+- Remote button in the dock now uses a larger, bolder signalling-remote icon on a clean bar, and the selection pill slides between destinations.
+- The remote's portrait pad is a fixed height, so the D-pad, navigation and volume rows sit together instead of floating apart.
+- The dock now gives the Remote a real middle slot: five equal destinations, a 60 dp button centred on the bar's top edge, and a round notch with rounded fillets cut into the surface around it.
+- The selection pill now hugs the icon only, leaving the label clear, and the button sits flat in the notch instead of casting a grey ring into the gap.
+- The launcher icon now uses the new pixel TV + remote artwork for both adaptive and legacy icons.
+- Uploads can go to any folder on the TV, chosen with a folder browser and remembered per TV, instead of always landing in Download.
+- Apps and Files keep their chosen sort (and Files its grid/list view) across launches.
+- The phone stays awake while an APK is being copied, pushed and installed.
+- Launchers marks the launcher the TV is currently using and refreshes when you come back from the TV's settings.
+- The in-app update sheet lists the tighter remote, chosen upload folder and remembered sorting.
+- Pull the device screen down and the TV artwork, name and connection status expand into a half-screen hero.
+- New pixel TV + remote artwork across the app, README and repository preview.
+- Settings keeps daily options on the surface and folds setup, device access, list source, maintenance and updates into one Advanced card; the device menu does the same for the TV look and palette actions.
+- "Add more" and every pinned quick tool in a row now share the same height.
+- First-run customisation step: pick a theme, accent, haptics and reduced motion before connecting; light lavender is now the default look to match the icon.
+- Launchers screen: shows the TV's current home app, marks installed recommendations, links Projectivy, tvOS Launcher and Clean YourTV to their official pages, and opens the TV's Home settings without switching anything automatically.
+- Quick tools default to Install, Upload files, File manager, Music and Tweaks; existing customised grids are kept.
+- Debloat & clean is reduced to the essentials, and an already-disabled package can now be re-enabled from its row.
+- The apps list appears as soon as packages are listed; sizes, versions and icons stream in afterwards instead of blocking the screen.
+- App icons load again on TVs where the size lookup fails: the 48 MB budget accepts unknown sizes and a failed pull is retried once.
+- Android 17: if the new local-network permission is denied, the home screen now explains it and offers Allow / Open settings instead of silently finding no TVs; the report also records the permission state.
+- Diagnostics now keep a rolling event journal (startup, ADB changes, install and upload failures) alongside the last crash; the report can include this app's last 200 log lines on request and is shared manually, never uploaded. Failure snackbars in Tools and Apps offer a Report action.
+- Landscape now uses a 48 dp header and an icon-only dock, and the remote splits into pad + keys side by side instead of squeezing the pad.
+- One appearance picker: a theme chosen in Settings or setup stays the same in every screen and across reconnects.
+- The device name sits at the top-left with a small TV badge, like Tellyscope, instead of a centred title block.
+- Home shows a live storage / CPU / memory / network card for the connected TV.
+- Debloat lists only packages actually installed on the TV by default, with a "Show not installed" filter, and package rows are nested under their group with a guide line.
+- Settings is rebuilt as grouped cards with expandable details; the overlapping divider sections and duplicate "Advanced" headings are gone.
+- The remote fits on one screen without scrolling: the channel row is removed, secondary cards (now playing, app shortcuts, quick keys) moved to a "More" sheet, and custom app tiles sit under the volume row.
+- Home scrolls as one page, so the saved and discovered devices are always reachable.
+- Device information loads in one ADB round trip instead of six.
+- The Telegram link now points to @avithegod_github throughout the app.
+- Remote is a bottom-navigation destination; Shell and Installed Apps moved into the Tools feature list.
+- Large APKs use the acknowledged upload path with an on-TV size check and a size-aware install timeout.
+- Install and transfer errors are more specific (storage, invalid APK, signature, downgrade).
+- Connection recovery retries every 5 seconds while the TV is unreachable, and holds after two authorization refusals instead of prompting in a loop.
+- TV discovery is more resilient: the Android 17 local-network permission is requested, mDNS holds a multicast lock, a failed network-bound NSD listener retries unbound, pairing-only adverts stay visible, and the last known endpoint is probed directly.
+- Stats polling pauses during a file transfer so it never competes with the ADB stream.
+- The install card shows the kind of install and only offers Cancel while the upload can still be stopped.
+
+### Fixed
+
+- Tapping a dock destination no longer flashes a dark ripple across the whole slot.
+- Debloat checkboxes are a normal size and the whole row toggles selection.
+- Installing APKs larger than ~150 MB no longer drops at around one percent.
+- Install retries do not re-upload a verified APK.
+- A cancelled or dropped upload removes its temporary staging file from the TV and its cached copy from the phone.
+- The ADB session is re-established after the system file picker if it was torn down.
+- A blocked downgrade or a failed preflight no longer leaves a picked APK in the phone cache.
+
+## [2.1.0] - 2026-11-30
+
+### Added
+
+- Key sound intensity (Light / Medium / Strong) and a 0–100% volume slider in Settings → Remote → Advanced, applied to soft key clicks.
+
+### Changed
+
+- The D-pad dial is now a true symmetrical circle; expressive shapes now affects only the press spring.
+- Channel up/down and 0–9 now share one compact horizontal row below Back, Home and Menu.
+
+### Fixed
+
+- Long file transfers no longer drop around the one-minute mark: the idle watchdog resets on progress and TV acknowledgements have explicit deadlines.
+- Upload READY/ACK waits keep the transfer alive; cancelling a transfer no longer tears down the ADB session.
+- Certificate-only ADB identity state recovers instead of refusing to connect; downloads compare the exact byte count.
+- Reconnects stay on the TV the user selected across network changes.
 
 ## [2.0.0] — 2026-11-29
 

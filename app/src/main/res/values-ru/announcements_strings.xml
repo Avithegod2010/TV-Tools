@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="announcements_title">Объявления</string>
+    <string name="announcements_summary">Читайте объявления TV Tools</string>
+    <string name="announcements_refresh">Обновить объявления</string>
+    <string name="announcements_loading">Загрузка объявлений...</string>
+    <string name="announcements_empty">Пока нет объявлений.</string>
+    <string name="announcements_unavailable">Не удалось обновить объявления. Проверьте подключение к интернету и попробуйте ещё раз.</string>
+</resources>

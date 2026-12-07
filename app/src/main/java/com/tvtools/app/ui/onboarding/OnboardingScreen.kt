@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -38,6 +39,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -70,10 +72,11 @@ import com.tvtools.app.ui.home.HomeEvent
 import com.tvtools.app.ui.home.HomeViewModel
 import com.tvtools.app.ui.home.formatEndpoint
 import com.tvtools.app.ui.home.parseHostPort
+import com.tvtools.app.ui.theme.AppearancePicker
 import com.tvtools.app.ui.theme.LocalReducedMotion
 
 private enum class SetupStep(val number: Int) {
-    DEVICE(1), HDMI(2), NETWORK(2), DEBUGGING(3), CONNECTION(4), CONNECTED(4),
+    DEVICE(1), CUSTOMISE(2), HDMI(2), NETWORK(3), DEBUGGING(4), CONNECTION(5), CONNECTED(5),
 }
 
 private enum class Platform(
@@ -99,6 +102,7 @@ fun OnboardingScreen(
     onOpenRemote: (String) -> Unit,
     onBackToWelcome: (() -> Unit)? = null,
     onOpenSupport: (() -> Unit)? = null,
+    onOpenDebloat: () -> Unit,
     viewModel: HomeViewModel = viewModel(key = "guided-setup"),
 ) {
     var step by rememberSaveable { mutableStateOf(SetupStep.DEVICE) }
@@ -120,7 +124,7 @@ fun OnboardingScreen(
     val reducedMotion = LocalReducedMotion.current
     val scrollState = rememberScrollState()
     val focusManager = LocalFocusManager.current
-    val totalSteps = if (step == SetupStep.HDMI) 2 else 4
+    val totalSteps = if (step == SetupStep.HDMI) 2 else 5
     val linearProgress = step.number.toFloat() / totalSteps
     val animatedProgress by animateFloatAsState(
         targetValue = linearProgress,
@@ -147,7 +151,9 @@ fun OnboardingScreen(
         code = ""
         step = when (step) {
             SetupStep.DEVICE -> SetupStep.DEVICE
-            SetupStep.HDMI, SetupStep.NETWORK -> SetupStep.DEVICE
+            SetupStep.CUSTOMISE -> SetupStep.DEVICE
+            SetupStep.HDMI -> SetupStep.DEVICE
+            SetupStep.NETWORK -> SetupStep.CUSTOMISE
             SetupStep.DEBUGGING -> SetupStep.NETWORK
             SetupStep.CONNECTION -> SetupStep.DEBUGGING
             SetupStep.CONNECTED -> SetupStep.CONNECTION
@@ -209,6 +215,7 @@ fun OnboardingScreen(
 
     val title = when (step) {
         SetupStep.DEVICE -> R.string.setup_pick_device
+        SetupStep.CUSTOMISE -> R.string.setup_225_customise_title
         SetupStep.HDMI -> R.string.setup_hdmi_title
         SetupStep.NETWORK -> R.string.setup_network_title
         SetupStep.DEBUGGING -> R.string.setup_enable_debugging
@@ -235,8 +242,14 @@ fun OnboardingScreen(
                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                 style = MaterialTheme.typography.labelLarge,
             )
-            TextButton(onClick = onSkip, enabled = !connecting) {
-                Text(stringResource(if (step == SetupStep.CONNECTED) R.string.done else R.string.skip))
+            // Kept in the fixed header so it never scrolls away, with a 48 dp target.
+            // Always enabled: leaving setup only marks onboarding done and pops the
+            // screen, so it must stay reachable even while a connection is running.
+            TextButton(
+                onClick = onSkip,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(if (step == SetupStep.CONNECTED) R.string.done else R.string.home_setup_skip))
             }
         }
         LinearProgressIndicator(
@@ -256,6 +269,7 @@ fun OnboardingScreen(
             )
             when (step) {
                 SetupStep.DEVICE -> {
+                    SetupText(R.string.home_setup_intro)
                     SetupText(R.string.setup_choose_device_body)
                     Column(
                         Modifier.selectableGroup(),
@@ -279,6 +293,34 @@ fun OnboardingScreen(
                             }
                         }
                     }
+                    if (onOpenSupport != null) {
+                        TextButton(onClick = onOpenSupport) {
+                            Text(stringResource(R.string.about_support_title))
+                        }
+                    }
+                }
+                SetupStep.CUSTOMISE -> {
+                    SetupText(R.string.setup_225_customise_body)
+                    val settings by AppServices.settings.state.collectAsState()
+                    AppearancePicker(
+                        settings = settings,
+                        onTheme = AppServices.settings::setThemeMode,
+                        onAccent = AppServices.settings::setAccent,
+                        onPreset = AppServices.settings::setAppearance,
+                        includeTvAccent = false,
+                    )
+                    SetupToggle(
+                        title = R.string.setup_225_haptics,
+                        body = R.string.setup_225_haptics_body,
+                        checked = settings.haptics,
+                        onCheckedChange = AppServices.settings::setHaptics,
+                    )
+                    SetupToggle(
+                        title = R.string.setup_225_reduced_motion,
+                        body = R.string.setup_225_reduced_motion_body,
+                        checked = settings.reducedMotion,
+                        onCheckedChange = AppServices.settings::setReducedMotion,
+                    )
                     if (onOpenSupport != null) {
                         TextButton(onClick = onOpenSupport) {
                             Text(stringResource(R.string.about_support_title))
@@ -467,7 +509,7 @@ fun OnboardingScreen(
         }
 
         val primaryAction = when (step) {
-            SetupStep.DEVICE, SetupStep.NETWORK, SetupStep.DEBUGGING -> R.string.next
+            SetupStep.DEVICE, SetupStep.CUSTOMISE, SetupStep.NETWORK, SetupStep.DEBUGGING -> R.string.next
             SetupStep.HDMI -> R.string.setup_choose_hdmi_device
             SetupStep.CONNECTED -> R.string.setup_open_remote
             SetupStep.CONNECTION -> null
@@ -477,8 +519,9 @@ fun OnboardingScreen(
                 onClick = {
                     when (step) {
                         SetupStep.DEVICE -> {
-                            step = if (platform?.debugging == null) SetupStep.HDMI else SetupStep.NETWORK
+                            step = if (platform?.debugging == null) SetupStep.HDMI else SetupStep.CUSTOMISE
                         }
+                        SetupStep.CUSTOMISE -> step = SetupStep.NETWORK
                         SetupStep.HDMI -> {
                             platform = null
                             step = SetupStep.DEVICE
@@ -502,6 +545,12 @@ fun OnboardingScreen(
                 enabled = step != SetupStep.DEVICE || platform != null,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).heightIn(min = 48.dp),
             ) { Text(stringResource(primaryAction)) }
+        }
+        if (step == SetupStep.CONNECTED) {
+            OutlinedButton(
+                onClick = onOpenDebloat,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).heightIn(min = 48.dp),
+            ) { Text(stringResource(R.string.setup_debloat)) }
         }
     }
 }
@@ -567,9 +616,33 @@ private fun SetupText(@StringRes text: Int) {
 }
 
 @Composable
+private fun SetupToggle(
+    @StringRes title: Int,
+    @StringRes body: Int,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(body),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+@Composable
 private fun SetupIllustration(step: SetupStep, reducedMotion: Boolean) {
     val symbol = when (step) {
         SetupStep.DEVICE, SetupStep.HDMI -> Icons.Default.Tv
+        SetupStep.CUSTOMISE -> Icons.Default.Palette
         SetupStep.NETWORK -> Icons.Default.Wifi
         SetupStep.DEBUGGING -> Icons.Default.Settings
         SetupStep.CONNECTION -> Icons.Default.Search

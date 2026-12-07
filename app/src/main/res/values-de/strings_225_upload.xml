@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="upload_destination_label">Ziel: %1$s</string>
+    <string name="upload_destination_change">Ziel ändern</string>
+    <string name="upload_destination_title">Hochladen nach</string>
+    <string name="upload_destination_up">Nach oben</string>
+    <string name="upload_destination_new">Neuer Ordner</string>
+    <string name="upload_destination_create">Erstellen</string>
+    <string name="upload_destination_use">Diesen Ordner verwenden</string>
+    <string name="upload_destination_failed">Ordner konnten nicht aufgelistet werden: %1$s</string>
+    <string name="uploaded_to_path">Nach %1$s hochgeladen</string>
+</resources>

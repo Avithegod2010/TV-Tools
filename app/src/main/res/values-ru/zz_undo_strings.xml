@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_disabled_undo">Отключено: %1$s</string>
+    <string name="app_enabled_undo">Включено: %1$s</string>
+    <string name="undo">Отменить</string>
+</resources>

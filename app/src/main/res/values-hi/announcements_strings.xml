@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="announcements_title">घोषणाएँ</string>
+    <string name="announcements_summary">TV Tools की सूचनाएँ पढ़ें</string>
+    <string name="announcements_refresh">घोषणाएँ रीफ़्रेश करें</string>
+    <string name="announcements_loading">घोषणाएँ लोड हो रही हैं...</string>
+    <string name="announcements_empty">अभी कोई घोषणा नहीं है।</string>
+    <string name="announcements_unavailable">घोषणाएँ रीफ़्रेश नहीं हो सकीं। अपना इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।</string>
+</resources>

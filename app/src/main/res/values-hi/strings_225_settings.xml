@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_225_advanced">एडवांस्ड</string>
+    <string name="settings_225_advanced_summary">सेटअप, डिवाइस एक्सेस, सूचियाँ और रखरखाव</string>
+    <string name="settings_225_offline">ऑफ़लाइन</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debloat_225_lists_attribution">Listen: CleanYourTV (MIT)</string>
+    <string name="debloat_225_device_line">%1$s · %2$s · Android %3$s</string>
+    <string name="debloat_225_safety_body">Rückgängig machen geht oben. Wenn der Fernseher hängen bleibt, führe dies darauf aus:</string>
+    <string name="debloat_225_enable">Aktivieren</string>
+    <string name="debloat_225_enable_package">%1$s aktivieren</string>
+    <string name="debloat_225_enable_hint">Schon aus — aktiviere es, um es wieder zu verwalten</string>
+    <string name="debloat_225_enable_one_done">%1$s aktiviert</string>
+    <string name="debloat_225_enable_one_failed">%1$s konnte nicht aktiviert werden</string>
+    <string name="debloat_225_disable_one">1 App deaktivieren</string>
+</resources>

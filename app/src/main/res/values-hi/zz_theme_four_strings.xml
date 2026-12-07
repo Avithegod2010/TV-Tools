@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_sand">Sand</string>
+    <string name="theme_rose">Rose</string>
+    <string name="theme_ocean">Ocean night</string>
+    <string name="theme_graphite">Graphite</string>
+    <string name="theme_sand_note">टेराकोटा एक्सेंट के साथ गर्म पेपर सतहें।</string>
+    <string name="theme_rose_note">बेरी एक्सेंट के साथ कोमल ब्लश सतहें।</string>
+    <string name="theme_ocean_note">एक्वा एक्सेंट के साथ गहरी नेवी-टील सतहें।</string>
+    <string name="theme_graphite_note">सिल्वर एक्सेंट के साथ न्यूट्रल स्लेट सतहें।</string>
+    <string name="appearance_sandstone">Sandstone</string>
+    <string name="appearance_blush">Blush</string>
+    <string name="appearance_deep_ocean">Deep ocean</string>
+    <string name="appearance_graphite">Graphite</string>
+</resources>

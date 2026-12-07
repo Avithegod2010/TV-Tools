@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tvtools.app.R
@@ -140,6 +142,71 @@ fun DiagnosticReportScreen(onBack: () -> Unit, layoutSnapshot: String? = null) {
                     else -> LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
 
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .toggleable(
+                            value = state.includeSystemLog,
+                            enabled = idle,
+                            role = Role.Checkbox,
+                            onValueChange = model::setIncludeSystemLog,
+                        ),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(checked = state.includeSystemLog, onCheckedChange = null, enabled = idle)
+                    Column(Modifier.padding(start = 4.dp)) {
+                        Text(stringResource(R.string.diagnostics_225_include_log))
+                        Text(
+                            stringResource(R.string.diagnostics_225_include_log_detail),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+
+                Text(
+                    stringResource(R.string.diagnostics_225_private_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                Button(
+                    onClick = {
+                        val text = state.report ?: return@Button
+                        val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(
+                                android.content.Intent.EXTRA_SUBJECT,
+                                context.getString(R.string.diagnostics_225_subject),
+                            )
+                            putExtra(android.content.Intent.EXTRA_TEXT, text)
+                        }
+                        try {
+                            context.startActivity(
+                                android.content.Intent.createChooser(
+                                    send,
+                                    context.getString(R.string.diagnostics_225_share_chooser),
+                                ),
+                            )
+                        } catch (_: android.content.ActivityNotFoundException) {
+                            scope.launch {
+                                snackbar.showSnackbar(
+                                    context.getString(R.string.diagnostics_225_share_failed),
+                                )
+                            }
+                        }
+                    },
+                    enabled = state.report != null && idle,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(Icons.Filled.Share, contentDescription = null)
+                    Text(
+                        stringResource(R.string.diagnostics_225_share),
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                }
+
                 if (layoutSnapshot != null) {
                     Row(
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -201,6 +268,9 @@ fun DiagnosticReportScreen(onBack: () -> Unit, layoutSnapshot: String? = null) {
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                     Text(stringResource(R.string.diagnostic_attachment_working))
                 }
+
+                RedactionSummaryCard(includeLayoutOption = layoutSnapshot != null)
+
                 Button(
                     onClick = { model.prepareArchive(layoutSnapshot.takeIf { includeLayout }) },
                     enabled = idle && report != null,
@@ -223,6 +293,73 @@ fun DiagnosticReportScreen(onBack: () -> Unit, layoutSnapshot: String? = null) {
                     Text(stringResource(R.string.diagnostic_attachment_open_issue))
                 }
             }
+        }
+    }
+}
+
+/**
+ * Export-time privacy summary: states what the ZIP contains, what the report
+ * never includes, and the one thing the user must check themselves (attachments).
+ * It only describes the existing redaction — it changes nothing about it.
+ */
+@Composable
+private fun RedactionSummaryCard(includeLayoutOption: Boolean) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                stringResource(R.string.conn_diag_review_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                stringResource(R.string.conn_diag_included_title),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+            )
+            Text(
+                stringResource(R.string.conn_diag_included_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+            )
+            Text(
+                stringResource(R.string.conn_diag_stripped_title),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+            )
+            Text(
+                stringResource(R.string.conn_diag_stripped_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+            )
+            if (includeLayoutOption) {
+                Text(
+                    stringResource(R.string.conn_diag_layout_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+            }
+            Text(
+                stringResource(R.string.conn_diag_attachments_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+            )
+            Text(
+                stringResource(R.string.conn_diag_share_note),
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+            )
         }
     }
 }

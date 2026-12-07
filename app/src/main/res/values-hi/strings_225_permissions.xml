@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_225_local_title">लोकल नेटवर्क की अनुमति दें</string>
+    <string name="permission_225_local_body">Android 17 तब तक टीवी खोज और IP कनेक्शन रोकता है जब तक TV Tools को आपके Wi-Fi पर अनुमति नहीं मिलती। कुछ भी आपके नेटवर्क से बाहर नहीं जाता।</string>
+    <string name="permission_225_local_allow">अनुमति दें</string>
+    <string name="permission_225_local_settings">सेटिंग खोलें</string>
+    <string name="permission_225_local_denied">अब भी ब्लॉक है? सेटिंग → ऐप → TV Tools → अनुमतियाँ खोलें और आस-पास के डिवाइस / लोकल नेटवर्क की अनुमति दें।</string>
+</resources>

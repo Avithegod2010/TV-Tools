@@ -27,3 +27,30 @@ internal fun isSystemApkPath(path: String): Boolean =
     path.startsWith("/system") || path.startsWith("/vendor") ||
         path.startsWith("/product") || path.startsWith("/apex") ||
         path.startsWith("/system_ext") || path.startsWith("/odm")
+
+/** Segments that say nothing about the app itself (TLD, plumbing, packaging words). */
+private val genericPackageSegments = setOf(
+    "com", "org", "net", "io", "co", "in", "me", "dev",
+    "app", "apps", "android", "tv", "mobile", "phone", "client",
+)
+
+/**
+ * Best-effort readable name from a package name, shown until the real APK label arrives.
+ *
+ * The longest non-generic segment is the best guess at the product word, which handles the
+ * usual `tld.vendor.product...` shape: `com.spotify.tv.android` → "Spotify",
+ * `com.netflix.ninja` → "Netflix", `com.google.android.youtube.tv` → "Youtube",
+ * `com.android.tv.settings` → "Settings". A dotted name with no usable segment comes back
+ * unchanged.
+ */
+internal fun prettyLabel(pkg: String): String {
+    val segments = pkg.split('.').filter { it.isNotBlank() }
+    if (segments.isEmpty()) return pkg
+    val meaningful = segments.filter { it.lowercase() !in genericPackageSegments }.ifEmpty { segments }
+    // Longest wins; ties keep the earlier segment, which is normally the brand.
+    val pick = meaningful.reduce { best, next -> if (next.length > best.length) next else best }
+    return pick.split('_', '-')
+        .filter { it.isNotBlank() }
+        .joinToString(" ") { word -> word.replaceFirstChar { char -> char.uppercaseChar() } }
+        .ifBlank { pkg }
+}

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_banner_title_lost">Fernseher nicht verbunden</string>
+    <string name="conn_banner_title_no_lan">Kein lokales Netzwerk</string>
+    <string name="conn_banner_title_changed">Netzwerk geändert</string>
+    <string name="conn_banner_title_interrupted">Verbindung unterbrochen</string>
+    <string name="conn_banner_title_unreachable">Fernseher nicht erreichbar</string>
+    <string name="conn_banner_title_authorize">Autorisierung nötig</string>
+    <string name="conn_banner_action_retry">Erneut versuchen</string>
+    <string name="conn_banner_action_retry_now">Jetzt erneut versuchen</string>
+    <string name="conn_health_title">Verbindungszustand</string>
+    <string name="conn_health_endpoint">Endpunkt</string>
+    <string name="conn_health_handshake">Letzter Handshake</string>
+    <string name="conn_health_unknown">—</string>
+    <string name="conn_status_connected">Verbunden</string>
+    <string name="conn_status_not_connected">Nicht verbunden</string>
+    <string name="conn_status_no_network">Kein lokales Netzwerk</string>
+    <string name="conn_status_network_changed">Netzwerk geändert</string>
+    <string name="conn_status_reconnecting">Verbinde erneut…</string>
+    <string name="conn_status_unreachable">Nicht erreichbar</string>
+    <string name="conn_status_authorization">Autorisierung nötig</string>
+    <string name="conn_doctor_checklist_title">Was du prüfen solltest</string>
+    <string name="conn_doctor_check_tv">Der Fernseher ist eingeschaltet, nicht im Standby und im selben WLAN wie dieses Telefon.</string>
+    <string name="conn_doctor_check_debugging">Entwickleroptionen → Drahtloses Debugging ist an (ältere Fernseher: ADB über Netzwerk oder USB-Debugging).</string>
+    <string name="conn_doctor_check_single_client">Kein anderer Computer und keine andere App ist per ADB mit diesem Fernseher verbunden. Viele TV-Boxen erlauben nur einen Client.</string>
+    <string name="conn_doctor_check_network">Kein VPN und keine Firewall auf diesem Telefon blockiert lokalen Datenverkehr.</string>
+    <string name="conn_doctor_check_prompt">Wenn der Fernseher eine Debugging-Abfrage zeigt, bestätige sie und führe die Prüfungen erneut aus.</string>
+    <string name="conn_doctor_run_again">Prüfungen erneut ausführen</string>
+    <string name="conn_diag_review_title">Vor dem Teilen prüfen</string>
+    <string name="conn_diag_included_title">Enthalten</string>
+    <string name="conn_diag_included_body">TV Tools-Version und Build, Android-Version, Telefonmarke und -modell, CPU-ABIs und der Absturztyp mit seinen Stackframes.</string>
+    <string name="conn_diag_stripped_title">Entfernt</string>
+    <string name="conn_diag_stripped_body">Absturzmeldungen, WLAN-Namen und IP-Adressen, deine gespeicherte TV-Liste, der ADB-Schlüssel und jede Datei, die du nicht selbst anhängst.</string>
+    <string name="conn_diag_layout_note">Das Fernbedienungslayout wird nur hinzugefügt, wenn du „Fernbedienungslayout einbeziehen“ anhakt.</string>
+    <string name="conn_diag_attachments_note">Angehängte Dateien werden genau so gezippt, wie sie sind — prüfe jede einzelne.</string>
+    <string name="conn_diag_share_note">Jeder, der dieses ZIP erhält, kann es lesen. Öffne den Bericht und prüfe ihn, bevor du ihn postest.</string>
+</resources>

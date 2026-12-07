@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debloat & clean -->
+    <string name="debloat_title">Очистка и удаление</string>
+    <string name="debloat_subtitle">Руководства и инструменты для чистки ТВ</string>
+    <string name="debloat_intro_title">Чистка - отдельная задача</string>
+    <string name="debloat_intro_body">Выберите подходящий список CleanYourTV для своего телевизора и отключите только нужные пакеты. Все изменения обратимы, ничего не удаляется. Очистка всё же может нарушить работу ТВ, поэтому проверьте список перед применением.</string>
+    <string name="debloat_links_title">Проекты, которые стоит посмотреть</string>
+    <string name="debloat_official_title">CleanYourTV (официальный проект)</string>
+    <string name="debloat_official_desc">Руководства, списки пакетов и скрипты - официального APK не существует.</string>
+    <string name="debloat_app_title">Приложение CleanYourTV (сообщество, MIT)</string>
+    <string name="debloat_app_desc">Устанавливаемое приложение для Android от другого разработчика, доступно на F-Droid.</string>
+    <string name="debloat_tellyscope_title">Tellyscope</string>
+    <string name="debloat_tellyscope_desc">Альтернативный инструмент со встроенной очисткой (GPL-3.0, отдельное приложение).</string>
+    <string name="debloat_link_error">Не удалось открыть ссылку. Проверьте, установлен ли браузер.</string>
+    <string name="debloat_safety_title">Меры безопасности</string>
+    <string name="debloat_safety_body">Отключайте только те пакеты, которые вам знакомы. Отключение неподходящего пакета может нарушить работу телевизора, а история ниже — самый простой способ всё вернуть.</string>
+    <string name="debloat_safety_restore">Чтобы восстановить один пакет, выполните на телевизоре:</string>
+    <string name="debloat_restore_command">pm enable &lt;package&gt;</string>
+
+    <!-- Debloat lists and safety -->
+    <string name="debloat_detected_title">Обнаруженный телевизор</string>
+    <string name="debloat_device_line">%1$s · %2$s</string>
+    <string name="debloat_unknown">Неизвестно</string>
+    <string name="debloat_profile_line">Список: %1$s</string>
+    <string name="debloat_profile_meta">%1$s · %2$s</string>
+    <string name="debloat_profile_unmatched">Точного совпадения не найдено. Выберите ближайший список самостоятельно, прежде чем отключать пакеты.</string>
+    <string name="debloat_change_list">Сменить список</string>
+    <string name="debloat_choose_tv">Выбрать телевизор</string>
+    <string name="debloat_no_tv">Сначала подключите телевизор</string>
+    <string name="debloat_no_tv_body">Этот инструмент считывает установленные пакеты через ADB. Подключитесь к телевизору и вернитесь сюда.</string>
+    <string name="debloat_load_failed">Не удалось прочитать данные телевизора: %1$s</string>
+    <string name="debloat_index_empty">Каталог встроенных списков пуст.</string>
+    <string name="debloat_profile_load_failed">Не удалось загрузить список: %1$s</string>
+    <string name="debloat_summary">Установлено: %1$d · уже отключено: %2$d · выбрано: %3$d</string>
+    <string name="debloat_select_all">Выбрать все</string>
+    <string name="debloat_clear_selection">Сбросить</string>
+    <string name="debloat_refresh">Обновить</string>
+    <string name="debloat_group_other">Другие пакеты</string>
+    <string name="debloat_group_select">Выбрать группу</string>
+    <string name="debloat_entries_empty">В этом списке нет поддерживаемых имён пакетов.</string>
+    <string name="debloat_already_off">Уже отключён</string>
+    <string name="debloat_not_installed">Не установлен</string>
+    <string name="debloat_row_toggle">Выбрать %1$s</string>
+    <string name="debloat_risk_caution">Внимание</string>
+    <string name="debloat_risk_protected">Защищён</string>
+    <string name="debloat_risk_home">Главный экран</string>
+    <string name="debloat_reason_safe">Можно отключить и легко включить обратно.</string>
+    <string name="debloat_reason_caution">Похоже на компонент настройки, ввода, пульта, звука или главного экрана. Проверьте, не нужен ли он вам.</string>
+    <string name="debloat_reason_core">Ключевой пакет Android. TV Tools никогда не отключит его здесь; при крайней необходимости сделайте это вручную во вкладке «Приложения».</string>
+    <string name="debloat_reason_home">Пусковая оболочка главного экрана. TV Tools никогда не отключит её здесь; при крайней необходимости сделайте это вручную во вкладке «Приложения».</string>
+    <string name="debloat_reason_home_live">Это текущий главный экран телевизора. Если его отключить, телевизор останется без лаунчера.</string>
+    <string name="debloat_disable">Отключить приложений: %1$d</string>
+    <string name="debloat_cancel_work">Отмена</string>
+    <string name="debloat_progress">%1$d из %2$d</string>
+    <string name="debloat_confirm_title">Отключить эти приложения?</string>
+    <string name="debloat_confirm_body">Будет отключено пакетов: %1$d. Ничего не удаляется, все изменения можно отменить на этом экране.</string>
+    <string name="debloat_confirm_more">и ещё %1$d</string>
+    <string name="debloat_confirm_warning">Отключайте только знакомые пакеты. До восстановления телевизор может потерять некоторые функции.</string>
+    <string name="debloat_disable_none">Не выбрано ни одного безопасного установленного пакета.</string>
+    <string name="debloat_disable_result">Отключено: %1$d, ошибок: %2$d</string>
+    <string name="debloat_enable_result">Включено снова: %1$d, ошибок: %2$d</string>
+    <string name="debloat_undo_none">Нет успешных изменений, которые можно отменить.</string>
+    <string name="debloat_restore_none">Восстанавливать нечего.</string>
+    <string name="debloat_not_disabled">Сейчас этот пакет не отключён.</string>
+    <string name="debloat_cancelled">Отменено.</string>
+    <string name="debloat_history_title">Недавние изменения</string>
+    <string name="debloat_history_empty">Изменений пока нет.</string>
+    <string name="debloat_action_disabled">Отключён</string>
+    <string name="debloat_action_enabled">Включён снова</string>
+    <string name="debloat_history_failed">Ошибка</string>
+    <string name="debloat_undo_last">Отменить последнее</string>
+    <string name="debloat_restore_all">Восстановить все</string>
+    <string name="debloat_picker_title">Выберите список для очистки</string>
+    <string name="debloat_profile_search">Поиск по модели или бренду</string>
+
+    <!-- Onboarding success step -->
+    <string name="setup_debloat">Очистить и удалить приложения с ТВ</string>
+
+    <!-- Settings entry -->
+    <string name="settings_device_access">Доступ к устройству</string>
+    <string name="settings_device_access_summary">Ключ ADB этого телефона и способ его отзыва</string>
+
+    <!-- Device access screen -->
+    <string name="access_title">Доступ к устройству</string>
+    <string name="access_identity_title">Идентификатор ADB этого телефона</string>
+    <string name="access_identity_body">Этот отпечаток определяет ключ ADB, хранящийся на телефоне. При первом подключении телевизор показывает запрос на разрешение.</string>
+    <string name="access_fingerprint_label">Отпечаток ключа (SHA-256)</string>
+    <string name="access_fingerprint_loading">Чтение данных ADB...</string>
+    <string name="access_copied">Отпечаток скопирован</string>
+    <string name="access_connection_title">Текущее подключение</string>
+    <string name="access_endpoint_label">Адрес</string>
+    <string name="access_endpoint_none">Телевизор не подключён</string>
+    <string name="access_status_label">Состояние</string>
+    <string name="access_status_connected">Подключено</string>
+    <string name="access_status_not_connected">Не подключено</string>
+    <string name="access_revoke_title">Если доступ есть у неизвестного устройства</string>
+    <string name="access_revoke_body">На телевизоре откройте «Настройки» → «Система» → «Параметры разработчика» → «Отозвать разрешения отладки по USB» (названия могут отличаться). Затем подключитесь заново и подтвердите запрос только с этого телефона.</string>
+    <string name="access_one_client">Многие телевизоры позволяют подключить только одного клиента ADB — сначала отключите другие компьютеры.</string>
+</resources>

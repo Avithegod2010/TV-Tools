@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launchers_225_title">लाँचर</string>
+    <string name="launchers_225_tool_subtitle">टीव्हीसाठी स्वच्छ होम स्क्रीन निवडा</string>
+    <string name="launchers_225_intro">टीव्ही सुरू झाल्यावर हेच दिसते. टीव्हीवर लाँचर इंस्टॉल करा, नंतर टीव्हीच्या होम सेटिंगमध्ये तो निवडा.</string>
+    <string name="launchers_225_current_home">सध्याचे होम</string>
+    <string name="launchers_225_checking">टीव्ही तपासत आहे…</string>
+    <string name="launchers_225_current_unknown">होम अ‍ॅप वाचता आले नाही. टीव्ही कनेक्ट आहे का?</string>
+    <string name="launchers_225_read_failed">वाचन अयशस्वी: %1$s</string>
+    <string name="launchers_225_change_home">कसे बदलावे</string>
+    <string name="launchers_225_home_settings_opened">टीव्हीवर होम सेटिंग उघडली</string>
+    <string name="launchers_225_home_settings_failed">या टीव्हीवर होम सेटिंग उघडता आली नाही</string>
+    <string name="launchers_225_warning">काही ऑपरेटर बॉक्स रीस्टार्टनंतर त्यांचा लाँचर परत लावतात. होम अ‍ॅप बदलल्याने व्हॉइस सर्च आणि मूळ रिमोटचे होम बटणही बदलू शकते.</string>
+    <string name="launchers_225_kind_launcher">टीव्ही लाँचर</string>
+    <string name="launchers_225_kind_companion">फोन अ‍ॅप</string>
+    <string name="launchers_225_installed">इंस्टॉल आहे</string>
+    <string name="launchers_225_current">सध्याचे</string>
+    <string name="launchers_225_installed_tv">या टीव्हीवर इंस्टॉल</string>
+    <string name="launchers_225_installed_phone">या फोनवर इंस्टॉल</string>
+    <string name="launchers_225_open_page">अधिकृत पेज उघडा</string>
+    <string name="launchers_225_install_tv_hint">हे या फोनवर डाउनलोड करा, नंतर Install ने टीव्हीवर लावा.</string>
+    <string name="launchers_225_install_phone_hint">हे तुमच्या फोनवर इंस्टॉल करा; ते तुमच्यासाठी टीव्हीची होम स्क्रीन बदलेल.</string>
+    <string name="launchers_225_source_play">Google Play</string>
+    <string name="launchers_225_source_github">GitHub</string>
+    <string name="launchers_225_source_fdroid">F-Droid</string>
+    <string name="launchers_225_projectivy_description">जाहिरातमुक्त, खूप सानुकूल करता येणारी होम स्क्रीन, श्रेणी, वॉलपेपर आणि पालक नियंत्रणांसह. मोफत, पर्यायी प्रीमियम अपग्रेडसह.</string>
+    <string name="launchers_225_tvos_description">tvOS सारखी होम स्क्रीन, लिक्विड-ग्लास डॉक, विजेट्स आणि आतून डीब्लोटरसह. Apache-2.0 आणि सक्रियपणे देखभाल केलेली.</string>
+    <string name="launchers_225_cleanyourtv_description">Gathin ची शांत, Apple TV सारखी होम स्क्रीन, CleanYourTV अ‍ॅपने इंस्टॉल केलेली. कमी संसाधने वापरते आणि या टीव्हीवर आधीच चालू आहे.</string>
+</resources>

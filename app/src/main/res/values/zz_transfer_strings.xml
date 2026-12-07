@@ -1,0 +1,22 @@
+<resources>
+    <!-- Install preflight and failures (v2.2 install/transfer reliability). -->
+    <string name="transfer_install_no_space">Not enough free space on the TV. This install needs %1$s and the TV has %2$s free. Trim caches or remove an app, then retry.</string>
+    <string name="transfer_install_error_storage">The TV ran out of storage while installing. Trim caches or remove an app, then retry.</string>
+    <string name="transfer_install_error_signature">A copy of this app signed with a different key is already on the TV. Uninstall it on the TV, then install this APK again.</string>
+    <string name="transfer_install_error_downgrade">The TV already has a newer version of this app. Uninstall it first if you need this older version.</string>
+    <string name="transfer_install_error_invalid_apk">The TV could not read this APK. It may be corrupt, incomplete, or built for another device.</string>
+    <string name="transfer_install_error_conflict">The TV refused the install because this package conflicts with one that is already installed. Uninstall the other copy, then retry.</string>
+    <string name="transfer_install_error_detail">%1$s\n\nTV said: %2$s</string>
+    <string name="transfer_couldnt_read_apk">Couldn\'t read the selected APK. Pick it again.</string>
+    <string name="transfer_retry_unavailable">There is nothing to retry. Pick the APK again.</string>
+
+    <!-- Recent installs list. -->
+    <string name="transfer_recent_installs">Recent installs</string>
+    <string name="transfer_recent_installed">Installed</string>
+    <string name="transfer_recent_failed">Failed</string>
+    <string name="transfer_recent_row">%1$s · %2$s</string>
+    <string name="transfer_recent_just_now">just now</string>
+    <string name="transfer_recent_minutes_ago">%1$d min ago</string>
+    <string name="transfer_recent_hours_ago">%1$d h ago</string>
+    <string name="transfer_recent_days_ago">%1$d d ago</string>
+</resources>

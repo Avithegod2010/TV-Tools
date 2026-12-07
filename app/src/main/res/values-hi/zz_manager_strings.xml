@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="manager_search_apps">ऐप खोजें</string>
+    <string name="manager_no_matching_apps">कोई मेल खाता ऐप नहीं</string>
+    <string name="manager_no_running_apps">कोई चल रहा ऐप नहीं</string>
+    <string name="manager_show_all_apps">सभी ऐप दिखाएँ</string>
+    <plurals name="manager_apps_summary">
+        <item quantity="one">%1$d ऐप · %2$s</item>
+        <item quantity="other">%1$d ऐप · %2$s</item>
+    </plurals>
+    <string name="manager_search_files">इस फ़ोल्डर में खोजें</string>
+    <string name="manager_no_matching_files">कोई मेल खाती फ़ाइल नहीं</string>
+    <plurals name="manager_files_summary">
+        <item quantity="one">%1$d आइटम · %2$s</item>
+        <item quantity="other">%1$d आइटम · %2$s</item>
+    </plurals>
+    <string name="manager_sort_title">क्रम: %1$s</string>
+    <string name="manager_sort_by_name">नाम</string>
+    <string name="manager_sort_by_size">साइज़</string>
+    <string name="manager_sort_by_updated">अपडेट किया</string>
+    <string name="manager_sort_by_date">तारीख़</string>
+</resources>

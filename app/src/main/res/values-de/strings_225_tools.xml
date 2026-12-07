@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_225_status_title">Tweaks</string>
+    <string name="tools_225_status_subtitle">Speicher, Arbeitsspeicher, CPU und Netzwerk auf einen Blick</string>
+    <string name="tools_225_add_more">Mehr hinzufügen</string>
+    <string name="tools_225_add_more_hint">Tools auswählen</string>
+</resources>

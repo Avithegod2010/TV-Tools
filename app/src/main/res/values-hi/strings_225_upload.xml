@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="upload_destination_label">गंतव्य: %1$s</string>
+    <string name="upload_destination_change">गंतव्य बदलें</string>
+    <string name="upload_destination_title">यहाँ अपलोड करें</string>
+    <string name="upload_destination_up">ऊपर</string>
+    <string name="upload_destination_new">नया फ़ोल्डर</string>
+    <string name="upload_destination_create">बनाएँ</string>
+    <string name="upload_destination_use">यह फ़ोल्डर चुनें</string>
+    <string name="upload_destination_failed">फ़ोल्डर सूची नहीं बना सके: %1$s</string>
+    <string name="uploaded_to_path">%1$s में अपलोड किया</string>
+</resources>

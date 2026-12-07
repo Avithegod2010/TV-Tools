@@ -1,0 +1,4 @@
+<resources>
+    <string name="network_transfer_stalled">The transfer stopped making progress. Try the file again.</string>
+    <string name="network_transfer_size_mismatch">The TV did not confirm the full file size. Try the file again.</string>
+</resources>

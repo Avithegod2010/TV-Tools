@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_220_looks">Zwölf Looks, inklusive Papierweiß</string>
+    <string name="about_note_220_looks_detail">Reinweiße, helle, dunkle, AMOLED-, Sand-, Rose-, Ocean-Night- und Graphit-Paletten mit Akzentfarben und Live-Vorschau vor der Auswahl.</string>
+    <string name="about_note_220_settings">Einstellungen, die atmen</string>
+    <string name="about_note_220_settings_detail">Gruppierte Karten, ausklappbare Details und keine überlappenden Abschnitte. Schnellansichten und Anzeigeoptionen sind leichter zu finden.</string>
+    <string name="about_note_220_remote">Eine Fernbedienung, die passt</string>
+    <string name="about_note_220_remote_detail">Jede Taste auf einem Bildschirm ohne Scrollen, plus eigene App-Kacheln, die jede TV-App mit einem Tipp starten.</string>
+    <string name="about_note_220_tweaks">TV-Tweaks</string>
+    <string name="about_note_220_tweaks_detail">Werbung mit Private DNS blockieren, Animationen beschleunigen, jeden App-Cache leeren und einen Screenshot machen – alles vom Telefon aus.</string>
+    <string name="about_note_220_lists">Debloat-Listen, die du kontrollierst</string>
+    <string name="about_note_220_lists_detail">Behalte den mitgelieferten CleanYourTV-Katalog oder richte die App auf deinen eigenen HTTPS-Ordner mit index.json und Textlisten.</string>
+    <string name="about_note_220_speed">Schnellere Geräteinfos</string>
+    <string name="about_note_220_speed_detail">Statistiken laden in einem einzigen ADB-Roundtrip, und Home scrollt als eine Seite, sodass nichts unerreichbar ist.</string>
+</resources>

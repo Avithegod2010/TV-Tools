@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First-run customisation step -->
+    <string name="setup_225_customise_title">Make it yours</string>
+    <string name="setup_225_customise_body">Pick a theme and accent now. You can change everything later in Settings.</string>
+    <string name="setup_225_haptics">Haptic feedback</string>
+    <string name="setup_225_haptics_body">Vibrate on keys and buttons</string>
+    <string name="setup_225_reduced_motion">Reduced motion</string>
+    <string name="setup_225_reduced_motion_body">No press scaling or springy movement</string>
+</resources>

@@ -40,6 +40,8 @@ import com.tvtools.app.TvToolsApp
 import com.tvtools.app.data.DeviceStats
 import com.tvtools.app.ui.common.LoadingRow
 import com.tvtools.app.ui.common.formatBytes
+import com.tvtools.app.ui.theme.StatNumber
+import com.tvtools.app.ui.theme.StatValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -384,7 +386,7 @@ private fun MetricCard(title: String, value: String) {
     )) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(value, style = StatNumber, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -626,11 +628,15 @@ private fun HealthCard(title: String, valueText: String, pct: Float, samples: Li
     )) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                com.tvtools.app.ui.common.ArcGauge(
-                    fraction = pct,
-                    centerText = valueText,
-                    modifier = Modifier.size(72.dp),
-                )
+                MaterialTheme(
+                    typography = MaterialTheme.typography.copy(titleMedium = StatValue),
+                ) {
+                    com.tvtools.app.ui.common.ArcGauge(
+                        fraction = pct,
+                        centerText = valueText,
+                        modifier = Modifier.size(72.dp),
+                    )
+                }
                 Spacer(Modifier.width(14.dp))
                 Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }

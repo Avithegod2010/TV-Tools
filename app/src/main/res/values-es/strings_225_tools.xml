@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_225_status_title">Mejoras</string>
+    <string name="tools_225_status_subtitle">Almacenamiento, memoria, CPU y red de un vistazo</string>
+    <string name="tools_225_add_more">Añadir más</string>
+    <string name="tools_225_add_more_hint">Elegir herramientas</string>
+</resources>

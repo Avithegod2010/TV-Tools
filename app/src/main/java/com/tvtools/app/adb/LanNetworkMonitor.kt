@@ -28,6 +28,11 @@ internal data class LanNetwork(
         previous.gateways, handle == previous.handle,
     )
 
+    /** Unrelated address changes do not invalidate a TCP socket on a still-present source route. */
+    fun retainsRouteFrom(previous: LanNetwork, source: InetAddress): Boolean =
+        handle == previous.handle && interfaceName != null && interfaceName == previous.interfaceName &&
+            sameAdbSourceRoute(source, addresses, gateways, previous.addresses, previous.gateways)
+
     fun containsHost(host: String): Boolean {
         if (':' !in host) return ipv4Subnets.any { it.contains(host) }
         return runCatching { contains(InetAddress.getByName(host)) }.getOrDefault(false)
@@ -45,6 +50,20 @@ internal data class LanNetwork(
             }
         }
     }
+}
+
+internal fun sameAdbSourceRoute(
+    source: InetAddress,
+    addresses: Set<Pair<InetAddress, Int>>,
+    gateways: Set<InetAddress>,
+    previousAddresses: Set<Pair<InetAddress, Int>>,
+    previousGateways: Set<InetAddress>,
+): Boolean {
+    val previousSource = previousAddresses.filter { it.first == source }
+    if (previousSource.isEmpty() || !addresses.containsAll(previousSource)) return false
+    val addressSize = source.address.size
+    return gateways.filter { it.address.size == addressSize }.toSet() ==
+        previousGateways.filter { it.address.size == addressSize }.toSet()
 }
 
 /** Host address renewals are expected. Compare router and directly connected prefixes. */
@@ -120,18 +139,28 @@ internal class LanNetworkMonitor(context: Context) {
         }
     }
 
+    /** VPNs can match the Wi-Fi request through their underlying transport; never scan them. */
+    private fun isVpnLike(network: Network, interfaceName: String?): Boolean =
+        manager?.getNetworkCapabilities(network)
+            ?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true ||
+            interfaceName?.startsWith("tun") == true ||
+            interfaceName?.startsWith("tap") == true ||
+            interfaceName?.startsWith("wg") == true ||
+            interfaceName?.startsWith("ppp") == true
+
     @Synchronized
     private fun update(network: Network, properties: LinkProperties?) {
         val addresses = properties?.linkAddresses.orEmpty()
             .filter { !it.address.isLoopbackAddress }
             .map { it.address to it.prefixLength }
             .toSet()
-        if (addresses.isEmpty()) {
+        val interfaceName = properties?.interfaceName
+        if (addresses.isEmpty() || isVpnLike(network, interfaceName)) {
             candidates.remove(network)
         } else {
             candidates[network] = LanNetwork(
                 network,
-                properties?.interfaceName,
+                interfaceName,
                 addresses,
                 properties?.routes.orEmpty().mapNotNull { it.gateway }
                     .filterNot { it.isAnyLocalAddress }.toSet(),
@@ -142,8 +171,17 @@ internal class LanNetworkMonitor(context: Context) {
 
     @Synchronized
     private fun select() {
-        _current.value = candidates[manager?.activeNetwork]
-            ?: candidates[_current.value?.handle]
-            ?: candidates.values.lastOrNull()
+        // Prefer the active network, but never a VPN: a tun1/32 has no LAN hosts and
+        // would make mDNS and the subnet scan silently find nothing.
+        val active = manager?.activeNetwork?.let { candidates[it] }
+            ?.takeIf { !isVpnLike(it.handle, it.interfaceName) }
+        val current = _current.value?.let { candidates[it.handle] }
+            ?.takeIf { !isVpnLike(it.handle, it.interfaceName) }
+        _current.value = active
+            ?: current
+            ?: candidates.values.lastOrNull {
+                !isVpnLike(it.handle, it.interfaceName) && it.ipv4Subnets.isNotEmpty()
+            }
+            ?: candidates.values.lastOrNull { !isVpnLike(it.handle, it.interfaceName) }
     }
 }

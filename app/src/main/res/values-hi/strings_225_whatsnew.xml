@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_225_hero">टीवी हेडर जो आपके पास आता है</string>
+    <string name="about_note_225_hero_detail">डिवाइस स्क्रीन को नीचे खींचें और टीवी आर्टवर्क, नाम और कनेक्शन स्थिति आधी स्क्रीन का हीरो बन जाते हैं।</string>
+    <string name="about_note_225_dock">बड़ा रिमोट, साफ़ डॉक</string>
+    <string name="about_note_225_dock_detail">रिमोट बटन बड़ा और बोल्ड है, और चयन की गोली बिना किसी गहरे फ़्लैश के गंतव्यों के बीच सरकती है।</string>
+    <string name="about_note_225_tweaks">ट्वीक्स में डिवाइस हेल्थ</string>
+    <string name="about_note_225_tweaks_detail">स्टोरेज, RAM, CPU, नेटवर्क और अपटाइम अब ट्वीक्स टैब में हैं, पुराने TV ट्वीक्स एक टैप दूर।</string>
+    <string name="about_note_225_apps">ऐप तेज़ खुलते हैं</string>
+    <string name="about_note_225_apps_detail">ऐप सूची तुरंत दिखती है, और आइकन, साइज़ और वर्शन पीछे-पीछे भरते हैं।</string>
+    <string name="about_note_225_debloat">ज़्यादा शांत डीब्लोट स्क्रीन</string>
+    <string name="about_note_225_debloat_detail">कम टेक्स्ट, पूरी पंक्ति चुनें और पहले से बंद पैकेजों के लिए सही चालू करें विकल्प।</string>
+    <string name="about_note_225_settings">सेटिंग रास्ते से हट जाती है</string>
+    <string name="about_note_225_settings_detail">सेटअप, डिवाइस एक्सेस, सूची स्रोत, रखरखाव और अपडेट अब एक एडवांस्ड कार्ड में हैं।</string>
+    <string name="about_note_225_launchers">लॉन्चर गाइड</string>
+    <string name="about_note_225_launchers_detail">Projectivy, tvOS Launcher और Clean YourTV की तुलना करें, देखें क्या इंस्टॉल है, और टीवी की होम सेटिंग सुरक्षित रूप से खोलें।</string>
+    <string name="about_note_225_remote_space">ज़्यादा कसा रिमोट</string>
+    <string name="about_note_225_remote_space_detail">पैड, नेविगेशन और वॉल्यूम की अब एक साथ बैठती हैं, अलग-अलग नहीं तैरतीं।</string>
+    <string name="about_note_225_upload">कहीं भी अपलोड करें</string>
+    <string name="about_note_225_upload_detail">टीवी पर कोई भी फ़ोल्डर चुनें; ऐप उसे उस टीवी के लिए याद रखता है, हमेशा Download इस्तेमाल नहीं करता।</string>
+    <string name="about_note_225_sort">आपका क्रम बना रहता है</string>
+    <string name="about_note_225_sort_detail">ऐप्स और फ़ाइलें सूचियाँ आपके चुने हुए क्रम में रहती हैं, और फ़ाइलें अपना ग्रिड या सूची दृश्य बनाए रखती है।</string>
+    <string name="whatsnew_support_title">विकास में सहयोग करें</string>
+    <string name="whatsnew_support_subtitle">TV Tools को मुफ़्त, विज्ञापन-मुक्त और स्वतंत्र रखने में मदद करें।</string>
+</resources>
