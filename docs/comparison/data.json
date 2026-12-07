@@ -208,6 +208,14 @@
       "usedFor": "0.17.0 changes, including remote modes, dependency warnings and install fallback."
     },
     {
+      "id": "tel-play",
+      "title": "Tellyscope on Google Play",
+      "publisher": "Google",
+      "url": "https://play.google.com/store/apps/details?id=app.tellyscope",
+      "kind": "Primary",
+      "usedFor": "Store listing, Data safety panel, supported devices and list count."
+    },
+    {
       "id": "tel-devices",
       "title": "tellyscope-devices list repository",
       "publisher": "Tellyscope project",
@@ -835,7 +843,7 @@
       "values": {
         "tv-tools": { "status": "SUPPORTED", "note": "529 bundled CleanYourTV lists with model matching.", "evidence": ["tv-debloat-doc"], "confidence": "high" },
         "atvtools": { "status": "UNKNOWN", "note": "Shell is offered for manual removal; curated lists are not documented.", "evidence": ["atv-site"], "confidence": "low" },
-        "tellyscope": { "status": "SUPPORTED", "note": "330+ tested lists adapted from CleanYourTV.", "evidence": ["tel-readme"], "confidence": "high" }
+        "tellyscope": { "status": "SUPPORTED", "note": "330+ tested lists in the README; the Play listing says 450+.", "evidence": ["tel-readme", "tel-play"], "confidence": "high" }
       },
       "verified": "2026-12-07"
     },
@@ -1147,7 +1155,7 @@
       "values": {
         "tv-tools": { "status": "SUPPORTED", "note": "Six languages, including German, Hindi, Russian, Marathi, French and Spanish.", "evidence": ["tv-changelog"], "confidence": "high" },
         "atvtools": { "status": "SUPPORTED", "note": "English and five more per the App Store listing.", "evidence": ["atv-appstore"], "confidence": "high" },
-        "tellyscope": { "status": "SUPPORTED", "note": "Eight languages.", "evidence": ["tel-readme"], "confidence": "high" }
+        "tellyscope": { "status": "SUPPORTED", "note": "Eight languages in the README; the Play listing names six.", "evidence": ["tel-readme", "tel-play"], "confidence": "high" }
       },
       "verified": "2026-12-07"
     },
@@ -1171,7 +1179,7 @@
       "values": {
         "tv-tools": { "status": "UNSUPPORTED", "note": "Sideload only; F-Droid packaging is prepared but the app is not published there either.", "evidence": ["tv-readme"], "confidence": "medium" },
         "atvtools": { "status": "SUPPORTED", "note": "dev.vodik7.atvtools, 100K+ downloads.", "evidence": ["atv-play"], "confidence": "high" },
-        "tellyscope": { "status": "SUPPORTED", "note": "app.tellyscope.", "evidence": ["tel-readme"], "confidence": "high" }
+        "tellyscope": { "status": "SUPPORTED", "note": "app.tellyscope, 1K+ downloads; the same app with store updates.", "evidence": ["tel-play", "tel-readme"], "confidence": "high" }
       },
       "verified": "2026-12-07"
     },
