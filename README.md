@@ -24,7 +24,7 @@
 
 <p><a href="https://github.com/Avithegod2010/TV-Tools/releases/latest">Download the latest signed APK →</a></p>
 
-<p><sub><a href="#pair-your-tv">Pair your TV</a> · <a href="#screenshots">Screenshots</a> · <a href="https://github.com/Avithegod2010/TV-Tools/releases">Release notes</a></sub></p>
+<p><sub><a href="#pair-your-tv">Pair your TV</a> · <a href="#screenshots">Screenshots</a> · <a href="#compare-android-tv-toolboxes">Compare</a> · <a href="https://github.com/Avithegod2010/TV-Tools/releases">Release notes</a></sub></p>
 
 </div>
 
@@ -111,6 +111,37 @@ Turn on Private DNS ad blocking, speed up system animations, clear every app cac
 ### One remote, your way
 
 Choose a D-pad, a touchpad, a pointer or a game controller, then tune size, layout, skin, haptics and sound. Every quick key can be reordered, saved per TV, and shared as a look.
+
+<!-- comparison:start -->
+
+## Compare Android TV toolboxes
+
+TV Tools is one of several apps that manage an Android TV over ADB. The table below is a short, checked summary of where each one is strong. It is generated from [the comparison dataset](docs/comparison/data.json), so the README and the [full comparison](docs/COMPARISON.md) cannot drift apart.
+
+| Feature | [TV Tools](https://github.com/Avithegod2010/TV-Tools) | [atvTools](https://atvtools.app/) | [Tellyscope](https://github.com/man15h/tellyscope) |
+| --- | :---: | :---: | :---: |
+| **iPhone and iPad app** | ○ No | ● Yes | ○ No |
+| **Free to use** | ● Yes | ◐ Partial | ● Yes |
+| **No advertising** | ● Yes | ○ No | ● Yes |
+| **Open-source code** | ● Yes | ○ No | ● Yes |
+| **Rooms and TV groups** | ● Yes | ? Unknown | ? Unknown |
+| **Macro recorder** | ● Yes | ? Unknown | ? Unknown |
+| **Screen mirroring** | ● Yes | ● Yes | ? Unknown |
+| **Split APKs and app bundles** | ● Yes | ● Yes | ● Yes |
+| **Disable built-in apps, never uninstall** | ● Yes | ○ No | ● Yes |
+| **Protected packages** | ● Yes | ? Unknown | ● Yes |
+| **ADB shell** | ● Yes | ● Yes | ● Yes |
+| **Google Play listing** | ○ No | ● Yes | ● Yes |
+
+**Reading the table.** A feature counts as supported only when the project documents it. `Unknown` means the project's public documentation did not cover it when checked — not that it is missing. The full comparison explains every row, keeps partial features partial, and links the evidence.
+
+**Strengths, briefly.** atvTools is the only one of the three with a native iPhone and iPad app, and it has the widest install-format coverage. Tellyscope has the most conservative debloat workflow: disable-only, protected packages, per-TV history and a one-tap reset. TV Tools focuses on the whole workflow around the TV — rooms and groups, scheduled Wake-on-LAN, a deeply customisable remote, interactive mirroring, install progress and maintenance tools in one app.
+
+Verified 2026-12-07 against TV Tools 2.2.6, atvTools 1.3.2 Android / 1.7.1 iOS and Tellyscope 0.17.0. TV Tools is developed by Avi, who maintains this repository; the other two apps are independent projects. If something here is out of date or unfair, please [open an issue](https://github.com/Avithegod2010/TV-Tools/issues) — corrections are welcome and will be applied to the dataset.
+
+[Full comparison and methodology →](docs/COMPARISON.md)
+
+<!-- comparison:end -->
 
 <a name="-install"></a>
 <a name="-enable-adb-on-your-tv"></a>
