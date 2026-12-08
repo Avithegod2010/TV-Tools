@@ -20,8 +20,8 @@ android {
         applicationId = "com.tvtools.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 21
-        versionName = "2.2.6"
+        versionCode = 22
+        versionName = "2.2.7"
         buildConfigField("boolean", "IS_BETA", "false")
         buildConfigField("boolean", "GITHUB_UPDATES", "false")
         manifestPlaceholders["launcherLabel"] = "@string/app_name"

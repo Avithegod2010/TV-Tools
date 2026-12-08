@@ -5,6 +5,20 @@ All notable changes to TV Tools are documented here.
 The project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 Versions before 1.2 were development milestones and were not published as signed releases.
 
+## [2.2.7] - 2026-12-08
+
+### Fixed
+
+- The app no longer drops a healthy TV connection every 15–30 seconds. The heartbeat treats a recently completed command as proof of life, skips probes while the shell is busy, waits for three misses with an 8 s timeout, and no longer closes the session on read-only stats or input-server setup timeouts.
+- Faster animations no longer appears reset when the Tweaks screen opens during a reconnect; it reloads on resume and when the TV reconnects.
+
+### Added
+
+- Storage analyzer: every folder row opens the file manager at that exact folder, including a large file's parent.
+- Launchers: a live screenshot preview of the current TV home, compact launcher rows, and a details sheet with the install and change actions.
+- Debloat & clean: the main screen is reduced to the TV, list, counts, apps and the disable button; the list source, history and safety note moved to a More sheet.
+- The launcher "Not installed" label is translated into all six locales.
+
 ## [2.2.6] - 2026-12-07
 
 ### Fixed

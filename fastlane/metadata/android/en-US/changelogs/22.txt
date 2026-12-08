@@ -1,0 +1,1 @@
+2.2.7 beta: fixes the periodic TV disconnect/reconnect loop, opens storage folders in the file manager, adds a live launcher preview, and simplifies the debloat screen.
