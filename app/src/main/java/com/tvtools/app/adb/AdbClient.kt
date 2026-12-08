@@ -196,7 +196,10 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
             }
             val started = SystemClock.elapsedRealtime()
             val replaced = detach()
-            if (replaced != null) withTimeoutOrNull(500) { closeTransport(replaced.transport).join() }
+            if (replaced != null) {
+                Log.w("TvToolsAdb", "session replaced")
+                withTimeoutOrNull(500) { closeTransport(replaced.transport).join() }
+            }
             val transport = AtomicReference<AdbConnection?>()
             var installed = false
             return try {
@@ -379,7 +382,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
 
     private fun closeTransport(transport: AdbConnection): Job =
         fastScope.launch {
-            Log.w("TvToolsAdb", "closing transport", Throwable("transport close"))
+            Log.w("TvToolsAdb", "closing transport")
             runCatching { transport.close() }
         }
 
@@ -389,6 +392,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     }
 
     private fun closeAfterCommandTimeout(active: Session) {
+        Log.w("TvToolsAdb", "command deadline")
         val obsolete = synchronized(sessionGuard) {
             if (active.liveness.hasTransfer && currentSession() === active) null else detach(active)
         }
@@ -403,12 +407,16 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
                 // Keep the actual route snapshot available for a subsequent recovery.
                 lastNetwork = lan
                 null
-            } else detach(active)
+            } else {
+                Log.w("TvToolsAdb", "network changed")
+                detach(active)
+            }
         }
         obsolete?.let { closeTransport(it.transport) }
     }
 
     suspend fun disconnect() {
+        Log.w("TvToolsAdb", "user disconnect")
         revision.updateAndGet { it + 1 }
         resumeSavedDevice = false
         connectionMutex.withLock {
@@ -483,7 +491,10 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         }
         val obsolete = synchronized(sessionGuard) {
             if (currentSession() !== active) return false
-            if (active.liveness.shouldDisconnectAfterHeartbeat(alive)) detach(active) else null
+            if (active.liveness.shouldDisconnectAfterHeartbeat(alive)) {
+                Log.w("TvToolsAdb", "heartbeat lost")
+                detach(active)
+            } else null
         }
         obsolete?.let { closeTransport(it.transport) }
         return obsolete == null
@@ -514,7 +525,9 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
             deadline?.cancel()
         }
         if (stream == null) {
-            if (detachOnTimeout) closeAfterCommandTimeout(active)
+            // A busy TV can be slow to open a stream. Only the command deadline may close the
+            // session; an open timeout is not proof that the link is gone.
+            Log.w("TvToolsAdb", "stream open timeout")
             throw IOException(message(R.string.network_stream_timeout))
         }
         if (currentSession() !== active) {
@@ -1030,7 +1043,10 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         try {
             return withAdbFileTransferTimeout(
                 60_000,
-                onUnresponsive = { detach(active)?.let { closeTransport(it.transport) } },
+                onUnresponsive = {
+                    Log.w("TvToolsAdb", "transfer unresponsive")
+                    detach(active)?.let { closeTransport(it.transport) }
+                },
                 onCancel = {},
             ) { progress ->
                 val stream = openStream(destination, detachOnTimeout = false)
