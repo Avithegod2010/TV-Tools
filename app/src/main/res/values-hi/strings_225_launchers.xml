@@ -26,4 +26,5 @@
     <string name="launchers_225_projectivy_description">विज्ञापन-मुक्त, काफ़ी अनुकूलन योग्य होम स्क्रीन, श्रेणियों, वॉलपेपर और पैरेंटल कंट्रोल के साथ। मुफ़्त, वैकल्पिक प्रीमियम अपग्रेड के साथ।</string>
     <string name="launchers_225_tvos_description">tvOS जैसी होम स्क्रीन, लिक्विड-ग्लास डॉक, विजेट और अंदरूनी डीब्लोटर के साथ। Apache-2.0 और सक्रिय रूप से मेंटेन की गई।</string>
     <string name="launchers_225_cleanyourtv_description">Gathin की शांत, Apple TV जैसी होम स्क्रीन, CleanYourTV ऐप से इंस्टॉल। कम संसाधन लेती है और इस टीवी पर पहले से चल रही है।</string>
+    <string name="launchers_225_not_installed">इंस्टॉल नहीं है</string>
 </resources>

@@ -26,4 +26,5 @@
     <string name="launchers_225_projectivy_description">Pantalla de inicio sin anuncios y muy personalizable, con categorías, fondos de pantalla y control parental. Gratis, con mejora premium opcional.</string>
     <string name="launchers_225_tvos_description">Pantalla de inicio estilo tvOS con dock liquid glass, widgets y desbloqueador integrado. Apache-2.0 y con mantenimiento activo.</string>
     <string name="launchers_225_cleanyourtv_description">La tranquila pantalla de inicio de Gathin, estilo Apple TV, instalada por la aplicación CleanYourTV. Ligera en recursos y ya activa en este televisor.</string>
+    <string name="launchers_225_not_installed">No instalado</string>
 </resources>

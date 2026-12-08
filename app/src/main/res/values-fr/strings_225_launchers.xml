@@ -26,4 +26,5 @@
     <string name="launchers_225_projectivy_description">Écran d’accueil sans publicité, très personnalisable, avec catégories, fonds d’écran et contrôle parental. Gratuit, avec une mise à niveau premium facultative.</string>
     <string name="launchers_225_tvos_description">Écran d’accueil façon tvOS avec dock liquid glass, widgets et débloater intégré. Apache-2.0 et activement maintenu.</string>
     <string name="launchers_225_cleanyourtv_description">L’écran d’accueil calme de Gathin, façon Apple TV, installé par l’application CleanYourTV. Léger en ressources et déjà actif sur ce téléviseur.</string>
+    <string name="launchers_225_not_installed">Non installé</string>
 </resources>

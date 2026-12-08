@@ -26,4 +26,5 @@
     <string name="launchers_225_projectivy_description">Главный экран без рекламы с широкими возможностями настройки, категориями, обоями и родительским контролем. Бесплатно, с необязательным премиум-обновлением.</string>
     <string name="launchers_225_tvos_description">Главный экран в стиле tvOS с доком liquid glass, виджетами и встроенным деблотером. Apache-2.0, активно поддерживается.</string>
     <string name="launchers_225_cleanyourtv_description">Спокойный главный экран Gathin в стиле Apple TV, устанавливается приложением CleanYourTV. Экономит ресурсы и уже работает на этом телевизоре.</string>
+    <string name="launchers_225_not_installed">Не установлено</string>
 </resources>

@@ -26,4 +26,5 @@
     <string name="launchers_225_projectivy_description">Werbefreier, stark anpassbarer Startbildschirm mit Kategorien, Hintergründen und Kindersicherung. Kostenlos, mit optionalem Premium-Upgrade.</string>
     <string name="launchers_225_tvos_description">Startbildschirm im tvOS-Stil mit Liquid-Glass-Dock, Widgets und integriertem Debloater. Apache-2.0 und aktiv gepflegt.</string>
     <string name="launchers_225_cleanyourtv_description">Gathins ruhiger Startbildschirm im Apple-TV-Stil, installiert von der CleanYourTV-App. Ressourcenschonend und läuft bereits auf diesem Fernseher.</string>
+    <string name="launchers_225_not_installed">Nicht installiert</string>
 </resources>

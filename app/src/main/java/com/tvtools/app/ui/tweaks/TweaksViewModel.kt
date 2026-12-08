@@ -18,6 +18,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
@@ -34,6 +35,13 @@ class TweaksViewModel : ViewModel() {
 
     init {
         load()
+        // The screen can open while the TV session is still recovering. Reload as soon as
+        // the connection returns instead of leaving the switches at their defaults.
+        viewModelScope.launch {
+            AppServices.adb.connections.collect { device ->
+                if (device != null && !_ui.value.connected) load()
+            }
+        }
     }
 
     fun load() {
