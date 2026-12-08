@@ -22,4 +22,13 @@
     <string name="diagnostic_attachment_unnamed">Anhang</string>
     <string name="diagnostic_attachment_browser_failed">Android konnte GitHub nicht öffnen.</string>
     <string name="diagnostic_attachment_no_public_crash_details">Es sind keine Absturzdetails zum Teilen verfügbar.</string>
+    <string name="diagnostic_attachment_stage_reading">Ausgewählte Dateien werden gelesen…</string>
+    <string name="diagnostic_attachment_stage_report">Bericht wird geschrieben…</string>
+    <string name="diagnostic_attachment_stage_layout">Remote-Layout wird hinzugefügt…</string>
+    <string name="diagnostic_attachment_stage_file">Datei %1$d von %2$d wird gepackt…</string>
+    <string name="diagnostic_attachment_stage_finishing">ZIP wird abgeschlossen…</string>
+    <string name="diagnostic_attachment_stage_choose">Speicherort für die ZIP wählen</string>
+    <string name="diagnostic_attachment_stage_saving">ZIP wird gespeichert…</string>
+    <string name="diagnostic_attachment_bytes">%1$s von %2$s</string>
+    <string name="diagnostic_attachment_bytes_done">%1$s geschrieben</string>
 </resources>

@@ -985,10 +985,14 @@
     <string name="item_selected_state">Selected</string>
     <string name="install_stage_preparing">Preparing</string>
     <string name="install_stage_sending">Sending to TV</string>
+    <string name="install_stage_reconnecting">Reconnecting…</string>
     <string name="install_stage_verifying">Verifying file</string>
     <string name="install_stage_installing">Installing on TV</string>
     <string name="install_stage_done">Installed</string>
     <string name="install_stage_failed">Install failed</string>
+    <string name="install_attempt_retry">Attempt %1$d of %2$d</string>
+    <string name="install_attempt_retry_note">The connection dropped, so the APK is being sent again.</string>
+    <string name="install_no_confirmation">The TV didn’t confirm the install. Check the Apps tab before trying again.</string>
     <string name="install_keep_open">Don’t close TV Tools until this finishes.</string>
     <string name="install_progress_detail">%1$s of %2$s</string>
     <string name="install_speed">%1$s/s</string>

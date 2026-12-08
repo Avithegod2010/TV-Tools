@@ -3,7 +3,7 @@ package com.tvtools.app.ui.tools
 import java.util.Locale
 import kotlin.math.max
 
-enum class InstallStage { PREPARING, SENDING, VERIFYING, INSTALLING, DONE, FAILED }
+enum class InstallStage { PREPARING, SENDING, RECONNECTING, VERIFYING, INSTALLING, DONE, FAILED }
 
 /** State of an APK install shown in the Tools tab. */
 data class InstallProgress(
@@ -19,6 +19,8 @@ data class InstallProgress(
     val stage: InstallStage = InstallStage.PREPARING,
     val startedAtMs: Long = System.currentTimeMillis(),
     val error: String? = null,
+    /** 1 on the first try; higher after the link dropped and the upload restarted. */
+    val attempt: Int = 1,
 ) {
     val percent: Int get() = installPercent(doneBytes, totalBytes)
     val bytesPerSecond: Long get() = installBytesPerSecond(doneBytes, System.currentTimeMillis() - startedAtMs)
@@ -40,6 +42,13 @@ internal fun installEtaSeconds(total: Long, done: Long, bytesPerSecond: Long): L
 
 /** Headroom kept free on the TV beyond the APK size so `pm install` can unpack. */
 internal const val INSTALL_SPACE_MARGIN_BYTES: Long = 32L * 1024L * 1024L
+
+/**
+ * One retry after the link drops. The APK is still local, so restarting the upload is
+ * cheap and safe, and it turns a flapping connection into a slow install instead of a
+ * failure. Deterministic `pm` failures are never retried.
+ */
+internal const val INSTALL_ATTEMPTS = 2
 
 /**
  * Free bytes an install of [apkBytes] should leave on the TV, margin included.

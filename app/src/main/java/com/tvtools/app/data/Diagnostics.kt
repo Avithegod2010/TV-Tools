@@ -25,7 +25,9 @@ object Diagnostics {
     private const val DIR_NAME = "diagnostics"
     private const val EVENTS_FILE = "events-v1.txt"
     private const val MAX_EVENTS = 400
-    private const val MAX_EVENT_CHARS = 240
+    private const val MAX_EVENT_CHARS = 300
+    private const val MAX_FAILURE_MESSAGE = 140
+    private const val MAX_FAILURE_FRAMES = 4
     private const val MAX_REPORT_EVENTS = 120
     private const val MAX_SYSTEM_LOG_CHARS = 48_000
     private val eventTime = DateTimeFormatter.ofPattern("MM-dd HH:mm:ss")
@@ -175,6 +177,43 @@ object Diagnostics {
                 }
             }
         }
+    }
+
+    /**
+     * A failed operation with the reason it failed. The two diagnostics ZIPs that
+     * reported `install | exception IOException:` carried no message at all, so the
+     * failure could not be placed; this records the exception chain and the first
+     * few app frames in one redacted line.
+     */
+    fun recordFailure(category: String, label: String, error: Throwable) {
+        val chain = generateSequence(error) { it.cause }
+            .take(3)
+            .joinToString(" <- ") { failure ->
+                val type = failure.javaClass.simpleName.ifBlank { failure.javaClass.name }
+                val detail = failure.message.orEmpty().trim().take(MAX_FAILURE_MESSAGE)
+                if (detail.isEmpty()) type else "$type: $detail"
+            }
+        val frames = error.stackTrace
+            .asSequence()
+            .filter { it.className.startsWith("com.tvtools.app") }
+            .take(MAX_FAILURE_FRAMES)
+            .joinToString(" ") { frame ->
+                val location = when {
+                    frame.isNativeMethod -> "Native"
+                    frame.lineNumber > 0 -> "${frame.fileName}:${frame.lineNumber}"
+                    else -> frame.fileName ?: "?"
+                }
+                "${frame.methodName}($location)"
+            }
+        record(category, buildString {
+            append(label)
+            append(" | ")
+            append(chain)
+            if (frames.isNotEmpty()) {
+                append(" | ")
+                append(frames)
+            }
+        })
     }
 
     /** Lets a report include events that were queued a moment ago. */

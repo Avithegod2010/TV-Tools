@@ -1041,4 +1041,8 @@
     <string name="apps_tool_summary">Установка, запуск и управление приложениями ТВ</string>
     <string name="shell_tool_summary">Выполнение команд на телевизоре</string>
     <string name="telegram_channel_url">https://t.me/avithegod_github</string>
+    <string name="install_stage_reconnecting">Переподключение…</string>
+    <string name="install_attempt_retry">Попытка %1$d из %2$d</string>
+    <string name="install_attempt_retry_note">Соединение прервалось, поэтому APK отправляется заново.</string>
+    <string name="install_no_confirmation">Телевизор не подтвердил установку. Проверьте вкладку «Приложения», прежде чем повторять.</string>
 </resources>

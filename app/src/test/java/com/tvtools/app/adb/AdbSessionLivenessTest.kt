@@ -63,4 +63,14 @@ class AdbSessionLivenessTest {
         assertFalse(recentlyAlive(lastSuccessMs = 5_000, nowMs = 30_000, windowMs = 20_000))
         assertFalse(recentlyAlive(lastSuccessMs = 30_000, nowMs = 10_000, windowMs = 20_000))
     }
+
+    @Test
+    fun anyShellReplyProvesTheTransportIsAlive() {
+        assertTrue(heartbeatReplyIsAlive("tvtools-heartbeat"))
+        // A TV whose shell echoes the command or appends a newline is still healthy.
+        assertTrue(heartbeatReplyIsAlive("tvtools-heartbeat\r\n"))
+        assertTrue(heartbeatReplyIsAlive("tvtools-heartbeat\ntvtools-heartbeat\n"))
+        assertFalse(heartbeatReplyIsAlive(""))
+        assertFalse(heartbeatReplyIsAlive(" \r\n"))
+    }
 }

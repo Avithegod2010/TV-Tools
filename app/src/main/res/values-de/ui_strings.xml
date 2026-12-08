@@ -1026,4 +1026,8 @@
     <string name="community_footer">Kostenlos · Open Source · Von der Community getragen</string>
     <string name="apps_tool_summary">TV-Apps installieren, öffnen und verwalten</string>
     <string name="shell_tool_summary">Befehle auf dem Fernseher ausführen</string>
+    <string name="install_stage_reconnecting">Verbinde erneut…</string>
+    <string name="install_attempt_retry">Versuch %1$d von %2$d</string>
+    <string name="install_attempt_retry_note">Die Verbindung wurde unterbrochen, daher wird die APK erneut gesendet.</string>
+    <string name="install_no_confirmation">Der TV hat die Installation nicht bestätigt. Prüfe den Tab Apps, bevor du es erneut versuchst.</string>
 </resources>

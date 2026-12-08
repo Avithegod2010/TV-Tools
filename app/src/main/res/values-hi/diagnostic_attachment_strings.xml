@@ -22,4 +22,13 @@
     <string name="diagnostic_attachment_unnamed">अटैचमेंट</string>
     <string name="diagnostic_attachment_browser_failed">Android GitHub नहीं खोल सका।</string>
     <string name="diagnostic_attachment_no_public_crash_details">साझा करने के लिए क्रैश की जानकारी उपलब्ध नहीं है।</string>
+    <string name="diagnostic_attachment_stage_reading">चुनी गई फ़ाइलें पढ़ी जा रही हैं…</string>
+    <string name="diagnostic_attachment_stage_report">रिपोर्ट लिखी जा रही है…</string>
+    <string name="diagnostic_attachment_stage_layout">रिमोट लेआउट जोड़ा जा रहा है…</string>
+    <string name="diagnostic_attachment_stage_file">फ़ाइल %1$d / %2$d पैक हो रही है…</string>
+    <string name="diagnostic_attachment_stage_finishing">ZIP पूरा हो रहा है…</string>
+    <string name="diagnostic_attachment_stage_choose">ZIP कहाँ सेव करें चुनें</string>
+    <string name="diagnostic_attachment_stage_saving">ZIP सेव हो रहा है…</string>
+    <string name="diagnostic_attachment_bytes">%1$s / %2$s</string>
+    <string name="diagnostic_attachment_bytes_done">%1$s लिखा गया</string>
 </resources>

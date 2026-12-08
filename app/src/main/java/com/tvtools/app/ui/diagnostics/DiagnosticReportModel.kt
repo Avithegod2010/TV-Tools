@@ -14,6 +14,7 @@ import com.tvtools.app.R
 import com.tvtools.app.data.Diagnostics
 import java.io.File
 import java.io.IOException
+import java.time.LocalDateTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -36,6 +37,10 @@ internal data class DiagnosticReportState(
     /** Off by default: system logs are the user's explicit choice. */
     val includeSystemLog: Boolean = false,
     val phase: DiagnosticExportPhase = DiagnosticExportPhase.Idle,
+    /** File name offered to the system save dialog; includes the date and time. */
+    val archiveName: String? = null,
+    /** Live packing progress, so a 20 MB ZIP is not a silent spinner. */
+    val archiveProgress: DiagnosticArchiveProgress? = null,
     @StringRes val message: Int? = null,
 )
 
@@ -123,7 +128,15 @@ internal class DiagnosticReportModel(private val app: Application) : AndroidView
         val state = stateFlow.value
         val report = state.report ?: return
         if (state.phase != DiagnosticExportPhase.Idle) return
-        stateFlow.update { it.copy(phase = DiagnosticExportPhase.Preparing, message = null) }
+        val archiveName = diagnosticArchiveFileName(LocalDateTime.now())
+        stateFlow.update {
+            it.copy(
+                phase = DiagnosticExportPhase.Preparing,
+                archiveName = archiveName,
+                archiveProgress = null,
+                message = null,
+            )
+        }
         viewModelScope.launch {
             var temporaryArchive: File? = null
             try {
@@ -136,7 +149,10 @@ internal class DiagnosticReportModel(private val app: Application) : AndroidView
                     temporaryArchive = export
                     val exportContext = coroutineContext
                     val documents = state.attachments.map { attachment ->
-                        DiagnosticArchiveDocument(attachment.name) {
+                        DiagnosticArchiveDocument(
+                            displayName = attachment.name,
+                            sizeBytes = documentSize(attachment.uri),
+                        ) {
                             if (!hasUriGrant(attachment.uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)) {
                                 throw IOException("Attachment permission expired")
                             }
@@ -144,10 +160,30 @@ internal class DiagnosticReportModel(private val app: Application) : AndroidView
                                 ?: throw IOException("Attachment could not be opened")
                         }
                     }
+                    var lastStage: DiagnosticArchiveStage? = null
+                    var lastPercent = -1
+                    var lastEmitMs = 0L
                     export.outputStream().buffered().use { output ->
-                        writeDiagnosticArchive(output, report, layoutSnapshot, documents) {
-                            exportContext.ensureActive()
-                        }
+                        writeDiagnosticArchive(
+                            output = output,
+                            report = report,
+                            layoutSnapshot = layoutSnapshot,
+                            attachments = documents,
+                            onProgress = { progress ->
+                                // Chunk callbacks arrive thousands of times for a large file.
+                                val now = System.currentTimeMillis()
+                                val percent = progress.percent ?: -1
+                                if (progress.stage != lastStage || percent != lastPercent ||
+                                    now - lastEmitMs >= PROGRESS_EMIT_MS
+                                ) {
+                                    lastStage = progress.stage
+                                    lastPercent = percent
+                                    lastEmitMs = now
+                                    stateFlow.update { it.copy(archiveProgress = progress) }
+                                }
+                            },
+                            checkActive = { exportContext.ensureActive() },
+                        )
                     }
                 }
                 pendingArchive = temporaryArchive
@@ -191,7 +227,7 @@ internal class DiagnosticReportModel(private val app: Application) : AndroidView
                             }
                             val output = app.contentResolver.openOutputStream(destination)
                                 ?: throw IOException("Report destination could not be opened")
-                            output.use { target -> export.inputStream().use { it.copyTo(target) } }
+                            copyArchiveToDestination(export, output)
                         }
                     }
                     finish(
@@ -223,6 +259,49 @@ internal class DiagnosticReportModel(private val app: Application) : AndroidView
         stateFlow.update { it.copy(phase = DiagnosticExportPhase.Idle, message = message) }
     }
 
+    /**
+     * Copies the finished ZIP to the user's chosen location, reporting megabytes so a
+     * 20 MB report on slow storage is visible instead of a frozen "Saving".
+     */
+    private fun copyArchiveToDestination(export: File, output: java.io.OutputStream) {
+        val total = export.length()
+        var copied = 0L
+        var lastEmitMs = 0L
+        val buffer = ByteArray(64 * 1024)
+        output.use { target ->
+            export.inputStream().use { input ->
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    target.write(buffer, 0, read)
+                    copied += read
+                    val now = System.currentTimeMillis()
+                    if (now - lastEmitMs >= PROGRESS_EMIT_MS) {
+                        lastEmitMs = now
+                        stateFlow.update {
+                            it.copy(
+                                archiveProgress = DiagnosticArchiveProgress(
+                                    stage = DiagnosticArchiveStage.SAVING,
+                                    doneBytes = copied,
+                                    totalBytes = total,
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        stateFlow.update {
+            it.copy(
+                archiveProgress = DiagnosticArchiveProgress(
+                    stage = DiagnosticArchiveStage.SAVING,
+                    doneBytes = copied,
+                    totalBytes = total,
+                ),
+            )
+        }
+    }
+
     private fun documentName(uri: Uri): String {
         val displayName = localOperation {
             app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
@@ -232,6 +311,13 @@ internal class DiagnosticReportModel(private val app: Application) : AndroidView
         }.getOrNull()
         return diagnosticAttachmentName(displayName ?: app.getString(R.string.diagnostic_attachment_unnamed))
     }
+
+    /** Known attachment size for the progress total; null when the provider hides it. */
+    private fun documentSize(uri: Uri): Long? = localOperation {
+        app.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else null
+        }
+    }.getOrNull()
 
     private fun isExternalContentUri(uri: Uri): Boolean {
         val authority = uri.authority?.substringAfterLast('@') ?: return false
@@ -269,5 +355,8 @@ internal class DiagnosticReportModel(private val app: Application) : AndroidView
     private companion object {
         const val TEMP_ARCHIVE_PREFIX = "tv-tools-diagnostics-"
         const val TEMP_ARCHIVE_TTL_MILLIS = 24L * 60L * 60L * 1_000L
+
+        /** Coalesce chunk-level callbacks so a 20 MB ZIP does not redraw thousands of times. */
+        const val PROGRESS_EMIT_MS = 120L
     }
 }

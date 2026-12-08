@@ -145,6 +145,20 @@ internal fun InstallProgressCard(
             }
         }
 
+        if (progress.attempt > 1 && !progress.isFinished) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                stringResource(R.string.install_attempt_retry, progress.attempt, INSTALL_ATTEMPTS),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                stringResource(R.string.install_attempt_retry_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
         if (!progress.isFinished) {
             Spacer(Modifier.height(6.dp))
             Text(
@@ -208,6 +222,7 @@ private fun installKindLabel(progress: InstallProgress): String? = when (progres
 private fun stageLabel(stage: InstallStage): String = when (stage) {
     InstallStage.PREPARING -> stringResource(R.string.install_stage_preparing)
     InstallStage.SENDING -> stringResource(R.string.install_stage_sending)
+    InstallStage.RECONNECTING -> stringResource(R.string.install_stage_reconnecting)
     InstallStage.VERIFYING -> stringResource(R.string.install_stage_verifying)
     InstallStage.INSTALLING -> stringResource(R.string.install_stage_installing)
     InstallStage.DONE -> stringResource(R.string.install_stage_done)
