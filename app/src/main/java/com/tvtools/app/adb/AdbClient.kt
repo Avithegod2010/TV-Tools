@@ -386,13 +386,13 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
             runCatching { transport.close() }
         }
 
-    private fun closeOnDeadline(active: Session, timeoutMs: Long): Job = fastScope.launch {
+    private fun closeOnDeadline(active: Session, timeoutMs: Long, label: String): Job = fastScope.launch {
         delay(timeoutMs)
-        closeAfterCommandTimeout(active)
+        closeAfterCommandTimeout(active, label)
     }
 
-    private fun closeAfterCommandTimeout(active: Session) {
-        Log.w("TvToolsAdb", "command deadline")
+    private fun closeAfterCommandTimeout(active: Session, label: String) {
+        Log.w("TvToolsAdb", "command deadline: $label")
         val obsolete = synchronized(sessionGuard) {
             if (active.liveness.hasTransfer && currentSession() === active) null else detach(active)
         }
@@ -513,7 +513,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         detachOnTimeout: Boolean = true,
     ): AdbStream {
         val active = operationSession()
-        val deadline = if (detachOnTimeout) closeOnDeadline(active, timeoutMs) else null
+        val deadline = if (detachOnTimeout) closeOnDeadline(active, timeoutMs, destination.take(80)) else null
         val stream = try {
             withTimeoutOrNull(timeoutMs) {
                 active.opening.withLock {
@@ -680,8 +680,12 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
                 }
                 val remoteJar = "/data/local/tmp/tvtools-input.jar"
                 val remoteSize = try {
-                    exec("stat -c %s $remoteJar 2>/dev/null", timeoutMs = 5_000)
-                        .trim().toLongOrNull()
+                    exec(
+                        "stat -c %s $remoteJar 2>/dev/null",
+                        timeoutMs = 10_000,
+                        detachOnTimeout = false,
+                        openTimeoutMs = 10_000,
+                    ).trim().toLongOrNull()
                 } catch (_: Exception) {
                     null
                 }
@@ -691,7 +695,9 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
 
                 stream = openStream(
                     "shell:CLASSPATH=$remoteJar app_process /system/bin " +
-                        "com.tvtools.app.input.InputServer"
+                        "com.tvtools.app.input.InputServer",
+                    timeoutMs = 10_000,
+                    detachOnTimeout = false,
                 )
                 val reader = BufferedReader(InputStreamReader(stream.openInputStream()))
                 val first = withTimeoutOrNull(6_000) {
@@ -803,7 +809,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     ): String = onSession {
         val active = operationSession()
         val started = SystemClock.elapsedRealtime()
-        val deadline = if (detachOnTimeout) closeOnDeadline(active, timeoutMs) else null
+        val deadline = if (detachOnTimeout) closeOnDeadline(active, timeoutMs, "shell:${command.take(80)}") else null
         shellWork.incrementAndGet()
         try {
             val stream = openStream("shell:$command", timeoutMs = minOf(openTimeoutMs, timeoutMs), detachOnTimeout = detachOnTimeout)
