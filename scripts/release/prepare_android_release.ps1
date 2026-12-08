@@ -18,7 +18,12 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$expectedSigner = '810cb903ef272f3bb4ad4dcfbe3a5d7b273484a26a16d96480480ad99d634a7b'
+$expectedSigner = if ($Channel -eq 'beta') {
+    # Beta builds use the separate TV Tools Beta identity so they install beside stable.
+    '0a998619e580d789b3363c407809bc17d2e10ff917a4830c52b4a7612753e11f'
+} else {
+    '810cb903ef272f3bb4ad4dcfbe3a5d7b273484a26a16d96480480ad99d634a7b'
+}
 
 if ([string]::IsNullOrWhiteSpace($AndroidSdk)) {
     throw 'Set ANDROID_HOME or specify -AndroidSdk.'
@@ -51,7 +56,7 @@ $certificates = [regex]::Matches(
     '(?m)^Signer #\d+ certificate SHA-256 digest:\s*([0-9a-fA-F]{64})\s*$'
 )
 if ($certificates.Count -ne 1 -or $certificates[0].Groups[1].Value -ne $expectedSigner) {
-    throw 'APK signer does not match the TV Tools release certificate.'
+    throw "APK signer does not match the expected $Channel certificate."
 }
 
 $badging = & $aapt dump badging $apk.FullName
