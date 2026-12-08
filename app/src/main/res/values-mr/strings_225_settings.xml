@@ -3,4 +3,19 @@
     <string name="settings_225_advanced">प्रगत</string>
     <string name="settings_225_advanced_summary">सेटअप, डिव्हाइस प्रवेश, याद्या आणि देखभाल</string>
     <string name="settings_225_offline">ऑफलाइन</string>
+    <string name="settings_your_tv">तुमचा टीव्ही</string>
+    <string name="settings_app_group">अॅप आणि डेटा</string>
+    <string name="settings_maintenance">देखभाल आणि डायग्नोस्टिक्स</string>
+    <string name="settings_maintenance_tools">साधने आणि अहवाल</string>
+    <string name="settings_debloat_list">डीब्लोट यादी</string>
+    <string name="settings_auto_connect_on">ऑटो-कनेक्ट सुरू आहे</string>
+    <string name="settings_auto_connect_off">ऑटो-कनेक्ट बंद आहे</string>
+    <string name="settings_appearance_details">आयकॉन आणि अतिरिक्त</string>
+    <string name="settings_reading_motion">वाचन आणि गती</string>
+    <string name="settings_display_details">डिस्प्ले तपशील</string>
+    <string name="settings_remote_feedback">फीडबॅक</string>
+    <string name="settings_help_group">मदत आणि प्रवेश</string>
+    <string name="settings_wake_on_wifi">Wi-Fi परत आल्यावर टीव्ही जागा करा</string>
+    <string name="settings_wake_on_wifi_summary">फोन नेटवर्कला जोडला जाताना टीव्ही झोपलेला असेल तर वेक पॅकेट पाठवते</string>
+    <string name="settings_connection_behaviour">वर्तन</string>
 </resources>

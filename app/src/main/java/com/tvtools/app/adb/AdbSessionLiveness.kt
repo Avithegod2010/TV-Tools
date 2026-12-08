@@ -40,3 +40,11 @@ internal class AdbSessionLiveness {
  */
 internal fun recentlyAlive(lastSuccessMs: Long, nowMs: Long, windowMs: Long): Boolean =
     lastSuccessMs > 0 && nowMs >= lastSuccessMs && nowMs - lastSuccessMs < windowMs
+
+/**
+ * A heartbeat reply proves the transport only when the shell answered at all. Some TVs echo
+ * the command or append a newline, and an older check compared the exact string, which made
+ * a healthy session look dead every few probes. An empty reply is the only failure signal
+ * here; a timeout or a dropped stream is handled by the caller.
+ */
+internal fun heartbeatReplyIsAlive(reply: String): Boolean = reply.isNotBlank()

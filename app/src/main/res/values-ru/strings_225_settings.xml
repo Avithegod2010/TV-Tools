@@ -3,4 +3,19 @@
     <string name="settings_225_advanced">Дополнительно</string>
     <string name="settings_225_advanced_summary">Настройка, доступ к устройствам, списки и обслуживание</string>
     <string name="settings_225_offline">Не в сети</string>
+    <string name="settings_your_tv">Ваш телевизор</string>
+    <string name="settings_app_group">Приложение и данные</string>
+    <string name="settings_maintenance">Обслуживание и диагностика</string>
+    <string name="settings_maintenance_tools">Инструменты и отчёты</string>
+    <string name="settings_debloat_list">Список для очистки</string>
+    <string name="settings_auto_connect_on">Автоподключение включено</string>
+    <string name="settings_auto_connect_off">Автоподключение выключено</string>
+    <string name="settings_appearance_details">Значок и дополнения</string>
+    <string name="settings_reading_motion">Чтение и движение</string>
+    <string name="settings_display_details">Параметры экрана</string>
+    <string name="settings_remote_feedback">Отклик</string>
+    <string name="settings_help_group">Помощь и доступ</string>
+    <string name="settings_wake_on_wifi">Будить телевизор при возврате Wi-Fi</string>
+    <string name="settings_wake_on_wifi_summary">Отправляет пакет пробуждения, если телевизор спит, когда телефон возвращается в сеть</string>
+    <string name="settings_connection_behaviour">Поведение</string>
 </resources>

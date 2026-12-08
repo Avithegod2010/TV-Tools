@@ -51,9 +51,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tvtools.app.R
+import com.tvtools.app.ui.common.formatBytes
 import kotlinx.coroutines.launch
 
 private const val BUG_REPORT_PAGE =
@@ -80,7 +82,9 @@ fun DiagnosticReportScreen(onBack: () -> Unit, layoutSnapshot: String? = null) {
     LaunchedEffect(state.phase) {
         if (state.phase == DiagnosticExportPhase.Ready && model.beginChoosing()) {
             try {
-                archivePicker.launch("TV-Tools-diagnostics.zip")
+                archivePicker.launch(
+                    state.archiveName ?: diagnosticArchiveFileName(java.time.LocalDateTime.now()),
+                )
             } catch (_: RuntimeException) {
                 model.chooserUnavailable()
             }
@@ -265,8 +269,37 @@ fun DiagnosticReportScreen(onBack: () -> Unit, layoutSnapshot: String? = null) {
                 }
 
                 if (!idle) {
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
-                    Text(stringResource(R.string.diagnostic_attachment_working))
+                    val progress = state.archiveProgress
+                    val percent = progress?.percent
+                    if (percent != null) {
+                        LinearProgressIndicator(
+                            progress = { percent / 100f },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    } else {
+                        LinearProgressIndicator(Modifier.fillMaxWidth())
+                    }
+                    Text(
+                        archiveStageLabel(state.phase, progress),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    if (progress != null && progress.doneBytes > 0) {
+                        Text(
+                            archiveBytesLine(progress),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    // One line, ellipsized: the file name never scrolls or wraps the page.
+                    state.archiveName?.let { name ->
+                        Text(
+                            name,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
 
                 RedactionSummaryCard(includeLayoutOption = layoutSnapshot != null)
@@ -294,6 +327,49 @@ fun DiagnosticReportScreen(onBack: () -> Unit, layoutSnapshot: String? = null) {
                 }
             }
         }
+    }
+}
+
+/**
+ * Stage line for an export in progress. The phase comes first because "Saving" and
+ * "Choose where to save" happen outside the ZIP writer.
+ */
+@Composable
+private fun archiveStageLabel(
+    phase: DiagnosticExportPhase,
+    progress: DiagnosticArchiveProgress?,
+): String = when (phase) {
+    DiagnosticExportPhase.ReadingAttachments ->
+        stringResource(R.string.diagnostic_attachment_stage_reading)
+    DiagnosticExportPhase.Ready, DiagnosticExportPhase.Choosing ->
+        stringResource(R.string.diagnostic_attachment_stage_choose)
+    DiagnosticExportPhase.Saving ->
+        stringResource(R.string.diagnostic_attachment_stage_saving)
+    DiagnosticExportPhase.Preparing -> when (progress?.stage) {
+        DiagnosticArchiveStage.REPORT ->
+            stringResource(R.string.diagnostic_attachment_stage_report)
+        DiagnosticArchiveStage.LAYOUT ->
+            stringResource(R.string.diagnostic_attachment_stage_layout)
+        DiagnosticArchiveStage.ATTACHMENT -> stringResource(
+            R.string.diagnostic_attachment_stage_file,
+            progress.fileIndex.coerceAtLeast(1),
+            progress.fileCount.coerceAtLeast(1),
+        )
+        DiagnosticArchiveStage.FINISHING ->
+            stringResource(R.string.diagnostic_attachment_stage_finishing)
+        DiagnosticArchiveStage.SAVING, null ->
+            stringResource(R.string.diagnostic_attachment_working)
+    }
+    DiagnosticExportPhase.Idle -> stringResource(R.string.diagnostic_attachment_working)
+}
+
+@Composable
+private fun archiveBytesLine(progress: DiagnosticArchiveProgress): String {
+    val done = formatBytes(progress.doneBytes)
+    return if (progress.totalBytes > 0L) {
+        stringResource(R.string.diagnostic_attachment_bytes, done, formatBytes(progress.totalBytes))
+    } else {
+        stringResource(R.string.diagnostic_attachment_bytes_done, done)
     }
 }
 

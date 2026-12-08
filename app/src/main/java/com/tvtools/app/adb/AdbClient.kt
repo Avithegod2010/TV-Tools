@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import com.tvtools.app.R
+import com.tvtools.app.data.Diagnostics
 import com.tvtools.app.ui.tools.ProgressThrottle
 import io.github.muntashirakon.adb.AdbAuthenticationFailedException
 import io.github.muntashirakon.adb.AdbConnection
@@ -102,7 +103,12 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     /** A command that finished recently is stronger evidence than a shell probe. */
     private val recentShellSuccessMs = 20_000L
     private val heartbeatTimeoutMs = 8_000L
-    private val heartbeatWrapperMs = 12_000L
+
+    /**
+     * Long enough for two probes: a stream that closes right after the reply can throw a
+     * message-less IOException on a healthy TV, so one failure alone is not proof of death.
+     */
+    private val heartbeatWrapperMs = 20_000L
 
     @Volatile private var session: Session? = null
     @Volatile private var lastDevice: ConnectedDevice? = null
@@ -473,31 +479,55 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
             // A socket write during open or close can outlast coroutine cancellation. Bound the
             // watchdog independently and cap this session at one unfinished heartbeat.
             runConnectionWork(timeoutMs = heartbeatWrapperMs, workerSlot = active.heartbeatWorker) {
-                withContext(OperationSession(active)) {
-                    exec(
-                        "printf tvtools-heartbeat",
-                        timeoutMs = heartbeatTimeoutMs,
-                        detachOnTimeout = false,
-                        trackSuccess = false,
-                    ) == "tvtools-heartbeat"
-                }
+                withContext(OperationSession(active)) { heartbeatAlive() }
             } == true
         } catch (e: CancellationException) {
             throw e
         } catch (_: ConnectionBusyException) {
             return keepAlive(active)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Diagnostics.recordFailure("adb", "heartbeat failed", e)
             false
         }
         val obsolete = synchronized(sessionGuard) {
             if (currentSession() !== active) return false
+            if (!alive) Diagnostics.record("adb", "heartbeat miss")
             if (active.liveness.shouldDisconnectAfterHeartbeat(alive)) {
                 Log.w("TvToolsAdb", "heartbeat lost")
+                Diagnostics.record("adb", "heartbeat lost after $MISSED_HEARTBEATS_BEFORE_DISCONNECT misses")
                 detach(active)
             } else null
         }
         obsolete?.let { closeTransport(it.transport) }
         return obsolete == null
+    }
+
+    /**
+     * One liveness probe, retried once. A probe that throws while the TV closes the shell
+     * right after the reply carries no message and must not condemn a healthy session; a
+     * socket that is really gone fails both attempts.
+     */
+    private suspend fun heartbeatAlive(): Boolean {
+        repeat(2) { attempt ->
+            try {
+                val reply = exec(
+                    "printf tvtools-heartbeat",
+                    timeoutMs = heartbeatTimeoutMs,
+                    detachOnTimeout = false,
+                    trackSuccess = false,
+                )
+                if (heartbeatReplyIsAlive(reply)) return true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: ConnectionBusyException) {
+                // Another connection operation owns the worker: unknown, not dead.
+                return true
+            } catch (e: Exception) {
+                Diagnostics.recordFailure("adb", "heartbeat probe ${attempt + 1} failed", e)
+                if (attempt == 0) delay(300)
+            }
+        }
+        return false
     }
 
     private fun keepAlive(active: Session): Boolean {
@@ -814,7 +844,15 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         try {
             val stream = openStream("shell:$command", timeoutMs = minOf(openTimeoutMs, timeoutMs), detachOnTimeout = detachOnTimeout)
             try {
-                val result = withTimeoutOrNull(timeoutMs) { runInterruptible { readStreamFully(stream) } }
+                // runInterruptible reports cancellation as InterruptedException; a deadline
+                // must read as a timeout, not as a dropped session.
+                val result = try {
+                    withTimeoutOrNull(timeoutMs) { runInterruptible { readStreamFully(stream) } }
+                } catch (e: InterruptedException) {
+                    null
+                } catch (e: java.io.InterruptedIOException) {
+                    null
+                }
                 if (result == null || SystemClock.elapsedRealtime() - started >= timeoutMs) {
                     throw IOException(appContext.getString(R.string.network_command_timeout, timeoutMs / 1000))
                 }
@@ -1403,9 +1441,14 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         }
     }
 
-    /** Large packages take longer to verify and unpack on TV hardware. */
+    /**
+     * Large packages take longer to verify and unpack on TV hardware. A 180 MB APK on a
+     * Jio box needed more than four minutes, so the old one-second-per-megabyte budget
+     * cut a healthy install short and killed the shell under it. Two and a half seconds
+     * per megabyte plus two minutes of headroom, capped at fifteen minutes.
+     */
     private fun installTimeoutMs(bytes: Long): Long =
-        (60_000L + bytes / (1024L * 1024L) * 1_000L).coerceAtMost(300_000L)
+        (120_000L + bytes / (1024L * 1024L) * 2_500L).coerceAtMost(900_000L)
 
     private fun isTransientInstallError(error: IOException): Boolean {
         val text = error.message.orEmpty()
@@ -1449,7 +1492,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
                 onInstalling?.invoke()
                 exec(
                     "pm install-multiple -r -g ${remotePaths.joinToString(" ")}",
-                    timeoutMs = 300_000,
+                    timeoutMs = installTimeoutMs(total),
                 )
             } finally {
                 try {

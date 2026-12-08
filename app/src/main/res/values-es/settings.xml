@@ -16,4 +16,5 @@
     <string name="settings_haptic_strength">Intensidad de la vibración</string>
     <string name="settings_expand">Expandir</string>
     <string name="settings_collapse">Contraer</string>
+    <string name="settings_connection_behaviour">Comportamiento</string>
 </resources>

@@ -1034,4 +1034,8 @@
     <string name="community_footer">Gratuit · Open source · Porté par la communauté</string>
     <string name="apps_tool_summary">Installer, ouvrir et gérer les applications du téléviseur</string>
     <string name="shell_tool_summary">Exécuter des commandes sur le téléviseur</string>
+    <string name="install_stage_reconnecting">Reconnexion…</string>
+    <string name="install_attempt_retry">Tentative %1$d sur %2$d</string>
+    <string name="install_attempt_retry_note">La connexion a été coupée, l’APK est renvoyé.</string>
+    <string name="install_no_confirmation">Le téléviseur n’a pas confirmé l’installation. Vérifie l’onglet Apps avant de réessayer.</string>
 </resources>

@@ -68,6 +68,12 @@ class ToolsViewModel : ViewModel() {
     private var installJob: Job? = null
     @Volatile private var installCancelled = false
 
+    /** 1 on the first try; bumped when a dropped link restarts the upload. */
+    @Volatile private var installAttempt = 1
+
+    /** Last upload decile written to the diagnostics journal, so progress is traceable. */
+    @Volatile private var recordedDecile = -1
+
     /** Newest-first history of finished installs for this session (never persisted). */
     private val _installHistory = MutableStateFlow<List<InstallRecord>>(emptyList())
     val installHistory: StateFlow<List<InstallRecord>> = _installHistory.asStateFlow()
@@ -369,24 +375,27 @@ class ToolsViewModel : ViewModel() {
                     return@launch
                 }
                 _ui.value = _ui.value.copy(install = _ui.value.install?.copy(totalBytes = total, stage = InstallStage.SENDING))
-                val result = if (copied.size > 1) {
-                    adb.installSplitApk(
-                        copied,
-                        onProgress = { done -> updateInstall(done, InstallStage.SENDING) },
-                        onInstalling = { updateInstall(total, InstallStage.INSTALLING) },
-                    )
-                } else {
-                    adb.installApk(
-                        copied.first(),
-                        onProgress = { done -> updateInstall(done, InstallStage.SENDING) },
-                        onInstalling = { updateInstall(total, InstallStage.INSTALLING) },
-                    )
+                val installed = installOutcome(item.packageName, versionCode) {
+                    if (copied.size > 1) {
+                        adb.installSplitApk(
+                            copied,
+                            onProgress = { done -> updateInstall(done, InstallStage.SENDING) },
+                            onInstalling = { updateInstall(total, InstallStage.INSTALLING) },
+                        )
+                    } else {
+                        adb.installApk(
+                            copied.first(),
+                            onProgress = { done -> updateInstall(done, InstallStage.SENDING) },
+                            onInstalling = { updateInstall(total, InstallStage.INSTALLING) },
+                        )
+                    }
                 }
-                if (result.contains("Success", true)) {
+                if (installed) {
                     finishInstall(total)
                     _messages.emit(context.getString(R.string.installed_named_app, item.label))
                 } else {
-                    val failure = installFailureText(result)
+                    val failure = installFailureText("")
+                    com.tvtools.app.data.Diagnostics.record("install", "phone app install not confirmed")
                     failInstall(failure)
                     _messages.emit(failure)
                 }
@@ -394,6 +403,11 @@ class ToolsViewModel : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 if (installCancelled) return@launch
+                com.tvtools.app.data.Diagnostics.recordFailure(
+                    "install",
+                    "phone app failed at ${_ui.value.install?.stage?.name ?: "PREPARING"}",
+                    e,
+                )
                 val failure = installFailureText(context.transferErrorDetail(e))
                 failInstall(failure)
                 _messages.emit(context.getString(R.string.install_error, failure))
@@ -678,17 +692,19 @@ class ToolsViewModel : ViewModel() {
                             ),
                         )
                     }
-                    val result = adb.installSplitApk(
-                        apks,
-                        onProgress = { done -> updateInstall(done, InstallStage.SENDING) },
-                        onInstalling = { updateInstall(total, InstallStage.INSTALLING) },
-                    )
-                    if (result.contains("Success", ignoreCase = true)) {
+                    val installed = installOutcome(info.packageName, info.versionCode) {
+                        adb.installSplitApk(
+                            apks,
+                            onProgress = { done -> updateInstall(done, InstallStage.SENDING) },
+                            onInstalling = { updateInstall(total, InstallStage.INSTALLING) },
+                        )
+                    }
+                    if (installed) {
                         finishInstall(total)
                         _messages.emit(context.getString(R.string.installed_split_apks, apks.size))
                     } else {
-                        val failure = installFailureText(result)
-                        com.tvtools.app.data.Diagnostics.record("install", "split failed: ${result.take(200)}")
+                        val failure = installFailureText("")
+                        com.tvtools.app.data.Diagnostics.record("install", "split install not confirmed")
                         failInstall(failure)
                         _messages.emit(failure)
                     }
@@ -714,18 +730,20 @@ class ToolsViewModel : ViewModel() {
                             ),
                         )
                     }
-                    val result = adb.installApk(
-                        picked,
-                        onProgress = { done -> updateInstall(done, InstallStage.SENDING) },
-                        onInstalling = { updateInstall(total, InstallStage.INSTALLING) },
-                    )
+                    val installed = installOutcome(info.packageName, info.versionCode) {
+                        adb.installApk(
+                            picked,
+                            onProgress = { done -> updateInstall(done, InstallStage.SENDING) },
+                            onInstalling = { updateInstall(total, InstallStage.INSTALLING) },
+                        )
+                    }
                     picked.delete()
-                    if (result.contains("Success", ignoreCase = true)) {
+                    if (installed) {
                         finishInstall(total)
                         _messages.emit(context.getString(R.string.installed_successfully))
                     } else {
-                        val failure = installFailureText(result)
-                        com.tvtools.app.data.Diagnostics.record("install", "failed: ${result.take(200)}")
+                        val failure = installFailureText("")
+                        com.tvtools.app.data.Diagnostics.record("install", "install not confirmed")
                         failInstall(failure)
                         _messages.emit(failure)
                     }
@@ -734,9 +752,14 @@ class ToolsViewModel : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 if (installCancelled) return@launch
-                com.tvtools.app.data.Diagnostics.record(
+                // Record where it stopped, not only that it stopped: the earlier reports
+                // said `exception IOException:` with no message and no place.
+                val stage = _ui.value.install?.stage?.name ?: "PREPARING"
+                val percent = _ui.value.install?.percent ?: 0
+                com.tvtools.app.data.Diagnostics.recordFailure(
                     "install",
-                    "exception ${e.javaClass.simpleName}: ${e.message.orEmpty().take(180)}",
+                    "failed at $stage $percent% (attempt $installAttempt/$INSTALL_ATTEMPTS)",
+                    e,
                 )
                 val failure = installFailureText(context.transferErrorDetail(e))
                 failInstall(failure)
@@ -858,10 +881,95 @@ class ToolsViewModel : ViewModel() {
             InstallFailureKind.UNKNOWN -> null
         }
         return when {
-            friendly == null -> detail.ifBlank { context.getString(R.string.install_failed) }
+            friendly == null -> detail.ifBlank { context.getString(R.string.install_no_confirmation) }
             detail.isBlank() -> friendly
             else -> context.getString(R.string.transfer_install_error_detail, friendly, detail)
         }
+    }
+
+    /**
+     * Runs the upload + install, and restarts it once if the link drops mid-transfer.
+     * The APK is still in the app cache, so a retry only costs the upload again. A
+     * `pm` reply is returned as text, never retried: it is deterministic.
+     */
+    private suspend fun transferWithRecovery(install: suspend () -> String): String {
+        installAttempt = 1
+        recordedDecile = -1
+        while (true) {
+            try {
+                val result = install()
+                com.tvtools.app.data.Diagnostics.record(
+                    "install",
+                    "attempt $installAttempt finished: ${result.take(120).ifBlank { "no reply" }}",
+                )
+                return result
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (installCancelled) throw CancellationException(context.getString(R.string.transfer_cancelled))
+                com.tvtools.app.data.Diagnostics.recordFailure(
+                    "install",
+                    "upload/install attempt $installAttempt dropped",
+                    e,
+                )
+                if (installAttempt >= INSTALL_ATTEMPTS) throw e
+                installAttempt++
+                updateInstall(0, InstallStage.RECONNECTING)
+                com.tvtools.app.data.Diagnostics.record(
+                    "install",
+                    "reconnecting before attempt $installAttempt of $INSTALL_ATTEMPTS",
+                )
+                val problem = ensureInstallSession()
+                if (problem != null) throw IOException(problem, e)
+                _ui.update { state ->
+                    state.copy(install = state.install?.copy(attempt = installAttempt))
+                }
+                updateInstall(0, InstallStage.SENDING)
+            }
+        }
+    }
+
+    /**
+     * Runs the install and decides the outcome from the TV's state, not only from the
+     * shell reply. A long `pm install` can outlive the read; the package manager may
+     * have finished even when the reply was lost, and reporting that as a failure sends
+     * the user to re-upload 180 MB for nothing.
+     */
+    private suspend fun installOutcome(
+        packageName: String?,
+        versionCode: Long?,
+        install: suspend () -> String,
+    ): Boolean {
+        val result = try {
+            transferWithRecovery(install)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (installLanded(packageName, versionCode)) {
+                com.tvtools.app.data.Diagnostics.record(
+                    "install",
+                    "reply lost, but the TV reports the package installed",
+                )
+                return true
+            }
+            throw e
+        }
+        if (result.contains("Success", ignoreCase = true)) return true
+        return installLanded(packageName, versionCode).also { landed ->
+            if (landed) {
+                com.tvtools.app.data.Diagnostics.record(
+                    "install",
+                    "reply was '${result.take(80)}', but the TV reports the package installed",
+                )
+            }
+        }
+    }
+
+    /** Ask the TV what it actually has, so a lost reply is not called a failed install. */
+    private suspend fun installLanded(packageName: String?, versionCode: Long?): Boolean {
+        if (packageName.isNullOrBlank()) return false
+        val installed = withTimeoutOrNull(8_000) { adb.installedVersionCode(packageName) } ?: return false
+        return versionCode == null || installed >= versionCode
     }
 
     private fun installActive(): Boolean {
@@ -878,6 +986,21 @@ class ToolsViewModel : ViewModel() {
             if (current.stage == InstallStage.DONE || current.stage == InstallStage.FAILED) state
             else state.copy(install = current.copy(doneBytes = done, stage = stage))
         }
+        recordInstallProgress(done, stage)
+    }
+
+    /** One journal line per 10% and per stage change: enough to place a failure. */
+    private fun recordInstallProgress(done: Long, stage: InstallStage) {
+        val progress = _ui.value.install ?: return
+        if (progress.totalBytes <= 0L) return
+        val percent = installPercent(done, progress.totalBytes)
+        val decile = percent / 10
+        if (stage == InstallStage.SENDING && decile == recordedDecile) return
+        recordedDecile = decile
+        com.tvtools.app.data.Diagnostics.record(
+            "install",
+            "$stage ${formatBytes(done)} of ${formatBytes(progress.totalBytes)} ($percent%)",
+        )
     }
 
     private fun finishInstall(total: Long) {

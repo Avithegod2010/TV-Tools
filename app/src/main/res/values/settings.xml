@@ -16,4 +16,19 @@
     <string name="settings_haptic_strength">Vibration strength</string>
     <string name="settings_expand">Expand</string>
     <string name="settings_collapse">Collapse</string>
+    <string name="settings_your_tv">Your TV</string>
+    <string name="settings_app_group">App &amp; data</string>
+    <string name="settings_maintenance">Maintenance &amp; diagnostics</string>
+    <string name="settings_maintenance_tools">Tools &amp; reports</string>
+    <string name="settings_debloat_list">Debloat list</string>
+    <string name="settings_auto_connect_on">Auto-connect is on</string>
+    <string name="settings_auto_connect_off">Auto-connect is off</string>
+    <string name="settings_appearance_details">Icon &amp; extras</string>
+    <string name="settings_reading_motion">Reading &amp; motion</string>
+    <string name="settings_display_details">Display details</string>
+    <string name="settings_remote_feedback">Feedback</string>
+    <string name="settings_help_group">Help &amp; access</string>
+    <string name="settings_wake_on_wifi">Wake the TV when Wi-Fi returns</string>
+    <string name="settings_wake_on_wifi_summary">Sends a wake packet if the TV is asleep when the phone rejoins the network</string>
+    <string name="settings_connection_behaviour">Behaviour</string>
 </resources>

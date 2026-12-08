@@ -16,4 +16,5 @@
     <string name="settings_haptic_strength">Vibrationsstärke</string>
     <string name="settings_expand">Aufklappen</string>
     <string name="settings_collapse">Einklappen</string>
+    <string name="settings_connection_behaviour">Verhalten</string>
 </resources>

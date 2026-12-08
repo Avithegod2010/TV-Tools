@@ -22,4 +22,13 @@
     <string name="diagnostic_attachment_unnamed">Вложение</string>
     <string name="diagnostic_attachment_browser_failed">Android не смог открыть GitHub.</string>
     <string name="diagnostic_attachment_no_public_crash_details">Нет данных о сбое, которыми можно поделиться.</string>
+    <string name="diagnostic_attachment_stage_reading">Чтение выбранных файлов…</string>
+    <string name="diagnostic_attachment_stage_report">Запись отчёта…</string>
+    <string name="diagnostic_attachment_stage_layout">Добавление раскладки пульта…</string>
+    <string name="diagnostic_attachment_stage_file">Упаковка файла %1$d из %2$d…</string>
+    <string name="diagnostic_attachment_stage_finishing">Завершение ZIP…</string>
+    <string name="diagnostic_attachment_stage_choose">Выберите место для сохранения ZIP</string>
+    <string name="diagnostic_attachment_stage_saving">Сохранение ZIP…</string>
+    <string name="diagnostic_attachment_bytes">%1$s из %2$s</string>
+    <string name="diagnostic_attachment_bytes_done">Записано %1$s</string>
 </resources>

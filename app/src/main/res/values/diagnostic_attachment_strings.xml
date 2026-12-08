@@ -10,6 +10,15 @@
     <string name="diagnostic_attachment_remove">Remove %1$s</string>
     <string name="diagnostic_attachment_add">Add attachments</string>
     <string name="diagnostic_attachment_working">Preparing the report…</string>
+    <string name="diagnostic_attachment_stage_reading">Reading the selected files…</string>
+    <string name="diagnostic_attachment_stage_report">Writing the report…</string>
+    <string name="diagnostic_attachment_stage_layout">Adding the remote layout…</string>
+    <string name="diagnostic_attachment_stage_file">Packing file %1$d of %2$d…</string>
+    <string name="diagnostic_attachment_stage_finishing">Finishing the ZIP…</string>
+    <string name="diagnostic_attachment_stage_choose">Choose where to save the ZIP</string>
+    <string name="diagnostic_attachment_stage_saving">Saving the ZIP…</string>
+    <string name="diagnostic_attachment_bytes">%1$s of %2$s</string>
+    <string name="diagnostic_attachment_bytes_done">%1$s written</string>
     <string name="diagnostic_attachment_save">Save report ZIP</string>
     <string name="diagnostic_attachment_open_issue">Open GitHub bug report</string>
     <string name="diagnostic_attachment_limit_reached">The report can include up to 5 attachments.</string>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostic_attachment_stage_reading">निवडलेल्या फायली वाचल्या जात आहेत…</string>
+    <string name="diagnostic_attachment_stage_report">अहवाल लिहिला जात आहे…</string>
+    <string name="diagnostic_attachment_stage_layout">रिमोट लेआउट जोडले जात आहे…</string>
+    <string name="diagnostic_attachment_stage_file">फायल %1$d / %2$d पॅक होत आहे…</string>
+    <string name="diagnostic_attachment_stage_finishing">ZIP पूर्ण होत आहे…</string>
+    <string name="diagnostic_attachment_stage_choose">ZIP कुठे सेव्ह करायची ते निवडा</string>
+    <string name="diagnostic_attachment_stage_saving">ZIP सेव्ह होत आहे…</string>
+    <string name="diagnostic_attachment_bytes">%1$s / %2$s</string>
+    <string name="diagnostic_attachment_bytes_done">%1$s लिहिले</string>
+</resources>

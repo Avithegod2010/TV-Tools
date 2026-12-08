@@ -22,4 +22,13 @@
     <string name="diagnostic_attachment_unnamed">Pièce jointe</string>
     <string name="diagnostic_attachment_browser_failed">Android n’a pas pu ouvrir GitHub.</string>
     <string name="diagnostic_attachment_no_public_crash_details">Aucune information de plantage à partager.</string>
+    <string name="diagnostic_attachment_stage_reading">Lecture des fichiers sélectionnés…</string>
+    <string name="diagnostic_attachment_stage_report">Écriture du rapport…</string>
+    <string name="diagnostic_attachment_stage_layout">Ajout de la disposition de la télécommande…</string>
+    <string name="diagnostic_attachment_stage_file">Compression du fichier %1$d sur %2$d…</string>
+    <string name="diagnostic_attachment_stage_finishing">Finalisation du ZIP…</string>
+    <string name="diagnostic_attachment_stage_choose">Choisissez où enregistrer le ZIP</string>
+    <string name="diagnostic_attachment_stage_saving">Enregistrement du ZIP…</string>
+    <string name="diagnostic_attachment_bytes">%1$s sur %2$s</string>
+    <string name="diagnostic_attachment_bytes_done">%1$s écrits</string>
 </resources>

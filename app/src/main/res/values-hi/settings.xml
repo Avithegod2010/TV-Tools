@@ -16,4 +16,5 @@
     <string name="settings_haptic_strength">कंपन की तीव्रता</string>
     <string name="settings_expand">खोलें</string>
     <string name="settings_collapse">समेटें</string>
+    <string name="settings_connection_behaviour">व्यवहार</string>
 </resources>

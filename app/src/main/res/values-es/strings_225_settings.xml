@@ -3,4 +3,18 @@
     <string name="settings_225_advanced">Avanzado</string>
     <string name="settings_225_advanced_summary">Configuración, acceso a dispositivos, listas y mantenimiento</string>
     <string name="settings_225_offline">Sin conexión</string>
+    <string name="settings_your_tv">Tu televisor</string>
+    <string name="settings_app_group">App y datos</string>
+    <string name="settings_maintenance">Mantenimiento y diagnóstico</string>
+    <string name="settings_maintenance_tools">Herramientas e informes</string>
+    <string name="settings_debloat_list">Lista de debloat</string>
+    <string name="settings_auto_connect_on">La conexión automática está activada</string>
+    <string name="settings_auto_connect_off">La conexión automática está desactivada</string>
+    <string name="settings_appearance_details">Icono y extras</string>
+    <string name="settings_reading_motion">Lectura y movimiento</string>
+    <string name="settings_display_details">Detalles de pantalla</string>
+    <string name="settings_remote_feedback">Respuesta</string>
+    <string name="settings_help_group">Ayuda y acceso</string>
+    <string name="settings_wake_on_wifi">Despertar el televisor al volver el Wi-Fi</string>
+    <string name="settings_wake_on_wifi_summary">Envía un paquete de activación si el televisor está dormido cuando el teléfono vuelve a la red</string>
 </resources>
