@@ -63,15 +63,17 @@ class LaunchersViewModel : ViewModel() {
         viewModelScope.launch {
             _ui.value = _ui.value.copy(loading = true, error = null)
             try {
-                val packs = LauncherCatalog.recommended.joinToString(" ") {
-                    "pm list packages ${it.packageName};"
-                }
-                // One round trip: resolved home component, then the three known packages.
+                // One round trip: resolved home component, then one package query for the
+                // three known packages. Three separate pm calls are too slow on cheap TVs.
                 val out = adb.exec(
                     "cmd package resolve-activity --brief -a android.intent.action.MAIN " +
                         "-c android.intent.category.HOME 2>/dev/null; " +
-                        "echo TVTOOLS_SPLIT; " + packs,
-                    timeoutMs = 20_000,
+                        "echo TVTOOLS_SPLIT; " +
+                        "pm list packages | grep -E " +
+                        "'com.spocky.projengmenu|com.techgenius.tvoslauncher|com.gathin.tvhome'",
+                    timeoutMs = 30_000,
+                    detachOnTimeout = false,
+                    openTimeoutMs = 10_000,
                 )
                 val head = out.substringBefore("TVTOOLS_SPLIT")
                 val component = Regex("""([A-Za-z0-9_.]+)/([A-Za-z0-9_.$]+)""")
