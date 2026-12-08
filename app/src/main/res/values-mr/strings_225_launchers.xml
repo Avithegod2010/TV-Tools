@@ -26,4 +26,5 @@
     <string name="launchers_225_projectivy_description">जाहिरातमुक्त, खूप सानुकूल करता येणारी होम स्क्रीन, श्रेणी, वॉलपेपर आणि पालक नियंत्रणांसह. मोफत, पर्यायी प्रीमियम अपग्रेडसह.</string>
     <string name="launchers_225_tvos_description">tvOS सारखी होम स्क्रीन, लिक्विड-ग्लास डॉक, विजेट्स आणि आतून डीब्लोटरसह. Apache-2.0 आणि सक्रियपणे देखभाल केलेली.</string>
     <string name="launchers_225_cleanyourtv_description">Gathin ची शांत, Apple TV सारखी होम स्क्रीन, CleanYourTV अ‍ॅपने इंस्टॉल केलेली. कमी संसाधने वापरते आणि या टीव्हीवर आधीच चालू आहे.</string>
+    <string name="launchers_225_not_installed">इन्स्टॉल केलेले नाही</string>
 </resources>

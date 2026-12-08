@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
@@ -72,16 +74,24 @@ import kotlinx.coroutines.flow.collect
 fun DebloatScreen(onBack: () -> Unit, onOpenSource: () -> Unit, vm: DebloatViewModel = viewModel()) {
     val ui by vm.ui.collectAsState()
     var showConfirm by remember { mutableStateOf(false) }
+    var showMore by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { vm.load() }
     LaunchedEffect(Unit) { DebloatSource.sourceChanges.collect { vm.refreshIndex() } }
 
-    LabScaffold(stringResource(R.string.debloat_title), onBack) {
+    LabScaffold(
+        title = stringResource(R.string.debloat_title),
+        onBack = onBack,
+        action = {
+            IconButton(onClick = { showMore = true }) {
+                Icon(Icons.Default.MoreVert, stringResource(R.string.more))
+            }
+        },
+    ) {
         LazyColumn(
             Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item { SourceCard(ui, vm, onOpenSource) }
             if (!ui.connected && !ui.loading) {
                 item {
                     InfoCard(Modifier.fillMaxWidth()) {
@@ -144,10 +154,17 @@ fun DebloatScreen(onBack: () -> Unit, onOpenSource: () -> Unit, vm: DebloatViewM
                     }
                 }
                 item { ActionArea(ui, vm, onConfirm = { showConfirm = true }) }
-                item { HistoryCard(ui, vm) }
             }
-            item { SafetyCard() }
         }
+    }
+
+    if (showMore) {
+        MoreOptionsSheet(
+            ui = ui,
+            vm = vm,
+            onOpenSource = onOpenSource,
+            onDismiss = { showMore = false },
+        )
     }
 
     if (showConfirm) {
@@ -162,6 +179,37 @@ fun DebloatScreen(onBack: () -> Unit, onOpenSource: () -> Unit, vm: DebloatViewM
         )
     }
     if (ui.showProfilePicker) ProfilePicker(ui, vm)
+}
+
+/** Lists source, change history and the safety note live here, off the main screen. */
+@Composable
+private fun MoreOptionsSheet(
+    ui: DebloatUiState,
+    vm: DebloatViewModel,
+    onOpenSource: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        LazyColumn(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item {
+                Text(
+                    stringResource(R.string.more),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { heading() },
+                )
+            }
+            item { SourceCard(ui, vm, onOpenSource) }
+            item { HistoryCard(ui, vm) }
+            item { SafetyCard() }
+            item { Spacer(Modifier.height(24.dp)) }
+        }
+    }
 }
 
 /** One row: current list source, its attribution, Change and refresh. */

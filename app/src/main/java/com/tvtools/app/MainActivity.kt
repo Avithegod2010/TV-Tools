@@ -399,14 +399,29 @@ private fun AppNav(setupCompleted: Boolean, lastSeenPublicNotesVersion: String?,
         composable("tweaks") { TweaksScreen(onBack = { nav.popBackStack() }) }
         composable("launchers") { LaunchersScreen(onBack = { nav.popBackStack() }) }
         composable("access") { DeviceAccessScreen(onBack = { nav.popBackStack() }) }
-        composable("files") {
-            FileManagerScreen(onBack = { nav.popBackStack() })
+        composable(
+            "files?path={path}",
+            arguments = listOf(
+                navArgument("path") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+            ),
+        ) { entry ->
+            FileManagerScreen(
+                onBack = { nav.popBackStack() },
+                initialPath = entry.arguments?.getString("path"),
+            )
         }
         composable("backups") {
             BackupsScreen(onBack = { nav.popBackStack() })
         }
         composable("storage") {
-            StorageScreen(onBack = { nav.popBackStack() })
+            StorageScreen(
+                onBack = { nav.popBackStack() },
+                onOpenFolder = { path -> nav.navigate("files?path=${Uri.encode(path)}") },
+            )
         }
         composable("music") {
             MusicScreen(onBack = { nav.popBackStack() })

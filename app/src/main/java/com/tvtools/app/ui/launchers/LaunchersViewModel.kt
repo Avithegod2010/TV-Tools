@@ -3,12 +3,15 @@ package com.tvtools.app.ui.launchers
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tvtools.app.AppServices
+import com.tvtools.app.TvToolsApp
 import com.tvtools.app.data.LauncherCatalog
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.File
 
 data class LaunchersUiState(
     val loading: Boolean = true,
@@ -19,6 +22,8 @@ data class LaunchersUiState(
     val busy: Boolean = false,
     val error: String? = null,
     val message: String? = null,
+    val previewPath: String? = null,
+    val previewLoading: Boolean = false,
 )
 
 class LaunchersViewModel : ViewModel() {
@@ -30,6 +35,24 @@ class LaunchersViewModel : ViewModel() {
 
     init {
         refresh()
+        capturePreview()
+    }
+
+    /** A live shot of the TV is the clearest preview of the current launcher. */
+    fun capturePreview() {
+        if (!adb.isConnected || _ui.value.previewLoading) return
+        viewModelScope.launch(Dispatchers.IO) {
+            _ui.value = _ui.value.copy(previewLoading = true)
+            val file = File(TvToolsApp.instance.cacheDir, "launcher-preview.png")
+            val path = runCatching {
+                adb.screencap(file)
+                file.takeIf { it.length() > 0 }?.absolutePath
+            }.getOrNull()
+            _ui.value = _ui.value.copy(
+                previewPath = path ?: _ui.value.previewPath,
+                previewLoading = false,
+            )
+        }
     }
 
     fun refresh() {
@@ -40,15 +63,17 @@ class LaunchersViewModel : ViewModel() {
         viewModelScope.launch {
             _ui.value = _ui.value.copy(loading = true, error = null)
             try {
-                val packs = LauncherCatalog.recommended.joinToString(" ") {
-                    "pm list packages ${it.packageName};"
-                }
-                // One round trip: resolved home component, then the three known packages.
+                // One round trip: resolved home component, then one package query for the
+                // three known packages. Three separate pm calls are too slow on cheap TVs.
                 val out = adb.exec(
                     "cmd package resolve-activity --brief -a android.intent.action.MAIN " +
                         "-c android.intent.category.HOME 2>/dev/null; " +
-                        "echo TVTOOLS_SPLIT; " + packs,
-                    timeoutMs = 20_000,
+                        "echo TVTOOLS_SPLIT; " +
+                        "pm list packages | grep -E " +
+                        "'com.spocky.projengmenu|com.techgenius.tvoslauncher|com.gathin.tvhome'",
+                    timeoutMs = 30_000,
+                    detachOnTimeout = false,
+                    openTimeoutMs = 10_000,
                 )
                 val head = out.substringBefore("TVTOOLS_SPLIT")
                 val component = Regex("""([A-Za-z0-9_.]+)/([A-Za-z0-9_.$]+)""")

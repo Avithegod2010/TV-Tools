@@ -94,11 +94,16 @@ import com.tvtools.app.ui.common.formatDate
 @Composable
 fun FileManagerScreen(
     onBack: () -> Unit,
+    initialPath: String? = null,
     viewModel: FilesViewModel = viewModel(),
 ) {
     val ui by viewModel.ui.collectAsState()
     val preview by viewModel.preview.collectAsState()
     val snackbar = remember { SnackbarHostState() }
+
+    LaunchedEffect(initialPath) {
+        if (!initialPath.isNullOrBlank()) viewModel.navigateTo(initialPath)
+    }
 
     var renameTarget by remember { mutableStateOf<FileItem?>(null) }
     var deleteTarget by remember { mutableStateOf<FileItem?>(null) }
