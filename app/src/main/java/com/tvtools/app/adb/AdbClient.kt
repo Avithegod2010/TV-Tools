@@ -378,7 +378,10 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     }
 
     private fun closeTransport(transport: AdbConnection): Job =
-        fastScope.launch { runCatching { transport.close() } }
+        fastScope.launch {
+            Log.w("TvToolsAdb", "closing transport", Throwable("transport close"))
+            runCatching { transport.close() }
+        }
 
     private fun closeOnDeadline(active: Session, timeoutMs: Long): Job = fastScope.launch {
         delay(timeoutMs)
@@ -783,13 +786,14 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         timeoutMs: Long = 45_000,
         detachOnTimeout: Boolean = true,
         trackSuccess: Boolean = true,
+        openTimeoutMs: Long = 5_000,
     ): String = onSession {
         val active = operationSession()
         val started = SystemClock.elapsedRealtime()
         val deadline = if (detachOnTimeout) closeOnDeadline(active, timeoutMs) else null
         shellWork.incrementAndGet()
         try {
-            val stream = openStream("shell:$command", timeoutMs = minOf(timeoutMs, 5_000), detachOnTimeout = detachOnTimeout)
+            val stream = openStream("shell:$command", timeoutMs = minOf(openTimeoutMs, timeoutMs), detachOnTimeout = detachOnTimeout)
             try {
                 val result = withTimeoutOrNull(timeoutMs) { runInterruptible { readStreamFully(stream) } }
                 if (result == null || SystemClock.elapsedRealtime() - started >= timeoutMs) {
