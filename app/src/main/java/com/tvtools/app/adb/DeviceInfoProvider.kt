@@ -33,8 +33,16 @@ class DeviceInfoProvider(private val adb: AdbClient) {
 
     private var lastCpuLine: String? = null
 
+    private suspend fun read(command: String, timeoutMs: Long = 45_000): String =
+        adb.exec(
+            command,
+            timeoutMs = timeoutMs,
+            detachOnTimeout = false,
+            openTimeoutMs = 10_000,
+        )
+
     suspend fun getStats(): DeviceStats {
-        val output = adb.exec(STATS_COMMAND, timeoutMs = 20_000)
+        val output = read(STATS_COMMAND, timeoutMs = 20_000)
         val lines = output.replace("\r\n", "\n").lines()
         // Older shells may not echo the markers at all; keep the original path there.
         if (lines.none { it.trim() in SECTION_MARKERS }) return legacyStats()
@@ -43,23 +51,23 @@ class DeviceInfoProvider(private val adb: AdbClient) {
 
     /** The old sequential path, reserved for shells without marker support. */
     private suspend fun legacyStats(): DeviceStats {
-        val props = adb.exec(PROPS_COMMAND).replace("\r\n", "\n").split("\n")
-        val (ramTotal, ramAvail) = parseMeminfo(adb.exec("cat /proc/meminfo"))
-        val (storageTotal, storageUsed) = parseDf(adb.exec("df -k /sdcard 2>/dev/null || df -k /data"))
+        val props = read(PROPS_COMMAND).replace("\r\n", "\n").split("\n")
+        val (ramTotal, ramAvail) = parseMeminfo(read("cat /proc/meminfo"))
+        val (storageTotal, storageUsed) = parseDf(read("df -k /sdcard 2>/dev/null || df -k /data"))
         val cpu = readCpuUsage()
-        val (rx, tx) = parseNetDev(adb.exec("cat /proc/net/dev"))
-        val uptime = adb.exec("cat /proc/uptime").trim().substringBefore(' ').toDoubleOrNull()?.toLong() ?: 0L
+        val (rx, tx) = parseNetDev(read("cat /proc/net/dev"))
+        val uptime = read("cat /proc/uptime").trim().substringBefore(' ').toDoubleOrNull()?.toLong() ?: 0L
         return assemble(props, ramTotal, ramAvail, storageTotal, storageUsed, cpu, rx, tx, uptime)
     }
 
     private suspend fun readCpuUsage(): Int {
-        val line = adb.exec("cat /proc/stat").replace("\r\n", "\n")
+        val line = read("cat /proc/stat").replace("\r\n", "\n")
             .lineSequence().firstOrNull { it.startsWith("cpu ") } ?: return 0
         val prev = lastCpuLine
         lastCpuLine = line
         if (prev == null) {
             delay(400)
-            val line2 = adb.exec("cat /proc/stat").replace("\r\n", "\n")
+            val line2 = read("cat /proc/stat").replace("\r\n", "\n")
                 .lineSequence().firstOrNull { it.startsWith("cpu ") } ?: return 0
             return cpuDelta(prev = line, curr = line2).also { lastCpuLine = line2 }
         }

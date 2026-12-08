@@ -50,6 +50,8 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 
+private class ConnectionBusyException(message: String) : IOException(message)
+
 /**
  * High-level, coroutine-friendly API over [TvAdbConnectionManager].
  * Every blocking call runs on [Dispatchers.IO].
@@ -90,6 +92,17 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     private val connectionWorker = Semaphore(1)
     private val pairingWorker = Semaphore(1)
     private val sessionGuard = Any()
+
+    /** Commands currently using the transport. A busy TV must not look like a dead TV. */
+    private val shellWork = AtomicInteger(0)
+
+    /** Last command that actually completed, including stats polls and remote keys. */
+    @Volatile private var lastShellSuccessMs = 0L
+
+    /** A command that finished recently is stronger evidence than a shell probe. */
+    private val recentShellSuccessMs = 20_000L
+    private val heartbeatTimeoutMs = 8_000L
+    private val heartbeatWrapperMs = 12_000L
 
     @Volatile private var session: Session? = null
     @Volatile private var lastDevice: ConnectedDevice? = null
@@ -183,7 +196,10 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
             }
             val started = SystemClock.elapsedRealtime()
             val replaced = detach()
-            if (replaced != null) withTimeoutOrNull(500) { closeTransport(replaced.transport).join() }
+            if (replaced != null) {
+                Log.w("TvToolsAdb", "session replaced")
+                withTimeoutOrNull(500) { closeTransport(replaced.transport).join() }
+            }
             val transport = AtomicReference<AdbConnection?>()
             var installed = false
             return try {
@@ -262,7 +278,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     private suspend fun <T> runConnectionWork(
         timeoutMs: Long, workerSlot: Semaphore = connectionWorker, operation: suspend () -> T,
     ): T? {
-        if (!workerSlot.tryAcquire()) throw IOException(message(R.string.network_busy))
+        if (!workerSlot.tryAcquire()) throw ConnectionBusyException(message(R.string.network_busy))
         val worker = fastScope.async { operation() }
         worker.invokeOnCompletion { workerSlot.release() }
         return try {
@@ -365,14 +381,18 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     }
 
     private fun closeTransport(transport: AdbConnection): Job =
-        fastScope.launch { runCatching { transport.close() } }
+        fastScope.launch {
+            Log.w("TvToolsAdb", "closing transport")
+            runCatching { transport.close() }
+        }
 
-    private fun closeOnDeadline(active: Session, timeoutMs: Long): Job = fastScope.launch {
+    private fun closeOnDeadline(active: Session, timeoutMs: Long, label: String): Job = fastScope.launch {
         delay(timeoutMs)
-        closeAfterCommandTimeout(active)
+        closeAfterCommandTimeout(active, label)
     }
 
-    private fun closeAfterCommandTimeout(active: Session) {
+    private fun closeAfterCommandTimeout(active: Session, label: String) {
+        Log.w("TvToolsAdb", "command deadline: $label")
         val obsolete = synchronized(sessionGuard) {
             if (active.liveness.hasTransfer && currentSession() === active) null else detach(active)
         }
@@ -387,12 +407,16 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
                 // Keep the actual route snapshot available for a subsequent recovery.
                 lastNetwork = lan
                 null
-            } else detach(active)
+            } else {
+                Log.w("TvToolsAdb", "network changed")
+                detach(active)
+            }
         }
         obsolete?.let { closeTransport(it.transport) }
     }
 
     suspend fun disconnect() {
+        Log.w("TvToolsAdb", "user disconnect")
         revision.updateAndGet { it + 1 }
         resumeSavedDevice = false
         connectionMutex.withLock {
@@ -433,25 +457,54 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     suspend fun ping(): Boolean {
         val active = currentSession() ?: return false
         if (synchronized(sessionGuard) { active.liveness.hasTransfer }) return currentSession() === active
+
+        val now = SystemClock.elapsedRealtime()
+        if (shellWork.get() > 0 || recentlyAlive(lastShellSuccessMs, now, recentShellSuccessMs)) {
+            // A command is running or completed moments ago, so the transport is alive.
+            return keepAlive(active)
+        }
+        if (!active.heartbeatWorker.tryAcquire()) {
+            // An earlier probe is still in flight. That is unknown, not a failed heartbeat.
+            return keepAlive(active)
+        }
+        active.heartbeatWorker.release()
+
         val alive = try {
             // A socket write during open or close can outlast coroutine cancellation. Bound the
             // watchdog independently and cap this session at one unfinished heartbeat.
-            runConnectionWork(timeoutMs = 5_000, workerSlot = active.heartbeatWorker) {
+            runConnectionWork(timeoutMs = heartbeatWrapperMs, workerSlot = active.heartbeatWorker) {
                 withContext(OperationSession(active)) {
-                    exec("printf tvtools-heartbeat", timeoutMs = 4_000, detachOnTimeout = false) == "tvtools-heartbeat"
+                    exec(
+                        "printf tvtools-heartbeat",
+                        timeoutMs = heartbeatTimeoutMs,
+                        detachOnTimeout = false,
+                        trackSuccess = false,
+                    ) == "tvtools-heartbeat"
                 }
             } == true
         } catch (e: CancellationException) {
             throw e
+        } catch (_: ConnectionBusyException) {
+            return keepAlive(active)
         } catch (_: Exception) {
             false
         }
         val obsolete = synchronized(sessionGuard) {
             if (currentSession() !== active) return false
-            if (active.liveness.shouldDisconnectAfterHeartbeat(alive)) detach(active) else null
+            if (active.liveness.shouldDisconnectAfterHeartbeat(alive)) {
+                Log.w("TvToolsAdb", "heartbeat lost")
+                detach(active)
+            } else null
         }
         obsolete?.let { closeTransport(it.transport) }
         return obsolete == null
+    }
+
+    private fun keepAlive(active: Session): Boolean {
+        synchronized(sessionGuard) {
+            if (currentSession() === active) active.liveness.recordSuccess()
+        }
+        return currentSession() === active
     }
 
     private suspend fun openStream(
@@ -460,7 +513,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         detachOnTimeout: Boolean = true,
     ): AdbStream {
         val active = operationSession()
-        val deadline = if (detachOnTimeout) closeOnDeadline(active, timeoutMs) else null
+        val deadline = if (detachOnTimeout) closeOnDeadline(active, timeoutMs, destination.take(80)) else null
         val stream = try {
             withTimeoutOrNull(timeoutMs) {
                 active.opening.withLock {
@@ -472,7 +525,9 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
             deadline?.cancel()
         }
         if (stream == null) {
-            if (detachOnTimeout) closeAfterCommandTimeout(active)
+            // A busy TV can be slow to open a stream. Only the command deadline may close the
+            // session; an open timeout is not proof that the link is gone.
+            Log.w("TvToolsAdb", "stream open timeout")
             throw IOException(message(R.string.network_stream_timeout))
         }
         if (currentSession() !== active) {
@@ -625,8 +680,12 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
                 }
                 val remoteJar = "/data/local/tmp/tvtools-input.jar"
                 val remoteSize = try {
-                    exec("stat -c %s $remoteJar 2>/dev/null", timeoutMs = 5_000)
-                        .trim().toLongOrNull()
+                    exec(
+                        "stat -c %s $remoteJar 2>/dev/null",
+                        timeoutMs = 10_000,
+                        detachOnTimeout = false,
+                        openTimeoutMs = 10_000,
+                    ).trim().toLongOrNull()
                 } catch (_: Exception) {
                     null
                 }
@@ -636,7 +695,9 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
 
                 stream = openStream(
                     "shell:CLASSPATH=$remoteJar app_process /system/bin " +
-                        "com.tvtools.app.input.InputServer"
+                        "com.tvtools.app.input.InputServer",
+                    timeoutMs = 10_000,
+                    detachOnTimeout = false,
                 )
                 val reader = BufferedReader(InputStreamReader(stream.openInputStream()))
                 val first = withTimeoutOrNull(6_000) {
@@ -739,24 +800,33 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
      * Close the underlying transport at the deadline even if libadb is blocked
      * sending a stream close packet.
      */
-    suspend fun exec(command: String, timeoutMs: Long = 45_000, detachOnTimeout: Boolean = true): String = onSession {
+    suspend fun exec(
+        command: String,
+        timeoutMs: Long = 45_000,
+        detachOnTimeout: Boolean = true,
+        trackSuccess: Boolean = true,
+        openTimeoutMs: Long = 5_000,
+    ): String = onSession {
         val active = operationSession()
         val started = SystemClock.elapsedRealtime()
-        val deadline = if (detachOnTimeout) closeOnDeadline(active, timeoutMs) else null
+        val deadline = if (detachOnTimeout) closeOnDeadline(active, timeoutMs, "shell:${command.take(80)}") else null
+        shellWork.incrementAndGet()
         try {
-            val stream = openStream("shell:$command", timeoutMs = minOf(timeoutMs, 5_000), detachOnTimeout = detachOnTimeout)
+            val stream = openStream("shell:$command", timeoutMs = minOf(openTimeoutMs, timeoutMs), detachOnTimeout = detachOnTimeout)
             try {
                 val result = withTimeoutOrNull(timeoutMs) { runInterruptible { readStreamFully(stream) } }
                 if (result == null || SystemClock.elapsedRealtime() - started >= timeoutMs) {
                     throw IOException(appContext.getString(R.string.network_command_timeout, timeoutMs / 1000))
                 }
                 if (currentSession() !== active) throw IOException(message(R.string.network_changed))
+                if (trackSuccess) lastShellSuccessMs = SystemClock.elapsedRealtime()
                 result
             } finally {
                 runCatching { stream.close() }
             }
         } finally {
             deadline?.cancel()
+            shellWork.decrementAndGet()
         }
     }
 
@@ -979,7 +1049,10 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         try {
             return withAdbFileTransferTimeout(
                 60_000,
-                onUnresponsive = { detach(active)?.let { closeTransport(it.transport) } },
+                onUnresponsive = {
+                    Log.w("TvToolsAdb", "transfer unresponsive")
+                    detach(active)?.let { closeTransport(it.transport) }
+                },
                 onCancel = {},
             ) { progress ->
                 val stream = openStream(destination, detachOnTimeout = false)

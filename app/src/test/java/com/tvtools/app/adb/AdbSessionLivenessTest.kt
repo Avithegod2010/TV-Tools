@@ -6,9 +6,18 @@ import org.junit.Test
 
 class AdbSessionLivenessTest {
     @Test
-    fun aSingleMissCannotCloseTheSession() {
+    fun twoMissesStillKeepTheSession() {
         val session = AdbSessionLiveness()
         assertFalse(session.shouldDisconnectAfterHeartbeat(replied = false))
+        assertFalse(session.shouldDisconnectAfterHeartbeat(replied = false))
+    }
+
+    @Test
+    fun theThirdMissClosesTheSession() {
+        val session = AdbSessionLiveness()
+        repeat(MISSED_HEARTBEATS_BEFORE_DISCONNECT - 1) {
+            assertFalse(session.shouldDisconnectAfterHeartbeat(replied = false))
+        }
         assertTrue(session.shouldDisconnectAfterHeartbeat(replied = false))
     }
 
@@ -17,6 +26,17 @@ class AdbSessionLivenessTest {
         val session = AdbSessionLiveness()
         assertFalse(session.shouldDisconnectAfterHeartbeat(replied = false))
         assertFalse(session.shouldDisconnectAfterHeartbeat(replied = true))
+        assertFalse(session.shouldDisconnectAfterHeartbeat(replied = false))
+        assertFalse(session.shouldDisconnectAfterHeartbeat(replied = false))
+    }
+
+    @Test
+    fun aSuccessfulCommandClearsAnEarlierMiss() {
+        val session = AdbSessionLiveness()
+        assertFalse(session.shouldDisconnectAfterHeartbeat(replied = false))
+        assertFalse(session.shouldDisconnectAfterHeartbeat(replied = false))
+        session.recordSuccess()
+        assertFalse(session.shouldDisconnectAfterHeartbeat(replied = false))
         assertFalse(session.shouldDisconnectAfterHeartbeat(replied = false))
     }
 
@@ -28,10 +48,19 @@ class AdbSessionLivenessTest {
         session.startTransfer()
         session.endTransfer()
         assertTrue(session.hasTransfer)
-        repeat(3) { assertFalse(session.shouldDisconnectAfterHeartbeat(replied = false)) }
+        repeat(4) { assertFalse(session.shouldDisconnectAfterHeartbeat(replied = false)) }
         session.endTransfer()
         assertFalse(session.hasTransfer)
         assertFalse(session.shouldDisconnectAfterHeartbeat(replied = false))
+        assertFalse(session.shouldDisconnectAfterHeartbeat(replied = false))
         assertTrue(session.shouldDisconnectAfterHeartbeat(replied = false))
+    }
+
+    @Test
+    fun aRecentCommandCountsAsAliveOnlyInsideItsWindow() {
+        assertFalse(recentlyAlive(lastSuccessMs = 0, nowMs = 10_000, windowMs = 20_000))
+        assertTrue(recentlyAlive(lastSuccessMs = 5_000, nowMs = 10_000, windowMs = 20_000))
+        assertFalse(recentlyAlive(lastSuccessMs = 5_000, nowMs = 30_000, windowMs = 20_000))
+        assertFalse(recentlyAlive(lastSuccessMs = 30_000, nowMs = 10_000, windowMs = 20_000))
     }
 }
