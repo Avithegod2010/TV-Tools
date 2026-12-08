@@ -50,6 +50,8 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 
+private class ConnectionBusyException(message: String) : IOException(message)
+
 /**
  * High-level, coroutine-friendly API over [TvAdbConnectionManager].
  * Every blocking call runs on [Dispatchers.IO].
@@ -90,6 +92,17 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     private val connectionWorker = Semaphore(1)
     private val pairingWorker = Semaphore(1)
     private val sessionGuard = Any()
+
+    /** Commands currently using the transport. A busy TV must not look like a dead TV. */
+    private val shellWork = AtomicInteger(0)
+
+    /** Last command that actually completed, including stats polls and remote keys. */
+    @Volatile private var lastShellSuccessMs = 0L
+
+    /** A command that finished recently is stronger evidence than a shell probe. */
+    private val recentShellSuccessMs = 20_000L
+    private val heartbeatTimeoutMs = 8_000L
+    private val heartbeatWrapperMs = 12_000L
 
     @Volatile private var session: Session? = null
     @Volatile private var lastDevice: ConnectedDevice? = null
@@ -262,7 +275,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     private suspend fun <T> runConnectionWork(
         timeoutMs: Long, workerSlot: Semaphore = connectionWorker, operation: suspend () -> T,
     ): T? {
-        if (!workerSlot.tryAcquire()) throw IOException(message(R.string.network_busy))
+        if (!workerSlot.tryAcquire()) throw ConnectionBusyException(message(R.string.network_busy))
         val worker = fastScope.async { operation() }
         worker.invokeOnCompletion { workerSlot.release() }
         return try {
@@ -433,16 +446,35 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     suspend fun ping(): Boolean {
         val active = currentSession() ?: return false
         if (synchronized(sessionGuard) { active.liveness.hasTransfer }) return currentSession() === active
+
+        val now = SystemClock.elapsedRealtime()
+        if (shellWork.get() > 0 || recentlyAlive(lastShellSuccessMs, now, recentShellSuccessMs)) {
+            // A command is running or completed moments ago, so the transport is alive.
+            return keepAlive(active)
+        }
+        if (!active.heartbeatWorker.tryAcquire()) {
+            // An earlier probe is still in flight. That is unknown, not a failed heartbeat.
+            return keepAlive(active)
+        }
+        active.heartbeatWorker.release()
+
         val alive = try {
             // A socket write during open or close can outlast coroutine cancellation. Bound the
             // watchdog independently and cap this session at one unfinished heartbeat.
-            runConnectionWork(timeoutMs = 5_000, workerSlot = active.heartbeatWorker) {
+            runConnectionWork(timeoutMs = heartbeatWrapperMs, workerSlot = active.heartbeatWorker) {
                 withContext(OperationSession(active)) {
-                    exec("printf tvtools-heartbeat", timeoutMs = 4_000, detachOnTimeout = false) == "tvtools-heartbeat"
+                    exec(
+                        "printf tvtools-heartbeat",
+                        timeoutMs = heartbeatTimeoutMs,
+                        detachOnTimeout = false,
+                        trackSuccess = false,
+                    ) == "tvtools-heartbeat"
                 }
             } == true
         } catch (e: CancellationException) {
             throw e
+        } catch (_: ConnectionBusyException) {
+            return keepAlive(active)
         } catch (_: Exception) {
             false
         }
@@ -452,6 +484,13 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         }
         obsolete?.let { closeTransport(it.transport) }
         return obsolete == null
+    }
+
+    private fun keepAlive(active: Session): Boolean {
+        synchronized(sessionGuard) {
+            if (currentSession() === active) active.liveness.recordSuccess()
+        }
+        return currentSession() === active
     }
 
     private suspend fun openStream(
@@ -739,10 +778,16 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
      * Close the underlying transport at the deadline even if libadb is blocked
      * sending a stream close packet.
      */
-    suspend fun exec(command: String, timeoutMs: Long = 45_000, detachOnTimeout: Boolean = true): String = onSession {
+    suspend fun exec(
+        command: String,
+        timeoutMs: Long = 45_000,
+        detachOnTimeout: Boolean = true,
+        trackSuccess: Boolean = true,
+    ): String = onSession {
         val active = operationSession()
         val started = SystemClock.elapsedRealtime()
         val deadline = if (detachOnTimeout) closeOnDeadline(active, timeoutMs) else null
+        shellWork.incrementAndGet()
         try {
             val stream = openStream("shell:$command", timeoutMs = minOf(timeoutMs, 5_000), detachOnTimeout = detachOnTimeout)
             try {
@@ -751,12 +796,14 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
                     throw IOException(appContext.getString(R.string.network_command_timeout, timeoutMs / 1000))
                 }
                 if (currentSession() !== active) throw IOException(message(R.string.network_changed))
+                if (trackSuccess) lastShellSuccessMs = SystemClock.elapsedRealtime()
                 result
             } finally {
                 runCatching { stream.close() }
             }
         } finally {
             deadline?.cancel()
+            shellWork.decrementAndGet()
         }
     }
 
