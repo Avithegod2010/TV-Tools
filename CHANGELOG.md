@@ -5,6 +5,35 @@ All notable changes to TV Tools are documented here.
 The project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 Versions before 1.2 were development milestones and were not published as signed releases.
 
+## [2.2.8] - 2026-12-09
+
+### Fixed
+
+- Installing a large APK no longer fails at 100% on a slow TV. `pm install` had a 60 s + 1 s/MB budget, so a 180 MB package on a Jio box was cut off after four minutes and the shell was killed under it. The budget is now 120 s + 2.5 s/MB (capped at 15 minutes), split installs scale with their size, and a deadline is reported as a timeout instead of a dropped session.
+- An install whose link drops now restarts the upload once, and the card says **Attempt 2 of 2** with the reason. Verified with a 180 MB APK that dropped at 131 MB and completed on the second attempt.
+- The result is checked against the TV (`dumpsys package`) instead of trusting the shell reply, so a lost reply is no longer reported as a failed install. A blank reply now says the TV didn't confirm instead of "Install failed".
+- The connection no longer drops a healthy session every 30–60 seconds. The heartbeat accepts any shell reply, retries once before counting a miss, and logs the probe failure with its frames.
+- Diagnostic reports now record the exception chain and the app frames, so a message-less `IOException` can be placed.
+
+### Added
+
+- Diagnostic ZIP file names include the date and time, and the export shows its stage with percent and megabytes written.
+- Settings has a new home screen with three short groups of rows, each showing its current value. Appearance, Accessibility, Remote, Connection and Maintenance open on their own pages instead of expanding inside the list.
+
+## [2.2.7] - 2026-12-08
+
+### Fixed
+
+- The app no longer drops a healthy TV connection every 15–30 seconds. The heartbeat treats a recently completed command as proof of life, skips probes while the shell is busy, waits for three misses with an 8 s timeout, and no longer closes the session on read-only stats or input-server setup timeouts.
+- Faster animations no longer appears reset when the Tweaks screen opens during a reconnect; it reloads on resume and when the TV reconnects.
+
+### Added
+
+- Storage analyzer: every folder row opens the file manager at that exact folder, including a large file's parent.
+- Launchers: a live screenshot preview of the current TV home, compact launcher rows, and a details sheet with the install and change actions.
+- Debloat & clean: the main screen is reduced to the TV, list, counts, apps and the disable button; the list source, history and safety note moved to a More sheet.
+- The launcher "Not installed" label is translated into all six locales.
+
 ## [2.2.6] - 2026-12-07
 
 ### Fixed

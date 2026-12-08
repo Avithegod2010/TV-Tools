@@ -1,0 +1,1 @@
+2.2.8 beta: fixes large APK installs failing at 100%, retries an install after a dropped link, keeps the TV connection alive, and gives Settings a simple home with dedicated pages.
