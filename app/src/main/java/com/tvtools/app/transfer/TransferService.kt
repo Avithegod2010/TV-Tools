@@ -24,11 +24,17 @@ class TransferService : Service() {
                 AppServices.transfers.cancel(id)
             }
         }
-        runCatching {
+        val started = runCatching {
             startForeground(
                 TransferNotifications.NOTIFICATION_ID,
                 TransferNotifications.build(this, AppServices.transfers.tasks.value),
             )
+        }
+        if (started.isFailure) {
+            // A blocked start (background restriction) must not leave a half-dead service.
+            android.util.Log.w("TvToolsTransfer", "foreground start failed", started.exceptionOrNull())
+            stopSelf()
+            return START_NOT_STICKY
         }
         AppServices.transfers.onServiceStarted()
         return START_NOT_STICKY
