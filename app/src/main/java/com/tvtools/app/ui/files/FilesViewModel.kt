@@ -308,6 +308,67 @@ class FilesViewModel : ViewModel() {
             expectedHost = session.device.preferencesHost,
         )
     }
+    private fun transferSession(): AdbClient.DeviceSelection? {
+        val session = adb.deviceSelection
+        if (session != null && session === listedOn) return session
+        _messages.tryEmit(context.getString(if (session == null) R.string.network_no_session else R.string.network_changed))
+        if (session != null) refresh()
+        return null
+    }
+
+    // ---------------- single-item actions ----------------
+
+    fun delete(item: FileItem) {
+        viewModelScope.launch {
+            try {
+                adb.deleteFile(item.path)
+                _messages.emit(context.getString(R.string.deleted_named_item, item.name))
+                refresh()
+            } catch (e: Exception) {
+                _messages.emit(context.getString(R.string.delete_failed, e.message.orEmpty()))
+            }
+        }
+    }
+
+    fun deleteSelected() {
+        val items = selectedItems()
+        if (items.isEmpty()) return
+        viewModelScope.launch {
+            try {
+                items.forEach { adb.deleteFile(it.path) }
+                _messages.emit(context.getString(R.string.items_deleted, items.size))
+                clearSelection()
+                refresh()
+            } catch (e: Exception) {
+                _messages.emit(context.getString(R.string.delete_failed, e.message.orEmpty()))
+            }
+        }
+    }
+
+    fun rename(item: FileItem, newName: String) {
+        if (newName.isBlank() || newName.contains('/')) return
+        viewModelScope.launch {
+            try {
+                val newPath = _ui.value.path.trimEnd('/') + "/" + newName
+                adb.rename(item.path, newPath)
+                refresh()
+            } catch (e: Exception) {
+                _messages.emit(context.getString(R.string.rename_failed, e.message.orEmpty()))
+            }
+        }
+    }
+
+    fun mkdir(name: String) {
+        if (name.isBlank() || name.contains('/')) return
+        viewModelScope.launch {
+            try {
+                adb.mkdir(_ui.value.path.trimEnd('/') + "/" + name)
+                refresh()
+            } catch (e: Exception) {
+                _messages.emit(context.getString(R.string.mkdir_failed, e.message.orEmpty()))
+            }
+        }
+    }
     // ---------------- upload ----------------
 
     /**

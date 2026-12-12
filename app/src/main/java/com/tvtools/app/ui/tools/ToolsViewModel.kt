@@ -238,25 +238,15 @@ class ToolsViewModel : ViewModel() {
     }
 
     fun onApkDocumentSelected(uri: Uri) {
-        viewModelScope.launch {
-            // The picker can outlive the ADB session. Check before copying a
-            // potentially large APK, so the failure is immediate and specific.
-            val preflight = ensureInstallSession()
-            if (preflight != null) {
-                com.tvtools.app.data.Diagnostics.record("install", "picker blocked: $preflight")
-                _messages.emit(preflight)
-                return@launch
+        // The coordinator copies the APK before it queues anything, so a picker grant
+        // that expires later cannot break the install. The picker is remembered so the
+        // Install action can reopen the last location.
+        if (DocumentsContract.isDocumentUri(context, uri)) {
+            viewModelScope.launch {
+                runCatching { AppServices.prefs.saveLastApkDocument(uri) }
             }
-            if (DocumentsContract.isDocumentUri(context, uri)) {
-                try {
-                    // The URI is a picker hint. Installing uses only the current read grant.
-                    AppServices.prefs.saveLastApkDocument(uri)
-                } catch (_: IOException) {
-                    // A preference write failure should not prevent installing the selected APK.
-                }
-            }
-            installApk(uri)
         }
+        installApk(uri)
     }
 
     fun takeScreenshot() {
@@ -331,100 +321,6 @@ class ToolsViewModel : ViewModel() {
                 _messages.emit(context.getString(R.string.phone_apps_list_failed, e.message.orEmpty()))
             } finally {
                 _phoneAppsLoading.value = false
-            }
-        }
-    }
-
-    fun installPhoneApp(item: PhoneAppItem) {
-        if (_ui.value.busyLabel != null || installActive()) return
-        lastInstallUri = null
-        lastPhoneApp = item
-        val localInfo = runCatching {
-            context.packageManager.getPackageInfo(item.packageName, 0)
-        }.getOrNull()
-        val versionName = localInfo?.versionName
-        val versionCode = localInfo?.let(::packageVersionCode)
-        _ui.value = _ui.value.copy(
-            canRetryInstall = true,
-            install = InstallProgress(
-                title = item.label,
-                packageName = item.packageName,
-                versionName = versionName,
-                stage = InstallStage.PREPARING,
-                startedAtMs = System.currentTimeMillis(),
-            ),
-        )
-        val previous = installJob
-        installJob = viewModelScope.launch {
-            // A cancelled install can still be unwinding; let it finish before this one
-            // reuses the cache paths or the shared cancellation flag.
-            previous?.join()
-            installCancelled = false
-            val copied = ArrayList<File>()
-            try {
-                withContext(Dispatchers.IO) {
-                    item.apkPaths.forEachIndexed { i, path ->
-                        val src = File(path)
-                        if (!src.exists() || !src.canRead()) throw java.io.IOException(context.getString(R.string.phone_blocks_reading_this_apps_apk))
-                        val dst = File(context.cacheDir, "phone_${item.packageName}_$i.apk")
-                        // Track before copying so a mid-copy failure still cleans up.
-                        copied.add(dst)
-                        src.inputStream().use { input -> dst.outputStream().use { input.copyTo(it) } }
-                    }
-                }
-                val sessionProblem = ensureInstallSession()
-                if (sessionProblem != null) {
-                    failInstall(sessionProblem)
-                    _messages.emit(sessionProblem)
-                    return@launch
-                }
-                if (applyInstallKind(item.packageName, versionCode)) return@launch
-                val total = copied.sumOf { it.length() }.coerceAtLeast(1)
-                val spaceProblem = installSpaceProblem(total)
-                if (spaceProblem != null) {
-                    failInstall(spaceProblem)
-                    _messages.emit(spaceProblem)
-                    return@launch
-                }
-                _ui.value = _ui.value.copy(install = _ui.value.install?.copy(totalBytes = total, stage = InstallStage.SENDING))
-                val installed = installOutcome(item.packageName, versionCode) {
-                    if (copied.size > 1) {
-                        adb.installSplitApk(
-                            copied,
-                            onProgress = { done -> updateInstall(done, InstallStage.SENDING) },
-                            onInstalling = { updateInstall(total, InstallStage.INSTALLING) },
-                        )
-                    } else {
-                        adb.installApk(
-                            copied.first(),
-                            onProgress = { done -> updateInstall(done, InstallStage.SENDING) },
-                            onInstalling = { updateInstall(total, InstallStage.INSTALLING) },
-                        )
-                    }
-                }
-                if (installed) {
-                    finishInstall(total)
-                    _messages.emit(context.getString(R.string.installed_named_app, item.label))
-                } else {
-                    val failure = installFailureText("")
-                    com.tvtools.app.data.Diagnostics.record("install", "phone app install not confirmed")
-                    failInstall(failure)
-                    _messages.emit(failure)
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                if (installCancelled) return@launch
-                com.tvtools.app.data.Diagnostics.recordFailure(
-                    "install",
-                    "phone app failed at ${_ui.value.install?.stage?.name ?: "PREPARING"}",
-                    e,
-                )
-                val failure = installFailureText(context.transferErrorDetail(e))
-                failInstall(failure)
-                _messages.emit(context.getString(R.string.install_error, failure))
-            } finally {
-                copied.forEach { it.delete() }
             }
         }
     }

@@ -41,7 +41,7 @@ object AppServices {
         private set
     internal lateinit var recovery: ConnectionRecovery
         private set
-    lateinit var transfers: TransferCoordinator
+    internal lateinit var transfers: TransferCoordinator
         private set
 
     /**

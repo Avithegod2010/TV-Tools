@@ -41,7 +41,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * recovery awake while bytes are moving. Screens only enqueue work and read state, so
  * navigating away, minimising the app or turning the screen off cannot cancel it.
  */
-class TransferCoordinator(
+internal class TransferCoordinator(
     context: Context,
     private val adb: AdbClient,
     private val recovery: ConnectionRecovery,
@@ -200,11 +200,12 @@ class TransferCoordinator(
                 try {
                     val target = stageFile(id, ".part")
                     copyUri(uri, target)
+                    val host = resolveHost(current(id)?.expectedHost)
                     update(id) {
                         it.copy(
                             cachedPaths = listOf(target.absolutePath),
                             totalBytes = target.length(),
-                            expectedHost = resolveHost(it.expectedHost),
+                            expectedHost = host,
                         )
                     }
                     queue.send(id)
@@ -233,7 +234,8 @@ class TransferCoordinator(
             ),
         )
         scope.launch {
-            update(id) { it.copy(expectedHost = resolveHost(it.expectedHost)) }
+            val host = resolveHost(expectedHost)
+            update(id) { it.copy(expectedHost = host) }
             queue.send(id)
         }
     }

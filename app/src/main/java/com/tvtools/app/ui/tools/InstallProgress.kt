@@ -38,6 +38,12 @@ data class InstallProgress(
             stage == InstallStage.RECONNECTING
 }
 
+/**
+ * One automatic retry after a dropped link. The APK is local, so restarting the upload
+ * is safe; deterministic `pm` failures are never retried.
+ */
+internal const val INSTALL_ATTEMPTS = 2
+
 internal fun installPercent(done: Long, total: Long): Int =
     if (total <= 0L) 0 else ((done.coerceIn(0L, total) * 100) / total).toInt().coerceIn(0, 100)
 
