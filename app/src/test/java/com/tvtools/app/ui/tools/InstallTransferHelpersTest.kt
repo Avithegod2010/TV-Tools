@@ -6,6 +6,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import com.tvtools.app.transfer.INSTALL_SPACE_MARGIN_BYTES
+import com.tvtools.app.transfer.InstallFailureKind
+import com.tvtools.app.transfer.classifyInstallFailure
 import com.tvtools.app.transfer.installHasRoom
 import com.tvtools.app.transfer.installRequiredBytes
 
