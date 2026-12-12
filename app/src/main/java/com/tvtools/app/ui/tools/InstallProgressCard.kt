@@ -169,16 +169,20 @@ internal fun InstallProgressCard(
         }
 
         // Never offer to cancel `pm install`: the package manager owns that phase.
-        if (progress.stage == InstallStage.PREPARING || progress.stage == InstallStage.SENDING) {
+        if (progress.canCancel) {
             TextButton(onClick = onCancel, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.cancel))
             }
         }
 
-        if (progress.stage == InstallStage.FAILED) {
+        if (progress.stage == InstallStage.FAILED || progress.stage == InstallStage.INTERRUPTED) {
             Spacer(Modifier.height(8.dp))
             Text(
-                stringResource(R.string.install_failed_at, progress.percent),
+                if (progress.stage == InstallStage.INTERRUPTED) {
+                    stringResource(R.string.transfer_interrupted_at, progress.percent)
+                } else {
+                    stringResource(R.string.install_failed_at, progress.percent)
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
             )
@@ -194,6 +198,13 @@ internal fun InstallProgressCard(
             Row {
                 if (canRetry) {
                     TextButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+                }
+                if (progress.stage == InstallStage.INTERRUPTED) {
+                    Text(
+                        stringResource(R.string.transfer_interrupted_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
             }
@@ -227,6 +238,8 @@ private fun stageLabel(stage: InstallStage): String = when (stage) {
     InstallStage.INSTALLING -> stringResource(R.string.install_stage_installing)
     InstallStage.DONE -> stringResource(R.string.install_stage_done)
     InstallStage.FAILED -> stringResource(R.string.install_stage_failed)
+    InstallStage.CANCELLED -> stringResource(R.string.transfer_stage_cancelled)
+    InstallStage.INTERRUPTED -> stringResource(R.string.transfer_stage_interrupted)
 }
 
 @Composable

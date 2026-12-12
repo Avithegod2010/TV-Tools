@@ -1,10 +1,13 @@
-package com.tvtools.app.ui.tools
-
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.tvtools.app.transfer.INSTALL_SPACE_MARGIN_BYTES
+import com.tvtools.app.transfer.installHasRoom
+import com.tvtools.app.transfer.installRequiredBytes
+package com.tvtools.app.ui.tools
+
 
 /**
  * The install preflight, the `pm install` failure explainer and the in-memory

@@ -13,12 +13,14 @@ import com.tvtools.app.adb.LanNetworkMonitor
 import com.tvtools.app.data.PlaybackController
 import com.tvtools.app.data.Prefs
 import com.tvtools.app.data.SettingsRepository
+import com.tvtools.app.transfer.TransferCoordinator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
 
 /** Simple service locator — one place that owns long-lived singletons. */
 object AppServices {
@@ -39,6 +41,14 @@ object AppServices {
         private set
     internal lateinit var recovery: ConnectionRecovery
         private set
+    lateinit var transfers: TransferCoordinator
+        private set
+
+    /**
+     * True while a transfer is running. Recovery watches the TV whenever the app is
+     * visible or a transfer holds it; discovery still follows the app only.
+     */
+    internal val transferHold = MutableStateFlow(false)
 
     /** Incoming Android share-sheet payload (uri + mime). */
     val pendingShare = MutableStateFlow<Pair<Uri, String?>?>(null)
@@ -66,7 +76,23 @@ object AppServices {
         infoProvider = DeviceInfoProvider(adb)
         prefs = Prefs(app)
         settings = SettingsRepository(app)
-        recovery = ConnectionRecovery(adb, networks, discovery, prefs, settings, foreground, scope)
+        recovery = ConnectionRecovery(
+            adb = adb,
+            networks = networks,
+            discovery = discovery,
+            prefs = prefs,
+            settings = settings,
+            active = combine(foreground, transferHold) { visible, transferring -> visible || transferring },
+            scope = scope,
+        )
         playback = PlaybackController(adb)
+        transfers = TransferCoordinator(
+            context = app,
+            adb = adb,
+            recovery = recovery,
+            prefs = prefs,
+            transferHold = transferHold,
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+        )
     }
 }

@@ -1,0 +1,775 @@
+package com.tvtools.app.transfer
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.text.format.Formatter
+import com.tvtools.app.R
+import com.tvtools.app.adb.AdbClient
+import com.tvtools.app.adb.ConnectionRecovery
+import com.tvtools.app.data.Diagnostics
+import com.tvtools.app.data.Prefs
+import java.io.File
+import java.io.IOException
+import java.util.UUID
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+
+/**
+ * Owns every transfer for the life of the process: an application-scoped queue, a
+ * persisted state file, one foreground notification and the connection hold that keeps
+ * recovery awake while bytes are moving. Screens only enqueue work and read state, so
+ * navigating away, minimising the app or turning the screen off cannot cancel it.
+ */
+class TransferCoordinator(
+    context: Context,
+    private val adb: AdbClient,
+    private val recovery: ConnectionRecovery,
+    private val prefs: Prefs,
+    private val transferHold: MutableStateFlow<Boolean>,
+    private val scope: CoroutineScope,
+) {
+    private val app = context.applicationContext
+    private val store = TransferStore(File(app.filesDir, "transfer-state"))
+    private val stageDir = File(app.filesDir, "transfer-stage").apply { mkdirs() }
+    private val downloadDir = File(app.getExternalFilesDir(null) ?: app.filesDir, "Downloads").apply { mkdirs() }
+
+    private val _tasks = MutableStateFlow<List<TransferTask>>(emptyList())
+    val tasks: StateFlow<List<TransferTask>> = _tasks.asStateFlow()
+
+    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 8)
+    val messages: SharedFlow<String> = _messages.asSharedFlow()
+
+    private val queue = Channel<String>(Channel.UNLIMITED)
+    private val jobLock = Any()
+    private val jobs = HashMap<String, Job>()
+    private var serviceRunning = false
+    private var persistJob: Job? = null
+    private var notificationJob: Job? = null
+    private var pendingPersist = false
+    private var pendingNotification = false
+    private var cleanupDone = false
+
+    init {
+        val restored = store.load().map { task ->
+            // A task that was running when the process died cannot be trusted to continue.
+            val cached = task.cachedPaths.filter { File(it).exists() }
+            task.copy(
+                stage = TransferStage.INTERRUPTED,
+                restored = true,
+                cachedPaths = cached,
+                doneBytes = 0,
+                error = null,
+                attempt = 1,
+            )
+        }
+        if (restored.isNotEmpty()) {
+            _tasks.value = restored
+            Diagnostics.record("transfer", "restored ${restored.size} interrupted transfer(s)")
+        }
+        scope.launch {
+            for (id in queue) runTask(id)
+        }
+        scope.launch { sweepOrphansWhenConnected() }
+    }
+
+    // ---------------- enqueue ----------------
+
+    /** An APK chosen with the system picker. It is copied locally before it is queued. */
+    fun installFromUri(uri: Uri): String {
+        val id = newId()
+        add(
+            TransferTask(
+                id = id,
+                kind = TransferKind.INSTALL,
+                label = queryDisplayName(uri) ?: app.getString(R.string.installing),
+                sourceUri = uri.toString(),
+                startedAtMs = System.currentTimeMillis(),
+            ),
+        )
+        scope.launch {
+            try {
+                val target = stageFile(id, ".apk")
+                copyUri(uri, target)
+                finishStaging(id, listOf(target))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                failWith(id, e, R.string.transfer_couldnt_read_apk)
+            }
+        }
+        return id
+    }
+
+    /** APKs already on this phone (a phone app or a split set). Source files are not moved. */
+    fun installLocalApks(
+        sources: List<String>,
+        label: String,
+        packageName: String?,
+        versionCode: Long?,
+        versionName: String?,
+    ): String? {
+        if (sources.isEmpty()) return null
+        val id = newId()
+        add(
+            TransferTask(
+                id = id,
+                kind = TransferKind.INSTALL,
+                label = label,
+                packageName = packageName,
+                incomingVersionCode = versionCode,
+                versionName = versionName,
+                startedAtMs = System.currentTimeMillis(),
+            ),
+        )
+        scope.launch {
+            try {
+                val staged = sources.mapIndexed { index, source ->
+                    val file = File(source)
+                    if (!file.isFile || !file.canRead()) {
+                        throw IOException(app.getString(R.string.phone_blocks_reading_this_apps_apk))
+                    }
+                    val target = stageFile(id, if (sources.size == 1) ".apk" else "-$index.apk")
+                    withContext(Dispatchers.IO) { file.inputStream().use { input -> target.outputStream().use { input.copyTo(it) } } }
+                    target
+                }
+                finishStaging(
+                    id = id,
+                    files = staged,
+                    known = ApkInfo(label, packageName, versionName, versionCode),
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                failWith(id, e, R.string.transfer_couldnt_read_apk)
+            }
+        }
+        return id
+    }
+
+    /** Files picked for upload. Every file is copied locally before it reaches the queue. */
+    fun upload(uris: List<Uri>, destination: String) {
+        uploadTargets(
+            uris.map { uri ->
+                uri to (destination.trimEnd('/') + "/" + (queryDisplayName(uri) ?: "file"))
+            },
+        )
+    }
+
+    /**
+     * Each pair is a content URI and its full remote path, so a folder upload keeps its
+     * structure. Every file is copied locally before it reaches the queue.
+     */
+    fun uploadTargets(items: List<Pair<Uri, String>>) {
+        items.forEach { (uri, remoteTarget) ->
+            val id = newId()
+            val name = remoteTarget.substringAfterLast('/').ifBlank {
+                "file_" + System.currentTimeMillis()
+            }
+            add(
+                TransferTask(
+                    id = id,
+                    kind = TransferKind.UPLOAD,
+                    label = name,
+                    destination = remoteTarget,
+                    sourceUri = uri.toString(),
+                    startedAtMs = System.currentTimeMillis(),
+                ),
+            )
+            scope.launch {
+                try {
+                    val target = stageFile(id, ".part")
+                    copyUri(uri, target)
+                    update(id) {
+                        it.copy(
+                            cachedPaths = listOf(target.absolutePath),
+                            totalBytes = target.length(),
+                            expectedHost = resolveHost(it.expectedHost),
+                        )
+                    }
+                    queue.send(id)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    failWith(id, e, R.string.couldnt_read_the_selected_file)
+                }
+            }
+        }
+    }
+
+    /** A file on the TV saved to this phone. */
+    fun download(remotePath: String, name: String, size: Long, expectedHost: String?) {
+        val id = newId()
+        add(
+            TransferTask(
+                id = id,
+                kind = TransferKind.DOWNLOAD,
+                label = name,
+                totalBytes = size.coerceAtLeast(0),
+                destination = downloadDir.path,
+                sourceUri = remotePath,
+                expectedHost = expectedHost,
+                startedAtMs = System.currentTimeMillis(),
+            ),
+        )
+        scope.launch {
+            update(id) { it.copy(expectedHost = resolveHost(it.expectedHost)) }
+            queue.send(id)
+        }
+    }
+
+    // ---------------- user actions ----------------
+
+    fun cancel(id: String) {
+        val task = current(id) ?: return
+        if (!task.canCancel) return
+        update(id) { it.copy(stage = TransferStage.CANCELLED, error = null) }
+        Diagnostics.record("transfer", "cancelled ${task.kind} ${task.label} at ${task.percent}%")
+        synchronized(jobLock) { jobs[id]?.cancel(CancellationException("cancelled")) }
+    }
+
+    fun retry(id: String) {
+        val task = current(id) ?: return
+        if (task.stage.isActive) return
+        if (task.stage == TransferStage.DONE) return
+        if (task.kind != TransferKind.DOWNLOAD && task.cachedPaths.isEmpty()) {
+            // The local copy is gone; the user must pick the file again.
+            update(id) { it.copy(error = app.getString(R.string.transfer_source_gone)) }
+            _messages.tryEmit(app.getString(R.string.transfer_retry_unavailable))
+            return
+        }
+        update(id) {
+            it.copy(
+                stage = TransferStage.PREPARING,
+                doneBytes = 0,
+                attempt = 1,
+                error = null,
+                restored = false,
+            )
+        }
+        Diagnostics.record("transfer", "retry ${task.kind} ${task.label}")
+        scope.launch { queue.send(id) }
+    }
+
+    fun dismiss(id: String) {
+        val task = current(id) ?: return
+        if (task.stage.isActive) return
+        _tasks.update { list -> list.filterNot { it.id == id } }
+        schedulePersist()
+        scheduleNotification()
+        scope.launch(NonCancellable + Dispatchers.IO) { discardFiles(task) }
+    }
+
+    /** The newest unfinished install, used by the Tools card when the screen returns. */
+    fun currentInstall(): TransferTask? =
+        _tasks.value.lastOrNull { it.kind == TransferKind.INSTALL && !it.isFinished }
+
+    // ---------------- worker ----------------
+
+    private suspend fun runTask(id: String) {
+        val initial = current(id) ?: return
+        if (initial.stage == TransferStage.CANCELLED) {
+            withContext(NonCancellable) { discardFiles(initial) }
+            return
+        }
+        val job = currentCoroutineContext()[Job]
+        synchronized(jobLock) { job?.let { jobs[id] = it } }
+        try {
+            when (initial.kind) {
+                TransferKind.INSTALL -> withRetries(id) { performInstall(id) }
+                TransferKind.UPLOAD -> withRetries(id) { performUpload(id) }
+                TransferKind.DOWNLOAD -> withRetries(id) { performDownload(id) }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            fail(id, e)
+        } finally {
+            synchronized(jobLock) { jobs.remove(id) }
+            if (current(id)?.stage == TransferStage.CANCELLED) {
+                withContext(NonCancellable) { discardFiles(current(id) ?: initial) }
+            }
+        }
+    }
+
+    /**
+     * One automatic retry: a flapping Wi-Fi link costs the upload again, not the whole
+     * install. Before retrying, the TV is asked whether the work already landed.
+     */
+    private suspend fun withRetries(id: String, run: suspend () -> Unit) {
+        var attempt = 1
+        while (true) {
+            val task = current(id) ?: return
+            if (task.stage == TransferStage.CANCELLED) return
+            try {
+                run()
+                succeed(id)
+                return
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Diagnostics.recordFailure(
+                    "transfer",
+                    "${task.kind} failed at ${task.stage.name} ${task.percent}% (attempt $attempt/${task.maxAttempts})",
+                    e,
+                )
+                if (verifyLanded(id)) {
+                    succeed(id)
+                    return
+                }
+                if (attempt >= task.maxAttempts) throw e
+                attempt++
+                update(id) {
+                    it.copy(
+                        stage = TransferStage.RECONNECTING,
+                        attempt = attempt,
+                        error = null,
+                        doneBytes = 0,
+                    )
+                }
+                _messages.tryEmit(app.getString(R.string.transfer_retrying_after_drop, attempt, task.maxAttempts))
+                if (!ensureSession(id)) throw e
+                delay(700)
+            }
+        }
+    }
+
+    private suspend fun performInstall(id: String) {
+        val task = current(id) ?: throw IOException(app.getString(R.string.transfer_source_gone))
+        val host = task.expectedHost ?: throw IOException(app.getString(R.string.transfer_tv_disconnected))
+        val files = task.cachedPaths.map(::File)
+        if (files.isEmpty() || files.any { !it.isFile || it.length() <= 0 }) {
+            throw IOException(app.getString(R.string.transfer_apk_copy_missing))
+        }
+        if (!ensureSession(id)) throw IOException(app.getString(R.string.transfer_tv_disconnected))
+
+        val total = files.sumOf { it.length() }.coerceAtLeast(1)
+        update(id) { it.copy(totalBytes = total) }
+
+        val free = adb.withDeviceSession(host) { adb.installFreeSpaceBytes() }
+        if (!installHasRoom(total, free)) {
+            val needed = Formatter.formatFileSize(app, installRequiredBytes(total))
+            val available = Formatter.formatFileSize(app, free ?: 0L)
+            throw IOException(app.getString(R.string.transfer_install_no_space, needed, available))
+        }
+
+        if (!task.baselineCaptured && !task.packageName.isNullOrBlank()) {
+            val before = adb.withDeviceSession(host) { adb.installedPackage(task.packageName!!) }
+            update(id) {
+                it.copy(
+                    baselineCaptured = true,
+                    previousVersionCode = before?.versionCode,
+                    previousVersionName = before?.versionName,
+                    previousUpdateTime = before?.lastUpdateTime,
+                    predictedState = packageState(before?.versionCode, it.incomingVersionCode),
+                )
+            }
+            Diagnostics.record(
+                "transfer",
+                "install baseline ${task.packageName}: ${before?.versionCode ?: "absent"} -> ${task.incomingVersionCode}",
+            )
+        }
+
+        val remotePaths = task.remotePaths.ifEmpty {
+            if (files.size > 1) {
+                files.indices.map { index -> "/data/local/tmp/tvtools_split_${id.take(8)}/$index.apk" }
+            } else {
+                listOf("/data/local/tmp/tvtools_install_${id.take(8)}.apk")
+            }
+        }
+        update(id) { it.copy(remotePath = remotePaths.first(), remotePaths = remotePaths) }
+
+        var sent = 0L
+        files.forEachIndexed { index, file ->
+            val remote = remotePaths[index]
+            val existing = adb.withDeviceSession(host) { adb.remoteFileSize(remote) }
+            if (existing == file.length()) {
+                Diagnostics.record("transfer", "reusing staged ${file.name} ($existing bytes)")
+                sent += file.length()
+                update(id) { it.copy(doneBytes = sent) }
+                return@forEachIndexed
+            }
+            update(id) { it.copy(stage = TransferStage.SENDING, doneBytes = sent) }
+            adb.withDeviceSession(host) {
+                adb.uploadStagedFile(file, remote) { done ->
+                    update(id) { it.copy(stage = TransferStage.SENDING, doneBytes = sent + done) }
+                }
+            }
+            sent += file.length()
+            update(id) { it.copy(doneBytes = sent) }
+        }
+
+        update(id) { it.copy(stage = TransferStage.VERIFYING, doneBytes = total) }
+        val verified = adb.withDeviceSession(host) { adb.remoteFileSize(remotePaths.first()) }
+        if (verified != null && verified != files.first().length()) {
+            throw IOException(app.getString(R.string.network_transfer_size_mismatch))
+        }
+
+        update(id) { it.copy(stage = TransferStage.INSTALLING) }
+        val result = adb.withDeviceSession(host) {
+            if (remotePaths.size > 1) {
+                adb.installStagedSplitApks(remotePaths, total)
+            } else {
+                adb.installStagedApk(remotePaths.first(), total)
+            }
+        }
+        if (result.contains("Success", ignoreCase = true)) {
+            Diagnostics.record("transfer", "pm reported success for ${task.packageName}")
+            return
+        }
+        if (result.contains("Failure", ignoreCase = true)) {
+            throw IOException(installFailureText(result))
+        }
+        // A blank or unexpected reply is not a verdict; the TV decides.
+        if (!verifyLanded(id)) throw IOException(app.getString(R.string.install_no_confirmation))
+    }
+
+    private suspend fun performUpload(id: String) {
+        val task = current(id) ?: throw IOException(app.getString(R.string.transfer_source_gone))
+        val host = task.expectedHost ?: throw IOException(app.getString(R.string.transfer_tv_disconnected))
+        if (!ensureSession(id)) throw IOException(app.getString(R.string.transfer_tv_disconnected))
+        val file = task.cachedPaths.firstOrNull()?.let(::File)
+            ?: throw IOException(app.getString(R.string.transfer_source_gone))
+        if (!file.isFile) throw IOException(app.getString(R.string.transfer_source_gone))
+        val remote = task.destination?.takeIf { it.contains('/') }
+            ?: "/sdcard/Download/" + task.label
+        val parent = remote.substringBeforeLast('/', "/sdcard")
+        update(id) { it.copy(totalBytes = file.length(), stage = TransferStage.SENDING, doneBytes = 0) }
+        adb.withDeviceSession(host) {
+            runCatching { adb.mkdir(parent) }
+            adb.pushFile(file, remote) { done ->
+                update(id) { it.copy(stage = TransferStage.SENDING, doneBytes = done) }
+            }
+        }
+        _messages.tryEmit(app.getString(R.string.uploaded_named_item, task.label))
+    }
+
+    private suspend fun performDownload(id: String) {
+        val task = current(id) ?: throw IOException(app.getString(R.string.transfer_source_gone))
+        val host = task.expectedHost ?: throw IOException(app.getString(R.string.transfer_tv_disconnected))
+        if (!ensureSession(id)) throw IOException(app.getString(R.string.transfer_tv_disconnected))
+        val remote = task.sourceUri ?: throw IOException(app.getString(R.string.couldnt_read_the_selected_file))
+        val directory = File(task.destination ?: downloadDir.path).apply { mkdirs() }
+        val target = File(directory, task.label)
+        update(id) { it.copy(stage = TransferStage.SENDING, doneBytes = 0) }
+        withContext(Dispatchers.IO) {
+            val temporary = File.createTempFile(".tvtools-download-", ".part", directory)
+            try {
+                adb.withDeviceSession(host) {
+                    adb.pullFile(remote, temporary, task.totalBytes) { done ->
+                        update(id) { it.copy(stage = TransferStage.SENDING, doneBytes = done) }
+                    }
+                }
+                if (!temporary.renameTo(target)) {
+                    temporary.copyTo(target, overwrite = true)
+                    temporary.delete()
+                }
+            } finally {
+                temporary.delete()
+            }
+        }
+        _messages.tryEmit(app.getString(R.string.saved_in_downloads, task.label))
+    }
+
+    // ---------------- session ----------------
+
+    /** Reconnect to the task's TV, never to a different one. */
+    private suspend fun ensureSession(id: String): Boolean {
+        val task = current(id) ?: return false
+        val host = task.expectedHost ?: return false
+        if (adb.connectedDevice?.preferencesHost == host && adb.ping()) return true
+        update(id) { it.copy(stage = TransferStage.RECONNECTING) }
+        Diagnostics.record("transfer", "reconnecting to $host for ${task.kind}")
+        val reconnected = withTimeoutOrNull(30_000) { recovery.reconnectManually(host) } != null
+        val currentHost = adb.connectedDevice?.preferencesHost
+        if (!reconnected && currentHost != null && currentHost != host) {
+            Diagnostics.record("transfer", "refusing to send to $currentHost")
+            return false
+        }
+        return adb.connectedDevice?.preferencesHost == host
+    }
+
+    private suspend fun resolveHost(current: String?): String? =
+        current ?: adb.connectedDevice?.preferencesHost ?: prefs.loadLastDevice()?.host
+
+    // ---------------- verification ----------------
+
+    private suspend fun verifyLanded(id: String): Boolean {
+        val task = current(id) ?: return false
+        if (task.kind != TransferKind.INSTALL) return false
+        // Without a pre-install snapshot a matching version proves nothing: it may be the
+        // copy that was already there before this transfer started.
+        if (!task.baselineCaptured) return false
+        val host = task.expectedHost ?: return false
+        val packageName = task.packageName ?: return false
+        if (adb.connectedDevice?.preferencesHost != host) return false
+        val after = runCatching {
+            adb.withDeviceSession(host) { adb.installedPackage(packageName) }
+        }.getOrNull() ?: return false
+        val landed = installLandedFromState(
+            before = PackageSnapshot(task.previousVersionCode, task.previousUpdateTime),
+            after = PackageSnapshot(after.versionCode, after.lastUpdateTime),
+            incomingVersionCode = task.incomingVersionCode,
+            predicted = task.predictedState,
+            requireChangedUpdateTime = task.predictedState == PackageState.SAME_VERSION,
+        )
+        if (landed) {
+            Diagnostics.record("transfer", "verified $packageName ${after.versionCode} on the TV")
+        }
+        return landed
+    }
+
+    // ---------------- state ----------------
+
+    private fun add(task: TransferTask) {
+        val now = System.currentTimeMillis()
+        _tasks.update { it + task.copy(startedAtMs = task.startedAtMs.takeIf { s -> s > 0 } ?: now, updatedAtMs = now) }
+        schedulePersist()
+        scheduleNotification()
+    }
+
+    private fun current(id: String): TransferTask? = _tasks.value.firstOrNull { it.id == id }
+
+    private fun update(id: String, block: (TransferTask) -> TransferTask) {
+        val now = System.currentTimeMillis()
+        _tasks.update { list ->
+            list.map { task -> if (task.id == id) block(task).copy(updatedAtMs = now) else task }
+        }
+        schedulePersist()
+        scheduleNotification()
+    }
+
+    private fun succeed(id: String) {
+        val task = current(id) ?: return
+        update(id) {
+            it.copy(stage = TransferStage.DONE, doneBytes = it.totalBytes.coerceAtLeast(it.doneBytes), error = null)
+        }
+        Diagnostics.record("transfer", "done ${task.kind} ${task.label}")
+        scope.launch(NonCancellable + Dispatchers.IO) { discardFiles(task) }
+    }
+
+    private fun fail(id: String, error: Exception) {
+        val task = current(id) ?: return
+        if (task.stage == TransferStage.CANCELLED) return
+        val reason = when (error) {
+            is AdbClient.SelectedSessionLost -> app.getString(R.string.network_changed)
+            else -> error.message.orEmpty().ifBlank { app.getString(R.string.install_failed) }
+        }
+        update(id) { it.copy(stage = TransferStage.FAILED, error = reason) }
+        Diagnostics.recordFailure("transfer", "failed ${task.kind} ${task.label}", error)
+        _messages.tryEmit(app.getString(R.string.transfer_failed, reason))
+    }
+
+    private fun failWith(id: String, error: Exception, @androidx.annotation.StringRes fallback: Int) {
+        val reason = error.message?.takeIf { it.isNotBlank() } ?: app.getString(fallback)
+        update(id) { it.copy(stage = TransferStage.FAILED, error = reason) }
+        Diagnostics.recordFailure("transfer", "staging failed", error)
+        _messages.tryEmit(app.getString(R.string.transfer_failed, reason))
+    }
+
+    private fun installFailureText(raw: String): String {
+        val detail = raw.replace(Regex("\\s+"), " ").trim().take(240)
+        val friendly = when (classifyInstallFailure(raw)) {
+            InstallFailureKind.STORAGE -> app.getString(R.string.transfer_install_error_storage)
+            InstallFailureKind.SIGNATURE -> app.getString(R.string.transfer_install_error_signature)
+            InstallFailureKind.DOWNGRADE -> app.getString(R.string.transfer_install_error_downgrade)
+            InstallFailureKind.INVALID_APK -> app.getString(R.string.transfer_install_error_invalid_apk)
+            InstallFailureKind.CONFLICT -> app.getString(R.string.transfer_install_error_conflict)
+            InstallFailureKind.UNKNOWN -> null
+        }
+        return when {
+            friendly == null -> detail.ifBlank { app.getString(R.string.install_failed) }
+            detail.isBlank() -> friendly
+            else -> app.getString(R.string.transfer_install_error_detail, friendly, detail)
+        }
+    }
+
+    private fun persist() {
+        store.save(_tasks.value)
+    }
+
+    /**
+     * A coalescing writer. Cancelling and restarting a delay on every chunk starves it,
+     * so the loop keeps a pending flag instead and writes at most twice a second.
+     */
+    private fun schedulePersist() {
+        pendingPersist = true
+        if (persistJob?.isActive == true) return
+        persistJob = scope.launch(NonCancellable) {
+            while (pendingPersist) {
+                pendingPersist = false
+                delay(PERSIST_DELAY_MS)
+                store.save(_tasks.value)
+            }
+        }
+    }
+
+    private fun scheduleNotification() {
+        val active = _tasks.value.filter { it.stage.isActive }
+        transferHold.value = active.isNotEmpty()
+        if (active.isEmpty()) {
+            if (serviceRunning) {
+                serviceRunning = false
+                TransferService.stop(app)
+            }
+            return
+        }
+        pendingNotification = true
+        if (notificationJob?.isActive == true) return
+        notificationJob = scope.launch(NonCancellable) {
+            while (pendingNotification) {
+                pendingNotification = false
+                delay(NOTIFICATION_DELAY_MS)
+                if (_tasks.value.none { it.stage.isActive }) continue
+                if (!serviceRunning) {
+                    serviceRunning = true
+                    runCatching { TransferService.start(app) }
+                }
+                TransferNotifications.update(app, _tasks.value)
+            }
+        }
+    }
+
+    fun onServiceStarted() {
+        serviceRunning = true
+    }
+
+    // ---------------- files ----------------
+
+    private fun newId(): String = UUID.randomUUID().toString()
+
+    private fun stageFile(id: String, suffix: String): File {
+        val directory = File(stageDir, id).apply { mkdirs() }
+        return File(directory, "source$suffix")
+    }
+
+    private suspend fun finishStaging(id: String, files: List<File>, known: ApkInfo? = null) {
+        // The base APK is the largest member of a split set; a split has no manifest.
+        val info = known ?: readApk(files.maxByOrNull { it.length() } ?: files.first())
+        val host = resolveHost(current(id)?.expectedHost)
+        if (host == null) {
+            failWith(id, IOException(app.getString(R.string.transfer_tv_disconnected)), R.string.transfer_tv_disconnected)
+            withContext(NonCancellable + Dispatchers.IO) { files.forEach { it.delete() } }
+            return
+        }
+        update(id) {
+            it.copy(
+                label = info.label.ifBlank { it.label },
+                packageName = info.packageName,
+                incomingVersionCode = info.versionCode,
+                versionName = info.versionName,
+                totalBytes = files.sumOf { file -> file.length() },
+                cachedPaths = files.map(File::getAbsolutePath),
+                expectedHost = host,
+            )
+        }
+        queue.send(id)
+    }
+
+    private suspend fun copyUri(uri: Uri, target: File) = withContext(Dispatchers.IO) {
+        val input = app.contentResolver.openInputStream(uri)
+            ?: throw IOException(app.getString(R.string.couldnt_read_the_selected_file))
+        input.use { source ->
+            target.outputStream().use { output ->
+                // A chunked copy stays responsive to cancellation on a 180 MB APK.
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    currentCoroutineContext().ensureActive()
+                    val read = source.read(buffer)
+                    if (read < 0) break
+                    if (read > 0) output.write(buffer, 0, read)
+                }
+            }
+        }
+    }
+    private data class ApkInfo(
+        val label: String,
+        val packageName: String?,
+        val versionName: String?,
+        val versionCode: Long?,
+    )
+
+    private fun readApk(file: File): ApkInfo {
+        val info = runCatching {
+            app.packageManager.getPackageArchiveInfo(file.absolutePath, 0)
+        }.getOrNull()
+        val label = runCatching {
+            info?.applicationInfo?.let { application ->
+                application.sourceDir = file.absolutePath
+                application.publicSourceDir = file.absolutePath
+                app.packageManager.getApplicationLabel(application).toString()
+            }
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: file.nameWithoutExtension
+        val versionCode = info?.let { archive ->
+            if (android.os.Build.VERSION.SDK_INT >= 28) archive.longVersionCode
+            else @Suppress("DEPRECATION") archive.versionCode.toLong()
+        }
+        return ApkInfo(label, info?.packageName, info?.versionName, versionCode)
+    }
+
+    private fun queryDisplayName(uri: Uri): String? = runCatching {
+        app.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+            val index = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+            if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
+        }
+    }.getOrNull()
+
+    private suspend fun discardFiles(task: TransferTask) {
+        runCatching { store.save(_tasks.value) }
+        task.cachedPaths.forEach { path -> runCatching { File(path).parentFile?.deleteRecursively() } }
+        val host = task.expectedHost
+        if (host != null && adb.connectedDevice?.preferencesHost == host) {
+            runCatching {
+                task.remotePaths.forEach { remote -> adb.removeRemoteFile(remote) }
+            }
+        }
+    }
+
+    /**
+     * Delete staging files from earlier runs, keeping only the ones a restored task can
+     * still reuse. Runs once, after the first connection.
+     */
+    private suspend fun sweepOrphansWhenConnected() {
+        if (cleanupDone) return
+        val connected = withTimeoutOrNull(60_000) { adb.connections.filterNotNull().first() } ?: return
+        cleanupDone = true
+        val keep = _tasks.value.flatMap { it.remotePaths }
+            .mapNotNull { path -> path.substringAfterLast("tvtools_install_", "").substringAfterLast("tvtools_split_", "").take(8).takeIf { it.length == 8 } }
+            .toSet()
+        runCatching { adb.cleanupInstallStaging(keep) }
+        // Local stage folders with no task are dead weight.
+        val referenced = _tasks.value.flatMap { it.cachedPaths }.toSet()
+        val liveIds = _tasks.value.filterNot { it.isFinished }.map { it.id }.toSet()
+        stageDir.listFiles()?.forEach { directory ->
+            val used = directory.name in liveIds ||
+                directory.listFiles()?.any { it.absolutePath in referenced } == true
+            if (!used) runCatching { directory.deleteRecursively() }
+        }
+        Diagnostics.record("transfer", "swept staging files for $connected")
+    }
+
+    private companion object {
+        const val PERSIST_DELAY_MS = 400L
+        const val NOTIFICATION_DELAY_MS = 300L
+    }
+}

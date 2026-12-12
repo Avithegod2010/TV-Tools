@@ -39,7 +39,8 @@ internal class ConnectionRecovery(
     private val discovery: DeviceDiscovery,
     private val prefs: Prefs,
     settings: SettingsRepository,
-    foreground: StateFlow<Boolean>,
+    /** Visible app or an active transfer: either one keeps recovery watching. */
+    active: kotlinx.coroutines.flow.Flow<Boolean>,
     scope: CoroutineScope,
 ) {
     private val _status = MutableStateFlow(ConnectionStatus.IDLE)
@@ -57,10 +58,10 @@ internal class ConnectionRecovery(
         scope.launch {
             val options = settings.state.map { Triple(it.onboardingDone, it.autoConnect, it.wakeOnWifi) }
                 .distinctUntilChanged()
-            combine(foreground, networks.current, options) { active, lan, preferences ->
-                Triple(active && preferences.first, lan, preferences.second to preferences.third)
-            }.collectLatest { (active, lan, reconnect) ->
-                if (active) watch(lan, autoConnect = reconnect.first, wakeOnWifi = reconnect.second)
+            combine(active, networks.current, options) { watching, lan, preferences ->
+                Triple(watching && preferences.first, lan, preferences.second to preferences.third)
+            }.collectLatest { (watching, lan, reconnect) ->
+                if (watching) watch(lan, autoConnect = reconnect.first, wakeOnWifi = reconnect.second)
             }
         }
     }
