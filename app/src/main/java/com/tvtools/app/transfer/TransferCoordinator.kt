@@ -98,11 +98,12 @@ internal class TransferCoordinator(
     /** An APK chosen with the system picker. It is copied locally before it is queued. */
     fun installFromUri(uri: Uri): String {
         val id = newId()
+        val displayName = queryDisplayName(uri)
         add(
             TransferTask(
                 id = id,
                 kind = TransferKind.INSTALL,
-                label = queryDisplayName(uri) ?: app.getString(R.string.installing),
+                label = displayName ?: app.getString(R.string.installing),
                 sourceUri = uri.toString(),
                 startedAtMs = System.currentTimeMillis(),
             ),
@@ -111,7 +112,7 @@ internal class TransferCoordinator(
             try {
                 val target = stageFile(id, ".apk")
                 copyUri(uri, target)
-                finishStaging(id, listOf(target))
+                finishStaging(id, expandArchiveIfNeeded(target, displayName, id))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -478,7 +479,7 @@ internal class TransferCoordinator(
             val temporary = File.createTempFile(".tvtools-download-", ".part", directory)
             try {
                 adb.withDeviceSession(host) {
-                    adb.pullFile(remote, temporary, task.totalBytes) { done ->
+                    adb.pullFile(remote, temporary, task.totalBytes.takeIf { it > 0 } ?: -1) { done ->
                         update(id) { it.copy(stage = TransferStage.SENDING, doneBytes = done) }
                     }
                 }
@@ -688,6 +689,34 @@ internal class TransferCoordinator(
         queue.send(id)
     }
 
+    /**
+     * A `.apks`, `.xapk` or `.zip` pick is a split set: unzip every APK and install them
+     * together. A plain APK is returned unchanged.
+     */
+    private fun expandArchiveIfNeeded(file: File, displayName: String?, id: String): List<File> {
+        val extension = displayName?.substringAfterLast('.', "")?.lowercase()
+        if (extension !in setOf("apks", "xapk", "zip")) return listOf(file)
+        val directory = File(stageDir, id).apply { mkdirs() }
+        val extracted = ArrayList<File>()
+        runCatching {
+            java.util.zip.ZipInputStream(file.inputStream().buffered()).use { zip ->
+                var entry = zip.nextEntry
+                while (entry != null && extracted.size < 50) {
+                    if (!entry.isDirectory && entry.name.endsWith(".apk", ignoreCase = true)) {
+                        val target = File(directory, "split_${extracted.size}.apk")
+                        target.outputStream().use { output -> zip.copyTo(output) }
+                        extracted.add(target)
+                    }
+                    entry = zip.nextEntry
+                }
+            }
+        }
+        file.delete()
+        if (extracted.isEmpty()) {
+            throw IOException(app.getString(R.string.no_apk_files_found_in_the_archive))
+        }
+        return extracted
+    }
     private suspend fun copyUri(uri: Uri, target: File) = withContext(Dispatchers.IO) {
         val input = app.contentResolver.openInputStream(uri)
             ?: throw IOException(app.getString(R.string.couldnt_read_the_selected_file))
