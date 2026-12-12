@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_channel_name">Передачи</string>
+    <string name="transfer_channel_description">Отправка, загрузка и установка продолжаются, пока вы пользуетесь другими приложениями</string>
+    <string name="transfer_notification_title">Передача на телевизор</string>
+    <string name="transfer_notification_installing">Установка на телевизор</string>
+    <string name="transfer_notification_reconnecting">Переподключение к телевизору</string>
+    <string name="transfer_notification_working">Выполняется…</string>
+    <string name="transfer_notification_waiting_for_tv">Ожидание телевизора · %1$s</string>
+    <string name="transfer_notification_detail">%1$s · %2$d%% · %3$s из %4$s</string>
+    <string name="transfer_notification_queued">%1$s · ещё %2$d в очереди</string>
+    <string name="transfer_notification_cancel">Отмена</string>
+    <string name="transfer_stage_cancelled">Отменено</string>
+    <string name="transfer_stage_interrupted">Прервано</string>
+    <string name="transfer_interrupted_at">Прервано на %1$d%%</string>
+    <string name="transfer_interrupted_note">TV Tools закрылось во время передачи. Повтор отправит файл заново с начала.</string>
+    <string name="transfer_retrying_after_drop">Соединение прервалось. Повтор (попытка %1$d из %2$d)…</string>
+    <string name="transfer_source_gone">Выбранный файл больше недоступен. Выберите его снова.</string>
+    <string name="transfer_apk_copy_missing">Локальная копия приложения отсутствует. Выберите APK снова.</string>
+</resources>

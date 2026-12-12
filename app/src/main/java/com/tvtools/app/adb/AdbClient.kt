@@ -1405,6 +1405,119 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         return Regex("""versionName=(\S+)""").find(output)?.groupValues?.get(1)
     }
 
+    /** Version code and update time of an installed package, for install verification. */
+    internal data class InstalledPackage(
+        val versionCode: Long?,
+        val versionName: String? = null,
+        val lastUpdateTime: String? = null,
+    )
+
+    /**
+     * Upload a file that must stay on the TV after the call, so a retry can reuse the
+     * verified copy instead of sending every byte again. The caller owns the remote path.
+     */
+    internal suspend fun uploadStagedFile(
+        local: File,
+        remotePath: String,
+        onProgress: ((Long) -> Unit)? = null,
+    ) {
+        uploadFile(local, remotePath, null, onProgress)
+    }
+
+    /** Size of a remote file, or null when it does not exist or the TV cannot report it. */
+    internal suspend fun remoteFileSize(path: String): Long? {
+        val quoted = adbShellQuote(path)
+        val output = try {
+            exec("stat -c %s $quoted 2>/dev/null", timeoutMs = 10_000, detachOnTimeout = false)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return null
+        }
+        return output.trim().toLongOrNull()?.takeIf { it >= 0 }
+    }
+
+    /** Install a split set that is already staged on the TV. The files are left for a retry. */
+    internal suspend fun installStagedSplitApks(remotePaths: List<String>, bytes: Long): String =
+        exec(
+            "pm install-multiple -r -g " +
+                remotePaths.joinToString(" ") { adbShellQuote(it) },
+            timeoutMs = installTimeoutMs(bytes),
+            detachOnTimeout = false,
+        )
+    /** Install an APK that is already staged on the TV. The file is left for a retry. */
+    internal suspend fun installStagedApk(remotePath: String, bytes: Long): String =
+        exec(
+            "pm install -r " + adbShellQuote(remotePath),
+            timeoutMs = installTimeoutMs(bytes),
+            detachOnTimeout = false,
+        )
+
+    /** What the TV currently has installed, or null when the package is absent. */
+    internal suspend fun installedPackage(packageName: String): InstalledPackage? {
+        val quoted = adbShellQuote(packageName)
+        val output = try {
+            exec(
+                "dumpsys package $quoted 2>/dev/null | grep -m3 -E 'versionCode=|versionName=|lastUpdateTime='",
+                timeoutMs = 10_000,
+                detachOnTimeout = false,
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return null
+        }
+        if (output.isBlank()) return null
+        val version = Regex("""versionCode=(\d+)""").find(output)
+            ?.groupValues?.get(1)?.toLongOrNull() ?: return null
+        val name = Regex("""versionName=(\S+)""").find(output)
+            ?.groupValues?.get(1)?.trim()
+        val updated = Regex("""lastUpdateTime=([^\r\n]+)""").find(output)
+            ?.groupValues?.get(1)?.trim()
+        return InstalledPackage(version, name, updated)
+    }
+
+    internal suspend fun removeRemoteFile(path: String) {
+        runCatching {
+            exec("rm -f " + adbShellQuote(path), timeoutMs = 8_000, detachOnTimeout = false)
+        }
+    }
+
+    /**
+     * Remove staging files left by earlier runs whose task no longer exists. [keepIds]
+     * holds the id prefixes still referenced by a pending transfer.
+     */
+    internal suspend fun cleanupInstallStaging(keepIds: Set<String>) {
+        val listing = try {
+            exec(
+                "ls -1 /data/local/tmp 2>/dev/null | grep -E '^tvtools_(install|split)_'",
+                timeoutMs = 10_000,
+                detachOnTimeout = false,
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return
+        }
+        listing.replace("\r\n", "\n").lineSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .filter { name ->
+                val id = name.substringAfter("tvtools_install_", "")
+                    .substringAfter("tvtools_split_", "")
+                    .take(8)
+                id.isNotEmpty() && id !in keepIds
+            }
+            .forEach { name ->
+                runCatching {
+                    exec(
+                        "rm -rf " + adbShellQuote("/data/local/tmp/$name"),
+                        timeoutMs = 8_000,
+                        detachOnTimeout = false,
+                    )
+                }
+            }
+    }
     /** Push an APK and install it. Returns pm output (contains "Success" on success). */
     suspend fun installApk(
         localApk: File,

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Background transfers: notification, stages and recovery messages -->
+    <string name="transfer_channel_name">Transfers</string>
+    <string name="transfer_channel_description">Uploads, downloads and installs continue while you use other apps</string>
+    <string name="transfer_notification_title">Transferring to TV</string>
+    <string name="transfer_notification_installing">Installing on TV</string>
+    <string name="transfer_notification_reconnecting">Reconnecting to the TV</string>
+    <string name="transfer_notification_working">Working…</string>
+    <string name="transfer_notification_waiting_for_tv">Waiting for the TV · %1$s</string>
+    <string name="transfer_notification_detail">%1$s · %2$d%% · %3$s of %4$s</string>
+    <string name="transfer_notification_queued">%1$s · %2$d more waiting</string>
+    <string name="transfer_notification_cancel">Cancel</string>
+    <string name="transfer_stage_cancelled">Cancelled</string>
+    <string name="transfer_stage_interrupted">Interrupted</string>
+    <string name="transfer_interrupted_at">Interrupted at %1$d%%</string>
+    <string name="transfer_interrupted_note">TV Tools closed during the transfer. Retry sends it again from the start.</string>
+    <string name="transfer_retrying_after_drop">The connection dropped. Retrying (attempt %1$d of %2$d)…</string>
+    <string name="transfer_source_gone">The selected file is no longer available. Pick it again.</string>
+    <string name="transfer_apk_copy_missing">The local copy of this app is missing. Pick the APK again.</string>
+</resources>
