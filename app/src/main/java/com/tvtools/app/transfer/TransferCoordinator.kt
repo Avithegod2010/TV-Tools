@@ -104,7 +104,11 @@ internal class TransferCoordinator(
                 synchronized(jobLock) { jobs.remove(id) }
             }
         }
-        scope.launch { sweepOrphansWhenConnected() }
+        scope.launch {
+            // Retry the sweep on each new session; a dropped session during startup must
+            // not leave staging files on the TV for the rest of the install's life.
+            adb.connections.filterNotNull().collect { if (!cleanupDone) sweepOrphans() }
+        }
     }
 
     // ---------------- enqueue ----------------
@@ -412,6 +416,9 @@ internal class TransferCoordinator(
             }
         }
         update(id) { it.copy(remotePath = remotePaths.first(), remotePaths = remotePaths) }
+        // A split set is staged in its own directory; the upload command cannot create it.
+        val remoteDirectory = remotePaths.first().substringBeforeLast('/')
+        adb.withDeviceSession(host) { runCatching { adb.mkdir(remoteDirectory) } }
 
         var sent = 0L
         files.forEachIndexed { index, file ->
@@ -791,14 +798,22 @@ internal class TransferCoordinator(
      * Delete staging files from earlier runs, keeping only the ones a restored task can
      * still reuse. Runs once, after the first connection.
      */
-    private suspend fun sweepOrphansWhenConnected() {
-        if (cleanupDone) return
-        val connected = withTimeoutOrNull(60_000) { adb.connections.filterNotNull().first() } ?: return
-        cleanupDone = true
+    private suspend fun sweepOrphans() {
         val keep = _tasks.value.flatMap { it.remotePaths }
-            .mapNotNull { path -> path.substringAfterLast("tvtools_install_", "").substringAfterLast("tvtools_split_", "").take(8).takeIf { it.length == 8 } }
+            .mapNotNull { path ->
+                path.substringAfterLast("tvtools_install_", "")
+                    .substringAfterLast("tvtools_split_", "")
+                    .take(8)
+                    .takeIf { it.length == 8 }
+            }
             .toSet()
-        runCatching { adb.cleanupInstallStaging(keep) }
+        val swept = runCatching { adb.cleanupInstallStaging(keep) }
+        if (swept.isFailure) {
+            // Try again on the next connection instead of giving up for this process.
+            Diagnostics.record("transfer", "staging sweep deferred")
+            return
+        }
+        cleanupDone = true
         // Local stage folders with no task are dead weight.
         val referenced = _tasks.value.flatMap { it.cachedPaths }.toSet()
         val liveIds = _tasks.value.filterNot { it.isFinished }.map { it.id }.toSet()
@@ -807,7 +822,7 @@ internal class TransferCoordinator(
                 directory.listFiles()?.any { it.absolutePath in referenced } == true
             if (!used) runCatching { directory.deleteRecursively() }
         }
-        Diagnostics.record("transfer", "swept staging files for $connected")
+        Diagnostics.record("transfer", "swept staging files")
     }
 
     private companion object {
