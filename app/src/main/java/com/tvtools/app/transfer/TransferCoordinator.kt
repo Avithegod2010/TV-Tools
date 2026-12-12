@@ -366,10 +366,26 @@ internal class TransferCoordinator(
                     )
                 }
                 _messages.tryEmit(app.getString(R.string.transfer_retrying_after_drop, attempt, task.maxAttempts))
-                if (!ensureSession(id)) throw e
+                // A Wi-Fi outage can outlast an immediate retry. Wait for the TV to come
+                // back before spending the next attempt, up to a bounded window.
+                if (!waitForSession(id, RETRY_WINDOW_MS)) throw e
                 delay(700)
             }
         }
+    }
+
+    /**
+     * Wait for the task's TV to be reachable again. The phone may have no network at all
+     * for a while, so this polls instead of failing the transfer on the first miss.
+     */
+    private suspend fun waitForSession(id: String, timeoutMs: Long): Boolean {
+        val deadline = SystemClock.elapsedRealtime() + timeoutMs
+        while (SystemClock.elapsedRealtime() < deadline) {
+            if (ensureSession(id)) return true
+            update(id) { it.copy(stage = TransferStage.RECONNECTING) }
+            delay(RETRY_POLL_MS)
+        }
+        return false
     }
 
     private suspend fun performInstall(id: String) {
