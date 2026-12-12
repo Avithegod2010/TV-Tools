@@ -3,6 +3,7 @@ package com.tvtools.app.transfer
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import android.text.format.Formatter
 import com.tvtools.app.R
 import com.tvtools.app.adb.AdbClient
@@ -844,5 +845,9 @@ internal class TransferCoordinator(
     private companion object {
         const val PERSIST_DELAY_MS = 400L
         const val NOTIFICATION_DELAY_MS = 300L
+
+        /** How long a retry waits for the phone's link to the TV to return. */
+        const val RETRY_WINDOW_MS = 90_000L
+        const val RETRY_POLL_MS = 3_000L
     }
 }
