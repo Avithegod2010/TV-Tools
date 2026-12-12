@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_channel_name">हस्तांतरण</string>
+    <string name="transfer_channel_description">इतर अ‍ॅप्स वापरतानाही अपलोड, डाउनलोड आणि इन्स्टॉल सुरू राहतात</string>
+    <string name="transfer_notification_title">टीव्हीवर पाठवत आहे</string>
+    <string name="transfer_notification_installing">टीव्हीवर इन्स्टॉल होत आहे</string>
+    <string name="transfer_notification_reconnecting">टीव्हीशी पुन्हा जोडत आहे</string>
+    <string name="transfer_notification_working">काम सुरू आहे…</string>
+    <string name="transfer_notification_waiting_for_tv">टीव्हीची वाट · %1$s</string>
+    <string name="transfer_notification_detail">%1$s · %2$d%% · %3$s / %4$s</string>
+    <string name="transfer_notification_queued">%1$s · %2$d अधिक प्रतीक्षेत</string>
+    <string name="transfer_notification_cancel">रद्द करा</string>
+    <string name="transfer_stage_cancelled">रद्द केले</string>
+    <string name="transfer_stage_interrupted">खंडित</string>
+    <string name="transfer_interrupted_at">%1$d%% वर खंडित</string>
+    <string name="transfer_interrupted_note">हस्तांतरणादरम्यान TV Tools बंद झाले. पुन्हा प्रयत्न केल्यास सुरुवातीपासून पाठवले जाईल.</string>
+    <string name="transfer_retrying_after_drop">कनेक्शन तुटले. पुन्हा प्रयत्न (%1$d / %2$d)…</string>
+    <string name="transfer_source_gone">निवडलेली फाइल आता उपलब्ध नाही. ती पुन्हा निवडा.</string>
+    <string name="transfer_apk_copy_missing">या अ‍ॅपची स्थानिक प्रत नाही. APK पुन्हा निवडा.</string>
+</resources>

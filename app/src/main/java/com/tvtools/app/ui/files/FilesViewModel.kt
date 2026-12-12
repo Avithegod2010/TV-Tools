@@ -8,6 +8,7 @@ import com.tvtools.app.AppServices
 import com.tvtools.app.R
 import com.tvtools.app.TvToolsApp
 import com.tvtools.app.adb.AdbClient
+import com.tvtools.app.transfer.TransferKind
 import com.tvtools.app.ui.common.isTransferFileName
 import com.tvtools.app.ui.common.receiveFileAtomically
 import com.tvtools.app.ui.common.transferErrorDetail
@@ -91,9 +92,6 @@ class FilesViewModel : ViewModel() {
     val preview: StateFlow<FilePreview?> = _preview.asStateFlow()
 
     private val thumbDir = File(context.cacheDir, "thumbs").apply { mkdirs() }
-    private data class QueuedDownload(val item: FileItem, val session: AdbClient.DeviceSelection)
-    private val downloadQueue = ArrayDeque<QueuedDownload>()
-    private var downloading = false
     private var listedOn: AdbClient.DeviceSelection? = null
     private var listRequest = 0
 
@@ -108,6 +106,27 @@ class FilesViewModel : ViewModel() {
                 _ui.value = _ui.value.copy(grid = saved)
             }
             refresh()
+        }
+        viewModelScope.launch {
+            // Reattach to work that kept running while this screen was gone.
+            AppServices.transfers.tasks.collect { tasks ->
+                val uploads = tasks.filter { it.kind == TransferKind.UPLOAD && it.stage.isActive }
+                val downloads = tasks.filter { it.kind == TransferKind.DOWNLOAD && it.stage.isActive }
+                val upload = uploads.firstOrNull()
+                val download = downloads.firstOrNull()
+                _ui.update {
+                    it.copy(
+                        uploadProgress = upload?.let { task ->
+                            if (task.totalBytes > 0L) task.percent / 100f else -1f
+                        } ?: -1f,
+                        downloadLabel = download?.label,
+                        downloadProgress = download?.let { task ->
+                            if (task.totalBytes > 0L) task.percent / 100f else -1f
+                        } ?: -1f,
+                        queueRemaining = (downloads.size - 1).coerceAtLeast(0),
+                    )
+                }
+            }
         }
     }
 
@@ -268,8 +287,7 @@ class FilesViewModel : ViewModel() {
     fun downloadSelected() {
         val items = selectedItems().filter { !it.isDir }
         if (items.isEmpty()) return
-        val session = transferSession() ?: return
-        items.forEach { enqueueDownload(it, session) }
+        items.forEach { enqueueDownload(it) }
         clearSelection()
     }
 
@@ -278,53 +296,18 @@ class FilesViewModel : ViewModel() {
             _messages.tryEmit(context.getString(R.string.folders_cant_be_downloaded_directly_copy_them))
             return
         }
-        val session = transferSession() ?: return
-        enqueueDownload(item, session)
-    }
-
-    private fun enqueueDownload(item: FileItem, session: AdbClient.DeviceSelection) {
-        downloadQueue.addLast(QueuedDownload(item, session))
-        _ui.value = _ui.value.copy(queueRemaining = downloadQueue.size)
-        if (!downloading) processQueue()
-    }
-
-    private fun processQueue() {
-        if (downloading) return
-        downloading = true
-        viewModelScope.launch {
-            try {
-                val dir = File(context.getExternalFilesDir(null) ?: context.filesDir, "Downloads").apply { mkdirs() }
-                while (downloadQueue.isNotEmpty()) {
-                    val (item, session) = downloadQueue.removeFirst()
-                    _ui.value = _ui.value.copy(
-                        queueRemaining = downloadQueue.size,
-                        downloadLabel = item.name,
-                        downloadProgress = 0f,
-                    )
-                    try {
-                        if (!isTransferFileName(item.name)) throw IOException(context.getString(R.string.couldnt_read_the_selected_file))
-                        val total = item.size.coerceAtLeast(1)
-                        receiveFileAtomically(File(dir, item.name)) { temporary ->
-                            adb.withDeviceSession(session) {
-                                adb.pullFile(item.path, temporary, item.size) { done ->
-                                    _ui.update { it.copy(downloadProgress = (done.toFloat() / total).coerceIn(0f, 1f)) }
-                                }
-                            }
-                        }
-                        _messages.emit(context.getString(R.string.saved_in_downloads, item.name))
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        _messages.emit(context.getString(R.string.download_failed, context.transferErrorDetail(e)))
-                    }
-                }
-            } finally {
-                _ui.value = _ui.value.copy(downloadLabel = null, downloadProgress = -1f, queueRemaining = 0)
-                downloading = false
-            }
+        val session = adb.deviceSelection
+        if (session == null) {
+            _messages.tryEmit(context.getString(R.string.network_no_session))
+            return
         }
+        AppServices.transfers.download(
+            remotePath = item.path,
+            name = item.name,
+            size = item.size,
+            expectedHost = session.device.preferencesHost,
+        )
     }
-
     private fun transferSession(): AdbClient.DeviceSelection? {
         val session = adb.deviceSelection
         if (session != null && session === listedOn) return session
@@ -386,39 +369,27 @@ class FilesViewModel : ViewModel() {
             }
         }
     }
-
     // ---------------- upload ----------------
 
+    /**
+     * The upload itself runs in the transfer coordinator, so it continues when the user
+     * leaves this screen. Only the remote target is decided here.
+     */
     fun upload(uri: Uri) {
-        if (_ui.value.busy) return
-        val session = transferSession() ?: return
         val directory = _ui.value.path
-        _ui.value = _ui.value.copy(busy = true, uploadProgress = 0f)
-        viewModelScope.launch {
-            try {
-                val name = queryDisplayName(uri) ?: "upload_${System.currentTimeMillis()}"
-                if (!isTransferFileName(name)) throw IOException(context.getString(R.string.couldnt_read_the_selected_file))
-                val remote = directory.trimEnd('/') + "/" + name
-                withStagedUpload(context, uri) { file ->
-                    val total = file.length().coerceAtLeast(1)
-                    adb.withDeviceSession(session) {
-                        adb.pushFile(file, remote) { done ->
-                            _ui.update { it.copy(uploadProgress = (done.toFloat() / total).coerceIn(0f, 1f)) }
-                        }
-                    }
-                }
-                _messages.emit(context.getString(R.string.uploaded_named_item, name))
-                if (adb.deviceSelection === session && _ui.value.path == directory) refresh()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _messages.emit(context.getString(R.string.upload_failed_detail, context.transferErrorDetail(e)))
-            } finally {
-                _ui.value = _ui.value.copy(busy = false, uploadProgress = -1f)
-            }
+        if (!isTransferFileName(queryName(uri) ?: "")) {
+            _messages.tryEmit(context.getString(R.string.couldnt_read_the_selected_file))
+            return
         }
+        AppServices.transfers.upload(listOf(uri), directory)
     }
 
+    private fun queryName(uri: Uri): String? = runCatching {
+        context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+            val index = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+            if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
+        }
+    }.getOrNull()
     // ---------------- preview ----------------
 
     fun preview(item: FileItem) {
