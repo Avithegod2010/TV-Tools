@@ -1,11 +1,14 @@
 package com.tvtools.app.transfer
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.tvtools.app.AppLanguage
@@ -113,12 +116,21 @@ internal object TransferNotifications {
 
     /** Progress updates after the service owns the foreground notification. */
     fun update(context: Context, tasks: List<TransferTask>) {
+        // A denied POST_NOTIFICATIONS must not throw; the foreground service keeps running
+        // and the system simply hides the notification.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
         val notification = build(context, tasks)
-        runCatching {
+        try {
             NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+        } catch (_: SecurityException) {
+            // Permission was revoked between the check and the call.
         }
     }
-
     private fun openIntent(context: Context): PendingIntent = PendingIntent.getActivity(
         context,
         0,
