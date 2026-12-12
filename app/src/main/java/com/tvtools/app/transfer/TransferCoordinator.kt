@@ -88,7 +88,21 @@ internal class TransferCoordinator(
             Diagnostics.record("transfer", "restored ${restored.size} interrupted transfer(s)")
         }
         scope.launch {
-            for (id in queue) runTask(id)
+            for (id in queue) {
+                // A cancelled transfer must not stop the queue, but a cancelled app scope
+                // must. Each task runs as its own child so cancel() only hits that task.
+                ensureActive()
+                val job = launch {
+                    try {
+                        runTask(id)
+                    } catch (_: CancellationException) {
+                        // The user cancelled this task; the worker keeps serving the queue.
+                    }
+                }
+                synchronized(jobLock) { jobs[id] = job }
+                job.join()
+                synchronized(jobLock) { jobs.remove(id) }
+            }
         }
         scope.launch { sweepOrphansWhenConnected() }
     }
@@ -295,8 +309,6 @@ internal class TransferCoordinator(
             withContext(NonCancellable) { discardFiles(initial) }
             return
         }
-        val job = currentCoroutineContext()[Job]
-        synchronized(jobLock) { job?.let { jobs[id] = it } }
         try {
             when (initial.kind) {
                 TransferKind.INSTALL -> withRetries(id) { performInstall(id) }
@@ -308,7 +320,6 @@ internal class TransferCoordinator(
         } catch (e: Exception) {
             fail(id, e)
         } finally {
-            synchronized(jobLock) { jobs.remove(id) }
             if (current(id)?.stage == TransferStage.CANCELLED) {
                 withContext(NonCancellable) { discardFiles(current(id) ?: initial) }
             }
