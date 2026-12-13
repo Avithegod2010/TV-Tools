@@ -1,5 +1,6 @@
 package com.tvtools.app.data
 
+import com.tvtools.app.util.isValidPackageName
 import java.util.Locale
 
 /** A user-chosen TV app shortcut, stored per TV preference host. */
@@ -56,11 +57,12 @@ internal fun parseUserAppListing(output: String): List<Pair<String, String>> =
             val separator = body.lastIndexOf('=')
             if (separator < 0) {
                 val pkg = body.trim()
-                if (pkg.contains('.') && pkg.isNotBlank()) pkg to "" else null
+                if (pkg.contains('.') && isValidPackageName(pkg)) pkg to "" else null
             } else {
                 val path = body.substring(0, separator).trim()
                 val pkg = body.substring(separator + 1).trim()
-                if (pkg.contains('.') && pkg.isNotBlank()) pkg to path else null
+                // The TV supplies this text and it can end up in a shell command.
+                if (pkg.contains('.') && isValidPackageName(pkg)) pkg to path else null
             }
         }
         .distinctBy { it.first }

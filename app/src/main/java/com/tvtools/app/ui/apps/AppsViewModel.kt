@@ -11,6 +11,7 @@ import com.tvtools.app.AppServices
 import com.tvtools.app.R
 import com.tvtools.app.TvToolsApp
 import com.tvtools.app.adb.AdbClient
+import com.tvtools.app.adb.adbShellQuote
 import com.tvtools.app.data.BackupManager
 import com.tvtools.app.data.TvApp
 import kotlinx.coroutines.CancellationException
@@ -552,7 +553,7 @@ class AppsViewModel : ViewModel() {
             val version = try {
                 val out = adb.withDeviceSession(selection) {
                     adb.exec(
-                        "dumpsys package $pkg 2>/dev/null | grep -m1 versionName",
+                        "dumpsys package " + adbShellQuote(pkg) + " 2>/dev/null | grep -m1 versionName",
                         timeoutMs = 15_000,
                     )
                 }

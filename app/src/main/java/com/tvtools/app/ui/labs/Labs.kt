@@ -38,6 +38,7 @@ import com.tvtools.app.AppServices
 import com.tvtools.app.R
 import com.tvtools.app.TvToolsApp
 import com.tvtools.app.data.DeviceStats
+import com.tvtools.app.data.parseUserAppListing
 import com.tvtools.app.ui.common.LoadingRow
 import com.tvtools.app.ui.common.formatBytes
 import com.tvtools.app.ui.theme.StatNumber
@@ -792,8 +793,8 @@ class KidsViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val out = adb.exec("pm list packages -3 2>/dev/null", timeoutMs = 15_000)
-                _apps.value = out.replace("\r\n", "\n").lines()
-                    .map { it.removePrefix("package:") }.filter { it.isNotBlank() }
+                // One parser, one rule: a name that is not a package name never reaches a row.
+                _apps.value = parseUserAppListing(out).map { it.first }
             } catch (e: Exception) {
                 _message.value = TvToolsApp.instance.getString(R.string.lab_apps_list_failed, e.message.orEmpty())
             }
@@ -866,7 +867,7 @@ class LaunchpadViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             runCatching {
                 val out = adb.exec("pm list packages -3 2>/dev/null", timeoutMs = 15_000)
-                val pkgs = out.replace("\r\n", "\n").lines().map { it.removePrefix("package:") }.filter { it.isNotBlank() }.sorted()
+                val pkgs = parseUserAppListing(out).map { it.first }.sorted()
                 _all.value = pkgs
                 val sp = context.getSharedPreferences("launchpad", Context.MODE_PRIVATE)
                 val saved = sp.getStringSet("favs", emptySet())?.toList().orEmpty()

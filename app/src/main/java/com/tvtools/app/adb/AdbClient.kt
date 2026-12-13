@@ -6,6 +6,7 @@ import android.util.Log
 import com.tvtools.app.R
 import com.tvtools.app.data.Diagnostics
 import com.tvtools.app.ui.tools.ProgressThrottle
+import com.tvtools.app.util.isValidPackageName
 import io.github.muntashirakon.adb.AdbAuthenticationFailedException
 import io.github.muntashirakon.adb.AdbConnection
 import io.github.muntashirakon.adb.AdbPairingRequiredException
@@ -916,7 +917,8 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     suspend fun installedPackageNames(): Set<String> = withContext(Dispatchers.IO) {
         exec("pm list packages").replace("\r\n", "\n").split("\n")
             .map { it.removePrefix("package:").trim() }
-            .filter { it.isNotEmpty() }
+            // The TV decides this text; a name that is not a package name is not a package.
+            .filter { isValidPackageName(it) }
             .toSet()
     }
 
@@ -924,7 +926,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     suspend fun disabledPackageNames(): Set<String> = withContext(Dispatchers.IO) {
         exec("pm list packages -d").replace("\r\n", "\n").split("\n")
             .map { it.removePrefix("package:").trim() }
-            .filter { it.isNotEmpty() }
+            .filter { isValidPackageName(it) }
             .toSet()
     }
 
@@ -1322,7 +1324,11 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     /** Open a file that already exists on the TV with its default app. */
     suspend fun openFileOnTv(remotePath: String, mimeType: String? = null) {
         val mime = mimeType ?: "*/*"
-        exec("am start -a android.intent.action.VIEW -d 'file://$remotePath' -t '$mime'", timeoutMs = 20_000)
+        exec(
+            "am start -a android.intent.action.VIEW -d " + adbShellQuote("file://$remotePath") +
+                " -t " + adbShellQuote(mime),
+            timeoutMs = 20_000,
+        )
     }
 
     suspend fun rebootTv(): String = exec("reboot", timeoutMs = 20_000)
@@ -1519,6 +1525,9 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         }
     }
 
+    /** The only /data/local/tmp entries cleanup may delete. */
+    private val stagingEntryName = Regex("tvtools_(?:install|split)_[A-Za-z0-9-]{1,40}(?:\\.apk)?")
+
     /**
      * Remove staging files left by earlier runs whose task no longer exists. [keepIds]
      * holds the id prefixes still referenced by a pending transfer.
@@ -1537,7 +1546,8 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         }
         listing.replace("\r\n", "\n").lineSequence()
             .map { it.trim() }
-            .filter { it.isNotEmpty() }
+            // ls gives a basename, but the TV chose it: only names this app creates are swept.
+            .filter { stagingEntryName.matches(it) }
             .filter { name ->
                 val id = name.substringAfter("tvtools_install_", "")
                     .substringAfter("tvtools_split_", "")
@@ -1608,7 +1618,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
 
     /** All APK paths of a package (base + splits), in `pm path` order. */
     suspend fun getPackagePaths(pkg: String): List<String> {
-        return exec("pm path $pkg", timeoutMs = 15_000)
+        return exec("pm path " + adbShellQuote(pkg), timeoutMs = 15_000)
             .replace("\r\n", "\n").lineSequence()
             .map { it.trim().removePrefix("package:") }
             .filter { it.isNotBlank() }
@@ -1639,7 +1649,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
                     remotePaths.add(remote)
                 }
                 onInstalling?.invoke()
-                val joined = remotePaths.joinToString(" ")
+                val joined = remotePaths.joinToString(" ") { adbShellQuote(it) }
                 runPmInstall(
                     withoutGrant = "pm install-multiple -r $joined",
                     withGrant = "pm install-multiple -r -g $joined",
@@ -1647,22 +1657,25 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
                 )
             } finally {
                 try {
-                    exec("rm -f ${remotePaths.joinToString(" ")} 2>/dev/null", timeoutMs = 20_000)
+                    exec(
+                        "rm -f " + remotePaths.joinToString(" ") { adbShellQuote(it) } + " 2>/dev/null",
+                        timeoutMs = 20_000,
+                    )
                 } catch (_: Exception) {
                 }
             }
         }
 
-    suspend fun uninstallApp(pkg: String): String = exec("pm uninstall $pkg")
-    suspend fun forceStopApp(pkg: String): String = exec("am force-stop $pkg")
-    suspend fun clearAppData(pkg: String): String = exec("pm clear $pkg")
-    suspend fun disableApp(pkg: String): String = exec("pm disable-user --user 0 $pkg")
-    suspend fun enableApp(pkg: String): String = exec("pm enable $pkg")
+    suspend fun uninstallApp(pkg: String): String = exec("pm uninstall " + adbShellQuote(pkg))
+    suspend fun forceStopApp(pkg: String): String = exec("am force-stop " + adbShellQuote(pkg))
+    suspend fun clearAppData(pkg: String): String = exec("pm clear " + adbShellQuote(pkg))
+    suspend fun disableApp(pkg: String): String = exec("pm disable-user --user 0 " + adbShellQuote(pkg))
+    suspend fun enableApp(pkg: String): String = exec("pm enable " + adbShellQuote(pkg))
     suspend fun launchApp(pkg: String): String =
-        exec("monkey -p $pkg -c android.intent.category.LAUNCHER 1")
+        exec("monkey -p " + adbShellQuote(pkg) + " -c android.intent.category.LAUNCHER 1")
 
     suspend fun openAppSettingsOnTv(pkg: String): String =
-        exec("am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:$pkg")
+        exec("am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d " + adbShellQuote("package:$pkg"))
 
     // ---------------- remote extras ----------------
 

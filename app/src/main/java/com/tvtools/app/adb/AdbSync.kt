@@ -63,10 +63,17 @@ class AdbSync internal constructor(
                 break
             }
             if (id != ID_DENT) throw IOException(message(R.string.adb_sync_unexpected_response, idString(id)))
+            if (entries.size >= MAX_LIST_ENTRIES) {
+                throw IOException(message(R.string.adb_sync_unexpected_response, "too many entries"))
+            }
             val mode = readIntLe()
             val size = readIntLe()
             val mtime = readIntLe()
             val nameLen = readIntLe()
+            // The peer picks this length. Never allocate what it asks for unbounded.
+            if (nameLen !in 0..MAX_ENTRY_NAME_BYTES) {
+                throw IOException(message(R.string.adb_sync_unexpected_response, "DENT"))
+            }
             val name = String(readFully(nameLen), Charsets.UTF_8)
             entries.add(RemoteEntry(name, mode, size.toLong() and 0xFFFFFFFFL, mtime.toLong() and 0xFFFFFFFFL))
         }
@@ -211,6 +218,10 @@ class AdbSync internal constructor(
 
     private fun readFailMessage(): String {
         val len = readIntLe()
+        // An eight-byte header must not be able to ask for gigabytes of heap.
+        if (len !in 0..MAX_FAIL_MESSAGE_BYTES) {
+            throw IOException(message(R.string.adb_sync_unexpected_response, "FAIL"))
+        }
         return String(readFully(len), Charsets.UTF_8)
     }
 
@@ -220,6 +231,9 @@ class AdbSync internal constructor(
 
     companion object {
         private const val SYNC_DATA_MAX = 64 * 1024
+        private const val MAX_FAIL_MESSAGE_BYTES = 4 * 1024
+        private const val MAX_ENTRY_NAME_BYTES = 1024
+        private const val MAX_LIST_ENTRIES = 20_000
         private const val S_IFMT = 61440   // 0170000 octal
         private const val S_IFDIR = 16384  // 0040000 octal
 

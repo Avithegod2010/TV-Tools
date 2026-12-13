@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import com.tvtools.app.R
 import com.tvtools.app.adb.AdbClient
+import com.tvtools.app.util.isSafeFileName
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -13,8 +14,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 
-internal fun isTransferFileName(name: String): Boolean =
-    name.isNotBlank() && name != "." && name != ".." && name.none { it == '/' || it == '\\' || it == '\u0000' }
+/** Kept as the UI-facing name for the shared rule in [com.tvtools.app.util.isSafeFileName]. */
+internal fun isTransferFileName(name: String): Boolean = isSafeFileName(name)
 
 internal suspend fun <T> withStagedUpload(
     context: Context,

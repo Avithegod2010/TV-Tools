@@ -78,20 +78,38 @@ scan_one() {
   fi
 
   # Binary payloads: list only the files that contain high-signal shapes, so no
-  # matched value can ever reach the log.
-  local hits
-  hits="$(grep -rlaE "$FAIL_PATTERNS" "$dest" 2>/dev/null | sed "s#$dest#<artifact>#" | sort -u || true)"
+  # matched value can ever reach the log. The artifact name is data: the prefix is
+  # stripped with a literal string operation, never handed to an interpreter.
+  local hits code
+  hits="$(grep -rlaE "$FAIL_PATTERNS" "$dest" 2>/dev/null)" && code=0 || code=$?
+  if [ "$code" -gt 1 ]; then
+    # A scan that cannot run must never look like a clean artifact.
+    echo "::error::pattern scan failed for $artifact (grep exit $code)"
+    status=1
+    echo "::endgroup::"
+    return 0
+  fi
   if [ -n "$hits" ]; then
     echo "::error::credential-shaped strings inside $artifact:"
-    printf '%s\n' "$hits" | head -n 20
+    printf '%s\n' "$hits" | while IFS= read -r line; do
+      printf '<artifact>%s\n' "${line#"$dest"}"
+    done | sort -u | head -n 20 || true
     status=1
   fi
 
   local warn
-  warn="$(grep -rlaE "$WARN_PATTERNS" "$dest" 2>/dev/null | sed "s#$dest#<artifact>#" | sort -u || true)"
+  warn="$(grep -rlaE "$WARN_PATTERNS" "$dest" 2>/dev/null)" && code=0 || code=$?
+  if [ "$code" -gt 1 ]; then
+    echo "::error::pattern scan failed for $artifact (grep exit $code)"
+    status=1
+    echo "::endgroup::"
+    return 0
+  fi
   if [ -n "$warn" ]; then
     echo "::warning::review these (may be an intentional embedded key):"
-    printf '%s\n' "$warn" | head -n 20
+    printf '%s\n' "$warn" | while IFS= read -r line; do
+      printf '<artifact>%s\n' "${line#"$dest"}"
+    done | sort -u | head -n 20 || true
     warned=1
   fi
 
