@@ -832,7 +832,6 @@ internal class TransferCoordinator(
             }
             return listOf(file)
         }
-        }
         file.delete()
         return extracted
     }
