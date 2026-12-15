@@ -41,4 +41,6 @@
     <string name="conn_diag_layout_note">The remote layout is added only when you tick “Include the remote layout”.</string>
     <string name="conn_diag_attachments_note">Attached files are zipped exactly as they are — check each one.</string>
     <string name="conn_diag_share_note">Anyone who receives this ZIP can read it. Open the report and check it before posting.</string>
+    <string name="conn_banner_title_identity">TV identity changed</string>
+    <string name="conn_status_identity">Different device</string>
 </resources>

@@ -301,6 +301,7 @@ class HomeViewModel : ViewModel() {
             repeat(8) { attempt ->
                 kotlinx.coroutines.delay(if (attempt == 0) 1500 else 3000)
                 if (adb.isConnected) {
+                    rememberDevicePin(last.host)
                     val friendly = friendlyName(last)
                     prefs.saveLastDevice(friendly)
                     _ui.value = _ui.value.copy(connectingTo = null, lastConnected = friendly)
@@ -309,6 +310,7 @@ class HomeViewModel : ViewModel() {
                 }
                 when (adb.connect(last.host, last.port)) {
                     AdbClient.ConnectResult.Success -> {
+                        rememberDevicePin(last.host)
                         val friendly = friendlyName(last)
                         prefs.saveLastDevice(friendly)
                         _ui.value = _ui.value.copy(connectingTo = null, lastConnected = friendly)
@@ -461,6 +463,7 @@ class HomeViewModel : ViewModel() {
                 online++
                 val result = adb.connect(device.host, device.port)
                 if (result == AdbClient.ConnectResult.Success) {
+                    rememberDevicePin(device.host)
                     val friendly = friendlyName(device)
                     prefs.saveLastDevice(friendly)
                     prefs.saveDevice(friendly)
@@ -558,6 +561,11 @@ class HomeViewModel : ViewModel() {
         _events.emit(event)
     }
 
+    /** A manual connection is the user trusting this TV, so its properties become the pin. */
+    private suspend fun rememberDevicePin(host: String) {
+        adb.devicePin()?.let { prefs.saveDevicePin(host, it) }
+    }
+
     private suspend fun completeConnection(device: TvDevice) {
         val friendly = friendlyName(device)
         if (adb.connectedDevice?.let { it.host == device.host && it.port == device.port } != true) {
@@ -567,6 +575,7 @@ class HomeViewModel : ViewModel() {
             ))
             return
         }
+        rememberDevicePin(device.host)
         prefs.saveLastDevice(friendly)
         prefs.saveDevice(friendly)
         applyDeviceAccent(device.host)

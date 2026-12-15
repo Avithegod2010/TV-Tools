@@ -4,9 +4,11 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import com.tvtools.app.R
+import com.tvtools.app.data.DevicePin
 import com.tvtools.app.data.Diagnostics
 import com.tvtools.app.ui.tools.ProgressThrottle
 import com.tvtools.app.util.isValidPackageName
+import com.tvtools.app.util.sha256Hex
 import io.github.muntashirakon.adb.AdbAuthenticationFailedException
 import io.github.muntashirakon.adb.AdbConnection
 import io.github.muntashirakon.adb.AdbPairingRequiredException
@@ -437,6 +439,17 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         }
     }
 
+    /** Drop a transport that failed an identity check, keeping resume state untouched. */
+    internal fun rejectSession() {
+        val obsolete = synchronized(sessionGuard) {
+            lastDevice = null
+            lastNetwork = null
+            lastSource = null
+            detach()
+        }
+        obsolete?.let { closeTransport(it.transport) }
+    }
+
     /** Retry the last active endpoint, without prompting to authorize an unknown TV. */
     suspend fun reconnect(): ConnectResult? {
         val request = recoveryRevision
@@ -704,29 +717,30 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
             var stream: AdbStream? = null
             try {
                 val jar = File(appContext.cacheDir, "tvtools-input.jar")
-                if (!jar.exists() || jar.length() == 0L) {
-                    appContext.assets.open("tvtools-input.jar").use { input ->
-                        jar.outputStream().use { output -> input.copyTo(output) }
-                    }
+                val asset = appContext.assets.open("tvtools-input.jar").use { it.readBytes() }
+                val jarHash = sha256Hex(asset)
+                if (!jar.isFile || jar.length() != asset.size.toLong() || sha256Hex(jar) != jarHash) {
+                    jar.outputStream().use { it.write(asset) }
                 }
                 val remoteJar = "/data/local/tmp/tvtools-input.jar"
-                val remoteSize = try {
+                val remoteHash = try {
                     exec(
-                        "stat -c %s $remoteJar 2>/dev/null",
+                        "sha256sum $remoteJar 2>/dev/null",
                         timeoutMs = 10_000,
                         detachOnTimeout = false,
                         openTimeoutMs = 10_000,
-                    ).trim().toLongOrNull()
+                    ).trim()
                 } catch (_: Exception) {
                     null
                 }
-                if (remoteSize != jar.length()) {
+                if (needsInputJarPush(remoteHash, jarHash)) {
                     pushFile(jar, remoteJar)
                 }
 
+                // The shell checks the digest again right before app_process starts the
+                // jar, so a same-size replacement in /data/local/tmp is never executed.
                 stream = openStream(
-                    "shell:CLASSPATH=$remoteJar app_process /system/bin " +
-                        "com.tvtools.app.input.InputServer",
+                    "shell:" + inputServerLaunchCommand(remoteJar, jarHash),
                     timeoutMs = 10_000,
                     detachOnTimeout = false,
                 )
@@ -911,6 +925,23 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         val lines = exec(command).replace("\r\n", "\n").split("\n")
         fun value(index: Int): String = lines.getOrNull(index)?.trim()?.takeUnless { it.isEmpty() } ?: ""
         return DeviceIdentity(value(0), value(1), value(2), value(3))
+    }
+
+    /** Properties that identify this TV; null when the TV does not answer. */
+    internal suspend fun devicePin(): DevicePin? {
+        val output = try {
+            exec(
+                "getprop ro.serialno; getprop ro.boot.serialno; " +
+                    "getprop ro.product.model; getprop ro.product.device",
+                timeoutMs = 10_000,
+                detachOnTimeout = false,
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return null
+        }
+        return DevicePin.fromGetprop(output)
     }
 
     /** Package names currently known to the package manager. A failure is surfaced, not hidden. */
@@ -1525,36 +1556,26 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         }
     }
 
-    /** The only /data/local/tmp entries cleanup may delete. */
-    private val stagingEntryName = Regex("tvtools_(?:install|split)_[A-Za-z0-9-]{1,40}(?:\\.apk)?")
-
     /**
      * Remove staging files left by earlier runs whose task no longer exists. [keepIds]
-     * holds the id prefixes still referenced by a pending transfer.
+     * holds the id prefixes still referenced by a pending transfer. The listing and every
+     * deletion are pinned to [expectedHost]: a TV switch mid-sweep loses the session
+     * instead of deleting files on the new TV.
      */
-    internal suspend fun cleanupInstallStaging(keepIds: Set<String>) {
-        val listing = try {
-            exec(
-                "ls -1 /data/local/tmp 2>/dev/null | grep -E '^tvtools_(install|split)_'",
-                timeoutMs = 10_000,
-                detachOnTimeout = false,
-            )
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            return
-        }
-        listing.replace("\r\n", "\n").lineSequence()
-            .map { it.trim() }
-            // ls gives a basename, but the TV chose it: only names this app creates are swept.
-            .filter { stagingEntryName.matches(it) }
-            .filter { name ->
-                val id = name.substringAfter("tvtools_install_", "")
-                    .substringAfter("tvtools_split_", "")
-                    .take(8)
-                id.isNotEmpty() && id !in keepIds
+    internal suspend fun cleanupInstallStaging(keepIds: Set<String>, expectedHost: String) {
+        withDeviceSession(expectedHost) {
+            val listing = try {
+                exec(
+                    "ls -1 /data/local/tmp 2>/dev/null | grep -E '^tvtools_(install|split)_'",
+                    timeoutMs = 10_000,
+                    detachOnTimeout = false,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                return@withDeviceSession
             }
-            .forEach { name ->
+            stagingSweepNames(listing, keepIds).forEach { name ->
                 runCatching {
                     exec(
                         "rm -rf " + adbShellQuote("/data/local/tmp/$name"),
@@ -1563,6 +1584,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
                     )
                 }
             }
+        }
     }
     /** Push an APK and install it. Returns pm output (contains "Success" on success). */
     suspend fun installApk(

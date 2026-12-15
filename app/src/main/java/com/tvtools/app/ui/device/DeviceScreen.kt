@@ -762,6 +762,7 @@ private fun DisconnectedBanner(status: ConnectionStatus, onReconnect: () -> Unit
         ConnectionStatus.RECONNECTING -> R.string.network_reconnecting
         ConnectionStatus.UNAVAILABLE -> R.string.network_tv_unreachable
         ConnectionStatus.AUTHORIZATION_REQUIRED -> R.string.network_authorization_needed
+        ConnectionStatus.IDENTITY_MISMATCH -> R.string.network_identity_mismatch
         else -> R.string.network_tv_disconnected
     }
     val title = when (status) {
@@ -770,18 +771,19 @@ private fun DisconnectedBanner(status: ConnectionStatus, onReconnect: () -> Unit
         ConnectionStatus.RECONNECTING -> R.string.conn_banner_title_interrupted
         ConnectionStatus.UNAVAILABLE -> R.string.conn_banner_title_unreachable
         ConnectionStatus.AUTHORIZATION_REQUIRED -> R.string.conn_banner_title_authorize
+        ConnectionStatus.IDENTITY_MISMATCH -> R.string.conn_banner_title_identity
         else -> R.string.conn_banner_title_lost
     }
     val action = when (status) {
         ConnectionStatus.RECONNECTING -> R.string.conn_banner_action_retry_now
-        ConnectionStatus.NO_NETWORK, ConnectionStatus.AUTHORIZATION_REQUIRED ->
-            R.string.conn_banner_action_retry
+        ConnectionStatus.NO_NETWORK, ConnectionStatus.AUTHORIZATION_REQUIRED,
+        ConnectionStatus.IDENTITY_MISMATCH -> R.string.conn_banner_action_retry
         else -> R.string.network_reconnect
     }
     val tone: Color = when (status) {
         ConnectionStatus.NO_NETWORK, ConnectionStatus.UNAVAILABLE -> MaterialTheme.colorScheme.error
-        ConnectionStatus.NETWORK_CHANGED, ConnectionStatus.AUTHORIZATION_REQUIRED ->
-            MaterialTheme.colorScheme.tertiary
+        ConnectionStatus.NETWORK_CHANGED, ConnectionStatus.AUTHORIZATION_REQUIRED,
+        ConnectionStatus.IDENTITY_MISMATCH -> MaterialTheme.colorScheme.tertiary
         else -> MaterialTheme.colorScheme.secondary
     }
     val busy = status == ConnectionStatus.RECONNECTING

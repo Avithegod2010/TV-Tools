@@ -930,7 +930,8 @@ internal class TransferCoordinator(
                     .takeIf { it.length == 8 }
             }
             .toSet()
-        val swept = runCatching { adb.cleanupInstallStaging(keep) }
+        val host = adb.connectedDevice?.preferencesHost ?: return
+        val swept = runCatching { adb.cleanupInstallStaging(keep, host) }
         if (swept.isFailure) {
             // Try again on the next connection instead of giving up for this process.
             Diagnostics.record("transfer", "staging sweep deferred")

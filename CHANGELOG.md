@@ -5,6 +5,22 @@ All notable changes to TV Tools are documented here.
 The project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 Versions before 1.2 were development milestones and were not published as signed releases.
 
+## [2.2.11] - 2026-12-15
+
+### Security
+
+- App backups no longer trust the package name in `meta.txt`: a row is listed, deleted and restored only from the folder it came from, and metadata is size-bounded and validated.
+- Encrypted backup import validates every archive member, caps expanded size and entry count, extracts into a private staging folder and publishes only complete imports.
+- Downloads from the TV keep only the last segment of the listing name; upload destinations containing `..` are refused, and every upload stays inside the selected folder.
+- Split APK archives expand to a bounded budget, and a failed expansion leaves nothing for the installer.
+- Restored transfers only touch local files and TV staging paths that the app itself created.
+- Data backup restore refuses an archive whose members do not all belong to the package being restored.
+- Package names from the TV are validated when listed and shell-quoted in every command; ADB sync FAIL and DENT lengths from the peer are bounded.
+- The release scanner no longer passes artifact file names to sed, and a pattern scan that cannot run fails instead of reporting clean.
+- The TV-side input helper is verified by SHA-256 in the same shell that starts it, so a same-size replacement in `/data/local/tmp` is never executed.
+- Automatic reconnect remembers the TV first reached for a saved entry and stops with "TV identity changed" when a different device answers for it.
+- Staging cleanup is pinned to the TV it listed.
+
 ## [2.2.10] - 2026-12-15
 
 ### Fixed

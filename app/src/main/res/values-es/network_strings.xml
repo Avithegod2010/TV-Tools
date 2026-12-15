@@ -31,4 +31,5 @@
     <string name="network_map_web_open">HTTP(S) abierto</string>
     <string name="network_map_device">Dispositivo</string>
     <string name="network_map_ports_open">Puertos abiertos</string>
+    <string name="network_identity_mismatch">Otro dispositivo respondió como este TV. Comprueba que sea tu TV y vuelve a conectar desde Inicio.</string>
 </resources>

@@ -34,4 +34,6 @@
     <string name="conn_diag_layout_note">Das Fernbedienungslayout wird nur hinzugefügt, wenn du „Fernbedienungslayout einbeziehen“ anhakt.</string>
     <string name="conn_diag_attachments_note">Angehängte Dateien werden genau so gezippt, wie sie sind — prüfe jede einzelne.</string>
     <string name="conn_diag_share_note">Jeder, der dieses ZIP erhält, kann es lesen. Öffne den Bericht und prüfe ihn, bevor du ihn postest.</string>
+    <string name="conn_banner_title_identity">Fernseher-Identität geändert</string>
+    <string name="conn_status_identity">Anderes Gerät</string>
 </resources>

@@ -34,4 +34,6 @@
     <string name="conn_diag_layout_note">रिमोट लेआउट तभी जोड़ा जाता है जब आप “रिमोट लेआउट शामिल करें” चुनते हैं।</string>
     <string name="conn_diag_attachments_note">अटैच की गई फ़ाइलें जैसी हैं वैसी ही ज़िप होती हैं — हर एक को जाँचें।</string>
     <string name="conn_diag_share_note">इस ZIP को पाने वाला कोई भी इसे पढ़ सकता है। पोस्ट करने से पहले रिपोर्ट खोलकर जाँचें।</string>
+    <string name="conn_banner_title_identity">टीवी की पहचान बदली</string>
+    <string name="conn_status_identity">दूसरा डिवाइस</string>
 </resources>

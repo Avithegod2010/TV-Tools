@@ -34,4 +34,6 @@
     <string name="conn_diag_layout_note">El diseño del mando solo se añade cuando marcas «Incluir el diseño del mando».</string>
     <string name="conn_diag_attachments_note">Los archivos adjuntos se comprimen tal cual: revisa cada uno.</string>
     <string name="conn_diag_share_note">Cualquiera que reciba este ZIP puede leerlo. Abre el informe y revísalo antes de publicarlo.</string>
+    <string name="conn_banner_title_identity">Identidad del TV cambiada</string>
+    <string name="conn_status_identity">Otro dispositivo</string>
 </resources>

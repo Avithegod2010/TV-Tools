@@ -31,4 +31,5 @@
     <string name="network_map_web_open">Port HTTP(S) ouvert</string>
     <string name="network_map_device">Appareil</string>
     <string name="network_map_ports_open">Ports ouverts</string>
+    <string name="network_identity_mismatch">Un autre appareil a répondu à la place de ce téléviseur. Vérifiez qu’il s’agit bien du vôtre, puis reconnectez-le depuis Accueil.</string>
 </resources>

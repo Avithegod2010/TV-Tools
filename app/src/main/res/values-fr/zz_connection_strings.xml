@@ -34,4 +34,6 @@
     <string name="conn_diag_layout_note">La disposition de la télécommande n’est ajoutée que si vous cochez « Inclure la disposition de la télécommande ».</string>
     <string name="conn_diag_attachments_note">Les fichiers joints sont compressés tels quels : vérifiez chacun d’eux.</string>
     <string name="conn_diag_share_note">Toute personne recevant ce ZIP peut le lire. Ouvrez le rapport et vérifiez-le avant de le publier.</string>
+    <string name="conn_banner_title_identity">Identité du téléviseur modifiée</string>
+    <string name="conn_status_identity">Autre appareil</string>
 </resources>

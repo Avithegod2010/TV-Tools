@@ -31,4 +31,5 @@
     <string name="network_map_web_open">HTTP(S) offen</string>
     <string name="network_map_device">Gerät</string>
     <string name="network_map_ports_open">Offene Ports</string>
+    <string name="network_identity_mismatch">Ein anderes Gerät hat sich als dieser Fernseher ausgegeben. Prüfe, ob es dein Fernseher ist, und verbinde dich dann auf der Startseite neu.</string>
 </resources>

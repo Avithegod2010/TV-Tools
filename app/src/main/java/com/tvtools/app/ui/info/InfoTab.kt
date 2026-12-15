@@ -262,8 +262,8 @@ private fun HealthMetric(
 private fun connectionTone(status: ConnectionStatus): Color = when (status) {
     ConnectionStatus.CONNECTED -> MaterialTheme.colorScheme.primary
     ConnectionStatus.NO_NETWORK, ConnectionStatus.UNAVAILABLE -> MaterialTheme.colorScheme.error
-    ConnectionStatus.RECONNECTING, ConnectionStatus.AUTHORIZATION_REQUIRED ->
-        MaterialTheme.colorScheme.tertiary
+    ConnectionStatus.RECONNECTING, ConnectionStatus.AUTHORIZATION_REQUIRED,
+    ConnectionStatus.IDENTITY_MISMATCH -> MaterialTheme.colorScheme.tertiary
     else -> MaterialTheme.colorScheme.secondary
 }
 
@@ -274,6 +274,7 @@ private fun connectionLabel(status: ConnectionStatus): Int = when (status) {
     ConnectionStatus.RECONNECTING -> R.string.conn_status_reconnecting
     ConnectionStatus.UNAVAILABLE -> R.string.conn_status_unreachable
     ConnectionStatus.AUTHORIZATION_REQUIRED -> R.string.conn_status_authorization
+    ConnectionStatus.IDENTITY_MISMATCH -> R.string.conn_status_identity
     else -> R.string.conn_status_not_connected
 }
 
@@ -283,6 +284,7 @@ private fun connectionReason(status: ConnectionStatus): Int = when (status) {
     ConnectionStatus.RECONNECTING -> R.string.network_reconnecting
     ConnectionStatus.UNAVAILABLE -> R.string.network_tv_unreachable
     ConnectionStatus.AUTHORIZATION_REQUIRED -> R.string.network_authorization_needed
+    ConnectionStatus.IDENTITY_MISMATCH -> R.string.network_identity_mismatch
     ConnectionStatus.CONNECTED -> R.string.network_reconnected
     else -> R.string.network_tv_disconnected
 }
