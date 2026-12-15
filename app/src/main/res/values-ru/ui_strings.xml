@@ -1003,6 +1003,9 @@
     <string name="install_stage_installing">Установка на телевизор</string>
     <string name="install_stage_done">Установлено</string>
     <string name="install_stage_failed">Ошибка установки</string>
+    <string name="install_transfer_label">Передача файла</string>
+    <string name="install_installation_label">Установка</string>
+    <string name="install_stage_waiting">Ожидание передачи</string>
     <string name="install_keep_open">Не закрывайте TV Tools до завершения.</string>
     <string name="install_progress_detail">%1$s из %2$s</string>
     <string name="install_speed">%1$s/с</string>

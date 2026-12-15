@@ -989,6 +989,9 @@
     <string name="install_stage_installing">टीवी पर इंस्टॉल हो रहा है</string>
     <string name="install_stage_done">इंस्टॉल हो गया</string>
     <string name="install_stage_failed">इंस्टॉल विफल</string>
+    <string name="install_transfer_label">फ़ाइल ट्रांसफ़र</string>
+    <string name="install_installation_label">इंस्टॉलेशन</string>
+    <string name="install_stage_waiting">ट्रांसफ़र का इंतज़ार</string>
     <string name="install_keep_open">पूरा होने तक TV Tools बंद न करें।</string>
     <string name="install_progress_detail">%2$s में से %1$s</string>
     <string name="install_speed">%1$s/से.</string>

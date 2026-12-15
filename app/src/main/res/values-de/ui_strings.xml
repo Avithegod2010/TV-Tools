@@ -988,6 +988,9 @@
     <string name="install_stage_installing">Installation auf dem TV</string>
     <string name="install_stage_done">Installiert</string>
     <string name="install_stage_failed">Installation fehlgeschlagen</string>
+    <string name="install_transfer_label">Dateiübertragung</string>
+    <string name="install_installation_label">Installation</string>
+    <string name="install_stage_waiting">Wartet auf Übertragung</string>
     <string name="install_keep_open">TV Tools bis zum Ende geöffnet lassen.</string>
     <string name="install_progress_detail">%1$s von %2$s</string>
     <string name="install_speed">%1$s/s</string>
