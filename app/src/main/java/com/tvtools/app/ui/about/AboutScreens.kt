@@ -90,6 +90,7 @@ private const val Project = "$GitHub/TV-Tools"
 private const val BugReport = "$Project/issues/new?template=bug_report.yml"
 private const val FeatureRequest = "$Project/issues/new?template=feature_request.yml"
 private const val Improvement = "$FeatureRequest&title=%5Bimprovement%5D%20"
+private const val Tellyscope = "https://github.com/man15h/tellyscope"
 
 @Composable
 fun SupportSettingsEntry(onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -184,6 +185,13 @@ fun SupportScreen(
             icon = Icons.Default.Public,
             external = true,
             onClick = { openLink(GitHub) },
+        )
+        AboutRow(
+            title = stringResource(R.string.about_tellyscope_title),
+            detail = stringResource(R.string.about_tellyscope_detail),
+            icon = Icons.Default.Public,
+            external = true,
+            onClick = { openLink(Tellyscope) },
         )
         AboutRow(
             title = stringResource(R.string.community_share),

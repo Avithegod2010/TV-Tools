@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_tellyscope_title">डॉक लेआउट Tellyscope से प्रेरित</string>
+    <string name="about_tellyscope_detail">डिज़ाइन श्रेय — GitHub पर Tellyscope प्रोजेक्ट खोलता है।</string>
+</resources>

@@ -5,6 +5,28 @@ All notable changes to TV Tools are documented here.
 The project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 Versions before 1.2 were development milestones and were not published as signed releases.
 
+## [2.3.0] - 2026-12-15
+
+### Added
+
+- Background-safe transfers: installs, uploads and downloads continue when you leave a screen, minimise the app or turn the screen off, with one progress notification and a Cancel action. Interrupted transfers come back as Interrupted with Retry.
+- A separate installation progress indicator with the real failing stage and the reply from the TV, a `pm install` fallback without `-g` on older TVs, and unpacking for `.apkm` or renamed split bundles.
+- Staged-APK reuse on retry, package-state verification, orphan staging cleanup and transfer pinning to the TV a task started on.
+
+### Security
+
+- App backups trust only the folder they were listed from: `meta.txt` can no longer redirect delete or restore, and metadata is size-bounded and validated.
+- Encrypted backup import validates every archive member, caps expanded size and entry count, extracts into a private staging folder and publishes only complete imports.
+- Downloads keep only the last segment of a TV listing name; upload destinations with `..` are refused, split archives expand to a bounded budget, and restored transfers only touch paths the app created.
+- Data backup restore refuses members that do not belong to the package being restored.
+- TV package names are validated and shell-quoted, ADB sync reply lengths are bounded, the release scanner no longer passes artifact names to sed, and the TV input helper is verified by SHA-256 before it runs.
+- Automatic reconnect remembers the TV first reached for a saved entry and stops with "TV identity changed" when a different device answers.
+
+### Changed
+
+- Home-screen remote widgets refresh in-process instead of sending an internal broadcast.
+- The dock notch outline was rebuilt from scratch with the same look. Dock layout inspired by Tellyscope.
+
 ## [2.2.11] - 2026-12-15
 
 ### Security

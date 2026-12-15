@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_230_transfers">ट्रान्सफर सुरू राहतात</string>
+    <string name="about_note_230_transfers_detail">स्क्रीन सोडल्यावर, ॲप मिनिमाइझ केल्यावर किंवा स्क्रीन बंद केल्यावरही इन्स्टॉल, अपलोड आणि डाउनलोड सुरू राहतात — एक प्रगती सूचना आणि रद्द करा बटणासह.</string>
+    <string name="about_note_230_installs">स्पष्ट इन्स्टॉल</string>
+    <string name="about_note_230_installs_detail">जुन्या टीव्हीवर विश्वसनीय इन्स्टॉल, APK बंडल वेगळे होतात, आणि कार्ड स्वतंत्र इन्स्टॉल प्रगती व टीव्हीचे खरे उत्तर दाखवते.</string>
+    <string name="about_note_230_security">बॅकअप आणि ट्रान्सफर सुरक्षित</string>
+    <string name="about_note_230_security_detail">बॅकअप मेटाडेटा, आर्काइव्ह आयात, डाउनलोड आणि अपलोड तपासले व मर्यादित केले जातात; टीव्ही इनपुट हेल्पर चालण्यापूर्वी SHA-256 ने सत्यापित होतो.</string>
+    <string name="about_note_230_identity">टीव्ही तुमचाच राहतो</string>
+    <string name="about_note_230_identity_detail">ऑटो रीकनेक्ट कोणत्या टीव्हीशी जोडले होते ते लक्षात ठेवते आणि दुसरे डिव्हाइस उत्तर दिल्यास सूचनेसह थांबते.</string>
+    <string name="about_note_230_dock">तोच डॉक, स्वतःचा कोड</string>
+    <string name="about_note_230_dock_detail">डॉकच्या खाचेचा आकार तसाच ठेवून पहिल्यापासून नव्याने लिहिला. डॉक मांडणी Tellyscope प्रेरित (github.com/man15h/tellyscope).</string>
+</resources>

@@ -6,7 +6,7 @@ what is blocked.
 
 ---
 
-## 1. Full-screen Now Playing for TV music (target: 2.3.0)
+## 1. Full-screen Now Playing for TV music (target: 2.4.0)
 
 **Requested:** tap a track in **Music** and open a player screen like a phone music app, with
 the artwork, position, lyrics and transport controls. Reference: the "NOW PLAYING" screen

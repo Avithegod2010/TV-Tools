@@ -8,7 +8,7 @@ Inspected clone: `man15h/tellyscope` (v0.17.0). Tellyscope is **GPL-3.0-only**; 
 - A 60 dp circular Remote button rises 30 dp into a notched top edge; notch radius 36 dp, 6 dp fillets.
 - The Remote is an action, not a selected tab; its centre slot keeps the labels evenly spaced.
 - Disabled state stays in place (no layout shift) when offline.
-- TV Tools version: `ui/common/TvDock.kt`, clean-room implementation using `NavigationBar` (M3 1.3 has no `ShortNavigationBar`), with Tools/Apps(guest), Remote, Info.
+- TV Tools version: `ui/common/TvDock.kt`, original implementation with a custom `Shape` outline, with Tools/Apps(guest), Remote, Info. The dock layout is inspired by Tellyscope; TV Tools shares no code with it.
 
 ## Adoption status (v2.2 pass)
 

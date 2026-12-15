@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_230_transfers">Les transferts continuent</string>
+    <string name="about_note_230_transfers_detail">Installations, envois et téléchargements continuent quand vous quittez un écran, réduisez l’app ou éteignez l’écran, avec une notification de progression et Annuler.</string>
+    <string name="about_note_230_installs">Installations plus claires</string>
+    <string name="about_note_230_installs_detail">Les téléviseurs plus anciens installent de façon fiable, les paquets APK sont décompressés et la carte affiche une progression d’installation distincte avec la réponse réelle du téléviseur en cas de refus.</string>
+    <string name="about_note_230_security">Sauvegardes et transferts renforcés</string>
+    <string name="about_note_230_security_detail">Les métadonnées de sauvegarde, l’import d’archives, les téléchargements et les envois sont validés et bornés ; l’assistant de saisie du téléviseur est vérifié par SHA-256 avant son lancement.</string>
+    <string name="about_note_230_identity">Un téléviseur qui reste le vôtre</string>
+    <string name="about_note_230_identity_detail">La reconnexion automatique mémorise le téléviseur atteint et s’arrête avec un avis si un autre appareil répond.</string>
+    <string name="about_note_230_dock">Même dock, code original</string>
+    <string name="about_note_230_dock_detail">Le contour encoche du dock a été réécrit de zéro avec le même rendu. Disposition du dock inspirée de Tellyscope (github.com/man15h/tellyscope).</string>
+</resources>

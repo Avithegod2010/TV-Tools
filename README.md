@@ -343,6 +343,12 @@ The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. [Release sign
 
 </details>
 
+<a name="-credits"></a>
+
+## Credits
+
+- Dock layout inspired by [Tellyscope](https://github.com/man15h/tellyscope) (GPL-3.0, separate app). TV Tools includes no code from it.
+
 <a name="-roadmap"></a>
 <a name="-contributing"></a>
 <a name="-license"></a>
