@@ -5,6 +5,12 @@ import java.util.Locale
 /** Why `pm install` failed, derived from its output so the app can explain it. */
 enum class InstallFailureKind { STORAGE, SIGNATURE, DOWNGRADE, INVALID_APK, CONFLICT, UNKNOWN }
 
+/** Archive names that hold a split APK set rather than one APK. */
+private val APK_BUNDLE_EXTENSIONS = setOf("apks", "xapk", "zip", "apkm")
+
+internal fun isApkBundleExtension(extension: String): Boolean =
+    extension.lowercase(Locale.ROOT) in APK_BUNDLE_EXTENSIONS
+
 /**
  * Classifies the most common `pm install` failures. Order matters: a signature
  * clash is reported as `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, which is also a

@@ -1438,20 +1438,56 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     }
 
     /** Install a split set that is already staged on the TV. The files are left for a retry. */
-    internal suspend fun installStagedSplitApks(remotePaths: List<String>, bytes: Long): String =
-        exec(
-            "pm install-multiple -r -g " +
-                remotePaths.joinToString(" ") { adbShellQuote(it) },
+    internal suspend fun installStagedSplitApks(remotePaths: List<String>, bytes: Long): String {
+        val paths = remotePaths.joinToString(" ") { adbShellQuote(it) }
+        return runPmInstall(
+            withoutGrant = "pm install-multiple -r $paths",
+            withGrant = "pm install-multiple -r -g $paths",
             timeoutMs = installTimeoutMs(bytes),
-            detachOnTimeout = false,
         )
+    }
+
     /** Install an APK that is already staged on the TV. The file is left for a retry. */
-    internal suspend fun installStagedApk(remotePath: String, bytes: Long): String =
-        exec(
-            "pm install -r " + adbShellQuote(remotePath),
+    internal suspend fun installStagedApk(remotePath: String, bytes: Long): String {
+        val quoted = adbShellQuote(remotePath)
+        return runPmInstall(
+            withoutGrant = "pm install -r $quoted",
+            withGrant = "pm install -r -g $quoted",
             timeoutMs = installTimeoutMs(bytes),
-            detachOnTimeout = false,
         )
+    }
+
+    /**
+     * Android 5 and older `pm` shells have no `-g` flag (runtime permissions arrived in
+     * Android 6), so only add it when the TV supports it. If the TV still rejects it,
+     * run the install again without the flag instead of losing the upload.
+     */
+    private suspend fun runPmInstall(
+        withoutGrant: String,
+        withGrant: String,
+        timeoutMs: Long,
+    ): String {
+        val useGrant = installGrantFlag().isNotEmpty()
+        val command = if (useGrant) withGrant else withoutGrant
+        val output = exec(command, timeoutMs = timeoutMs, detachOnTimeout = false)
+        if (useGrant && installReplyShowsUnknownGrantOption(output)) {
+            Diagnostics.record("adb", "pm rejected -g; retrying install without it")
+            return exec(withoutGrant, timeoutMs = timeoutMs, detachOnTimeout = false)
+        }
+        return output
+    }
+
+    private suspend fun installGrantFlag(): String {
+        val sdk = try {
+            exec("getprop ro.build.version.sdk", timeoutMs = 6_000, detachOnTimeout = false)
+                .trim().toIntOrNull()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+        return if (sdk != null && sdk < 23) "" else "-g "
+    }
 
     /** What the TV currently has installed, or null when the package is absent. */
     internal suspend fun installedPackage(packageName: String): InstalledPackage? {
@@ -1603,8 +1639,10 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
                     remotePaths.add(remote)
                 }
                 onInstalling?.invoke()
-                exec(
-                    "pm install-multiple -r -g ${remotePaths.joinToString(" ")}",
+                val joined = remotePaths.joinToString(" ")
+                runPmInstall(
+                    withoutGrant = "pm install-multiple -r $joined",
+                    withGrant = "pm install-multiple -r -g $joined",
                     timeoutMs = installTimeoutMs(total),
                 )
             } finally {

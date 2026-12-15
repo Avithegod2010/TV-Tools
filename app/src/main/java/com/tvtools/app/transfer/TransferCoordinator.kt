@@ -8,10 +8,12 @@ import android.text.format.Formatter
 import com.tvtools.app.R
 import com.tvtools.app.adb.AdbClient
 import com.tvtools.app.adb.ConnectionRecovery
+import com.tvtools.app.adb.installReplyIsExplicitError
 import com.tvtools.app.data.Diagnostics
 import com.tvtools.app.data.Prefs
 import java.io.File
 import java.io.IOException
+import java.util.Locale
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -347,11 +349,14 @@ internal class TransferCoordinator(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                val failedTask = current(id) ?: task
                 Diagnostics.recordFailure(
                     "transfer",
-                    "${task.kind} failed at ${task.stage.name} ${task.percent}% (attempt $attempt/${task.maxAttempts})",
+                    "${failedTask.kind} failed at ${failedTask.stage.name} " +
+                        "${failedTask.percent}% (attempt $attempt/${failedTask.maxAttempts})",
                     e,
                 )
+                if (e is InstallRejected) throw e
                 if (verifyLanded(id)) {
                     succeed(id)
                     return
@@ -408,6 +413,9 @@ internal class TransferCoordinator(
             throw IOException(app.getString(R.string.transfer_install_no_space, needed, available))
         }
 
+        if (!task.baselineCaptured && task.packageName.isNullOrBlank()) {
+            Diagnostics.record("transfer", "install package unknown; the TV cannot be checked against a snapshot")
+        }
         if (!task.baselineCaptured && !task.packageName.isNullOrBlank()) {
             val before = adb.withDeviceSession(host) { adb.installedPackage(task.packageName!!) }
             update(id) {
@@ -471,15 +479,31 @@ internal class TransferCoordinator(
                 adb.installStagedApk(remotePaths.first(), total)
             }
         }
+        val reply = result.replace(Regex("\\s+"), " ").trim()
+        Diagnostics.record(
+            "transfer",
+            "pm reply (${task.packageName ?: task.label}): ${reply.take(160).ifBlank { "<empty>" }}",
+        )
         if (result.contains("Success", ignoreCase = true)) {
             Diagnostics.record("transfer", "pm reported success for ${task.packageName}")
             return
         }
         if (result.contains("Failure", ignoreCase = true)) {
-            throw IOException(installFailureText(result))
+            // A package manager verdict (signature, storage, parse error) will not change
+            // by trying the same file again, so only unknown failures get the retry.
+            val error = IOException(installFailureText(result))
+            if (classifyInstallFailure(result) != InstallFailureKind.UNKNOWN) {
+                throw InstallRejected(error.message ?: installFailureText(result))
+            }
+            throw error
         }
         // A blank or unexpected reply is not a verdict; the TV decides.
-        if (!verifyLanded(id)) throw IOException(app.getString(R.string.install_no_confirmation))
+        if (!verifyLanded(id)) {
+            // An "Error: ..." line from the shell is the real answer; show it instead of
+            // hiding it behind the generic "not confirmed" message.
+            if (installReplyIsExplicitError(result)) throw IOException(installFailureText(result))
+            throw IOException(app.getString(R.string.install_no_confirmation))
+        }
     }
 
     private suspend fun performUpload(id: String) {
@@ -555,25 +579,35 @@ internal class TransferCoordinator(
     private suspend fun verifyLanded(id: String): Boolean {
         val task = current(id) ?: return false
         if (task.kind != TransferKind.INSTALL) return false
-        // Without a pre-install snapshot a matching version proves nothing: it may be the
-        // copy that was already there before this transfer started.
-        if (!task.baselineCaptured) return false
         val host = task.expectedHost ?: return false
-        val packageName = task.packageName ?: return false
+        val packageName = task.packageName
+        // Without a package name and a pre-install snapshot a matching version proves
+        // nothing: it may be the copy that was already there before this transfer started.
+        if (!task.baselineCaptured || packageName.isNullOrBlank()) {
+            Diagnostics.record(
+                "transfer",
+                "cannot verify ${task.label}: " +
+                    if (packageName.isNullOrBlank()) "package name unknown" else "no pre-install snapshot",
+            )
+            return false
+        }
         if (adb.connectedDevice?.preferencesHost != host) return false
         val after = runCatching {
             adb.withDeviceSession(host) { adb.installedPackage(packageName) }
-        }.getOrNull() ?: return false
+        }.getOrNull()
         val landed = installLandedFromState(
             before = PackageSnapshot(task.previousVersionCode, task.previousUpdateTime),
-            after = PackageSnapshot(after.versionCode, after.lastUpdateTime),
+            after = after?.let { PackageSnapshot(it.versionCode, it.lastUpdateTime) },
             incomingVersionCode = task.incomingVersionCode,
             predicted = task.predictedState,
             requireChangedUpdateTime = task.predictedState == PackageState.SAME_VERSION,
         )
-        if (landed) {
-            Diagnostics.record("transfer", "verified $packageName ${after.versionCode} on the TV")
-        }
+        Diagnostics.record(
+            "transfer",
+            "verify $packageName landed=$landed incoming=${task.incomingVersionCode} " +
+                "before=${task.previousVersionCode}/${task.previousUpdateTime ?: "-"} " +
+                "after=${after?.versionCode}/${after?.lastUpdateTime ?: "-"}",
+        )
         return landed
     }
 
@@ -710,9 +744,14 @@ internal class TransferCoordinator(
             withContext(NonCancellable + Dispatchers.IO) { files.forEach { it.delete() } }
             return
         }
+        Diagnostics.record(
+            "transfer",
+            "staged ${files.size} apk(s) for ${info.packageName ?: "unknown package"} " +
+                "version=${info.versionCode ?: "?"}",
+        )
         update(id) {
             it.copy(
-                label = info.label.ifBlank { it.label },
+                label = info.label?.takeIf { label -> label.isNotBlank() } ?: it.label,
                 packageName = info.packageName,
                 incomingVersionCode = info.versionCode,
                 versionName = info.versionName,
@@ -725,15 +764,18 @@ internal class TransferCoordinator(
     }
 
     /**
-     * A `.apks`, `.xapk` or `.zip` pick is a split set: unzip every APK and install them
-     * together. A plain APK is returned unchanged.
+     * A `.apks`, `.xapk`, `.apkm` or `.zip` pick is a split set: unzip every APK and
+     * install them together. A file with another extension whose metadata cannot be read
+     * is checked for the same bundle layout, since APK bundles are often renamed. A plain
+     * APK is returned unchanged.
      */
     private fun expandArchiveIfNeeded(file: File, displayName: String?, id: String): List<File> {
-        val extension = displayName?.substringAfterLast('.', "")?.lowercase()
-        if (extension !in setOf("apks", "xapk", "zip")) return listOf(file)
+        val extension = displayName?.substringAfterLast('.', "")?.lowercase(Locale.ROOT).orEmpty()
+        val namedBundle = isApkBundleExtension(extension)
+        if (!namedBundle && !isUnrecognisedBundle(file)) return listOf(file)
         val directory = File(stageDir, id).apply { mkdirs() }
         val extracted = ArrayList<File>()
-        runCatching {
+        val failure = runCatching {
             java.util.zip.ZipInputStream(file.inputStream().buffered()).use { zip ->
                 var entry = zip.nextEntry
                 while (entry != null && extracted.size < 50) {
@@ -745,12 +787,28 @@ internal class TransferCoordinator(
                     entry = zip.nextEntry
                 }
             }
+        }.exceptionOrNull()
+        if (failure != null || extracted.isEmpty()) {
+            extracted.forEach { runCatching { it.delete() } }
+            if (namedBundle) {
+                file.delete()
+                throw IOException(app.getString(R.string.no_apk_files_found_in_the_archive))
+            }
+            return listOf(file)
         }
         file.delete()
-        if (extracted.isEmpty()) {
-            throw IOException(app.getString(R.string.no_apk_files_found_in_the_archive))
-        }
         return extracted
+    }
+
+    /** A file the package manager cannot identify as an APK, but that may hold APK parts. */
+    private fun isUnrecognisedBundle(file: File): Boolean {
+        val info = runCatching { app.packageManager.getPackageArchiveInfo(file.absolutePath, 0) }.getOrNull()
+        if (info != null) return false
+        return runCatching {
+            java.util.zip.ZipFile(file).use { zip ->
+                zip.entries().asSequence().any { it.name.endsWith(".apk", ignoreCase = true) }
+            }
+        }.getOrDefault(false)
     }
     private suspend fun copyUri(uri: Uri, target: File) = withContext(Dispatchers.IO) {
         val input = app.contentResolver.openInputStream(uri)
@@ -769,23 +827,29 @@ internal class TransferCoordinator(
         }
     }
     private data class ApkInfo(
-        val label: String,
+        val label: String?,
         val packageName: String?,
         val versionName: String?,
         val versionCode: Long?,
     )
 
     private fun readApk(file: File): ApkInfo {
-        val info = runCatching {
+        val parsed = runCatching {
             app.packageManager.getPackageArchiveInfo(file.absolutePath, 0)
-        }.getOrNull()
+        }
+        val info = parsed.getOrNull()
+        if (info == null) {
+            val reason = parsed.exceptionOrNull()?.let { "${it.javaClass.simpleName}: ${it.message}" }
+                ?: "package parser returned no manifest"
+            Diagnostics.record("transfer", "could not read APK metadata from ${file.name}: $reason")
+        }
         val label = runCatching {
             info?.applicationInfo?.let { application ->
                 application.sourceDir = file.absolutePath
                 application.publicSourceDir = file.absolutePath
                 app.packageManager.getApplicationLabel(application).toString()
             }
-        }.getOrNull()?.takeIf { it.isNotBlank() } ?: file.nameWithoutExtension
+        }.getOrNull()?.takeIf { it.isNotBlank() }
         val versionCode = info?.let { archive ->
             if (android.os.Build.VERSION.SDK_INT >= 28) archive.longVersionCode
             else @Suppress("DEPRECATION") archive.versionCode.toLong()
@@ -841,6 +905,9 @@ internal class TransferCoordinator(
         }
         Diagnostics.record("transfer", "swept staging files")
     }
+
+    /** The TV's package manager rejected the APK with a definite failure. */
+    private class InstallRejected(message: String) : IOException(message)
 
     private companion object {
         const val PERSIST_DELAY_MS = 400L
