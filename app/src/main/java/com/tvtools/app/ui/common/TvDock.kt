@@ -59,7 +59,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.tvtools.app.R
-import kotlin.math.atan2
+import kotlin.math.asin
 import kotlin.math.sqrt
 
 /** The Remote's round button, centred on the dock's top edge so half of it rises above. */
@@ -127,7 +127,7 @@ internal fun TvDock(
                 .height(barHeight)
                 // The button's notch is cut out of this surface, so the page behind the
                 // dock shows through the gap around it.
-                .background(colors.surfaceContainerHigh, NotchedDockShape),
+                .background(colors.surfaceContainerHigh, DockBarOutline),
         ) {
 
             // Slots are equal fractions of the bar, so the pill position is plain
@@ -281,34 +281,49 @@ internal fun TvDock(
 }
 
 /**
- * The dock's background with a round notch cut into the middle of its top edge for the
- * Remote's button: [DockNotchGap] wider than the button all round, and the corners where
- * the notch meets the edge rounded at [DockNotchFillet].
+ * Background of the dock bar. Its top edge dips around the raised Remote button: a
+ * semicircular cradle ([DockRise] + [DockNotchGap] in radius) joins the straight edge on
+ * both sides through a small [DockNotchFillet] shoulder, so the cutout eases in without
+ * a sharp corner.
+ *
+ * The shoulder discs touch both the straight top edge and the cradle circle. For cradle
+ * radius R and shoulder radius F, a shoulder centre sits sqrt(R * (R + 2F)) to the side
+ * of the cradle centre, and the touch point is seen from the cradle centre at an angle
+ * with sin = F / (R + F).
  */
-private val NotchedDockShape = object : Shape {
+private val DockBarOutline = object : Shape {
     override fun createOutline(
         size: Size,
         layoutDirection: LayoutDirection,
         density: Density,
     ): Outline {
-        val notch = with(density) { (DockRise + DockNotchGap).toPx() }
-        val fillet = with(density) { DockNotchFillet.toPx() }
-        val cx = size.width / 2f
-        // Each fillet is a circle tangent to the top edge and to the notch circle.
-        val dx = sqrt((notch + fillet) * (notch + fillet) - fillet * fillet)
-        val meet = Math.toDegrees(atan2(fillet, dx).toDouble()).toFloat()
-        val path = Path().apply {
+        val cradle = with(density) { (DockRise + DockNotchGap).toPx() }
+        val shoulder = with(density) { DockNotchFillet.toPx() }
+        val centre = size.width / 2f
+        val shoulderSpan = sqrt(cradle * (cradle + 2f * shoulder))
+        val touchAngle = Math.toDegrees(asin(shoulder / (cradle + shoulder)).toDouble()).toFloat()
+        val outline = Path().apply {
             moveTo(0f, 0f)
-            lineTo(cx - dx, 0f)
-            arcTo(Rect(Offset(cx - dx, fillet), fillet), -90f, 90f - meet, false)
-            arcTo(Rect(Offset(cx, 0f), notch), 180f - meet, -(180f - 2 * meet), false)
-            arcTo(Rect(Offset(cx + dx, fillet), fillet), -180f + meet, 90f - meet, false)
+            lineTo(centre - shoulderSpan, 0f)
+            shoulderArc(centre - shoulderSpan, shoulder, -90f, 90f - touchAngle)
+            cradleArc(centre, cradle, 180f - touchAngle, -(180f - 2f * touchAngle))
+            shoulderArc(centre + shoulderSpan, shoulder, -180f + touchAngle, 90f - touchAngle)
             lineTo(size.width, 0f)
             lineTo(size.width, size.height)
             lineTo(0f, size.height)
             close()
         }
-        return Outline.Generic(path)
+        return Outline.Generic(outline)
+    }
+
+    /** Arc of a shoulder disc, which sits one shoulder radius below the top edge. */
+    private fun Path.shoulderArc(centreX: Float, radius: Float, start: Float, sweep: Float) {
+        arcTo(Rect(Offset(centreX, radius), radius), start, sweep, false)
+    }
+
+    /** Arc of the cradle circle, centred on the top edge. */
+    private fun Path.cradleArc(centreX: Float, radius: Float, start: Float, sweep: Float) {
+        arcTo(Rect(Offset(centreX, 0f), radius), start, sweep, false)
     }
 }
 
