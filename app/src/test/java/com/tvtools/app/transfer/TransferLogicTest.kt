@@ -107,6 +107,15 @@ class TransferLogicTest {
     }
 
     @Test
+    fun `split bundles are recognised by every common archive extension`() {
+        listOf("apks", "xapk", "zip", "apkm", "APKM").forEach { extension ->
+            assertTrue(extension, isApkBundleExtension(extension))
+        }
+        assertFalse(isApkBundleExtension("apk"))
+        assertFalse(isApkBundleExtension(""))
+    }
+
+    @Test
     fun `installs get one retry and only unsupported phases are cancellable`() {
         assertEquals(2, defaultAttempts(TransferKind.INSTALL))
         assertEquals(2, defaultAttempts(TransferKind.UPLOAD))

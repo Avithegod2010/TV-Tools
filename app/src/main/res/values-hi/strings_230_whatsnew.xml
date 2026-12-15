@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_230_transfers">ट्रांसफ़र चलते रहते हैं</string>
+    <string name="about_note_230_transfers_detail">स्क्रीन छोड़ने, ऐप छोटा करने या स्क्रीन बंद करने पर भी इंस्टॉल, अपलोड और डाउनलोड जारी रहते हैं — एक प्रगति सूचना और रद्द करें बटन के साथ।</string>
+    <string name="about_note_230_installs">साफ़ इंस्टॉल</string>
+    <string name="about_note_230_installs_detail">पुराने टीवी भरोसेमंद तरीके से इंस्टॉल करते हैं, APK बंडल अलग हो जाते हैं, और कार्ड अलग इंस्टॉल प्रगति व टीवी का असली जवाब दिखाता है।</string>
+    <string name="about_note_230_security">बैकअप और ट्रांसफ़र सुरक्षित</string>
+    <string name="about_note_230_security_detail">बैकअप मेटाडेटा, आर्काइव आयात, डाउनलोड और अपलोड की जाँच व सीमा होती है; टीवी इनपुट हेल्पर चलने से पहले SHA-256 से सत्यापित होता है।</string>
+    <string name="about_note_230_identity">टीवी जो आपका ही रहे</string>
+    <string name="about_note_230_identity_detail">ऑटो रीकनेक्ट याद रखता है कि किस टीवी से जुड़ा था और दूसरा डिवाइस जवाब देने पर सूचना के साथ रुक जाता है।</string>
+    <string name="about_note_230_dock">वही डॉक, अपना कोड</string>
+    <string name="about_note_230_dock_detail">डॉक की नॉच का आकार वही रखते हुए शुरू से नया लिखा गया। डॉक लेआउट Tellyscope से प्रेरित (github.com/man15h/tellyscope)।</string>
+</resources>

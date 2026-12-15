@@ -1,0 +1,1 @@
+2.3.0: background-safe transfers, clearer installs on more TVs, security hardening for backups and transfers, and an original dock outline with the same look.

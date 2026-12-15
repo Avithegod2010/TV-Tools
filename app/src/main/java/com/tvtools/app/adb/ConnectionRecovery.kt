@@ -1,7 +1,9 @@
 package com.tvtools.app.adb
 
 import com.tvtools.app.data.Prefs
+import com.tvtools.app.data.DevicePinCheck
 import com.tvtools.app.data.DeviceProto
+import com.tvtools.app.data.checkDevicePin
 import com.tvtools.app.data.SettingsRepository
 import com.tvtools.app.data.TvDevice
 import com.tvtools.app.util.Wol
@@ -24,7 +26,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.jvm.Volatile
 
 internal enum class ConnectionStatus {
-    IDLE, NO_NETWORK, NETWORK_CHANGED, RECONNECTING, UNAVAILABLE, AUTHORIZATION_REQUIRED, CONNECTED,
+    IDLE, NO_NETWORK, NETWORK_CHANGED, RECONNECTING, UNAVAILABLE, AUTHORIZATION_REQUIRED, IDENTITY_MISMATCH, CONNECTED,
 }
 
 /**
@@ -195,6 +197,24 @@ internal class ConnectionRecovery(
                 )
                 when (result) {
                     AdbClient.ConnectResult.Success -> {
+                        // The advert is unauthenticated. Check that the device is the one
+                        // saved under this host before treating it as that TV.
+                        val pin = adb.devicePin()
+                        if (pin == null && adb.connectedDevice?.preferencesHost != target.host) {
+                            // The transport vanished while reading the pin: a dropped link,
+                            // not an impostor. Let the normal retry cadence try again.
+                            _status.value = ConnectionStatus.UNAVAILABLE
+                            return false
+                        }
+                        when (checkDevicePin(prefs.loadDevicePin(target.host), pin)) {
+                            DevicePinCheck.MISMATCH -> {
+                                adb.rejectSession()
+                                _status.value = ConnectionStatus.IDENTITY_MISMATCH
+                                return false
+                            }
+                            DevicePinCheck.FIRST_USE -> pin?.let { prefs.saveDevicePin(target.host, it) }
+                            DevicePinCheck.MATCH, DevicePinCheck.NO_PIN -> Unit
+                        }
                         authFailureCount = nextAuthFailureCount(authFailureCount, false, connected = true)
                         authorizationHold = false
                         _status.value = ConnectionStatus.CONNECTED

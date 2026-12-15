@@ -29,6 +29,7 @@ class ConnectionRetryPolicyTest {
             ConnectionStatus.NETWORK_CHANGED,
             ConnectionStatus.RECONNECTING,
             ConnectionStatus.AUTHORIZATION_REQUIRED,
+            ConnectionStatus.IDENTITY_MISMATCH,
             ConnectionStatus.CONNECTED,
         )) {
             assertFalse(shouldAutoRetry(status, autoConnect = true, authorizationHold = false))

@@ -5,6 +5,110 @@ All notable changes to TV Tools are documented here.
 The project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 Versions before 1.2 were development milestones and were not published as signed releases.
 
+## [2.3.0] - 2026-12-15
+
+### Added
+
+- Background-safe transfers: installs, uploads and downloads continue when you leave a screen, minimise the app or turn the screen off, with one progress notification and a Cancel action. Interrupted transfers come back as Interrupted with Retry.
+- A separate installation progress indicator with the real failing stage and the reply from the TV, a `pm install` fallback without `-g` on older TVs, and unpacking for `.apkm` or renamed split bundles.
+- Staged-APK reuse on retry, package-state verification, orphan staging cleanup and transfer pinning to the TV a task started on.
+
+### Security
+
+- App backups trust only the folder they were listed from: `meta.txt` can no longer redirect delete or restore, and metadata is size-bounded and validated.
+- Encrypted backup import validates every archive member, caps expanded size and entry count, extracts into a private staging folder and publishes only complete imports.
+- Downloads keep only the last segment of a TV listing name; upload destinations with `..` are refused, split archives expand to a bounded budget, and restored transfers only touch paths the app created.
+- Data backup restore refuses members that do not belong to the package being restored.
+- TV package names are validated and shell-quoted, ADB sync reply lengths are bounded, the release scanner no longer passes artifact names to sed, and the TV input helper is verified by SHA-256 before it runs.
+- Automatic reconnect remembers the TV first reached for a saved entry and stops with "TV identity changed" when a different device answers.
+
+### Changed
+
+- Home-screen remote widgets refresh in-process instead of sending an internal broadcast.
+- The dock notch outline was rebuilt from scratch with the same look. Dock layout inspired by Tellyscope.
+
+## [2.2.11] - 2026-12-15
+
+### Security
+
+- App backups no longer trust the package name in `meta.txt`: a row is listed, deleted and restored only from the folder it came from, and metadata is size-bounded and validated.
+- Encrypted backup import validates every archive member, caps expanded size and entry count, extracts into a private staging folder and publishes only complete imports.
+- Downloads from the TV keep only the last segment of the listing name; upload destinations containing `..` are refused, and every upload stays inside the selected folder.
+- Split APK archives expand to a bounded budget, and a failed expansion leaves nothing for the installer.
+- Restored transfers only touch local files and TV staging paths that the app itself created.
+- Data backup restore refuses an archive whose members do not all belong to the package being restored.
+- Package names from the TV are validated when listed and shell-quoted in every command; ADB sync FAIL and DENT lengths from the peer are bounded.
+- The release scanner no longer passes artifact file names to sed, and a pattern scan that cannot run fails instead of reporting clean.
+- The TV-side input helper is verified by SHA-256 in the same shell that starts it, so a same-size replacement in `/data/local/tmp` is never executed.
+- Automatic reconnect remembers the TV first reached for a saved entry and stops with "TV identity changed" when a different device answers for it.
+- Staging cleanup is pinned to the TV it listed.
+
+### Changed
+
+- Home-screen remote widgets refresh in-process instead of sending an internal broadcast.
+- The dock's notched outline has been reimplemented from scratch with the same look.
+
+## [2.2.10] - 2026-12-15
+
+### Fixed
+
+- Installs on older TVs no longer fail on the `-g` install flag: TV Tools checks the TV's Android version, retries `pm install` without `-g` when needed, and shows the TV's own error reply when an install is still refused.
+- `.apkm` bundles and renamed split APK archives are unpacked and installed as split sets, and an APK whose metadata cannot be read keeps its display name instead of showing "source".
+- Diagnostics now record the APK metadata failure, the raw `pm` reply, package snapshots and the actual stage where a transfer failed instead of the stage from before the attempt.
+- Definite package-manager failures (signature, storage, invalid APK) are no longer retried automatically.
+
+### Added
+
+- The install card shows a separate installation progress indicator beside the file-transfer percentage and bytes: pending while sending, animated while the TV verifies and installs, and complete when installed. The transfer notification switches to the same installation state while keeping the transfer percentage in its detail.
+
+## [2.2.9] - 2026-12-12
+
+### Fixed
+
+- Installs, uploads and downloads now continue when you leave a screen, minimise the app or turn the screen off. They run in one app-wide queue behind a data-sync foreground service with a single progress notification and a Cancel action.
+- Split APK installs (`.apks`, `.xapk` and phone apps with splits) failed at 0% because the staging directory on the TV was never created. Fixed.
+- An install interrupted by a dropped link reuses the verified APK on the TV instead of uploading it again, and waits up to 90 seconds for the link to return before spending a retry.
+- An install is verified against the TV instead of trusting the shell reply, so a lost reply is no longer reported as a failure. A same-version reinstall is proven by a changed update time, never by the version alone.
+- A transfer that was running when the app was killed returns as **Interrupted** with one-tap Retry instead of disappearing.
+- Orphaned staging APKs are swept on each new session; earlier runs could leave several hundred megabytes on the TV.
+
+### Added
+
+- Settings: a short home screen with three groups of rows. Appearance, accessibility, remote, connection and maintenance each open on their own page instead of expanding inside the list.
+- Diagnostics: the ZIP name includes the date and time, the export shows its stage with percent and megabytes written, and failures record the exception chain and code location.
+
+### Changed
+
+- A transfer never sends data to a different TV: each task is pinned to the TV it started on.
+## [2.2.8] - 2026-12-09
+
+### Fixed
+
+- Installing a large APK no longer fails at 100% on a slow TV. `pm install` had a 60 s + 1 s/MB budget, so a 180 MB package on a Jio box was cut off after four minutes and the shell was killed under it. The budget is now 120 s + 2.5 s/MB (capped at 15 minutes), split installs scale with their size, and a deadline is reported as a timeout instead of a dropped session.
+- An install whose link drops now restarts the upload once, and the card says **Attempt 2 of 2** with the reason. Verified with a 180 MB APK that dropped at 131 MB and completed on the second attempt.
+- The result is checked against the TV (`dumpsys package`) instead of trusting the shell reply, so a lost reply is no longer reported as a failed install. A blank reply now says the TV didn't confirm instead of "Install failed".
+- The connection no longer drops a healthy session every 30ΓÇô60 seconds. The heartbeat accepts any shell reply, retries once before counting a miss, and logs the probe failure with its frames.
+- Diagnostic reports now record the exception chain and the app frames, so a message-less `IOException` can be placed.
+
+### Added
+
+- Diagnostic ZIP file names include the date and time, and the export shows its stage with percent and megabytes written.
+- Settings has a new home screen with three short groups of rows, each showing its current value. Appearance, Accessibility, Remote, Connection and Maintenance open on their own pages instead of expanding inside the list.
+
+## [2.2.7] - 2026-12-08
+
+### Fixed
+
+- The app no longer drops a healthy TV connection every 15ΓÇô30 seconds. The heartbeat treats a recently completed command as proof of life, skips probes while the shell is busy, waits for three misses with an 8 s timeout, and no longer closes the session on read-only stats or input-server setup timeouts.
+- Faster animations no longer appears reset when the Tweaks screen opens during a reconnect; it reloads on resume and when the TV reconnects.
+
+### Added
+
+- Storage analyzer: every folder row opens the file manager at that exact folder, including a large file's parent.
+- Launchers: a live screenshot preview of the current TV home, compact launcher rows, and a details sheet with the install and change actions.
+- Debloat & clean: the main screen is reduced to the TV, list, counts, apps and the disable button; the list source, history and safety note moved to a More sheet.
+- The launcher "Not installed" label is translated into all six locales.
+
 ## [2.2.6] - 2026-12-07
 
 ### Fixed

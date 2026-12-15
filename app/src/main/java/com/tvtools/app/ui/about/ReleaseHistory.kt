@@ -42,7 +42,16 @@ object ReleaseHistory {
         ReleaseHighlight(R.string.about_note_225_sort, R.string.about_note_225_sort_detail),
     )
 
+    private val v230Highlights = listOf(
+        ReleaseHighlight(R.string.about_note_230_transfers, R.string.about_note_230_transfers_detail),
+        ReleaseHighlight(R.string.about_note_230_installs, R.string.about_note_230_installs_detail),
+        ReleaseHighlight(R.string.about_note_230_security, R.string.about_note_230_security_detail),
+        ReleaseHighlight(R.string.about_note_230_identity, R.string.about_note_230_identity_detail),
+        ReleaseHighlight(R.string.about_note_230_dock, R.string.about_note_230_dock_detail),
+    )
+
     private val highlightsByVersion = mapOf(
+        "2.3.0" to v230Highlights,
         "2.2.5" to v225Highlights,
         "2.2.0" to v220Highlights,
         firstBetaVersion to sharedHighlights,

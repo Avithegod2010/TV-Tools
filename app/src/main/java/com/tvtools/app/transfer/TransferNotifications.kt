@@ -49,10 +49,14 @@ internal object TransferNotifications {
             ?: active.firstOrNull()
         val waiting = (active.size - 1).coerceAtLeast(0)
 
+        val installingOnTv = current != null && current.kind == TransferKind.INSTALL &&
+            current.stage.isInstalling
         val title = when {
             current == null -> localized.getString(R.string.transfer_notification_title)
             current.kind == TransferKind.INSTALL && current.stage == TransferStage.INSTALLING ->
                 localized.getString(R.string.transfer_notification_installing)
+            current.kind == TransferKind.INSTALL && current.stage == TransferStage.VERIFYING ->
+                localized.getString(R.string.install_stage_verifying)
             current.stage == TransferStage.RECONNECTING ->
                 localized.getString(R.string.transfer_notification_reconnecting)
             else -> localized.getString(R.string.transfer_notification_title)
@@ -85,7 +89,9 @@ internal object TransferNotifications {
             .setContentIntent(openIntent(context))
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
 
-        if (current == null) {
+        if (current == null || installingOnTv) {
+            // The file is fully sent; the second bar is the installation itself, which
+            // has no byte count and runs until the TV confirms the package.
             builder.setProgress(0, 0, true)
         } else if (current.totalBytes > 0L && current.stage != TransferStage.RECONNECTING) {
             builder.setProgress(100, current.percent, false)

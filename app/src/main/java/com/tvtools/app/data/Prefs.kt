@@ -75,6 +75,7 @@ private val KEY_UPLOAD_PATHS = stringPreferencesKey("upload_paths")
     // ---------------- multi-TV dashboard ----------------
 
     private val KEY_SAVED = stringSetPreferencesKey("saved_devices")
+    private val KEY_DEVICE_PINS = stringPreferencesKey("device_pins")
     private val KEY_SAVED_ORDER = stringPreferencesKey("saved_order")
     private val KEY_ROOM_ORDER = stringPreferencesKey("room_order")
     private val KEY_PINNED_HOST = stringPreferencesKey("pinned_host")
@@ -126,6 +127,27 @@ private val KEY_UPLOAD_PATHS = stringPreferencesKey("upload_paths")
                 .split(',')
                 .filter { it.isNotBlank() && it != host }
                 .joinToString(",")
+            // Forget the pin too, so removing and re-adding a TV starts a fresh first use.
+            p[KEY_DEVICE_PINS] = p[KEY_DEVICE_PINS].orEmpty().lineSequence()
+                .filter { it.isNotBlank() && it.substringBefore('=') != host }
+                .joinToString("\n")
+        }
+    }
+
+    /** The properties this phone first saw for the TV at [host], or null when unpinned. */
+    internal suspend fun loadDevicePin(host: String): DevicePin? {
+        val raw = context.dataStore.data.first()[KEY_DEVICE_PINS].orEmpty()
+        val line = raw.lineSequence().firstOrNull { it.substringBefore('=') == host } ?: return null
+        return DevicePin.parse(line.substringAfter('=', ""))
+    }
+
+    internal suspend fun saveDevicePin(host: String, pin: DevicePin) {
+        context.dataStore.edit { p ->
+            val lines = p[KEY_DEVICE_PINS].orEmpty().lineSequence()
+                .filter { it.isNotBlank() && it.substringBefore('=') != host }
+                .toMutableList()
+            lines.add("$host=${pin.encode()}")
+            p[KEY_DEVICE_PINS] = lines.joinToString("\n")
         }
     }
 

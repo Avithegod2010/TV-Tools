@@ -17,8 +17,8 @@ All bundled data lives in `app/src/main/assets/debloat/`:
 
 The lists are vendored from [CleanYourTV](https://github.com/Gathin23/cleanyourtv)
 (MIT). Attribution is kept in the assets folder and in the app's links card.
-Tellyscope (GPL-3.0-only) inspired the workflow but no Tellyscope code was copied;
-this feature is clean-room Kotlin.
+Tellyscope (GPL-3.0-only) inspired the workflow, but TV Tools contains no
+Tellyscope code; this feature is original Kotlin.
 
 ## What it actually does
 

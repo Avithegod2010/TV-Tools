@@ -34,6 +34,16 @@ class InstallProgressTest {
         assertNull(installEtaSeconds(total = 1_000, done = 10, bytesPerSecond = 0))
     }
 
+    @Test fun `installation indicator is active only while the TV verifies or installs`() {
+        assertFalse(InstallStage.PREPARING.isInstallActive)
+        assertFalse(InstallStage.SENDING.isInstallActive)
+        assertFalse(InstallStage.RECONNECTING.isInstallActive)
+        assertTrue(InstallStage.VERIFYING.isInstallActive)
+        assertTrue(InstallStage.INSTALLING.isInstallActive)
+        assertFalse(InstallStage.DONE.isInstallActive)
+        assertFalse(InstallStage.FAILED.isInstallActive)
+    }
+
     @Test fun `finished stages stop the active install`() {
         val sending = InstallProgress("App", totalBytes = 100, doneBytes = 25, stage = InstallStage.SENDING)
         assertFalse(sending.isFinished)

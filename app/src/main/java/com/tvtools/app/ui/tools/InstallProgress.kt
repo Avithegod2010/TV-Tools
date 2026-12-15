@@ -8,6 +8,10 @@ enum class InstallStage {
 
     val isTerminal: Boolean
         get() = this == DONE || this == FAILED || this == CANCELLED || this == INTERRUPTED
+
+    /** True while the TV is checking or installing the uploaded APK. */
+    val isInstallActive: Boolean
+        get() = this == VERIFYING || this == INSTALLING
 }
 
 /** State of an APK install shown in the Tools tab. */

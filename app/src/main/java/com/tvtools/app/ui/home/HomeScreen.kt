@@ -356,13 +356,15 @@ fun HomeScreen(
                 ConnectionStatus.RECONNECTING -> R.string.network_reconnecting
                 ConnectionStatus.UNAVAILABLE -> R.string.network_tv_unreachable
                 ConnectionStatus.AUTHORIZATION_REQUIRED -> R.string.network_authorization_needed
+                ConnectionStatus.IDENTITY_MISMATCH -> R.string.network_identity_mismatch
                 else -> null
             }
             if (connectionMessage != null) {
                 Surface(color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                         Text(stringResource(connectionMessage), style = MaterialTheme.typography.bodySmall)
-                        if (connectionStatus == ConnectionStatus.UNAVAILABLE && ui.lastConnected != null) {
+                        if ((connectionStatus == ConnectionStatus.UNAVAILABLE ||
+                                connectionStatus == ConnectionStatus.IDENTITY_MISMATCH) && ui.lastConnected != null) {
                             TextButton(onClick = viewModel::reconnectLast) {
                                 Text(stringResource(R.string.network_reconnect))
                             }
@@ -1139,6 +1141,7 @@ private fun heroHealthOf(
     // A known problem wins over a selection that may not be refreshed yet.
     if (status == ConnectionStatus.UNAVAILABLE ||
         status == ConnectionStatus.AUTHORIZATION_REQUIRED ||
+        status == ConnectionStatus.IDENTITY_MISMATCH ||
         status == ConnectionStatus.NETWORK_CHANGED
     ) {
         return HeroHealth.OFFLINE

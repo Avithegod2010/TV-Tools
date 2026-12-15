@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tvtools.app.R
@@ -106,7 +107,7 @@ internal fun InstallProgressCard(
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stageLabel(progress.stage),
+                transferStatusLabel(progress.stage),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
@@ -143,6 +144,37 @@ internal fun InstallProgressCard(
                     )
                 }
             }
+        }
+
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.install_installation_label),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                installStatusLabel(progress.stage),
+                style = MaterialTheme.typography.labelLarge,
+                color = installStatusColor(progress.stage),
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.End,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        when {
+            progress.stage == InstallStage.DONE -> LinearProgressIndicator(
+                progress = { 1f },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            progress.stage.isInstallActive -> LinearProgressIndicator(
+                modifier = Modifier.fillMaxWidth(),
+            )
+            else -> LinearProgressIndicator(
+                progress = { 0f },
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
 
         if (progress.attempt > 1 && !progress.isFinished) {
@@ -230,16 +262,31 @@ private fun installKindLabel(progress: InstallProgress): String? = when (progres
 }
 
 @Composable
-private fun stageLabel(stage: InstallStage): String = when (stage) {
+private fun transferStatusLabel(stage: InstallStage): String = when (stage) {
     InstallStage.PREPARING -> stringResource(R.string.install_stage_preparing)
     InstallStage.SENDING -> stringResource(R.string.install_stage_sending)
     InstallStage.RECONNECTING -> stringResource(R.string.install_stage_reconnecting)
+    else -> stringResource(R.string.install_transfer_label)
+}
+
+@Composable
+private fun installStatusLabel(stage: InstallStage): String = when (stage) {
+    InstallStage.PREPARING, InstallStage.SENDING, InstallStage.RECONNECTING ->
+        stringResource(R.string.install_stage_waiting)
     InstallStage.VERIFYING -> stringResource(R.string.install_stage_verifying)
     InstallStage.INSTALLING -> stringResource(R.string.install_stage_installing)
     InstallStage.DONE -> stringResource(R.string.install_stage_done)
     InstallStage.FAILED -> stringResource(R.string.install_stage_failed)
     InstallStage.CANCELLED -> stringResource(R.string.transfer_stage_cancelled)
     InstallStage.INTERRUPTED -> stringResource(R.string.transfer_stage_interrupted)
+}
+
+@Composable
+private fun installStatusColor(stage: InstallStage) = when (stage) {
+    InstallStage.DONE, InstallStage.VERIFYING, InstallStage.INSTALLING ->
+        MaterialTheme.colorScheme.primary
+    InstallStage.FAILED, InstallStage.INTERRUPTED -> MaterialTheme.colorScheme.error
+    else -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 
 @Composable

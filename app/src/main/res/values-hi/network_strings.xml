@@ -31,4 +31,5 @@
     <string name="network_map_web_open">HTTP(S) पोर्ट खुला है</string>
     <string name="network_map_device">डिवाइस</string>
     <string name="network_map_ports_open">खुले पोर्ट</string>
+    <string name="network_identity_mismatch">इस टीवी के नाम पर किसी दूसरे डिवाइस ने जवाब दिया। जाँचें कि यह आपका टीवी है, फिर होम से दोबारा कनेक्ट करें।</string>
 </resources>

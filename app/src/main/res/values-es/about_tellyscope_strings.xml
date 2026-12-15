@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_tellyscope_title">Diseño del dock inspirado en Tellyscope</string>
+    <string name="about_tellyscope_detail">Crédito de diseño: abre el proyecto Tellyscope en GitHub.</string>
+</resources>

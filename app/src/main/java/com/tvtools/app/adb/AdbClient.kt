@@ -4,8 +4,11 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import com.tvtools.app.R
+import com.tvtools.app.data.DevicePin
 import com.tvtools.app.data.Diagnostics
 import com.tvtools.app.ui.tools.ProgressThrottle
+import com.tvtools.app.util.isValidPackageName
+import com.tvtools.app.util.sha256Hex
 import io.github.muntashirakon.adb.AdbAuthenticationFailedException
 import io.github.muntashirakon.adb.AdbConnection
 import io.github.muntashirakon.adb.AdbPairingRequiredException
@@ -436,6 +439,17 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         }
     }
 
+    /** Drop a transport that failed an identity check, keeping resume state untouched. */
+    internal fun rejectSession() {
+        val obsolete = synchronized(sessionGuard) {
+            lastDevice = null
+            lastNetwork = null
+            lastSource = null
+            detach()
+        }
+        obsolete?.let { closeTransport(it.transport) }
+    }
+
     /** Retry the last active endpoint, without prompting to authorize an unknown TV. */
     suspend fun reconnect(): ConnectResult? {
         val request = recoveryRevision
@@ -703,29 +717,30 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
             var stream: AdbStream? = null
             try {
                 val jar = File(appContext.cacheDir, "tvtools-input.jar")
-                if (!jar.exists() || jar.length() == 0L) {
-                    appContext.assets.open("tvtools-input.jar").use { input ->
-                        jar.outputStream().use { output -> input.copyTo(output) }
-                    }
+                val asset = appContext.assets.open("tvtools-input.jar").use { it.readBytes() }
+                val jarHash = sha256Hex(asset)
+                if (!jar.isFile || jar.length() != asset.size.toLong() || sha256Hex(jar) != jarHash) {
+                    jar.outputStream().use { it.write(asset) }
                 }
                 val remoteJar = "/data/local/tmp/tvtools-input.jar"
-                val remoteSize = try {
+                val remoteHash = try {
                     exec(
-                        "stat -c %s $remoteJar 2>/dev/null",
+                        "sha256sum $remoteJar 2>/dev/null",
                         timeoutMs = 10_000,
                         detachOnTimeout = false,
                         openTimeoutMs = 10_000,
-                    ).trim().toLongOrNull()
+                    ).trim()
                 } catch (_: Exception) {
                     null
                 }
-                if (remoteSize != jar.length()) {
+                if (needsInputJarPush(remoteHash, jarHash)) {
                     pushFile(jar, remoteJar)
                 }
 
+                // The shell checks the digest again right before app_process starts the
+                // jar, so a same-size replacement in /data/local/tmp is never executed.
                 stream = openStream(
-                    "shell:CLASSPATH=$remoteJar app_process /system/bin " +
-                        "com.tvtools.app.input.InputServer",
+                    "shell:" + inputServerLaunchCommand(remoteJar, jarHash),
                     timeoutMs = 10_000,
                     detachOnTimeout = false,
                 )
@@ -912,11 +927,29 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         return DeviceIdentity(value(0), value(1), value(2), value(3))
     }
 
+    /** Properties that identify this TV; null when the TV does not answer. */
+    internal suspend fun devicePin(): DevicePin? {
+        val output = try {
+            exec(
+                "getprop ro.serialno; getprop ro.boot.serialno; " +
+                    "getprop ro.product.model; getprop ro.product.device",
+                timeoutMs = 10_000,
+                detachOnTimeout = false,
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return null
+        }
+        return DevicePin.fromGetprop(output)
+    }
+
     /** Package names currently known to the package manager. A failure is surfaced, not hidden. */
     suspend fun installedPackageNames(): Set<String> = withContext(Dispatchers.IO) {
         exec("pm list packages").replace("\r\n", "\n").split("\n")
             .map { it.removePrefix("package:").trim() }
-            .filter { it.isNotEmpty() }
+            // The TV decides this text; a name that is not a package name is not a package.
+            .filter { isValidPackageName(it) }
             .toSet()
     }
 
@@ -924,7 +957,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     suspend fun disabledPackageNames(): Set<String> = withContext(Dispatchers.IO) {
         exec("pm list packages -d").replace("\r\n", "\n").split("\n")
             .map { it.removePrefix("package:").trim() }
-            .filter { it.isNotEmpty() }
+            .filter { isValidPackageName(it) }
             .toSet()
     }
 
@@ -1322,7 +1355,11 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     /** Open a file that already exists on the TV with its default app. */
     suspend fun openFileOnTv(remotePath: String, mimeType: String? = null) {
         val mime = mimeType ?: "*/*"
-        exec("am start -a android.intent.action.VIEW -d 'file://$remotePath' -t '$mime'", timeoutMs = 20_000)
+        exec(
+            "am start -a android.intent.action.VIEW -d " + adbShellQuote("file://$remotePath") +
+                " -t " + adbShellQuote(mime),
+            timeoutMs = 20_000,
+        )
     }
 
     suspend fun rebootTv(): String = exec("reboot", timeoutMs = 20_000)
@@ -1438,20 +1475,56 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     }
 
     /** Install a split set that is already staged on the TV. The files are left for a retry. */
-    internal suspend fun installStagedSplitApks(remotePaths: List<String>, bytes: Long): String =
-        exec(
-            "pm install-multiple -r -g " +
-                remotePaths.joinToString(" ") { adbShellQuote(it) },
+    internal suspend fun installStagedSplitApks(remotePaths: List<String>, bytes: Long): String {
+        val paths = remotePaths.joinToString(" ") { adbShellQuote(it) }
+        return runPmInstall(
+            withoutGrant = "pm install-multiple -r $paths",
+            withGrant = "pm install-multiple -r -g $paths",
             timeoutMs = installTimeoutMs(bytes),
-            detachOnTimeout = false,
         )
+    }
+
     /** Install an APK that is already staged on the TV. The file is left for a retry. */
-    internal suspend fun installStagedApk(remotePath: String, bytes: Long): String =
-        exec(
-            "pm install -r " + adbShellQuote(remotePath),
+    internal suspend fun installStagedApk(remotePath: String, bytes: Long): String {
+        val quoted = adbShellQuote(remotePath)
+        return runPmInstall(
+            withoutGrant = "pm install -r $quoted",
+            withGrant = "pm install -r -g $quoted",
             timeoutMs = installTimeoutMs(bytes),
-            detachOnTimeout = false,
         )
+    }
+
+    /**
+     * Android 5 and older `pm` shells have no `-g` flag (runtime permissions arrived in
+     * Android 6), so only add it when the TV supports it. If the TV still rejects it,
+     * run the install again without the flag instead of losing the upload.
+     */
+    private suspend fun runPmInstall(
+        withoutGrant: String,
+        withGrant: String,
+        timeoutMs: Long,
+    ): String {
+        val useGrant = installGrantFlag().isNotEmpty()
+        val command = if (useGrant) withGrant else withoutGrant
+        val output = exec(command, timeoutMs = timeoutMs, detachOnTimeout = false)
+        if (useGrant && installReplyShowsUnknownGrantOption(output)) {
+            Diagnostics.record("adb", "pm rejected -g; retrying install without it")
+            return exec(withoutGrant, timeoutMs = timeoutMs, detachOnTimeout = false)
+        }
+        return output
+    }
+
+    private suspend fun installGrantFlag(): String {
+        val sdk = try {
+            exec("getprop ro.build.version.sdk", timeoutMs = 6_000, detachOnTimeout = false)
+                .trim().toIntOrNull()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+        return if (sdk != null && sdk < 23) "" else "-g "
+    }
 
     /** What the TV currently has installed, or null when the package is absent. */
     internal suspend fun installedPackage(packageName: String): InstalledPackage? {
@@ -1485,30 +1558,24 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
 
     /**
      * Remove staging files left by earlier runs whose task no longer exists. [keepIds]
-     * holds the id prefixes still referenced by a pending transfer.
+     * holds the id prefixes still referenced by a pending transfer. The listing and every
+     * deletion are pinned to [expectedHost]: a TV switch mid-sweep loses the session
+     * instead of deleting files on the new TV.
      */
-    internal suspend fun cleanupInstallStaging(keepIds: Set<String>) {
-        val listing = try {
-            exec(
-                "ls -1 /data/local/tmp 2>/dev/null | grep -E '^tvtools_(install|split)_'",
-                timeoutMs = 10_000,
-                detachOnTimeout = false,
-            )
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            return
-        }
-        listing.replace("\r\n", "\n").lineSequence()
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-            .filter { name ->
-                val id = name.substringAfter("tvtools_install_", "")
-                    .substringAfter("tvtools_split_", "")
-                    .take(8)
-                id.isNotEmpty() && id !in keepIds
+    internal suspend fun cleanupInstallStaging(keepIds: Set<String>, expectedHost: String) {
+        withDeviceSession(expectedHost) {
+            val listing = try {
+                exec(
+                    "ls -1 /data/local/tmp 2>/dev/null | grep -E '^tvtools_(install|split)_'",
+                    timeoutMs = 10_000,
+                    detachOnTimeout = false,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                return@withDeviceSession
             }
-            .forEach { name ->
+            stagingSweepNames(listing, keepIds).forEach { name ->
                 runCatching {
                     exec(
                         "rm -rf " + adbShellQuote("/data/local/tmp/$name"),
@@ -1517,6 +1584,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
                     )
                 }
             }
+        }
     }
     /** Push an APK and install it. Returns pm output (contains "Success" on success). */
     suspend fun installApk(
@@ -1572,7 +1640,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
 
     /** All APK paths of a package (base + splits), in `pm path` order. */
     suspend fun getPackagePaths(pkg: String): List<String> {
-        return exec("pm path $pkg", timeoutMs = 15_000)
+        return exec("pm path " + adbShellQuote(pkg), timeoutMs = 15_000)
             .replace("\r\n", "\n").lineSequence()
             .map { it.trim().removePrefix("package:") }
             .filter { it.isNotBlank() }
@@ -1603,28 +1671,33 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
                     remotePaths.add(remote)
                 }
                 onInstalling?.invoke()
-                exec(
-                    "pm install-multiple -r -g ${remotePaths.joinToString(" ")}",
+                val joined = remotePaths.joinToString(" ") { adbShellQuote(it) }
+                runPmInstall(
+                    withoutGrant = "pm install-multiple -r $joined",
+                    withGrant = "pm install-multiple -r -g $joined",
                     timeoutMs = installTimeoutMs(total),
                 )
             } finally {
                 try {
-                    exec("rm -f ${remotePaths.joinToString(" ")} 2>/dev/null", timeoutMs = 20_000)
+                    exec(
+                        "rm -f " + remotePaths.joinToString(" ") { adbShellQuote(it) } + " 2>/dev/null",
+                        timeoutMs = 20_000,
+                    )
                 } catch (_: Exception) {
                 }
             }
         }
 
-    suspend fun uninstallApp(pkg: String): String = exec("pm uninstall $pkg")
-    suspend fun forceStopApp(pkg: String): String = exec("am force-stop $pkg")
-    suspend fun clearAppData(pkg: String): String = exec("pm clear $pkg")
-    suspend fun disableApp(pkg: String): String = exec("pm disable-user --user 0 $pkg")
-    suspend fun enableApp(pkg: String): String = exec("pm enable $pkg")
+    suspend fun uninstallApp(pkg: String): String = exec("pm uninstall " + adbShellQuote(pkg))
+    suspend fun forceStopApp(pkg: String): String = exec("am force-stop " + adbShellQuote(pkg))
+    suspend fun clearAppData(pkg: String): String = exec("pm clear " + adbShellQuote(pkg))
+    suspend fun disableApp(pkg: String): String = exec("pm disable-user --user 0 " + adbShellQuote(pkg))
+    suspend fun enableApp(pkg: String): String = exec("pm enable " + adbShellQuote(pkg))
     suspend fun launchApp(pkg: String): String =
-        exec("monkey -p $pkg -c android.intent.category.LAUNCHER 1")
+        exec("monkey -p " + adbShellQuote(pkg) + " -c android.intent.category.LAUNCHER 1")
 
     suspend fun openAppSettingsOnTv(pkg: String): String =
-        exec("am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:$pkg")
+        exec("am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d " + adbShellQuote("package:$pkg"))
 
     // ---------------- remote extras ----------------
 

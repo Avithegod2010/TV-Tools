@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_230_transfers">Передачи продолжаются</string>
+    <string name="about_note_230_transfers_detail">Установка, загрузка и скачивание продолжаются, даже если выйти с экрана, свернуть приложение или выключить экран — с одним уведомлением о ходе и кнопкой «Отмена».</string>
+    <string name="about_note_230_installs">Понятнее установка</string>
+    <string name="about_note_230_installs_detail">Старые телевизоры устанавливают надёжнее, пакеты APK распаковываются на части, а карточка показывает отдельный ход установки и настоящий ответ телевизора при отказе.</string>
+    <string name="about_note_230_security">Защищённые резервные копии и передачи</string>
+    <string name="about_note_230_security_detail">Метаданные копий, импорт архивов, скачивание и загрузка проверяются и ограничиваются; помощник ввода на телевизоре проверяется по SHA-256 перед запуском.</string>
+    <string name="about_note_230_identity">Телевизор остаётся вашим</string>
+    <string name="about_note_230_identity_detail">Автоподключение помнит достигнутый телевизор и останавливается с уведомлением, если отвечает другое устройство.</string>
+    <string name="about_note_230_dock">Тот же док, свой код</string>
+    <string name="about_note_230_dock_detail">Контур выреза дока написан заново с тем же видом. Компоновка дока вдохновлена Tellyscope (github.com/man15h/tellyscope).</string>
+</resources>

@@ -41,4 +41,6 @@
     <string name="conn_diag_layout_note">Раскладка пульта добавляется, только если вы отметите «Включить раскладку пульта».</string>
     <string name="conn_diag_attachments_note">Приложенные файлы попадают в архив в исходном виде — проверьте каждый из них.</string>
     <string name="conn_diag_share_note">Любой, кто получит этот ZIP-архив, сможет его прочитать. Откройте отчёт и проверьте его перед публикацией.</string>
+    <string name="conn_banner_title_identity">Телевизор сменился</string>
+    <string name="conn_status_identity">Другое устройство</string>
 </resources>

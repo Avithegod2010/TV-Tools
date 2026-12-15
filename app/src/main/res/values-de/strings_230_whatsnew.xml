@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_230_transfers">Übertragungen laufen weiter</string>
+    <string name="about_note_230_transfers_detail">Installationen, Uploads und Downloads laufen weiter, wenn du einen Bildschirm verlässt, die App minimierst oder den Bildschirm ausschaltest – mit einer Fortschrittsbenachrichtigung und Abbrechen.</string>
+    <string name="about_note_230_installs">Klarere Installationen</string>
+    <string name="about_note_230_installs_detail">Ältere Fernseher installieren zuverlässig, APK-Bundles werden in ihre Teile entpackt, und die Installationskarte zeigt einen eigenen Installationsfortschritt mit der Antwort des Fernsehers bei einer Ablehnung.</string>
+    <string name="about_note_230_security">Backups und Übertragungen gehärtet</string>
+    <string name="about_note_230_security_detail">Backup-Metadaten, Archivimport, Downloads und Uploads werden geprüft und begrenzt; der TV-Eingabehelfer wird vor dem Start per SHA-256 verifiziert.</string>
+    <string name="about_note_230_identity">Ein Fernseher, der deiner bleibt</string>
+    <string name="about_note_230_identity_detail">Die automatische Wiederverbindung merkt sich den erreichten Fernseher und stoppt mit einem Hinweis, wenn ein anderes Gerät antwortet.</string>
+    <string name="about_note_230_dock">Gleicher Dock, eigener Code</string>
+    <string name="about_note_230_dock_detail">Die Form der Dock-Aussparung wurde mit gleichem Aussehen neu geschrieben. Dock-Layout inspiriert von Tellyscope (github.com/man15h/tellyscope).</string>
+</resources>

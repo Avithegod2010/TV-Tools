@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_230_transfers">Las transferencias siguen</string>
+    <string name="about_note_230_transfers_detail">Las instalaciones, subidas y descargas continúan al salir de una pantalla, minimizar la app o apagar la pantalla, con una notificación de progreso y Cancelar.</string>
+    <string name="about_note_230_installs">Instalaciones más claras</string>
+    <string name="about_note_230_installs_detail">Los TV antiguos instalan de forma fiable, los paquetes APK se descomponen y la tarjeta muestra un indicador de instalación aparte con la respuesta real del TV cuando algo se rechaza.</string>
+    <string name="about_note_230_security">Copias y transferencias reforzadas</string>
+    <string name="about_note_230_security_detail">Los metadatos de copia, la importación de archivos, las descargas y subidas se validan y limitan; el asistente de entrada del TV se verifica con SHA-256 antes de ejecutarse.</string>
+    <string name="about_note_230_identity">Un TV que sigue siendo tuyo</string>
+    <string name="about_note_230_identity_detail">La reconexión automática recuerda el TV alcanzado y se detiene con un aviso si responde otro dispositivo.</string>
+    <string name="about_note_230_dock">Mismo dock, código propio</string>
+    <string name="about_note_230_dock_detail">El contorno con muesca del dock se rehízo desde cero con el mismo aspecto. Diseño del dock inspirado en Tellyscope (github.com/man15h/tellyscope).</string>
+</resources>

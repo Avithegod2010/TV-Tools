@@ -31,4 +31,5 @@
     <string name="network_map_web_open">Порт HTTP(S) открыт</string>
     <string name="network_map_device">Устройство</string>
     <string name="network_map_ports_open">Открытые порты</string>
+    <string name="network_identity_mismatch">Вместо этого телевизора ответило другое устройство. Убедитесь, что это ваш телевизор, и подключитесь снова с главного экрана.</string>
 </resources>

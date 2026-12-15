@@ -1,0 +1,1 @@
+2.2.9 beta: installs and transfers keep running in the background, split APK installs work, a dropped link reuses the staged APK, and settings has dedicated pages.
