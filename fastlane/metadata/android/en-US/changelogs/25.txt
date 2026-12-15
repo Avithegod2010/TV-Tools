@@ -1,0 +1,1 @@
+2.2.10 beta: install fixes for older TVs and APK bundles, clearer install diagnostics, and a separate installation progress indicator next to the file-transfer percentage.

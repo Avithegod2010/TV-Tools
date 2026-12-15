@@ -5,6 +5,19 @@ All notable changes to TV Tools are documented here.
 The project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 Versions before 1.2 were development milestones and were not published as signed releases.
 
+## [2.2.10] - 2026-12-15
+
+### Fixed
+
+- Installs on older TVs no longer fail on the `-g` install flag: TV Tools checks the TV's Android version, retries `pm install` without `-g` when needed, and shows the TV's own error reply when an install is still refused.
+- `.apkm` bundles and renamed split APK archives are unpacked and installed as split sets, and an APK whose metadata cannot be read keeps its display name instead of showing "source".
+- Diagnostics now record the APK metadata failure, the raw `pm` reply, package snapshots and the actual stage where a transfer failed instead of the stage from before the attempt.
+- Definite package-manager failures (signature, storage, invalid APK) are no longer retried automatically.
+
+### Added
+
+- The install card shows a separate installation progress indicator beside the file-transfer percentage and bytes: pending while sending, animated while the TV verifies and installs, and complete when installed. The transfer notification switches to the same installation state while keeping the transfer percentage in its detail.
+
 ## [2.2.9] - 2026-12-12
 
 ### Fixed
