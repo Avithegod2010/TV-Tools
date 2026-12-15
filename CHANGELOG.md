@@ -20,6 +20,7 @@ Versions before 1.2 were development milestones and were not published as signed
 - The TV-side input helper is verified by SHA-256 in the same shell that starts it, so a same-size replacement in `/data/local/tmp` is never executed.
 - Automatic reconnect remembers the TV first reached for a saved entry and stops with "TV identity changed" when a different device answers for it.
 - Staging cleanup is pinned to the TV it listed.
+- Home-screen remote widgets refresh in-process instead of sending an internal broadcast.
 
 ## [2.2.10] - 2026-12-15
 

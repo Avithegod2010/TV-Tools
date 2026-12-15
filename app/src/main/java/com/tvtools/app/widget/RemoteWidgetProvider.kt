@@ -96,16 +96,12 @@ open class RemoteWidgetProvider : AppWidgetProvider() {
         const val EXTRA_TOKEN = "token"
 
         fun refresh(context: Context) {
-            val manager = AppWidgetManager.getInstance(context)
-            val providers = listOf(RemoteWidgetProvider::class.java, CompactRemoteWidgetProvider::class.java)
-            providers.forEach { provider ->
-                val ids = manager.getAppWidgetIds(ComponentName(context, provider))
-                if (ids.isNotEmpty()) {
-                    context.sendBroadcast(Intent(context, provider).apply {
-                        action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-                        putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
-                    })
-                }
+            val app = context.applicationContext
+            val manager = AppWidgetManager.getInstance(app)
+            // Refresh in-process: no broadcast is needed for the app's own widgets.
+            listOf<AppWidgetProvider>(RemoteWidgetProvider(), CompactRemoteWidgetProvider()).forEach { provider ->
+                val ids = manager.getAppWidgetIds(ComponentName(app, provider.javaClass))
+                if (ids.isNotEmpty()) provider.onUpdate(app, manager, ids)
             }
         }
     }
