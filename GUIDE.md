@@ -1,6 +1,6 @@
 # TV Tools guide
 
-[Back to TV Tools](README.md) · [Download the APK](https://github.com/Avithegod2010/TV-Tools/releases/download/v1.8.1/TV-Tools-v1.8.1-release.apk)
+[Back to TV Tools](README.md) · [Download the APK](https://github.com/Avithegod2010/TV-Tools/releases/latest)
 
 [Pair your TV](#enable-adb-on-your-tv) · [Screenshots](#screenshots) · [Features](#features) · [Build from source](#build-from-source)
 
