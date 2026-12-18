@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adb_identity_unavailable">TV Tools не вдалося відкрити збережену ідентичність телевізора. Розблокуйте телефон і спробуйте ще раз. Якщо помилка не зникає, зверніться до служби підтримки.</string>
+</resources>

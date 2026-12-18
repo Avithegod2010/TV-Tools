@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- In-app release highlights for 2.2.0 -->
+    <string name="about_note_220_looks">Дванадцять виглядів, зокрема «Паперово-білий»</string>
+    <string name="about_note_220_looks_detail">Чисто біла, світла, темна, AMOLED, а також палітри «Пісок», «Рожева», «Нічний океан» і «Графіт» з акцентними кольорами та живим попереднім переглядом перед вибором.</string>
+    <string name="about_note_220_settings">Налаштування, що «дихають»</string>
+    <string name="about_note_220_settings_detail">Згруповані картки, розгортувані деталі й жодних секцій, що перекриваються. Швидкі вигляди та параметри дисплея тепер легше знайти.</string>
+    <string name="about_note_220_remote">Пульт, що пасує</string>
+    <string name="about_note_220_remote_detail">Усі клавіші на одному екрані без прокручування, а власні плитки застосунків запускають будь-який застосунок телевізора одним дотиком.</string>
+    <string name="about_note_220_tweaks">Твіки телевізора</string>
+    <string name="about_note_220_tweaks_detail">Блокуйте рекламу за допомогою Private DNS, пришвидшуйте анімації, очищуйте кеш усіх застосунків і робіть знімок екрана — усе з телефону.</string>
+    <string name="about_note_220_lists">Списки очищення під вашим контролем</string>
+    <string name="about_note_220_lists_detail">Залиште вбудований каталог CleanYourTV або вкажіть власну папку HTTPS із index.json і текстовими списками.</string>
+    <string name="about_note_220_speed">Швидша інформація про пристрій</string>
+    <string name="about_note_220_speed_detail">Статистика завантажується за один обмін з ADB, а «Головна» прокручується як одна сторінка, тож усе доступне.</string>
+</resources>

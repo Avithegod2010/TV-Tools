@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compact remote: overflow, app shortcuts and secondary sheet -->
+    <string name="rc_more">Інші параметри</string>
+    <string name="rc_num_0_9">0–9</string>
+    <string name="rc_add_tv_app">Додати застосунок телевізора</string>
+    <string name="rc_remove_app">Вилучити застосунок</string>
+    <string name="rc_remove_app_confirm">Вилучити %1$s із ярликів телевізора?</string>
+    <string name="rc_remove">Вилучити</string>
+
+    <string name="rc_picker_title">Додати застосунки телевізора</string>
+    <string name="rc_search_apps">Пошук застосунків</string>
+    <string name="rc_apps_loading">Читання встановлених застосунків…</string>
+    <string name="rc_apps_empty">На цьому телевізорі не знайдено користувацьких застосунків</string>
+    <string name="rc_apps_error">Не вдалося прочитати список застосунків із телевізора</string>
+    <string name="rc_app_launch_failed">Не вдалося відкрити %1$s на телевізорі</string>
+</resources>

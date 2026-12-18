@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the app manager and file manager upgrades (TV Tools 2.2). -->
+<resources>
+    <!-- App manager -->
+    <string name="manager_search_apps">Пошук застосунків</string>
+    <string name="manager_no_matching_apps">Немає відповідних застосунків</string>
+    <string name="manager_no_running_apps">Немає запущених застосунків</string>
+    <string name="manager_show_all_apps">Показати всі застосунки</string>
+    <plurals name="manager_apps_summary">
+        <item quantity="one">%1$d застосунок · %2$s</item>
+        <item quantity="few">%1$d застосунки · %2$s</item>
+        <item quantity="many">%1$d застосунків · %2$s</item>
+        <item quantity="other">%1$d застосунки · %2$s</item>
+    </plurals>
+
+    <!-- File manager -->
+    <string name="manager_search_files">Пошук у цій папці</string>
+    <string name="manager_no_matching_files">Немає відповідних файлів</string>
+    <plurals name="manager_files_summary">
+        <item quantity="one">%1$d елемент · %2$s</item>
+        <item quantity="few">%1$d елементи · %2$s</item>
+        <item quantity="many">%1$d елементів · %2$s</item>
+        <item quantity="other">%1$d елементи · %2$s</item>
+    </plurals>
+
+    <!-- Shared sorting controls -->
+    <string name="manager_sort_title">Сортування: %1$s</string>
+    <string name="manager_sort_by_name">Назва</string>
+    <string name="manager_sort_by_size">Розмір</string>
+    <string name="manager_sort_by_updated">Оновлено</string>
+    <string name="manager_sort_by_date">Дата</string>
+</resources>

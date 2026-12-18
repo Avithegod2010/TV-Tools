@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_menu_app">Застосунок</string>
+    <string name="home_menu_tvs">Дії з телевізором</string>
+    <string name="home_menu_network">Мережеві інструменти</string>
+    <string name="home_menu_expanded">Меню відкрите</string>
+    <string name="home_menu_collapsed">Меню закрите</string>
+    <string name="home_preview_title">Попередній перегляд телевізора на головній</string>
+    <string name="home_preview_description">Показувати попередній перегляд екрана закріпленого або останнього підключеного телевізора.</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_app_language">Мова</string>
+    <string name="settings_system_default">Як у системі</string>
+    <string name="settings_accessibility">Спеціальні можливості</string>
+    <string name="settings_advanced">Додатково</string>
+    <string name="settings_appearance_advanced_summary">Акцентний колір, значок лаунчера, дитяча тема й вигляди телевізора</string>
+    <string name="settings_accessibility_advanced_summary">Щільність, висока контрастність і параметри для людей з дальтонізмом</string>
+    <string name="settings_remote_advanced_summary">Відгук, гостьовий режим, плаваючий пульт і медіасповіщення</string>
+    <string name="settings_maintenance_advanced_summary">Знімки екрана, швидкодія й діагностика</string>
+    <string name="settings_open_setup">Керівництво з налаштування телевізора</string>
+    <string name="settings_remote_style">Стиль пульта</string>
+    <string name="settings_app_version">TV Tools · v%1$s</string>
+    <string name="settings_text_size_percent">%1$d%%</string>
+    <string name="settings_tv_icon">Телевізор</string>
+    <string name="settings_haptic_strength">Сила вібрації</string>
+    <string name="settings_expand">Розгорнути</string>
+    <string name="settings_collapse">Згорнути</string>
+    <string name="settings_your_tv">Ваш телевізор</string>
+    <string name="settings_app_group">Застосунок і дані</string>
+    <string name="settings_maintenance">Обслуговування й діагностика</string>
+    <string name="settings_maintenance_tools">Інструменти та звіти</string>
+    <string name="settings_debloat_list">Список очищення</string>
+    <string name="settings_auto_connect_on">Автопідключення ввімкнено</string>
+    <string name="settings_auto_connect_off">Автопідключення вимкнено</string>
+    <string name="settings_appearance_details">Значок і додатково</string>
+    <string name="settings_reading_motion">Читання й рух</string>
+    <string name="settings_display_details">Параметри дисплея</string>
+    <string name="settings_remote_feedback">Відгук</string>
+    <string name="settings_help_group">Довідка й доступ</string>
+    <string name="settings_wake_on_wifi">Пробуджувати телевізор, коли з’являється Wi-Fi</string>
+    <string name="settings_wake_on_wifi_summary">Надсилає пакет пробудження, якщо телевізор спить, коли телефон знову підключається до мережі</string>
+    <string name="settings_connection_behaviour">Поведінка</string>
+</resources>

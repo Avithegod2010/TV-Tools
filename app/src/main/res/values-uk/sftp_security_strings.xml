@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sftp_host_key_label">Відбиток SHA-256 сервера</string>
+    <string name="sftp_host_key_help">Отримайте відбиток в адміністратора сервера під час першого використання або після перевіреної зміни ключа. Залиште поле порожнім, щоб використати збережений відбиток.</string>
+    <string name="sftp_host_key_required">Введіть довірений відбиток SHA256: сервера перед підключенням.</string>
+    <string name="sftp_host_key_invalid">Введіть відбиток SHA256: у форматі OpenSSH.</string>
+    <string name="sftp_host_key_mismatch">Відбиток сервера не збігся. TV Tools заблокував підключення до надсилання вашого пароля. Перевірте відбиток в адміністратора сервера.</string>
+    <string name="sftp_host_key_replace_title">Замінити збережений відбиток?</string>
+    <string name="sftp_host_key_replace_help">Продовжуйте, лише якщо адміністратор сервера підтвердив цей відбиток. TV Tools збереже його після успішного підключення.</string>
+    <string name="sftp_host_key_replace_action">Перевірити й підключитися</string>
+    <string name="sftp_host_key_save_failed">Не вдалося зберегти відбиток сервера. Спробуйте підключитися знову.</string>
+    <string name="sftp_host_key_retry">Збережений відбиток змінився. Перевірте його та спробуйте підключитися знову.</string>
+    <string name="sftp_invalid_port">Введіть порт від 1 до 65535.</string>
+    <string name="sftp_connection_failed">Не вдалося підключитися до сервера SFTP. Перевірте адресу, сервер і облікові дані.</string>
+    <string name="sftp_tv_connection_lost">Вибраний телевізор від’єднався або змінився. Підключіться знову та повторіть спробу.</string>
+</resources>

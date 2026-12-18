@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_nav_preview">Попередній перегляд навігації</string>
+    <string name="remote_nav_key_height">Висота клавіш навігації</string>
+    <string name="remote_nav_key_spacing">Відступ між клавішами навігації</string>
+    <string name="remote_other_key_columns">Стовпці для інших клавіш</string>
+</resources>

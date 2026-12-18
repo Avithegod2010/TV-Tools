@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostic_attachment_report_title">Діагностичний звіт</string>
+    <string name="diagnostic_attachment_local_help">Перегляньте звіт і вибрані файли перед надсиланням. Збережіть ZIP, потім долучіть його до завдання на GitHub.</string>
+    <string name="diagnostic_attachment_preview">Попередній перегляд звіту</string>
+    <string name="diagnostic_attachment_report_unavailable">Не вдалося завантажити діагностичний звіт.</string>
+    <string name="diagnostic_attachment_include_layout">Долучити компонування пульта</string>
+    <string name="diagnostic_attachment_files">Вкладення</string>
+    <string name="diagnostic_attachment_limits">До 5 файлів, по 10 МБ і загалом до 20 МБ.</string>
+    <string name="diagnostic_attachment_remove">Вилучити %1$s</string>
+    <string name="diagnostic_attachment_add">Додати вкладення</string>
+    <string name="diagnostic_attachment_working">Підготовка звіту…</string>
+    <string name="diagnostic_attachment_stage_reading">Читання вибраних файлів…</string>
+    <string name="diagnostic_attachment_stage_report">Запис звіту…</string>
+    <string name="diagnostic_attachment_stage_layout">Додавання компонування пульта…</string>
+    <string name="diagnostic_attachment_stage_file">Пакування файлу %1$d з %2$d…</string>
+    <string name="diagnostic_attachment_stage_finishing">Завершення ZIP…</string>
+    <string name="diagnostic_attachment_stage_choose">Виберіть, де зберегти ZIP</string>
+    <string name="diagnostic_attachment_stage_saving">Збереження ZIP…</string>
+    <string name="diagnostic_attachment_bytes">%1$s з %2$s</string>
+    <string name="diagnostic_attachment_bytes_done">Записано %1$s</string>
+    <string name="diagnostic_attachment_save">Зберегти ZIP зі звітом</string>
+    <string name="diagnostic_attachment_open_issue">Відкрити повідомлення про помилку на GitHub</string>
+    <string name="diagnostic_attachment_limit_reached">Звіт може містити до 5 вкладень.</string>
+    <string name="diagnostic_attachment_unavailable">Деякі вибрані файли не вдалося додати.</string>
+    <string name="diagnostic_attachment_prepare_failed">Не вдалося підготувати ZIP. Перевірте вибрані файли та вільне місце.</string>
+    <string name="diagnostic_attachment_too_large">Вкладення перевищує обмеження розміру файлу або загального розміру.</string>
+    <string name="diagnostic_attachment_picker_failed">Android не зміг відкрити вибір файлів.</string>
+    <string name="diagnostic_attachment_saved">ZIP зі звітом збережено. Долучіть його до завдання на GitHub.</string>
+    <string name="diagnostic_attachment_save_failed">Не вдалося зберегти ZIP. Виберіть інше місце та спробуйте ще раз.</string>
+    <string name="diagnostic_attachment_unnamed">Вкладення</string>
+    <string name="diagnostic_attachment_browser_failed">Android не зміг відкрити GitHub.</string>
+    <string name="diagnostic_attachment_no_public_crash_details">Немає відомостей про збій, якими можна поділитися.</string>
+</resources>

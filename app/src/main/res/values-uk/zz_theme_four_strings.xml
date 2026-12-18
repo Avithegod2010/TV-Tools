@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Four additional named themes -->
+    <string name="theme_sand">Пісок</string>
+    <string name="theme_rose">Рожева</string>
+    <string name="theme_ocean">Нічний океан</string>
+    <string name="theme_graphite">Графіт</string>
+
+    <string name="theme_sand_note">Теплі паперові поверхні з теракотовим акцентом.</string>
+    <string name="theme_rose_note">Ніжні рум’яні поверхні з ягідним акцентом.</string>
+    <string name="theme_ocean_note">Глибокі темно-синьо-бірюзові поверхні з аквамариновим акцентом.</string>
+    <string name="theme_graphite_note">Нейтральні сланцеві поверхні зі сріблястим акцентом.</string>
+
+    <string name="appearance_sandstone">Пісковик</string>
+    <string name="appearance_blush">Рум’янець</string>
+    <string name="appearance_deep_ocean">Глибокий океан</string>
+    <string name="appearance_graphite">Графіт</string>
+</resources>

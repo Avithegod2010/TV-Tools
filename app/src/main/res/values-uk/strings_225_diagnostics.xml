@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Diagnostics journal and report -->
+    <string name="diagnostics_225_include_log">Долучити системний журнал</string>
+    <string name="diagnostics_225_include_log_detail">Останні 200 рядків лише цього застосунку. Вимкнено за замовчуванням.</string>
+    <string name="diagnostics_225_share">Надіслати звіт</string>
+    <string name="diagnostics_225_share_chooser">Надіслати діагностику через</string>
+    <string name="diagnostics_225_share_failed">Немає застосунку для надсилання звіту</string>
+    <string name="diagnostics_225_private_note">Нічого не завантажується автоматично. Звіт залишає цей телефон, лише коли ви виберете застосунок для надсилання.</string>
+    <string name="diagnostics_225_report_action">Звіт</string>
+    <string name="diagnostics_225_subject">Діагностика TV Tools</string>
+</resources>

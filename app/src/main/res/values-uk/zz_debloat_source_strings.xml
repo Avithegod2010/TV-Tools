@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debloat list sources -->
+    <string name="debloat_source_title">Списки очищення</string>
+    <string name="debloat_source_current">Списки з %1$s</string>
+    <string name="debloat_source_change">Змінити</string>
+    <string name="debloat_source_fallback_warning">Використовуються вбудовані списки — %1$s</string>
+    <string name="debloat_source_cached_warning">Використовуються останні завантажені списки — %1$s</string>
+    <string name="debloat_source_refresh">Оновити списки</string>
+    <string name="debloat_source_hero_title">Списки з %1$s</string>
+    <string name="debloat_source_hero_subtitle">Стандартний каталог, вбудований у TV Tools.</string>
+    <string name="debloat_source_stars">40K+</string>
+    <string name="debloat_source_about">Ці списки походять із проєкту CleanYourTV і розповсюджуються за ліцензією MIT. Використовуйте вбудований каталог або вкажіть TV Tools на власну папку HTTPS.</string>
+    <string name="debloat_source_project_link">Проєкт CleanYourTV</string>
+    <string name="debloat_source_change_title">Використати власну папку зі списками</string>
+    <string name="debloat_source_url_label">URL папки HTTPS</string>
+    <string name="debloat_source_url_hint">Папка з index.json і списками .txt, наприклад https://example.com/debloat/</string>
+    <string name="debloat_source_invalid_url">Використайте URL папки https://.</string>
+    <string name="debloat_source_apply">Застосувати</string>
+    <string name="debloat_source_reset">Використовувати списки CleanYourTV</string>
+    <string name="debloat_source_saved">Власні списки збережено</string>
+    <string name="debloat_source_reset_done">Списки CleanYourTV відновлено</string>
+    <string name="debloat_source_help_title">Як користуватися власними списками</string>
+    <string name="debloat_source_help_detail">Відкрийте керівництво щодо формату index.json.</string>
+    <string name="debloat_source_preview_title">Доступні списки</string>
+    <string name="debloat_source_preview_count">Кількість списків із %2$s: %1$d</string>
+    <string name="debloat_source_preview_empty">Із цього джерела немає доступних списків.</string>
+    <string name="debloat_source_preview_error">Не вдалося перевірити це джерело: %1$s</string>
+    <string name="debloat_source_cache_note">Показано останню завантажену копію.</string>
+    <string name="debloat_source_current_url">Поточний URL джерела</string>
+    <string name="debloat_source_open_source">Відкрити сторінку джерела</string>
+    <string name="debloat_source_error_fetch">Не вдалося завантажити індекс списків: %1$s</string>
+    <string name="debloat_source_error_parse">Неприпустимий індекс списків: %1$s</string>
+    <string name="debloat_source_error_bundled">Не вдалося прочитати вбудовані списки: %1$s</string>
+    <string name="debloat_source_error_no_index">Індекс не містить придатних списків.</string>
+    <string name="debloat_source_error_list_fetch">Не вдалося завантажити список: %1$s</string>
+    <string name="debloat_source_error_too_large">Завантажений файл завеликий.</string>
+    <string name="debloat_source_error_empty">Джерело повернуло порожню відповідь.</string>
+    <string name="debloat_source_error_unknown">Не вдалося завантажити списки очищення.</string>
+</resources>

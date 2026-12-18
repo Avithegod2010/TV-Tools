@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What's new after an update -->
+    <string name="about_note_225_hero">Шапка телевізора, що підлаштовується</string>
+    <string name="about_note_225_hero_detail">Потягніть екран пристрою вниз, і зображення телевізора, назва та стан підключення розгортаються на пів екрана.</string>
+    <string name="about_note_225_dock">Більший пульт, чистіша док-панель</string>
+    <string name="about_note_225_dock_detail">Кнопка пульта більша й виразніша, а індикатор вибору плавно переміщується між розділами без темного блимання.</string>
+    <string name="about_note_225_tweaks">Твіки показують стан пристрою</string>
+    <string name="about_note_225_tweaks_detail">Сховище, ОЗП, ЦП, мережа й час роботи тепер на вкладці «Твіки», а старі твіки телевізора — за один дотик.</string>
+    <string name="about_note_225_apps">Застосунки відкриваються швидше</string>
+    <string name="about_note_225_apps_detail">Список застосунків з’являється одразу, а значки, розміри й версії підвантажуються згодом.</string>
+    <string name="about_note_225_debloat">Спокійніший екран очищення</string>
+    <string name="about_note_225_debloat_detail">Менше тексту, вибір цілого рядка та зручна дія «Увімкнути» для пакетів, які вже вимкнено.</string>
+    <string name="about_note_225_settings">Налаштування не заважають</string>
+    <string name="about_note_225_settings_detail">Налаштування, доступ до пристрою, джерела списків, обслуговування й оновлення переміщено в одну картку «Додатково».</string>
+    <string name="about_note_225_launchers">Керівництво з лаунчерів</string>
+    <string name="about_note_225_launchers_detail">Порівняйте Projectivy, tvOS Launcher і Clean YourTV, подивіться, що встановлено, і безпечно відкрийте налаштування головного екрана телевізора.</string>
+    <string name="about_note_225_remote_space">Компактніший пульт</string>
+    <string name="about_note_225_remote_space_detail">Панель, навігація й клавіші гучності тепер розташовані ближче, а не плавають окремо.</string>
+    <string name="about_note_225_upload">Надсилайте будь-куди</string>
+    <string name="about_note_225_upload_detail">Виберіть будь-яку папку на телевізорі; застосунок запам’ятає її для цього телевізора замість постійного використання «Download».</string>
+    <string name="about_note_225_sort">Ваш порядок зберігається</string>
+    <string name="about_note_225_sort_detail">Списки застосунків і файлів зберігають вибране сортування, а «Файли» — вигляд сітки або списку.</string>
+    <string name="whatsnew_support_title">Підтримайте розробку</string>
+    <string name="whatsnew_support_subtitle">Допоможіть зберегти TV Tools безкоштовним, без реклами та незалежним.</string>
+</resources>

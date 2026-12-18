@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="startup_update_description">Версія %1$s готова до завантаження.</string>
+    <string name="startup_update_view">Переглянути оновлення</string>
+    <string name="startup_update_dismiss">Закрити сповіщення про оновлення</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 2.2.5 quick-grid tiles -->
+    <string name="tools_225_status_title">Твіки</string>
+    <string name="tools_225_status_subtitle">Сховище, пам’ять, процесор і мережа одразу</string>
+    <string name="tools_225_add_more">Додати ще</string>
+    <string name="tools_225_add_more_hint">Виберіть інструменти</string>
+</resources>
