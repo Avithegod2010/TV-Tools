@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First-run customisation step -->
+    <string name="setup_225_customise_title">Зробіть як вам до вподоби</string>
+    <string name="setup_225_customise_body">Виберіть тему та акцент. Усе інше можна змінити пізніше в налаштуваннях.</string>
+    <string name="setup_225_haptics">Вібровідгук</string>
+    <string name="setup_225_haptics_body">Вібрувати під час натискання клавіш і кнопок</string>
+    <string name="setup_225_reduced_motion">Зменшений рух</string>
+    <string name="setup_225_reduced_motion_body">Без масштабування під час натискання та пружинних анімацій</string>
+</resources>

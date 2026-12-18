@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 17 local-network permission -->
+    <string name="permission_225_local_title">Дозволити локальну мережу</string>
+    <string name="permission_225_local_body">Android 17 блокує виявлення телевізорів і IP-підключення, доки для TV Tools не буде дозволено доступ до вашої мережі Wi-Fi. Дані не виходять за межі вашої мережі.</string>
+    <string name="permission_225_local_allow">Дозволити</string>
+    <string name="permission_225_local_settings">Відкрити налаштування</string>
+    <string name="permission_225_local_denied">Досі заблоковано? Відкрийте «Налаштування» → «Застосунки» → TV Tools → «Дозволи» та дозвольте «Сусідні пристрої» / «Локальна мережа».</string>
+</resources>

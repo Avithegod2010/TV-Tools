@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Beta-only announcement. A future remote feed can replace the local copy. -->
+    <string name="announcement_beta_title">Приєднуйтеся до групи TV Tools у Telegram</string>
+    <string name="announcement_beta_body">Це тестове попередження. Приєднуйтеся до нашого каналу в Telegram, щоб стежити за бета-збірками, повідомляти про проблеми та надсилати відгуки.</string>
+    <string name="announcement_beta_join">Приєднатися до \@avithegod_github</string>
+    <string name="announcement_close">Закрити оголошення</string>
+    <string name="telegram_channel_handle">\@avithegod_github</string>
+</resources>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Debloat & clean -->
+    <string name="debloat_title">Очищення й прибирання</string>
+    <string name="debloat_subtitle">Керівництва й інструменти для очищення телевізора</string>
+    <string name="debloat_intro_title">Очищення зайвого — окрема справа</string>
+    <string name="debloat_intro_body">Виберіть вбудований список CleanYourTV для свого телевізора, потім вимикайте лише вибрані пакети. Зміни оборотні, і нічого ніколи не видаляється. Очищення все одно може порушити функції телевізора, тож перегляньте список перед застосуванням.</string>
+    <string name="debloat_links_title">Варті уваги проєкти</string>
+    <string name="debloat_official_title">CleanYourTV (офіційний)</string>
+    <string name="debloat_official_desc">Керівництва, списки пакетів і скрипти — офіційного APK не публікується.</string>
+    <string name="debloat_app_title">Застосунок CleanYourTV (спільнота, MIT)</string>
+    <string name="debloat_app_desc">Встановлюваний Android-застосунок від іншого розробника, у F-Droid.</string>
+    <string name="debloat_tellyscope_title">Tellyscope</string>
+    <string name="debloat_tellyscope_desc">Альтернативний інструмент із вбудованим очищенням (GPL-3.0, окремий застосунок).</string>
+    <string name="debloat_link_error">Не вдалося відкрити посилання. Перевірте, чи встановлено браузер.</string>
+    <string name="debloat_safety_title">Безпека</string>
+    <string name="debloat_safety_body">Вимикайте лише ті пакети, які розпізнаєте. Вимкнення неправильного пакета може порушити функції телевізора, а журнал нижче — найпростіший спосіб усе скасувати.</string>
+    <string name="debloat_safety_restore">Щоб відновити один пакет, виконайте на телевізорі:</string>
+    <string name="debloat_restore_command">pm enable &lt;package&gt;</string>
+
+    <!-- Debloat lists and safety -->
+    <string name="debloat_detected_title">Виявлений телевізор</string>
+    <string name="debloat_device_line">%1$s · %2$s</string>
+    <string name="debloat_unknown">Невідомо</string>
+    <string name="debloat_profile_line">Список: %1$s</string>
+    <string name="debloat_profile_meta">%1$s · %2$s</string>
+    <string name="debloat_profile_unmatched">Точного збігу не знайдено. Виберіть найближчий список самостійно, перш ніж щось вимикати.</string>
+    <string name="debloat_change_list">Змінити список</string>
+    <string name="debloat_choose_tv">Виберіть телевізор</string>
+    <string name="debloat_no_tv">Спершу підключіть телевізор</string>
+    <string name="debloat_no_tv_body">Цей інструмент читає встановлені пакети через ADB. Підключіться до телевізора, потім поверніться сюди.</string>
+    <string name="debloat_load_failed">Не вдалося прочитати відомості про телевізор: %1$s</string>
+    <string name="debloat_index_empty">Вбудований каталог списків порожній.</string>
+    <string name="debloat_profile_load_failed">Не вдалося завантажити цей список: %1$s</string>
+    <string name="debloat_summary">%1$d встановлено · %2$d уже вимкнено · %3$d вибрано</string>
+    <string name="debloat_select_all">Вибрати всі</string>
+    <string name="debloat_clear_selection">Очистити</string>
+    <string name="debloat_refresh">Оновити</string>
+    <string name="debloat_group_other">Інші пакети</string>
+    <string name="debloat_group_select">Вибрати групу</string>
+    <string name="debloat_entries_empty">У цьому списку немає підтримуваних назв пакетів.</string>
+    <string name="debloat_already_off">Уже вимкнено</string>
+    <string name="debloat_not_installed">Не встановлено</string>
+    <string name="debloat_row_toggle">Вибрати %1$s</string>
+    <string name="debloat_risk_caution">Обережно</string>
+    <string name="debloat_risk_protected">Захищено</string>
+    <string name="debloat_risk_home">Головний екран</string>
+    <string name="debloat_reason_safe">Безпечно вимкнути й легко повернути.</string>
+    <string name="debloat_reason_caution">Схоже на компонент налаштування, входу, пульта, звуку чи лаунчера. Перевірте, чи він вам потрібен.</string>
+    <string name="debloat_reason_core">Основний пакет Android. TV Tools ніколи не вимкне його тут; за потреби вимкніть вручну на вкладці «Застосунки».</string>
+    <string name="debloat_reason_home">Лаунчер головного екрана. TV Tools ніколи не вимкне його тут; за потреби вимкніть вручну на вкладці «Застосунки».</string>
+    <string name="debloat_reason_home_live">Це поточний застосунок головного екрана телевізора. Його вимкнення залишить телевізор без лаунчера.</string>
+    <string name="debloat_disable">Вимкнути застосунки: %1$d</string>
+    <string name="debloat_cancel_work">Скасувати</string>
+    <string name="debloat_progress">%1$d з %2$d</string>
+    <string name="debloat_confirm_title">Вимкнути ці застосунки?</string>
+    <string name="debloat_confirm_body">Буде вимкнено пакетів: %1$d. Нічого не видаляється, і будь-яку зміну можна скасувати на цьому екрані.</string>
+    <string name="debloat_confirm_more">і ще %1$d</string>
+    <string name="debloat_confirm_warning">Вимикайте лише ті пакети, які розпізнаєте. Телевізор може втратити функції, доки ви їх не відновите.</string>
+    <string name="debloat_disable_none">Не вибрано жодного безпечного встановленого пакета.</string>
+    <string name="debloat_disable_result">Вимкнено %1$d, помилок %2$d</string>
+    <string name="debloat_enable_result">Знову увімкнено %1$d, помилок %2$d</string>
+    <string name="debloat_undo_none">Немає успішної зміни для скасування.</string>
+    <string name="debloat_restore_none">Нічого відновлювати.</string>
+    <string name="debloat_not_disabled">Цей пакет зараз не вимкнено.</string>
+    <string name="debloat_cancelled">Скасовано.</string>
+    <string name="debloat_history_title">Нещодавно змінено</string>
+    <string name="debloat_history_empty">Змін ще немає.</string>
+    <string name="debloat_action_disabled">Вимкнено</string>
+    <string name="debloat_action_enabled">Знову увімкнено</string>
+    <string name="debloat_history_failed">Помилка</string>
+    <string name="debloat_undo_last">Скасувати останню</string>
+    <string name="debloat_restore_all">Відновити всі</string>
+    <string name="debloat_picker_title">Виберіть список очищення</string>
+    <string name="debloat_profile_search">Пошук моделі або бренду телевізора</string>
+
+    <!-- Onboarding success step -->
+    <string name="setup_debloat">Очистити телевізор від зайвого</string>
+
+    <!-- Settings entry -->
+    <string name="settings_device_access">Доступ до пристрою</string>
+    <string name="settings_device_access_summary">Ключ ADB цього телефону та як його відкликати</string>
+
+    <!-- Device access screen -->
+    <string name="access_title">Доступ до пристрою</string>
+    <string name="access_identity_title">Ідентичність ADB цього телефону</string>
+    <string name="access_identity_body">Цей відбиток ідентифікує ключ ADB, збережений на цьому телефоні. Телевізор показує запит авторизації під час першого підключення цього телефону.</string>
+    <string name="access_fingerprint_label">Відбиток ключа (SHA-256)</string>
+    <string name="access_fingerprint_loading">Читання ідентичності ADB...</string>
+    <string name="access_copied">Відбиток скопійовано</string>
+    <string name="access_connection_title">Поточне підключення</string>
+    <string name="access_endpoint_label">Кінцева точка</string>
+    <string name="access_endpoint_none">Телевізор не підключено</string>
+    <string name="access_status_label">Стан</string>
+    <string name="access_status_connected">Підключено</string>
+    <string name="access_status_not_connected">Не підключено</string>
+    <string name="access_revoke_title">Якщо доступ має пристрій, якого ви не розпізнаєте</string>
+    <string name="access_revoke_body">На телевізорі відкрийте «Налаштування» → «Система» → «Параметри розробника» → «Відкликати авторизації налагодження USB» (формулювання може відрізнятися). Потім підключіться знову та приймайте запит лише від цього телефону.</string>
+    <string name="access_one_client">Багато телевізорів дозволяють лише один клієнт ADB одночасно — спершу відключте інші комп’ютери.</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_connection_lost">Вибраний телевізор офлайн. Увімкніть налагодження, перевірте, що обидва пристрої в одній мережі, і повторіть спробу.</string>
+    <string name="music_reconnecting">Повторне підключення до вибраного телевізора…</string>
+    <string name="music_scan_error">Не вдалося прочитати музику з телевізора. Спробуйте відсканувати ще раз.</string>
+    <string name="music_play_error">Телевізор не зміг відкрити цю композицію. Перевірте, чи є на телевізорі застосунок, який підтримує цей аудіоформат.</string>
+    <string name="music_upload_named">Надсилання %1$s</string>
+    <string name="music_reading_source">Читання вибраного файлу…</string>
+    <string name="music_read_error">Деякі файли не вдалося прочитати на цьому телефоні. Перевірте, чи вони доступні, і за потреби виберіть їх знову.</string>
+    <string name="music_send_error">Телевізор не зміг зберегти деякі файли. Перевірте вільне місце на телевізорі та повторіть спробу.</string>
+    <string name="music_opening_track">Відкриття на телевізорі…</string>
+    <string name="music_opened_on_tv">Відкрито на телевізорі</string>
+    <string name="music_track_queued">У черзі</string>
+    <string name="music_track_selected">Вибрано</string>
+    <string name="music_delete_error">Телевізор не зміг вилучити вибрану композицію.</string>
+</resources>

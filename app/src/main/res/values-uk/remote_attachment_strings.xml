@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_attachment_contents">Файл компонування містить розміри кнопок, видимі розділи та порядок швидких клавіш.</string>
+    <string name="remote_attachment_save_file">Експортувати файл компонування</string>
+    <string name="remote_attachment_add_to_report">Долучити чернетку до звіту</string>
+    <string name="remote_attachment_draft_note">Долучення закриває редактор. Щоб застосувати зміни до цього телевізора, натисніть «Зберегти».</string>
+    <string name="remote_attachment_saved">Файл компонування збережено.</string>
+    <string name="remote_attachment_save_failed">Не вдалося зберегти файл компонування.</string>
+</resources>

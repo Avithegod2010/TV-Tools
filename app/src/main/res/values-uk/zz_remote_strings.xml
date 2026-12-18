@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Remote feedback previews (Settings → Remote → Advanced) -->
+    <string name="remote_preview_key_sound">Прослухати звук клавіш</string>
+    <string name="remote_test_vibration">Перевірити вібрацію</string>
+    <string name="remote_preview_hint">Обидва попередні перегляди використовують вибраний вище набір, інтенсивність, гучність і силу вібровідгуку, тож ви почуєте й відчуєте саме те, що роблять клавіші пульта.</string>
+    <string name="remote_preview_sound_volume_zero">Гучність звуку — 0. Збільште її, щоб почути клацання клавіш.</string>
+
+    <!-- Remote tips -->
+    <string name="remote_tips_button">Поради щодо пульта</string>
+    <string name="remote_tips_title">Поради щодо пульта</string>
+    <string name="remote_tips_repeat">Утримуйте стрілку або клавішу гучності, щоб повторити дію.</string>
+    <string name="remote_tips_modes">Перемикайте режими D-pad, сенсорного керування, гри та жестів угорі.</string>
+    <string name="remote_tips_layout">Торкніться «Компонування», щоб вибрати стовпці, розмір D-pad і приховані розділи для цього телевізора.</string>
+    <string name="remote_tips_quick_keys">Використовуйте «Редагувати» на панелі швидких клавіш, щоб додавати, упорядковувати або вилучати ярлики.</string>
+    <string name="remote_tips_dismiss">Зрозуміло</string>
+
+    <!-- No device session -->
+    <string name="remote_no_session_title">Телевізор не підключено</string>
+    <string name="remote_no_session_message">Підключіться до телевізора на вкладці «Головна», потім знову відкрийте пульт. Клавіші, надіслані зараз, не дійдуть до телевізора.</string>
+</resources>

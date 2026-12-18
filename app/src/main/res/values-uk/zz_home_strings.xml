@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home: connection health chip -->
+    <string name="home_health_connected">Підключено</string>
+    <string name="home_health_reconnecting">Повторне підключення</string>
+    <string name="home_health_offline">Офлайн</string>
+
+    <!-- Home: quick actions shown while a TV is connected -->
+    <string name="home_quick_remote">Пульт</string>
+    <string name="home_quick_files">Файли</string>
+    <string name="home_quick_mirror">Дзеркало</string>
+    <string name="home_quick_apps">Застосунки</string>
+
+    <!-- Home: scanning and empty states -->
+    <string name="home_scanning_title">Пошук телевізорів…</string>
+    <string name="home_scanning_body">Не вимикайте телевізор і переконайтеся, що він у тій самій мережі Wi-Fi. Зазвичай це триває кілька секунд.</string>
+    <string name="home_empty_no_saved_title">Телевізорів ще не збережено</string>
+    <string name="home_empty_no_saved_body">Додайте адресу, показану на телевізорі, або відскануйте ще раз, коли телевізор у тій самій мережі Wi-Fi і налагодження ввімкнено.</string>
+    <string name="home_empty_no_devices_title">У цій мережі не знайдено телевізорів</string>
+    <string name="home_empty_no_devices_body">Перевірте, що телевізор не спить, перебуває в тій самій не гостьовій мережі Wi-Fi і що ADB або бездротове налагодження ввімкнено. Потім відскануйте ще раз або додайте адресу, показану на телевізорі.</string>
+    <string name="home_empty_add_by_ip">Додати за IP-адресою</string>
+    <string name="home_empty_scan_again">Сканувати ще раз</string>
+
+    <!-- Onboarding -->
+    <string name="home_setup_intro">Чотири короткі кроки: виберіть телевізор, під’єднайте обидва пристрої до однієї мережі Wi-Fi, увімкніть налагодження, а потім підключіться. Це займає близько двох хвилин; можна пропустити й підключитися з головного екрана пізніше.</string>
+    <string name="home_setup_skip">Пропустити налаштування</string>
+    <string name="home_welcome_steps">Чотири короткі кроки, близько двох хвилин. Можна пропустити й підключитися пізніше.</string>
+</resources>

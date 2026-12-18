@@ -13,6 +13,7 @@ internal enum class AppLanguage(val tag: String) {
     SYSTEM(""),
     ENGLISH("en"),
     RUSSIAN("ru"),
+    UKRAINIAN("uk"),
     SPANISH("es"),
     HINDI("hi"),
     FRENCH("fr"),

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Upload destination picker -->
+    <string name="upload_destination_label">Призначення: %1$s</string>
+    <string name="upload_destination_change">Змінити призначення</string>
+    <string name="upload_destination_title">Надіслати до</string>
+    <string name="upload_destination_up">Вгору</string>
+    <string name="upload_destination_new">Нова папка</string>
+    <string name="upload_destination_create">Створити</string>
+    <string name="upload_destination_use">Використати цю папку</string>
+    <string name="upload_destination_failed">Не вдалося отримати список папок: %1$s</string>
+    <string name="uploaded_to_path">Надіслано до %1$s</string>
+</resources>

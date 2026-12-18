@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_tellyscope_title">Компонування док-панелі за мотивами Tellyscope</string>
+    <string name="about_tellyscope_detail">Авторство дизайну — відкриває проєкт Tellyscope на GitHub.</string>
+</resources>

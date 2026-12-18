@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_default_tv_name">Android TV</string>
+    <string name="network_busy">Підключення до телевізора вже виконується.</string>
+    <string name="network_pairing_rejected">Телевізор відхилив сполучення.</string>
+    <string name="network_changed">Мережа або активне підключення змінилися. Спробуйте ще раз.</string>
+    <string name="network_handshake_timeout">Телевізор не завершив підключення вчасно. Перевірте запит налагодження на ньому та спробуйте ще раз.</string>
+    <string name="network_tv_unreachable">Не вдалося зв’язатися з телевізором. Перевірте, що він не спить і налагодження ввімкнено.</string>
+    <string name="network_no_session">Немає активного підключення до телевізора.</string>
+    <string name="network_stream_timeout">Телевізор перестав відповідати. Підключіться знову та повторіть спробу.</string>
+    <string name="network_command_timeout">Команда для телевізора не виконалася за %1$d с.</string>
+    <string name="network_no_lan">Підключіть телефон і телевізор до однієї мережі Wi-Fi або локальної мережі.</string>
+    <string name="network_reconnecting">Повторне підключення до телевізора…</string>
+    <string name="network_reconnect">Підключитися знову</string>
+    <string name="network_reconnected">Знову підключено до телевізора</string>
+    <string name="network_authorization_needed">Перевірте авторизацію налагодження на телевізорі. Щоб авторизувати або сполучити телевізор, виберіть його на «Головній».</string>
+    <string name="network_tv_disconnected">Підключення до телевізора втрачено.</string>
+    <string name="network_map_adb_tv">Android TV / ADB</string>
+    <string name="network_map_adb_connect">ADB через мережу · торкніться, щоб підключитися</string>
+    <string name="network_map_emulator">Android TV / емулятор</string>
+    <string name="network_map_adb_open">Порт ADB відкрито</string>
+    <string name="network_map_cast_device">Chromecast / Google TV</string>
+    <string name="network_map_cast_open">Порти трансляції відкрито</string>
+    <string name="network_map_airplay_device">Пристрій AirPlay</string>
+    <string name="network_map_airplay_open">Порт AirPlay відкрито</string>
+    <string name="network_map_printer">Принтер</string>
+    <string name="network_map_print_open">Порт JetDirect відкрито</string>
+    <string name="network_map_ssh_host">Хост SSH</string>
+    <string name="network_map_ssh_open">Порт 22 відкрито</string>
+    <string name="network_map_web_device">Вебпристрій</string>
+    <string name="network_map_web_open">HTTP(S) відкрито</string>
+    <string name="network_map_device">Пристрій</string>
+    <string name="network_map_ports_open">Відкриті порти</string>
+    <string name="network_identity_mismatch">За цей телевізор відповів інший пристрій. Перевірте, що це ваш телевізор, потім підключіться знову з «Головної».</string>
+</resources>

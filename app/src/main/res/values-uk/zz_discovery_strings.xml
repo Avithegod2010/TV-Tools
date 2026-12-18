@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home: discovery failures get a concrete next step instead of a generic empty list. -->
+    <string name="home_discovery_no_network_title">Немає підключення до локальної мережі</string>
+    <string name="home_discovery_no_network_body">Підключіть телефон до Wi-Fi або Ethernet і повторіть сканування. Також можна додати телевізор за IP-адресою.</string>
+    <string name="home_discovery_mdns_failed_title">Виявлення недоступне</string>
+    <string name="home_discovery_mdns_failed_body">Не вдалося запустити виявлення mDNS. Підключіться за IP-адресою або перевірте, що телефон перебуває в тій самій не гостьовій мережі Wi-Fi і що бездротове налагодження увімкнено.</string>
+    <string name="home_discovery_connection_help">Довідка щодо підключення</string>
+</resources>

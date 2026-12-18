@@ -1,0 +1,22 @@
+<resources>
+    <!-- Install preflight and failures (v2.2 install/transfer reliability). -->
+    <string name="transfer_install_no_space">На телевізорі недостатньо вільного місця. Для встановлення потрібно %1$s, а вільно на телевізорі %2$s. Очистьте кеш або вилучіть застосунок, потім повторіть спробу.</string>
+    <string name="transfer_install_error_storage">На телевізорі закінчилося місце під час встановлення. Очистьте кеш або вилучіть застосунок, потім повторіть спробу.</string>
+    <string name="transfer_install_error_signature">На телевізорі вже є копія цього застосунку, підписана іншим ключем. Видаліть її на телевізорі, потім установіть цей APK знову.</string>
+    <string name="transfer_install_error_downgrade">На телевізорі вже встановлено новішу версію цього застосунку. Якщо потрібна ця старіша версія, спершу видаліть її.</string>
+    <string name="transfer_install_error_invalid_apk">Телевізор не зміг прочитати цей APK. Можливо, він пошкоджений, неповний або створений для іншого пристрою.</string>
+    <string name="transfer_install_error_conflict">Телевізор відхилив встановлення, бо цей пакет конфліктує з уже встановленим. Видаліть іншу копію, потім повторіть спробу.</string>
+    <string name="transfer_install_error_detail">%1$s\n\nТелевізор повідомив: %2$s</string>
+    <string name="transfer_couldnt_read_apk">Не вдалося прочитати вибраний APK. Виберіть його знову.</string>
+    <string name="transfer_retry_unavailable">Нічого повторювати. Виберіть APK знову.</string>
+
+    <!-- Recent installs list. -->
+    <string name="transfer_recent_installs">Останні встановлення</string>
+    <string name="transfer_recent_installed">Встановлено</string>
+    <string name="transfer_recent_failed">Помилка</string>
+    <string name="transfer_recent_row">%1$s · %2$s</string>
+    <string name="transfer_recent_just_now">щойно</string>
+    <string name="transfer_recent_minutes_ago">%1$d хв тому</string>
+    <string name="transfer_recent_hours_ago">%1$d год тому</string>
+    <string name="transfer_recent_days_ago">%1$d дн тому</string>
+</resources>

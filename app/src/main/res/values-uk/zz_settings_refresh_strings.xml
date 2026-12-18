@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Themes and quick looks -->
+    <string name="theme_white">Біла</string>
+    <string name="appearance_paper_white">Паперово-білий</string>
+    <string name="appearance_warm_sand">Теплий пісок</string>
+    <string name="appearance_rose">Рожевий</string>
+    <string name="appearance_ocean">Океан</string>
+    <string name="appearance_midnight">Опівнічна</string>
+    <string name="pure_white_surfaces_with_a_touch_of_gray">Чисто білі поверхні зі світло-сірими панелями</string>
+
+    <!-- Settings card headlines -->
+    <string name="settings_appearance_more_title">Більше параметрів вигляду</string>
+    <string name="settings_display_details_title">Параметри дисплея</string>
+    <string name="settings_remote_options_title">Параметри пульта</string>
+    <string name="settings_maintenance_title">Обслуговування</string>
+    <string name="settings_maintenance_details_title">Знімки екрана й діагностика</string>
+    <string name="settings_updates_title">Оновлення</string>
+</resources>

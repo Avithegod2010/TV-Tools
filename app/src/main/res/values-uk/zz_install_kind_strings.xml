@@ -1,0 +1,11 @@
+<resources>
+    <!-- Install-kind preview and transfer cancellation (install/transfer reliability). -->
+    <string name="install_kind_new">Нове встановлення</string>
+    <string name="install_kind_update">Оновлення %1$s → %2$s</string>
+    <string name="install_kind_update_unknown">Оновлення</string>
+    <string name="install_kind_reinstall">Перевстановлення</string>
+    <string name="install_kind_downgrade">Пониження версії заблоковано</string>
+    <string name="install_kind_downgrade_blocked">На телевізорі вже встановлено новішу версію (код %1$s). Якщо потрібна ця старіша версія, спершу видаліть її.</string>
+    <string name="transfer_cancelled">Передавання скасовано. Нічого не встановлено.</string>
+    <string name="transfer_tv_disconnected">Телевізор від’єднався. Підключіться до нього знову та повторіть встановлення.</string>
+</resources>

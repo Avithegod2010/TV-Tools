@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TV Tools</string>
+    <string name="widget_description">Пульт для вашого телевізора</string>
+
+    <!-- Now-playing widget -->
+    <string name="widget_now_playing_label">Зараз відтворюється</string>
+    <string name="widget_now_playing_description">Що відтворюється на телевізорі, з кнопками керування</string>
+    <string name="now_playing_nothing">Нічого не відтворюється</string>
+    <string name="now_playing_open_remote">Торкніться, щоб відкрити пульт</string>
+    <string name="now_playing_on_tv">Відтворюється на телевізорі</string>
+    <string name="now_playing_paused">Призупинено</string>
+    <string name="now_playing_notification_idle">На телевізорі немає медіасеансу</string>
+
+    <!-- Media notification -->
+    <string name="media_previous">Попередній</string>
+    <string name="media_play">Відтворити</string>
+    <string name="media_pause">Пауза</string>
+    <string name="media_next">Наступний</string>
+    <string name="media_channel_name">Відтворення на телевізорі</string>
+    <string name="media_channel_description">Керування тим, що відтворюється на вашому телевізорі</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 2.2.5 settings and device menu consolidation -->
+    <string name="settings_225_advanced">Додатково</string>
+    <string name="settings_225_advanced_summary">Налаштування, доступ до пристрою, списки й обслуговування</string>
+    <string name="settings_225_offline">Офлайн</string>
+</resources>

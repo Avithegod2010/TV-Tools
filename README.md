@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/size-under%2035%20MB-2F6F6B?style=flat-square" alt="APK size: under 35 MB">
   <img src="https://img.shields.io/badge/tracking-none-2F6F6B?style=flat-square" alt="No tracking">
   <img src="https://img.shields.io/badge/root-not%20needed-2F6F6B?style=flat-square" alt="No root needed">
-  <img src="https://img.shields.io/badge/languages-6-2F6F6B?style=flat-square" alt="6 languages">
+  <img src="https://img.shields.io/badge/languages-7-2F6F6B?style=flat-square" alt="7 languages">
   <img src="https://img.shields.io/badge/license-MIT-2F6F6B?style=flat-square" alt="MIT license">
   <img src="https://img.shields.io/github/v/release/Avithegod2010/TV-Tools?style=flat-square&color=2F6F6B&label=release" alt="Latest release">
 </p>

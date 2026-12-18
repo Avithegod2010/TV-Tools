@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Device screen: disconnected banner -->
+    <string name="conn_banner_title_lost">Телевізор не підключено</string>
+    <string name="conn_banner_title_no_lan">Немає локальної мережі</string>
+    <string name="conn_banner_title_changed">Мережа змінилася</string>
+    <string name="conn_banner_title_interrupted">Підключення перервано</string>
+    <string name="conn_banner_title_unreachable">Телевізор недоступний</string>
+    <string name="conn_banner_title_authorize">Потрібна авторизація</string>
+    <string name="conn_banner_action_retry">Повторити</string>
+    <string name="conn_banner_action_retry_now">Повторити зараз</string>
+
+    <!-- Info tab: connection health card -->
+    <string name="conn_health_title">Справність підключення</string>
+    <string name="conn_health_endpoint">Кінцева точка</string>
+    <string name="conn_health_handshake">Останнє рукостискання</string>
+    <string name="conn_health_unknown">—</string>
+    <string name="conn_status_connected">Підключено</string>
+    <string name="conn_status_not_connected">Не підключено</string>
+    <string name="conn_status_no_network">Немає локальної мережі</string>
+    <string name="conn_status_network_changed">Мережа змінилася</string>
+    <string name="conn_status_reconnecting">Повторне підключення…</string>
+    <string name="conn_status_unreachable">Недоступно</string>
+    <string name="conn_status_authorization">Потрібна авторизація</string>
+
+    <!-- Connection doctor: what to check -->
+    <string name="conn_doctor_checklist_title">Що перевірити</string>
+    <string name="conn_doctor_check_tv">Телевізор увімкнено, він не в режимі очікування та в тій самій мережі Wi-Fi, що й телефон.</string>
+    <string name="conn_doctor_check_debugging">Параметри розробника → «Бездротове налагодження» увімкнено (старіші телевізори: ADB через мережу або налагодження USB).</string>
+    <string name="conn_doctor_check_single_client">Жоден інший комп’ютер чи застосунок не підключений до цього телевізора через ADB. Багато ТВ-приставок дозволяють лише одного клієнта.</string>
+    <string name="conn_doctor_check_network">Жоден VPN чи брандмауер на цьому телефоні не блокує локальний трафік.</string>
+    <string name="conn_doctor_check_prompt">Якщо телевізор показує запит налагодження, прийміть його, потім знову запустіть перевірку.</string>
+    <string name="conn_doctor_run_again">Запустити перевірку знову</string>
+
+    <!-- Diagnostics: redaction summary before export -->
+    <string name="conn_diag_review_title">Перегляньте перед надсиланням</string>
+    <string name="conn_diag_included_title">Включено</string>
+    <string name="conn_diag_included_body">Версія й збірка TV Tools, версія Android, марка й модель телефону, ABI процесора та тип збою зі стеком викликів.</string>
+    <string name="conn_diag_stripped_title">Прибрано</string>
+    <string name="conn_diag_stripped_body">Повідомлення про збої, назви Wi-Fi та IP-адреси, ваш список збережених телевізорів, ключ ADB і будь-які файли, які ви не долучили самі.</string>
+    <string name="conn_diag_layout_note">Компонування пульта додається, лише коли ви позначите «Долучити компонування пульта».</string>
+    <string name="conn_diag_attachments_note">Прикріплені файли запаковуються в ZIP точно як є — перевіряйте кожен.</string>
+    <string name="conn_diag_share_note">Будь-хто, хто отримає цей ZIP, зможе його прочитати. Відкрийте звіт і перевірте його перед публікацією.</string>
+    <string name="conn_banner_title_identity">Ідентичність телевізора змінилася</string>
+    <string name="conn_status_identity">Інший пристрій</string>
+</resources>
