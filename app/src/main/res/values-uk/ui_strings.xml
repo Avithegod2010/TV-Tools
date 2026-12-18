@@ -80,12 +80,12 @@
     <string name="appearance_settings">Вигляд і налаштування</string>
     <string name="tools">Інструменти</string>
     <string name="apps">Застосунки</string>
-    <string name="shell">Оболонка</string>
+    <string name="shell">Shell</string>
     <string name="info">Інформація</string>
     <string name="guest_mode_remote_apps_only">Гостьовий режим · лише пульт і застосунки</string>
     <string name="exit">Вийти</string>
     <string name="exit_guest_mode_2">Вийти з гостьового режиму?</string>
-    <string name="this_brings_back_tools_shell_files_and">Це поверне інструменти, оболонку, файли й керування застосунками.</string>
+    <string name="this_brings_back_tools_shell_files_and">Це поверне інструменти, Shell, файли й керування застосунками.</string>
     <string name="stay">Залишитися</string>
     <string name="file_manager">Керування файлами</string>
     <string name="toggle_grid">Перемкнути сітку</string>
@@ -308,7 +308,7 @@
     <string name="reconnect_to_your_last_tv_on_launch">Повторно підключатися до останнього телевізора під час запуску та коли з’являється Wi-Fi</string>
     <string name="guest_mode">Гостьовий режим</string>
     <string name="hand_over_the_phone_safely">Безпечно передати телефон іншому</string>
-    <string name="shows_only_the_remote_and_the_app">Показує лише пульт і лаунчер застосунків — приховує інструменти, оболонку, файли й небезпечні дії із застосунками</string>
+    <string name="shows_only_the_remote_and_the_app">Показує лише пульт і лаунчер застосунків — приховує інструменти, Shell, файли й небезпечні дії із застосунками</string>
     <string name="floating_bubble">Плаваючий кружечок</string>
     <string name="remote_bubble">Кружечок пульта</string>
     <string name="a_draggable_shortcut_over_other_apps_tap">Перетягуваний ярлик поверх інших застосунків — торкніться, щоб повернутися до пульта</string>
@@ -361,7 +361,7 @@
     <string name="open_devices">Відкрити пристрої</string>
     <string name="copy">Копіювати</string>
     <string name="reconnect">Підключитися знову</string>
-    <string name="shell_command">Команда оболонки</string>
+    <string name="shell_command">Команда Shell</string>
     <string name="storage_analyzer">Аналізатор сховища</string>
     <string name="storage">Сховище</string>
     <string name="storage_usage">Використано %1$s з %2$s</string>
@@ -475,7 +475,7 @@
     <string name="your_tv_in_your_pocket">Ваш телевізор у вашій кишені</string>
     <string name="connect_wirelessly_over_adb_to_any_android">Підключайтеся бездротово через ADB до будь-якого Android TV, Google TV, Xiaomi TV чи Fire TV у вашій мережі Wi-Fi.\n\nБез root. Без облікових записів.</string>
     <string name="do_everything_remotely">Керуйте всім віддалено</string>
-    <string name="install_apps_browse_files_run_shell_commands">Встановлюйте застосунки, переглядайте файли, виконуйте команди оболонки, дивіть статистику сховища, дублюйте екран і керуйте ним сучасним пультом — а також знімки екрана й живлення.</string>
+    <string name="install_apps_browse_files_run_shell_commands">Встановлюйте застосунки, переглядайте файли, виконуйте команди Shell, дивіть статистику сховища, дублюйте екран і керуйте ним сучасним пультом — а також знімки екрана й живлення.</string>
     <string name="private_by_design">Приватність за задумом</string>
     <string name="tv_tools_only_talks_to_your_tv">TV Tools спілкується лише з вашим телевізором у локальній мережі. Без телеметрії, без хмари, без реклами.\n\nКод відкритий (MIT).</string>
     <string name="next">Далі</string>
@@ -965,7 +965,7 @@
     <string name="mirror_ended_before_sps_pps">Потік завершився до SPS/PPS</string>
     <string name="shell_connected_hint">Підключено. Введіть команду й натисніть «Надіслати».</string>
     <string name="shell_stream_closed">Потік закрито</string>
-    <string name="shell_error">Помилка оболонки: %1$s</string>
+    <string name="shell_error">Помилка Shell: %1$s</string>
     <string name="shell_not_connected">Не підключено</string>
     <string name="shell_write_failed">Не вдалося записати: %1$s</string>
     <string name="remote_select">Вибрати</string>
