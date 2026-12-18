@@ -23,7 +23,7 @@
     <string name="debloat_source_help_title">Як користуватися власними списками</string>
     <string name="debloat_source_help_detail">Відкрийте керівництво щодо формату index.json.</string>
     <string name="debloat_source_preview_title">Доступні списки</string>
-    <string name="debloat_source_preview_count">%1$d списків із %2$s</string>
+    <string name="debloat_source_preview_count">Кількість списків із %2$s: %1$d</string>
     <string name="debloat_source_preview_empty">Із цього джерела немає доступних списків.</string>
     <string name="debloat_source_preview_error">Не вдалося перевірити це джерело: %1$s</string>
     <string name="debloat_source_cache_note">Показано останню завантажену копію.</string>

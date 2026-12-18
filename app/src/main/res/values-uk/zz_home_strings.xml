@@ -8,7 +8,7 @@
     <!-- Home: quick actions shown while a TV is connected -->
     <string name="home_quick_remote">Пульт</string>
     <string name="home_quick_files">Файли</string>
-    <string name="home_quick_mirror">Дзеркало</string>
+    <string name="home_quick_mirror">Дублювання</string>
     <string name="home_quick_apps">Застосунки</string>
 
     <!-- Home: scanning and empty states -->

@@ -376,7 +376,7 @@
     <string name="browse_copy_and_delete_tv_files">Переглядайте, копіюйте й видаляйте файли телевізора</string>
     <string name="clear_cache">Очистити кеш</string>
     <string name="ask_the_tv_to_trim_app_caches">Попросіть телевізор очистити кеш застосунків</string>
-    <string name="view_the_tv_live_and_tap_to">Дивіть телевізор у реальному часі й торкайтеся для керування</string>
+    <string name="view_the_tv_live_and_tap_to">Дивіться телевізор у реальному часі й торкайтеся для керування</string>
     <string name="find_what_is_filling_up_the_tv">Знайдіть, що заповнює телевізор</string>
     <string name="browse_play_and_transfer_music">Переглядайте, відтворюйте й передавайте музику</string>
     <string name="screen_record">Запис екрана</string>
@@ -475,7 +475,7 @@
     <string name="your_tv_in_your_pocket">Ваш телевізор у вашій кишені</string>
     <string name="connect_wirelessly_over_adb_to_any_android">Підключайтеся бездротово через ADB до будь-якого Android TV, Google TV, Xiaomi TV чи Fire TV у вашій мережі Wi-Fi.\n\nБез root. Без облікових записів.</string>
     <string name="do_everything_remotely">Керуйте всім віддалено</string>
-    <string name="install_apps_browse_files_run_shell_commands">Встановлюйте застосунки, переглядайте файли, виконуйте команди Shell, дивіть статистику сховища, дублюйте екран і керуйте ним сучасним пультом — а також знімки екрана й живлення.</string>
+    <string name="install_apps_browse_files_run_shell_commands">Встановлюйте застосунки, переглядайте файли, виконуйте команди Shell, дивіться статистику сховища, дублюйте екран і керуйте ним сучасним пультом — а також знімки екрана й живлення.</string>
     <string name="private_by_design">Приватність за задумом</string>
     <string name="tv_tools_only_talks_to_your_tv">TV Tools спілкується лише з вашим телевізором у локальній мережі. Без телеметрії, без хмари, без реклами.\n\nКод відкритий (MIT).</string>
     <string name="next">Далі</string>
@@ -895,7 +895,7 @@
         <item quantity="other">Перегляд %1$d типу сервісів…</item>
     </plurals>
 
-    <string name="home_tv_offline">Телевізор офлайн. Пробудьте його та спробуйте ще раз.</string>
+    <string name="home_tv_offline">Телевізор офлайн. Пробудіть його та спробуйте ще раз.</string>
     <string name="home_preview_cache_unavailable">Кеш попереднього перегляду недоступний.</string>
     <string name="home_preview_failed">Не вдалося створити попередній перегляд: %1$s</string>
     <string name="connect_before_running_macro">Спершу підключіться до телевізора, потім торкніться макросу.</string>
