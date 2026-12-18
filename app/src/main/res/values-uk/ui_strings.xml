@@ -958,7 +958,7 @@
     <string name="wireless_debugging">Бездротове налагодження</string>
     <string name="mirror_quality_fast">Швидко · 360p</string>
     <string name="mirror_quality_balanced">Збалансовано · 480p</string>
-    <string name="mirror_quality_sharp">Різко · 720p</string>
+    <string name="mirror_quality_sharp">Якісно · 720p</string>
     <string name="mirror_missing_header">Немає заголовка H.264 (screenrecord недоступний)</string>
     <string name="mirror_decoder_error">Декодер: %1$s</string>
     <string name="mirror_stream_failed">Не вдалося передати потік дублювання</string>
