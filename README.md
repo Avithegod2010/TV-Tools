@@ -4,27 +4,12 @@
 
 <h1>TV Tools</h1>
 
-<p><strong>Control your Android TV, install apps, transfer files, and clean it up — all from your phone. No root, no PC.</strong></p>
+<p><strong>Control Android TV and Fire TV over Wi-Fi from your Android phone.</strong></p>
+<p>Use your phone as a remote, install APKs, and browse or transfer files. No root or PC required.</p>
 
-<p><sub>Android 8.0+ · Android TV, Google TV, Xiaomi TV, Fire TV · Same Wi-Fi · No root or account</sub></p>
+<p><strong><a href="https://github.com/Avithegod2010/TV-Tools/releases/latest">Download stable APK</a> · <a href="#pair-your-tv">Pair your TV</a></strong></p>
 
-<p>
-  <img src="https://img.shields.io/badge/size-under%2035%20MB-2F6F6B?style=flat-square" alt="APK size: under 35 MB">
-  <img src="https://img.shields.io/badge/tracking-none-2F6F6B?style=flat-square" alt="No tracking">
-  <img src="https://img.shields.io/badge/root-not%20needed-2F6F6B?style=flat-square" alt="No root needed">
-  <img src="https://img.shields.io/badge/languages-7-2F6F6B?style=flat-square" alt="7 languages">
-  <img src="https://img.shields.io/badge/license-MIT-2F6F6B?style=flat-square" alt="MIT license">
-  <img src="https://img.shields.io/github/v/release/Avithegod2010/TV-Tools?style=flat-square&color=2F6F6B&label=release" alt="Latest release">
-</p>
-
-<p>
-  <a href="https://github.com/Avithegod2010/TV-Tools/releases/latest"><img src="https://img.shields.io/badge/Get_it_on-GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="Get it on GitHub"></a>
-  <a href="obtainium://add/https://github.com/Avithegod2010/TV-Tools"><img src="https://img.shields.io/badge/Get_it_on-Obtainium-5C2D91?style=for-the-badge" alt="Get it on Obtainium"></a>
-</p>
-
-<p><a href="https://github.com/Avithegod2010/TV-Tools/releases/latest">Download the latest signed APK →</a></p>
-
-<p><sub><a href="#pair-your-tv">Pair your TV</a> · <a href="#screenshots">Screenshots</a> · <a href="#compare-android-tv-toolboxes">Compare</a> · <a href="https://github.com/Avithegod2010/TV-Tools/releases">Release notes</a></sub></p>
+<p><sub>Android 8.0+ · Android TV, Google TV, Xiaomi TV and Fire TV · Same Wi-Fi network</sub></p>
 
 </div>
 
@@ -35,22 +20,30 @@
 
 ## Screenshots
 
+<p align="center">
+  <a href="docs/screenshots/readme-connected-tv.jpg"><img src="docs/screenshots/readme-connected-tv.jpg" width="174" alt="TV Tools home screen showing a connected TV, the Connect button and storage, CPU and memory status"></a>
+  <a href="docs/screenshots/readme-installed-apps.jpg"><img src="docs/screenshots/readme-installed-apps.jpg" width="240" alt="TV Tools installed apps screen with search, sorting and a running apps filter"></a>
+</p>
+
+<p align="center"><sub>Connected TV and installed apps. Device details are hidden in these screenshots.</sub></p>
+
+<details>
+<summary>More screenshots and all 12 themes</summary>
+
 <table>
 <tr>
-<td width="25%" align="center"><a href="docs/screenshots/home-connect.jpg"><img src="docs/screenshots/home-connect.jpg" width="100%" alt="Home screen with the connected TV, storage, CPU, memory and network at a glance"></a><br><sub><b>Your TV at a glance</b></sub></td>
 <td width="25%" align="center"><a href="docs/screenshots/tv-tweaks.jpg"><img src="docs/screenshots/tv-tweaks.jpg" width="100%" alt="TV tweaks with Private DNS, faster animations, cache clearing and power controls"></a><br><sub><b>Tweaks in one tap</b></sub></td>
 <td width="25%" align="center"><a href="docs/screenshots/shell.jpg"><img src="docs/screenshots/shell.jpg" width="100%" alt="A shell session on the TV with keyboard and command buttons"></a><br><sub><b>A real shell on the TV</b></sub></td>
 <td width="25%" align="center"><a href="docs/screenshots/launchers.jpg"><img src="docs/screenshots/launchers.jpg" width="100%" alt="Launcher recommendations with the current home screen and install state"></a><br><sub><b>Pick the home screen</b></sub></td>
+<td width="25%" align="center"><a href="docs/screenshots/remote-dpad.jpg"><img src="docs/screenshots/remote-dpad.jpg" width="100%" alt="D-pad remote with navigation, volume, power and quick keys"></a><br><sub><b>A real remote</b></sub></td>
 </tr>
 <tr>
-<td width="25%" align="center"><a href="docs/screenshots/apps.jpg"><img src="docs/screenshots/apps.jpg" width="100%" alt="Installed apps list with search, sorting and a running apps filter"></a><br><sub><b>Every app on the TV</b></sub></td>
-<td width="25%" align="center"><a href="docs/screenshots/remote-dpad.jpg"><img src="docs/screenshots/remote-dpad.jpg" width="100%" alt="D-pad remote with navigation, volume, power and quick keys"></a><br><sub><b>A real remote</b></sub></td>
 <td width="25%" align="center"><a href="docs/screenshots/files.jpg"><img src="docs/screenshots/files.jpg" width="100%" alt="File manager browsing the TV's folders"></a><br><sub><b>Browse the TV's files</b></sub></td>
 <td width="25%" align="center"><a href="docs/screenshots/tweaks.jpg"><img src="docs/screenshots/tweaks.jpg" width="100%" alt="Device status rings for storage, RAM, CPU and network"></a><br><sub><b>Live device status</b></sub></td>
-</tr>
-<tr>
 <td width="25%" align="center"><a href="docs/screenshots/settings.jpg"><img src="docs/screenshots/settings.jpg" width="100%" alt="Appearance settings with quick looks and accent colours"></a><br><sub><b>Make it yours</b></sub></td>
 <td width="25%" align="center"><a href="docs/screenshots/upload-dialog.jpg"><img src="docs/screenshots/upload-dialog.jpg" width="100%" alt="Upload to TV dialog with the destination folder and file pickers"></a><br><sub><b>Send files anywhere</b></sub></td>
+</tr>
+<tr>
 <td width="25%" align="center"><a href="docs/screenshots/music.jpg"><img src="docs/screenshots/music.jpg" width="100%" alt="Music library from the TV with a playback bar"></a><br><sub><b>Play the TV's music</b></sub></td>
 <td width="25%" align="center"><a href="docs/screenshots/support.jpg"><img src="docs/screenshots/support.jpg" width="100%" alt="Support and other projects screen with GitHub links"></a><br><sub><b>Help and updates</b></sub></td>
 </tr>
@@ -80,6 +73,8 @@
 </tr>
 </table>
 
+</details>
+
 <details>
 <summary>Project illustration</summary>
 
@@ -89,6 +84,17 @@
 </picture>
 
 </details>
+
+<p align="center"><sub><a href="#compare-android-tv-toolboxes">Compare</a> · <a href="https://github.com/Avithegod2010/TV-Tools/releases">Release notes</a> · <a href="obtainium://add/https://github.com/Avithegod2010/TV-Tools">Add to Obtainium</a></sub></p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/size-under%2035%20MB-2F6F6B?style=flat-square" alt="APK size: under 35 MB">
+  <img src="https://img.shields.io/badge/tracking-none-2F6F6B?style=flat-square" alt="No tracking">
+  <img src="https://img.shields.io/badge/root-not%20needed-2F6F6B?style=flat-square" alt="No root needed">
+  <img src="https://img.shields.io/badge/languages-7-2F6F6B?style=flat-square" alt="7 languages">
+  <img src="https://img.shields.io/badge/license-MIT-2F6F6B?style=flat-square" alt="MIT license">
+  <img src="https://img.shields.io/github/v/release/Avithegod2010/TV-Tools?style=flat-square&color=2F6F6B&label=release" alt="Latest release">
+</p>
 
 <a name="-features"></a>
 
