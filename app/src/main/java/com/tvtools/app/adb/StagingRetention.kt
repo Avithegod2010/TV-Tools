@@ -1,22 +1,23 @@
 package com.tvtools.app.adb
 
-/** The only /data/local/tmp entries the staging sweep may delete. */
-private val STAGING_ENTRY_NAME = Regex("tvtools_(?:install|split)_[A-Za-z0-9-]{1,40}(?:\\.apk)?")
+private const val STAGING_DIRECTORY = "/data/local/tmp/"
+private val SHORT_ID = "[0-9a-f]{8}"
+private val UUID_ID = "$SHORT_ID-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+private val SINGLE_APK = Regex("tvtools_install_(?:$SHORT_ID|$UUID_ID)\\.apk")
+private val SPLIT_DIRECTORY = Regex("tvtools_split_$SHORT_ID")
+private val SPLIT_MEMBER = Regex("(tvtools_split_$SHORT_ID)/(?:0|[1-9][0-9]?)\\.apk")
 
-/**
- * Names from an `ls -1 /data/local/tmp` listing that are this app's staging entries and
- * no longer referenced by a pending transfer. Everything else is left alone.
- */
-internal fun stagingSweepNames(listing: String, keepIds: Set<String>): List<String> =
-    listing.replace("\r\n", "\n").lineSequence()
-        .map { it.trim() }
-        .filter { STAGING_ENTRY_NAME.matches(it) }
-        .filter { name ->
-            val id = when {
-                name.startsWith("tvtools_install_") -> name.removePrefix("tvtools_install_")
-                name.startsWith("tvtools_split_") -> name.removePrefix("tvtools_split_")
-                else -> ""
-            }.take(8)
-            id.isNotEmpty() && id !in keepIds
-        }
+/** The listing entry corresponding to this staged APK, including the parent for split APKs. */
+internal fun installStagingEntry(path: String): String? {
+    if (!path.startsWith(STAGING_DIRECTORY)) return null
+    val relative = path.removePrefix(STAGING_DIRECTORY)
+    if (SINGLE_APK.matches(relative)) return relative
+    return SPLIT_MEMBER.matchEntire(relative)?.groupValues?.get(1)
+}
+
+/** Exact generated names from the listing; arbitrary paths and lookalike names are not ours. */
+internal fun stagingSweepNames(listing: String, keepEntries: Set<String> = emptySet()): List<String> =
+    listing.lineSequence()
+        .filter { SINGLE_APK.matches(it) || SPLIT_DIRECTORY.matches(it) }
+        .filterNot { it in keepEntries }
         .toList()

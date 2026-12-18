@@ -68,7 +68,11 @@ class TransferPathsTest {
 
         val cleaned = sanitizeRestoredTask(task, stage)
 
-        assertEquals(listOf(good.absolutePath), cleaned.cachedPaths)
+        assertTrue(cleaned.cachedPaths.isEmpty())
+        assertEquals(
+            listOf(good.absolutePath),
+            sanitizeRestoredTask(task.copy(cachedPaths = listOf(good.absolutePath)), stage).cachedPaths,
+        )
         assertEquals(listOf("/data/local/tmp/tvtools_install_ab12cd34.apk"), cleaned.remotePaths)
         assertNull(cleaned.remotePath)
     }

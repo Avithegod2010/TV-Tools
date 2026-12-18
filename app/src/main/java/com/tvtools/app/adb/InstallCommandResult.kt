@@ -32,3 +32,53 @@ internal fun installReplyIsExplicitError(output: String): Boolean {
             trimmed.startsWith("exception:") || trimmed.startsWith("exception ")
     }
 }
+
+internal enum class InstallReply { SUCCESS, REJECTED, UNCONFIRMED }
+
+/** Only a standalone success verdict counts; conflicting errors take priority. */
+internal fun interpretInstallReply(output: String): InstallReply = when {
+    installReplyIsExplicitError(output) ||
+        output.lineSequence().any {
+            val line = it.trim()
+            line.equals("Failure", ignoreCase = true) ||
+                line.startsWith("Failure [", ignoreCase = true) ||
+                line.startsWith("Failure:", ignoreCase = true)
+        } -> InstallReply.REJECTED
+    output.lineSequence().any { it.trim().equals("Success", ignoreCase = true) } ->
+        InstallReply.SUCCESS
+    else -> InstallReply.UNCONFIRMED
+}
+
+internal data class InstalledPackage(
+    val versionCode: Long?,
+    val versionName: String? = null,
+    val lastUpdateTime: String? = null,
+    val confirmedAbsent: Boolean = false,
+)
+
+/** A blank, failed, or unfamiliar package query is unknown, not an uninstalled app. */
+internal fun parseInstalledPackage(output: String, packageName: String): InstalledPackage? {
+    val lines = output.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
+    if (lines == listOf("Unable to find package: $packageName")) {
+        return InstalledPackage(versionCode = null, confirmedAbsent = true)
+    }
+    // A dump can include other packages or an older hidden-system record of the same
+    // package. Only the live entry in the Packages section is evidence.
+    val targetHeader = "Package [$packageName] ("
+    val fields = output.lineSequence()
+        .dropWhile { it.trim() != "Packages:" }
+        .drop(1)
+        .takeWhile { it.isBlank() || it.first().isWhitespace() }
+        .dropWhile { !it.trimStart().startsWith(targetHeader) }
+        .drop(1)
+        .takeWhile { it.isNotBlank() && !it.trimStart().startsWith("Package [") }
+        .map { it.trim() }
+        .toList()
+    val version = fields.firstOrNull { it.startsWith("versionCode=") }
+        ?.substringAfter('=')?.substringBefore(' ')?.toLongOrNull() ?: return null
+    val name = fields.firstOrNull { it.startsWith("versionName=") }
+        ?.substringAfter('=')?.takeIf { it.isNotEmpty() }
+    val updated = fields.firstOrNull { it.startsWith("lastUpdateTime=") }
+        ?.substringAfter('=')?.takeIf { it.isNotEmpty() }
+    return InstalledPackage(version, name, updated)
+}

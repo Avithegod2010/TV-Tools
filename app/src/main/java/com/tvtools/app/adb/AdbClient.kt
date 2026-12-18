@@ -1442,13 +1442,6 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         return Regex("""versionName=(\S+)""").find(output)?.groupValues?.get(1)
     }
 
-    /** Version code and update time of an installed package, for install verification. */
-    internal data class InstalledPackage(
-        val versionCode: Long?,
-        val versionName: String? = null,
-        val lastUpdateTime: String? = null,
-    )
-
     /**
      * Upload a file that must stay on the TV after the call, so a retry can reuse the
      * verified copy instead of sending every byte again. The caller owns the remote path.
@@ -1475,22 +1468,32 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     }
 
     /** Install a split set that is already staged on the TV. The files are left for a retry. */
-    internal suspend fun installStagedSplitApks(remotePaths: List<String>, bytes: Long): String {
+    internal suspend fun installStagedSplitApks(
+        remotePaths: List<String>,
+        bytes: Long,
+        onDispatch: () -> Unit,
+    ): String {
         val paths = remotePaths.joinToString(" ") { adbShellQuote(it) }
         return runPmInstall(
             withoutGrant = "pm install-multiple -r $paths",
             withGrant = "pm install-multiple -r -g $paths",
             timeoutMs = installTimeoutMs(bytes),
+            onDispatch = onDispatch,
         )
     }
 
     /** Install an APK that is already staged on the TV. The file is left for a retry. */
-    internal suspend fun installStagedApk(remotePath: String, bytes: Long): String {
+    internal suspend fun installStagedApk(
+        remotePath: String,
+        bytes: Long,
+        onDispatch: () -> Unit,
+    ): String {
         val quoted = adbShellQuote(remotePath)
         return runPmInstall(
             withoutGrant = "pm install -r $quoted",
             withGrant = "pm install -r -g $quoted",
             timeoutMs = installTimeoutMs(bytes),
+            onDispatch = onDispatch,
         )
     }
 
@@ -1503,9 +1506,11 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         withoutGrant: String,
         withGrant: String,
         timeoutMs: Long,
+        onDispatch: () -> Unit = {},
     ): String {
         val useGrant = installGrantFlag().isNotEmpty()
         val command = if (useGrant) withGrant else withoutGrant
+        onDispatch()
         val output = exec(command, timeoutMs = timeoutMs, detachOnTimeout = false)
         if (useGrant && installReplyShowsUnknownGrantOption(output)) {
             Diagnostics.record("adb", "pm rejected -g; retrying install without it")
@@ -1526,12 +1531,12 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         return if (sdk != null && sdk < 23) "" else "-g "
     }
 
-    /** What the TV currently has installed, or null when the package is absent. */
+    /** What the TV reports about a package, or null when the query is inconclusive. */
     internal suspend fun installedPackage(packageName: String): InstalledPackage? {
         val quoted = adbShellQuote(packageName)
         val output = try {
             exec(
-                "dumpsys package $quoted 2>/dev/null | grep -m3 -E 'versionCode=|versionName=|lastUpdateTime='",
+                "dumpsys package $quoted 2>/dev/null",
                 timeoutMs = 10_000,
                 detachOnTimeout = false,
             )
@@ -1540,14 +1545,7 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
         } catch (_: Exception) {
             return null
         }
-        if (output.isBlank()) return null
-        val version = Regex("""versionCode=(\d+)""").find(output)
-            ?.groupValues?.get(1)?.toLongOrNull() ?: return null
-        val name = Regex("""versionName=(\S+)""").find(output)
-            ?.groupValues?.get(1)?.trim()
-        val updated = Regex("""lastUpdateTime=([^\r\n]+)""").find(output)
-            ?.groupValues?.get(1)?.trim()
-        return InstalledPackage(version, name, updated)
+        return parseInstalledPackage(output, packageName)
     }
 
     internal suspend fun removeRemoteFile(path: String) {
@@ -1557,32 +1555,25 @@ class AdbClient internal constructor(context: Context, private val networks: Lan
     }
 
     /**
-     * Remove staging files left by earlier runs whose task no longer exists. [keepIds]
-     * holds the id prefixes still referenced by a pending transfer. The listing and every
-     * deletion are pinned to [expectedHost]: a TV switch mid-sweep loses the session
-     * instead of deleting files on the new TV.
+     * Remove only our abandoned install staging. Check the live keep set after the listing,
+     * since another coroutine can register staging while it is being fetched.
      */
-    internal suspend fun cleanupInstallStaging(keepIds: Set<String>, expectedHost: String) {
+    internal suspend fun cleanupInstallStaging(expectedHost: String, keepEntries: () -> Set<String>) {
         withDeviceSession(expectedHost) {
-            val listing = try {
-                exec(
-                    "ls -1 /data/local/tmp 2>/dev/null | grep -E '^tvtools_(install|split)_'",
-                    timeoutMs = 10_000,
-                    detachOnTimeout = false,
-                )
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                return@withDeviceSession
-            }
-            stagingSweepNames(listing, keepIds).forEach { name ->
-                runCatching {
-                    exec(
-                        "rm -rf " + adbShellQuote("/data/local/tmp/$name"),
-                        timeoutMs = 8_000,
-                        detachOnTimeout = false,
-                    )
+            val listing = exec(
+                "ls -1 /data/local/tmp",
+                timeoutMs = 10_000,
+                detachOnTimeout = false,
+            )
+            for (name in stagingSweepNames(listing)) {
+                if (name in keepEntries()) continue
+                val path = adbShellQuote("/data/local/tmp/$name")
+                val cleanup = if (name.endsWith(".apk")) {
+                    "if [ -f $path ] && [ ! -L $path ]; then rm -f $path; fi"
+                } else {
+                    "if [ -d $path ] && [ ! -L $path ]; then rm -rf $path; fi"
                 }
+                exec(cleanup, timeoutMs = 8_000, detachOnTimeout = false)
             }
         }
     }

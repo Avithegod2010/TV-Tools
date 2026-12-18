@@ -8,7 +8,9 @@ import android.text.format.Formatter
 import com.tvtools.app.R
 import com.tvtools.app.adb.AdbClient
 import com.tvtools.app.adb.ConnectionRecovery
-import com.tvtools.app.adb.installReplyIsExplicitError
+import com.tvtools.app.adb.InstallReply
+import com.tvtools.app.adb.installStagingEntry
+import com.tvtools.app.adb.interpretInstallReply
 import com.tvtools.app.data.Diagnostics
 import com.tvtools.app.data.Prefs
 import com.tvtools.app.util.copyLimited
@@ -73,14 +75,18 @@ internal class TransferCoordinator(
     private var notificationJob: Job? = null
     private var pendingPersist = false
     private var pendingNotification = false
-    private var cleanupDone = false
+    private val sweptHosts = mutableSetOf<String>()
+    private var localSweepDone = false
 
     init {
         val restored = store.load().map { stored ->
             // A task that was running when the process died cannot be trusted to continue,
             // and its persisted paths are only usable if they are still the app's own.
             val task = sanitizeRestoredTask(stored, stageDir)
-            val cached = task.cachedPaths.filter { File(it).exists() }
+            // A lost split member invalidates the whole set. Do not shrink it into a
+            // different set (or a single APK) after restoring the queue.
+            val cached = if (task.kind == TransferKind.INSTALL) task.cachedPaths else
+                task.cachedPaths.filter { File(it).exists() }
             task.copy(
                 stage = TransferStage.INTERRUPTED,
                 restored = true,
@@ -114,7 +120,10 @@ internal class TransferCoordinator(
         scope.launch {
             // Retry the sweep on each new session; a dropped session during startup must
             // not leave staging files on the TV for the rest of the install's life.
-            adb.connections.filterNotNull().collect { if (!cleanupDone) sweepOrphans() }
+            adb.connections.filterNotNull().collect {
+                val host = adb.connectedDevice?.preferencesHost
+                if (host != null && host !in sweptHosts) sweepOrphans(host)
+            }
         }
     }
 
@@ -379,7 +388,8 @@ internal class TransferCoordinator(
                     e,
                 )
                 if (e is InstallRejected) throw e
-                if (verifyLanded(id)) {
+                val uncertain = e as? InstallUnconfirmed
+                if (uncertain != null && verifyLanded(id, uncertain.before)) {
                     succeed(id)
                     return
                 }
@@ -398,6 +408,10 @@ internal class TransferCoordinator(
                 // back before spending the next attempt, up to a bounded window.
                 if (!waitForSession(id, RETRY_WINDOW_MS)) throw e
                 delay(700)
+                if (uncertain != null && verifyLanded(id, uncertain.before)) {
+                    succeed(id)
+                    return
+                }
             }
         }
     }
@@ -435,32 +449,14 @@ internal class TransferCoordinator(
             throw IOException(app.getString(R.string.transfer_install_no_space, needed, available))
         }
 
-        if (!task.baselineCaptured && task.packageName.isNullOrBlank()) {
-            Diagnostics.record("transfer", "install package unknown; the TV cannot be checked against a snapshot")
+        // Restore the same generated paths even if the recorded list was incomplete.
+        val remotePaths = if (files.size > 1) {
+            files.indices.map { index -> "/data/local/tmp/tvtools_split_${id.take(8)}/$index.apk" }
+        } else {
+            listOf("/data/local/tmp/tvtools_install_${id.take(8)}.apk")
         }
-        if (!task.baselineCaptured && !task.packageName.isNullOrBlank()) {
-            val before = adb.withDeviceSession(host) { adb.installedPackage(task.packageName!!) }
-            update(id) {
-                it.copy(
-                    baselineCaptured = true,
-                    previousVersionCode = before?.versionCode,
-                    previousVersionName = before?.versionName,
-                    previousUpdateTime = before?.lastUpdateTime,
-                    predictedState = packageState(before?.versionCode, it.incomingVersionCode),
-                )
-            }
-            Diagnostics.record(
-                "transfer",
-                "install baseline ${task.packageName}: ${before?.versionCode ?: "absent"} -> ${task.incomingVersionCode}",
-            )
-        }
-
-        val remotePaths = task.remotePaths.ifEmpty {
-            if (files.size > 1) {
-                files.indices.map { index -> "/data/local/tmp/tvtools_split_${id.take(8)}/$index.apk" }
-            } else {
-                listOf("/data/local/tmp/tvtools_install_${id.take(8)}.apk")
-            }
+        if (remotePaths.any { installStagingEntry(it) == null }) {
+            throw IOException(app.getString(R.string.transfer_apk_copy_missing))
         }
         update(id) { it.copy(remotePath = remotePaths.first(), remotePaths = remotePaths) }
         // A split set is staged in its own directory; the upload command cannot create it.
@@ -494,37 +490,48 @@ internal class TransferCoordinator(
         }
 
         update(id) { it.copy(stage = TransferStage.INSTALLING) }
-        val result = adb.withDeviceSession(host) {
-            if (remotePaths.size > 1) {
-                adb.installStagedSplitApks(remotePaths, total)
-            } else {
-                adb.installStagedApk(remotePaths.first(), total)
+        var before: PackageSnapshot? = null
+        var dispatched = false
+        val result = try {
+            adb.withDeviceSession(host) {
+                val installed = task.packageName?.takeIf { it.isNotBlank() }?.let { adb.installedPackage(it) }
+                before = installed?.let { PackageSnapshot(it.versionCode, it.lastUpdateTime, it.confirmedAbsent) }
+                update(id) {
+                    it.copy(
+                        baselineCaptured = installed != null,
+                        previousVersionCode = installed?.versionCode,
+                        previousVersionName = installed?.versionName,
+                        previousUpdateTime = installed?.lastUpdateTime,
+                        predictedState = when {
+                            installed?.confirmedAbsent == true -> PackageState.ABSENT
+                            installed?.versionCode != null && it.incomingVersionCode != null ->
+                                packageState(installed.versionCode, it.incomingVersionCode)
+                            else -> null
+                        },
+                    )
+                }
+                if (remotePaths.size > 1) {
+                    adb.installStagedSplitApks(remotePaths, total) { dispatched = true }
+                } else {
+                    adb.installStagedApk(remotePaths.first(), total) { dispatched = true }
+                }
             }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (!dispatched) throw e
+            throw InstallUnconfirmed(app.getString(R.string.install_no_confirmation), before, e)
         }
         val reply = result.replace(Regex("\\s+"), " ").trim()
         Diagnostics.record(
             "transfer",
             "pm reply (${task.packageName ?: task.label}): ${reply.take(160).ifBlank { "<empty>" }}",
         )
-        if (result.contains("Success", ignoreCase = true)) {
-            Diagnostics.record("transfer", "pm reported success for ${task.packageName}")
-            return
-        }
-        if (result.contains("Failure", ignoreCase = true)) {
-            // A package manager verdict (signature, storage, parse error) will not change
-            // by trying the same file again, so only unknown failures get the retry.
-            val error = IOException(installFailureText(result))
-            if (classifyInstallFailure(result) != InstallFailureKind.UNKNOWN) {
-                throw InstallRejected(error.message ?: installFailureText(result))
-            }
-            throw error
-        }
-        // A blank or unexpected reply is not a verdict; the TV decides.
-        if (!verifyLanded(id)) {
-            // An "Error: ..." line from the shell is the real answer; show it instead of
-            // hiding it behind the generic "not confirmed" message.
-            if (installReplyIsExplicitError(result)) throw IOException(installFailureText(result))
-            throw IOException(app.getString(R.string.install_no_confirmation))
+        when (interpretInstallReply(result)) {
+            InstallReply.SUCCESS -> Diagnostics.record("transfer", "pm reported success for ${task.packageName}")
+            InstallReply.REJECTED -> throw InstallRejected(installFailureText(result))
+            InstallReply.UNCONFIRMED ->
+                throw InstallUnconfirmed(app.getString(R.string.install_no_confirmation), before)
         }
     }
 
@@ -601,36 +608,30 @@ internal class TransferCoordinator(
 
     // ---------------- verification ----------------
 
-    private suspend fun verifyLanded(id: String): Boolean {
+    private suspend fun verifyLanded(id: String, before: PackageSnapshot?): Boolean {
         val task = current(id) ?: return false
         if (task.kind != TransferKind.INSTALL) return false
         val host = task.expectedHost ?: return false
-        val packageName = task.packageName
-        // Without a package name and a pre-install snapshot a matching version proves
-        // nothing: it may be the copy that was already there before this transfer started.
-        if (!task.baselineCaptured || packageName.isNullOrBlank()) {
-            Diagnostics.record(
-                "transfer",
-                "cannot verify ${task.label}: " +
-                    if (packageName.isNullOrBlank()) "package name unknown" else "no pre-install snapshot",
-            )
-            return false
-        }
+        val packageName = task.packageName?.takeIf { it.isNotBlank() } ?: return false
+        // Never infer success from a persisted or unreadable baseline.
+        if (before == null || task.incomingVersionCode == null) return false
         if (adb.connectedDevice?.preferencesHost != host) return false
-        val after = runCatching {
+        val after = try {
             adb.withDeviceSession(host) { adb.installedPackage(packageName) }
-        }.getOrNull()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
         val landed = installLandedFromState(
-            before = PackageSnapshot(task.previousVersionCode, task.previousUpdateTime),
-            after = after?.let { PackageSnapshot(it.versionCode, it.lastUpdateTime) },
+            before = before,
+            after = after?.let { PackageSnapshot(it.versionCode, it.lastUpdateTime, it.confirmedAbsent) },
             incomingVersionCode = task.incomingVersionCode,
-            predicted = task.predictedState,
-            requireChangedUpdateTime = task.predictedState == PackageState.SAME_VERSION,
         )
         Diagnostics.record(
             "transfer",
             "verify $packageName landed=$landed incoming=${task.incomingVersionCode} " +
-                "before=${task.previousVersionCode}/${task.previousUpdateTime ?: "-"} " +
+                "before=${before.versionCode}/${before.lastUpdateTime ?: "-"} " +
                 "after=${after?.versionCode}/${after?.lastUpdateTime ?: "-"}",
         )
         return landed
@@ -910,46 +911,56 @@ internal class TransferCoordinator(
         val host = task.expectedHost
         if (host != null && adb.connectedDevice?.preferencesHost == host) {
             runCatching {
-                task.remotePaths.filter { isStagingRemotePath(it) }
-                    .forEach { remote -> adb.removeRemoteFile(remote) }
+                adb.withDeviceSession(host) {
+                    task.remotePaths.filter { installStagingEntry(it) != null }
+                        .forEach { remote -> adb.removeRemoteFile(remote) }
+                }
             }
         }
     }
 
-    /**
-     * Delete staging files from earlier runs, keeping only the ones a restored task can
-     * still reuse. Runs once, after the first connection.
-     */
-    private suspend fun sweepOrphans() {
-        val keep = _tasks.value.flatMap { it.remotePaths }
-            .mapNotNull { path ->
-                path.substringAfterLast("tvtools_install_", "")
-                    .substringAfterLast("tvtools_split_", "")
-                    .take(8)
-                    .takeIf { it.length == 8 }
+    /** Clean up once per connected TV, keeping staging for incomplete or retryable installs. */
+    private suspend fun sweepOrphans(host: String) {
+        try {
+            adb.cleanupInstallStaging(host) {
+                _tasks.value.asSequence()
+                    .filter { task ->
+                        task.kind == TransferKind.INSTALL && task.expectedHost == host &&
+                            task.stage != TransferStage.DONE && task.stage != TransferStage.CANCELLED
+                    }
+                    .flatMap { (it.remotePaths + listOfNotNull(it.remotePath)).asSequence() }
+                    .mapNotNull(::installStagingEntry)
+                    .toSet()
             }
-            .toSet()
-        val host = adb.connectedDevice?.preferencesHost ?: return
-        val swept = runCatching { adb.cleanupInstallStaging(keep, host) }
-        if (swept.isFailure) {
-            // Try again on the next connection instead of giving up for this process.
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
             Diagnostics.record("transfer", "staging sweep deferred")
             return
         }
-        cleanupDone = true
-        // Local stage folders with no task are dead weight.
-        val referenced = _tasks.value.flatMap { it.cachedPaths }.toSet()
-        val liveIds = _tasks.value.filterNot { it.isFinished }.map { it.id }.toSet()
-        stageDir.listFiles()?.forEach { directory ->
-            val used = directory.name in liveIds ||
-                directory.listFiles()?.any { it.absolutePath in referenced } == true
-            if (!used) runCatching { directory.deleteRecursively() }
+        sweptHosts += host
+        if (!localSweepDone) {
+            localSweepDone = true
+            // A newly created task owns its folder before it has cached files to reference.
+            stageDir.listFiles()?.forEach { directory ->
+                val used = _tasks.value.any { task ->
+                    task.id == directory.name ||
+                        task.cachedPaths.any { File(it).parentFile == directory }
+                }
+                if (!used) runCatching { directory.deleteRecursively() }
+            }
         }
         Diagnostics.record("transfer", "swept staging files")
     }
 
     /** The TV's package manager rejected the APK with a definite failure. */
     private class InstallRejected(message: String) : IOException(message)
+
+    private class InstallUnconfirmed(
+        message: String,
+        val before: PackageSnapshot?,
+        cause: Exception? = null,
+    ) : IOException(message, cause)
 
     private companion object {
         const val PERSIST_DELAY_MS = 400L

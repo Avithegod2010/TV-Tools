@@ -110,32 +110,25 @@ internal fun packageState(installed: Long?, incoming: Long?): PackageState = whe
 }
 
 /**
- * Did this install actually land? A version comparison is enough for a new install or an
- * upgrade. A reinstall of the same version cannot be proven that way, because the old copy
- * already reports the same version, so it needs a changed update time.
+ * A missing or failed query is not evidence of absence. Require the exact incoming
+ * version, and either a proven new install, a version change, or a proven reinstall.
  */
 internal fun installLandedFromState(
     before: PackageSnapshot?,
     after: PackageSnapshot?,
     incomingVersionCode: Long?,
-    predicted: PackageState?,
-    requireChangedUpdateTime: Boolean,
 ): Boolean {
-    if (after == null) return false
-    val version = after.versionCode
-    if (version == null || incomingVersionCode == null) return false
-    return when {
-        // A reinstall must move lastUpdateTime; the version alone proves nothing.
-        requireChangedUpdateTime || predicted == PackageState.SAME_VERSION ->
-            after.lastUpdateTime != null && after.lastUpdateTime != before?.lastUpdateTime
-
-        before == null -> version == incomingVersionCode
-        else -> version >= incomingVersionCode
-    }
+    if (before == null || incomingVersionCode == null || after?.versionCode != incomingVersionCode) return false
+    val previous = before.versionCode ?: return before.confirmedAbsent
+    if (previous != incomingVersionCode) return true
+    val beforeUpdate = before.lastUpdateTime?.takeIf { it.isNotBlank() } ?: return false
+    val afterUpdate = after.lastUpdateTime?.takeIf { it.isNotBlank() } ?: return false
+    return beforeUpdate != afterUpdate
 }
 
-/** Version and update time from `dumpsys package`; null fields when the TV hides them. */
+/** Version and update time from `dumpsys package`, or an explicit absent verdict. */
 data class PackageSnapshot(
     val versionCode: Long? = null,
     val lastUpdateTime: String? = null,
+    val confirmedAbsent: Boolean = false,
 )
