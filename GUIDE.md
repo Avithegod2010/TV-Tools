@@ -57,6 +57,11 @@ addresses, device names/serials and the QR payload are pixelated for privacy.
 | 🎨 **Customization** | **Per-TV look profiles** (accent, theme, skin, text size, density, contrast, motion, sound), **remote layout editor** (columns, D-pad size, hidden rows, quick-key order, one-handed dock), **7 remote skins** incl. Glass/Neon/Media-first/Classic, **palette matched from the TV screen**, **3 launcher icon variants**, sound packs, kids theme, portable look sharing |
 | 🖼 **Gallery & files** | **Per-TV screenshot folders**, date timeline, **multi-select share/delete**, **Show on TV**, automatic **10/25/50/100/unlimited retention**, **grid/list file manager**, health rings |
 
+## Choosing an APK and sorting files
+
+- **Files** browses storage on the connected TV. TV Tools remembers your sort choice there: **Name**, **Size**, or **Date**.
+- **Install APK** opens Android’s file picker on your phone. If you picked an APK before, TV Tools can suggest where to start. Android may open a different location and controls which sort options are available and whether they stick. Changing the sort in **Files** does not change this picker.
+
 ## Privacy and security
 
 - **No analytics, no telemetry, no ads, no cloud.** The app only talks to the TV on your local network.

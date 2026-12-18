@@ -34,76 +34,38 @@ class TransferLogicTest {
     }
 
     @Test
-    fun `a new install is proven by the published version`() {
-        assertTrue(
-            installLandedFromState(
-                before = null,
-                after = PackageSnapshot(versionCode = 5, lastUpdateTime = "t1"),
-                incomingVersionCode = 5,
-                predicted = PackageState.ABSENT,
-                requireChangedUpdateTime = false,
-            ),
-        )
-        assertFalse(
-            installLandedFromState(
-                before = null,
-                after = PackageSnapshot(versionCode = 4, lastUpdateTime = "t1"),
-                incomingVersionCode = 5,
-                predicted = PackageState.ABSENT,
-                requireChangedUpdateTime = false,
-            ),
-        )
+    fun `a fresh install requires confirmed absence and the exact incoming version`() {
+        val absent = PackageSnapshot(confirmedAbsent = true)
+        assertTrue(installLandedFromState(absent, PackageSnapshot(5), 5))
+        assertFalse(installLandedFromState(absent, PackageSnapshot(4), 5))
+        assertFalse(installLandedFromState(absent, PackageSnapshot(6), 5))
+        assertFalse(installLandedFromState(null, PackageSnapshot(5), 5))
+        assertFalse(installLandedFromState(PackageSnapshot(), PackageSnapshot(5), 5))
     }
 
     @Test
-    fun `an upgrade is proven when the version reached the target`() {
-        val before = PackageSnapshot(versionCode = 4, lastUpdateTime = "t1")
-        assertTrue(
-            installLandedFromState(
-                before = before,
-                after = PackageSnapshot(versionCode = 5, lastUpdateTime = "t2"),
-                incomingVersionCode = 5,
-                predicted = PackageState.OLDER,
-                requireChangedUpdateTime = false,
-            ),
-        )
+    fun `the version must change to the exact target`() {
+        assertTrue(installLandedFromState(PackageSnapshot(4), PackageSnapshot(5), 5))
+        assertFalse(installLandedFromState(PackageSnapshot(4), PackageSnapshot(6), 5))
+        assertFalse(installLandedFromState(PackageSnapshot(6, "t1"), PackageSnapshot(6, "t1"), 5))
+        assertFalse(installLandedFromState(PackageSnapshot(6, "t1"), PackageSnapshot(6, "t2"), 5))
     }
 
     @Test
-    fun `a reinstall needs a changed update time, not just a matching version`() {
-        val before = PackageSnapshot(versionCode = 5, lastUpdateTime = "t1")
-        // The old copy already reports version 5. This must not count as success.
-        assertFalse(
-            installLandedFromState(
-                before = before,
-                after = PackageSnapshot(versionCode = 5, lastUpdateTime = "t1"),
-                incomingVersionCode = 5,
-                predicted = PackageState.SAME_VERSION,
-                requireChangedUpdateTime = true,
-            ),
-        )
-        assertTrue(
-            installLandedFromState(
-                before = before,
-                after = PackageSnapshot(versionCode = 5, lastUpdateTime = "t2"),
-                incomingVersionCode = 5,
-                predicted = PackageState.SAME_VERSION,
-                requireChangedUpdateTime = true,
-            ),
-        )
+    fun `a reinstall needs the exact version and two different known update times`() {
+        assertTrue(installLandedFromState(PackageSnapshot(5, "t1"), PackageSnapshot(5, "t2"), 5))
+        assertFalse(installLandedFromState(PackageSnapshot(5, "t1"), PackageSnapshot(5, "t1"), 5))
+        assertFalse(installLandedFromState(PackageSnapshot(5, "t1"), PackageSnapshot(6, "t2"), 5))
+        assertFalse(installLandedFromState(PackageSnapshot(5), PackageSnapshot(5, "t2"), 5))
+        assertFalse(installLandedFromState(PackageSnapshot(5, "t1"), PackageSnapshot(5, " "), 5))
+        assertFalse(installLandedFromState(PackageSnapshot(5, "t1"), PackageSnapshot(5), 5))
     }
 
     @Test
-    fun `a missing snapshot never proves anything`() {
-        assertFalse(
-            installLandedFromState(
-                before = null,
-                after = null,
-                incomingVersionCode = 5,
-                predicted = PackageState.ABSENT,
-                requireChangedUpdateTime = false,
-            ),
-        )
+    fun `missing metadata never proves anything`() {
+        assertFalse(installLandedFromState(PackageSnapshot(5), null, 5))
+        assertFalse(installLandedFromState(PackageSnapshot(4), PackageSnapshot(5), null))
+        assertFalse(installLandedFromState(PackageSnapshot(4), PackageSnapshot(), 5))
     }
 
     @Test

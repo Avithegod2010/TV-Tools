@@ -57,7 +57,9 @@ internal fun sanitizeRestoredTask(task: TransferTask, stageDir: File): TransferT
     val local = task.cachedPaths.filter { isStagingLocalPath(stageDir, it) }
     val remote = task.remotePaths.filter { isStagingRemotePath(it) }
     return task.copy(
-        cachedPaths = local,
+        // A split APK set cannot be restored by silently dropping a rejected member.
+        cachedPaths = if (task.kind == TransferKind.INSTALL && local.size != task.cachedPaths.size)
+            emptyList() else local,
         remotePaths = remote,
         remotePath = task.remotePath?.takeIf { isStagingRemotePath(it) },
     )
