@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_discovery_no_network_title">لا يوجد اتصال بالشبكة المحلية</string>
+    <string name="home_discovery_no_network_body">وصّل الهاتف عبر Wi-Fi أو Ethernet، ثم أعِد البحث. يمكنك أيضًا إضافة التلفزيون باستخدام عنوان IP.</string>
+    <string name="home_discovery_mdns_failed_title">اكتشاف الأجهزة غير متاح</string>
+    <string name="home_discovery_mdns_failed_body">تعذّر بدء الاكتشاف عبر mDNS. اتصل باستخدام عنوان IP، أو تأكّد من اتصال الهاتف بشبكة Wi-Fi نفسها (لا بشبكة الضيوف) ومن تفعيل تصحيح الأخطاء اللاسلكي.</string>
+    <string name="home_discovery_connection_help">المساعدة في الاتصال</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_app_language">اللغة</string>
+    <string name="settings_system_default">الإعداد التلقائي للنظام</string>
+    <string name="settings_accessibility">تسهيل الاستخدام</string>
+    <string name="settings_advanced">إعدادات متقدمة</string>
+    <string name="settings_appearance_advanced_summary">لون التمييز وأيقونة التطبيق ومظهر الأطفال وسمات التلفزيون</string>
+    <string name="settings_accessibility_advanced_summary">كثافة العرض والتباين العالي وإعدادات عمى الألوان</string>
+    <string name="settings_remote_advanced_summary">استجابة الأزرار ووضع الضيف وجهاز التحكم العائم وإشعارات الوسائط</string>
+    <string name="settings_maintenance_advanced_summary">لقطات الشاشة والأداء والتشخيص</string>
+    <string name="settings_open_setup">دليل إعداد التلفزيون</string>
+    <string name="settings_remote_style">نمط جهاز التحكم</string>
+    <string name="settings_app_version">TV Tools · الإصدار %1$s</string>
+    <string name="settings_text_size_percent">%1$d%%</string>
+    <string name="settings_tv_icon">التلفزيون</string>
+    <string name="settings_haptic_strength">قوة الاهتزاز</string>
+    <string name="settings_expand">توسيع</string>
+    <string name="settings_collapse">طيّ</string>
+    <string name="settings_your_tv">تلفزيونك</string>
+    <string name="settings_app_group">التطبيق والبيانات</string>
+    <string name="settings_maintenance">الصيانة والتشخيص</string>
+    <string name="settings_maintenance_tools">الأدوات والتقارير</string>
+    <string name="settings_debloat_list">قائمة التطبيقات الزائدة</string>
+    <string name="settings_auto_connect_on">الاتصال التلقائي مفعّل</string>
+    <string name="settings_auto_connect_off">الاتصال التلقائي متوقف</string>
+    <string name="settings_appearance_details">الأيقونة والإضافات</string>
+    <string name="settings_reading_motion">القراءة والحركة</string>
+    <string name="settings_display_details">تفاصيل العرض</string>
+    <string name="settings_remote_feedback">استجابة الأزرار</string>
+    <string name="settings_help_group">المساعدة والوصول</string>
+    <string name="settings_wake_on_wifi">إيقاظ التلفزيون عند عودة Wi-Fi</string>
+    <string name="settings_wake_on_wifi_summary">يرسل حزمة إيقاظ إذا كان التلفزيون في وضع السكون عند عودة الهاتف إلى الشبكة</string>
+    <string name="settings_connection_behaviour">سلوك الاتصال</string>
+</resources>

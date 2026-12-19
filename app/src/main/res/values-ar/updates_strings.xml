@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_beta_app_name">TV Tools Beta</string>
+    <string name="updates_title">تحديثات التطبيق</string>
+    <string name="updates_row_summary">البحث عن إصدار جديد على GitHub</string>
+    <string name="updates_installed">الإصدار المثبّت · %1$s</string>
+    <string name="updates_beta_channel">القناة التجريبية</string>
+    <string name="updates_stable_channel">القناة المستقرة</string>
+    <string name="updates_github_explanation">تحقّق من تحديثات هذه القناة على GitHub. يبدأ التنزيل عند اختيار تحديث.</string>
+    <string name="updates_unavailable">لا تتوفّر التحديثات من داخل التطبيق في هذه النسخة.</string>
+    <string name="updates_check">البحث عن تحديثات</string>
+    <string name="updates_checking">جارٍ التحقّق من GitHub</string>
+    <string name="updates_current">لديك أحدث إصدار</string>
+    <string name="updates_check_again">التحقّق مجددًا</string>
+    <string name="updates_available">هناك تحديث متاح</string>
+    <string name="updates_download">تنزيل · %1$s</string>
+    <string name="updates_downloading">جارٍ تنزيل التحديث</string>
+    <string name="updates_progress">%1$s من %2$s</string>
+    <string name="updates_ready">جاهز للتثبيت</string>
+    <string name="updates_ready_summary">تم التحقّق من الملف المنزّل. سيطلب منك Android تأكيد التثبيت.</string>
+    <string name="updates_install">تثبيت التحديث</string>
+    <string name="updates_failed">تعذّر إكمال التحديث</string>
+    <string name="updates_try_again">إعادة المحاولة</string>
+    <string name="updates_permission_title">السماح لهذا التطبيق بتثبيت التحديثات</string>
+    <string name="updates_permission_body">اسمح بالتثبيت من TV Tools في إعدادات Android، ثم عُد إلى هنا واضغط على «تثبيت التحديث» مجددًا.</string>
+    <string name="updates_open_settings">فتح إعدادات Android</string>
+    <string name="updates_view_release">عرض الإصدار على GitHub</string>
+    <string name="updates_open_failure">تعذّر على Android فتح هذا الإجراء.</string>
+    <string name="updates_network_error">تعذّر الوصول إلى GitHub. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.</string>
+    <string name="updates_metadata_error">تفاصيل التحديث ناقصة أو غير صالحة. حاول مرة أخرى لاحقًا.</string>
+    <string name="updates_storage_error">تعذّر حفظ التحديث. تحقّق من المساحة المتوفّرة وحاول مرة أخرى.</string>
+    <string name="updates_integrity_error">تعذّر التحقّق من الملف المنزّل. نزّل التحديث مرة أخرى.</string>
+</resources>

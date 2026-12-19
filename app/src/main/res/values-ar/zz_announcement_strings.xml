@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="announcement_beta_title">الانضمام إلى مجموعة TV Tools على Telegram</string>
+    <string name="announcement_beta_body">هذا إشعار تجريبي. انضم إلى قناتنا على Telegram لمتابعة النسخ التجريبية والإبلاغ عن المشكلات وإرسال الملاحظات.</string>
+    <string name="announcement_beta_join">الانضمام إلى \@avithegod_github</string>
+    <string name="announcement_close">إغلاق الإعلان</string>
+    <string name="telegram_channel_handle">\@avithegod_github</string>
+</resources>

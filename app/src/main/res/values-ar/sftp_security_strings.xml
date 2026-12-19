@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sftp_host_key_label">بصمة الخادم SHA-256</string>
+    <string name="sftp_host_key_help">احصل على البصمة من مسؤول خادمك عند الاستخدام الأول أو بعد تغيير المفتاح والتحقّق منه. اترك هذا الحقل فارغًا لإعادة استخدام البصمة المحفوظة.</string>
+    <string name="sftp_host_key_required">أدخِل بصمة الخادم الموثوقة بتنسيق SHA256: قبل الاتصال.</string>
+    <string name="sftp_host_key_invalid">أدخِل بصمة SHA256: بتنسيق OpenSSH.</string>
+    <string name="sftp_host_key_mismatch">لم تتطابق بصمة الخادم. حظر TV Tools الاتصال قبل إرسال كلمة مرورك. تحقّق من البصمة مع مسؤول خادمك.</string>
+    <string name="sftp_host_key_replace_title">هل تريد استبدال البصمة المحفوظة؟</string>
+    <string name="sftp_host_key_replace_help">تابِع فقط إذا أكّد مسؤول خادمك هذه البصمة. سيحفظها TV Tools بعد نجاح الاتصال.</string>
+    <string name="sftp_host_key_replace_action">التحقّق والاتصال</string>
+    <string name="sftp_host_key_save_failed">تعذّر حفظ بصمة الخادم. حاول الاتصال مرة أخرى.</string>
+    <string name="sftp_host_key_retry">تغيّرت البصمة المحفوظة. تحقّق منها ثم حاول مرة أخرى.</string>
+    <string name="sftp_invalid_port">أدخِل رقم منفذ من 1 إلى 65535.</string>
+    <string name="sftp_connection_failed">تعذّر الاتصال بخادم SFTP. تحقّق من العنوان والخادم وبيانات تسجيل الدخول.</string>
+    <string name="sftp_tv_connection_lost">انقطع اتصال التلفزيون المحدد أو تغيّر. أعِد الاتصال وحاول مرة أخرى.</string>
+</resources>

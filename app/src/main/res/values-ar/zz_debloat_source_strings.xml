@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debloat_source_title">قوائم التطبيقات الزائدة</string>
+    <string name="debloat_source_current">القوائم من %1$s</string>
+    <string name="debloat_source_change">تغيير</string>
+    <string name="debloat_source_fallback_warning">جارٍ استخدام القوائم المضمّنة · %1$s</string>
+    <string name="debloat_source_cached_warning">جارٍ استخدام آخر قوائم تم تنزيلها · %1$s</string>
+    <string name="debloat_source_refresh">تحديث القوائم</string>
+    <string name="debloat_source_hero_title">القوائم من %1$s</string>
+    <string name="debloat_source_hero_subtitle">الدليل المضمّن تلقائيًا في TV Tools.</string>
+    <string name="debloat_source_stars">أكثر من 40 ألفًا</string>
+    <string name="debloat_source_about">تأتي هذه القوائم من مشروع CleanYourTV وتُوزَّع بموجب ترخيص MIT. استخدم الدليل المضمّن أو وجّه TV Tools إلى مجلدك الخاص عبر HTTPS.</string>
+    <string name="debloat_source_project_link">مشروع CleanYourTV</string>
+    <string name="debloat_source_change_title">استخدام مجلد القوائم الخاص بك</string>
+    <string name="debloat_source_url_label">رابط مجلد HTTPS</string>
+    <string name="debloat_source_url_hint">مجلد يتضمّن index.json والقوائم بامتداد .txt، مثال: https://example.com/debloat/</string>
+    <string name="debloat_source_invalid_url">استخدم رابط مجلد يبدأ بـ https://.</string>
+    <string name="debloat_source_apply">تطبيق</string>
+    <string name="debloat_source_reset">استخدام قوائم CleanYourTV</string>
+    <string name="debloat_source_saved">تم حفظ القوائم المخصصة</string>
+    <string name="debloat_source_reset_done">تمت استعادة قوائم CleanYourTV</string>
+    <string name="debloat_source_help_title">كيفية استخدام قوائمك الخاصة</string>
+    <string name="debloat_source_help_detail">افتح دليل تنسيق ملف index.json.</string>
+    <string name="debloat_source_preview_title">القوائم المتاحة</string>
+    <string name="debloat_source_preview_count">من %2$s · عدد القوائم: %1$d</string>
+    <string name="debloat_source_preview_empty">لا توجد قوائم متاحة من هذا المصدر.</string>
+    <string name="debloat_source_preview_error">تعذّر التحقّق من هذا المصدر: %1$s</string>
+    <string name="debloat_source_cache_note">يتم عرض آخر نسخة تم تنزيلها.</string>
+    <string name="debloat_source_current_url">رابط المصدر الحالي</string>
+    <string name="debloat_source_open_source">فتح صفحة المصدر</string>
+    <string name="debloat_source_error_fetch">تعذّر تنزيل فهرس القوائم: %1$s</string>
+    <string name="debloat_source_error_parse">فهرس قوائم غير صالح: %1$s</string>
+    <string name="debloat_source_error_bundled">تعذّرت قراءة القوائم المضمّنة: %1$s</string>
+    <string name="debloat_source_error_no_index">لا يحتوي الفهرس على قوائم قابلة للاستخدام.</string>
+    <string name="debloat_source_error_list_fetch">تعذّر تنزيل القائمة: %1$s</string>
+    <string name="debloat_source_error_too_large">حجم الملف المنزّل أكبر من الحد المسموح.</string>
+    <string name="debloat_source_error_empty">أعاد المصدر استجابة فارغة.</string>
+    <string name="debloat_source_error_unknown">تعذّر تحميل قوائم التطبيقات الزائدة.</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launchers_225_title">مشغّلات الشاشة الرئيسية</string>
+    <string name="launchers_225_tool_subtitle">اختر شاشة رئيسية أبسط للتلفزيون</string>
+    <string name="launchers_225_intro">هذه الشاشة التي يفتح عليها التلفزيون. ثبّت مشغّلًا على التلفزيون، ثم اختره في إعدادات الشاشة الرئيسية على التلفزيون.</string>
+    <string name="launchers_225_current_home">الشاشة الرئيسية الحالية</string>
+    <string name="launchers_225_checking">جارٍ التحقّق من التلفزيون…</string>
+    <string name="launchers_225_current_unknown">تعذّرت قراءة تطبيق الشاشة الرئيسية. هل التلفزيون متصل؟</string>
+    <string name="launchers_225_read_failed">تعذّرت القراءة: %1$s</string>
+    <string name="launchers_225_change_home">طريقة التغيير</string>
+    <string name="launchers_225_home_settings_opened">فُتحت إعدادات الشاشة الرئيسية على التلفزيون</string>
+    <string name="launchers_225_home_settings_failed">تعذّر فتح إعدادات الشاشة الرئيسية على هذا التلفزيون</string>
+    <string name="launchers_225_warning">تعيد بعض أجهزة الاستقبال التابعة لشركات الاتصالات المشغّل الأصلي بعد إعادة التشغيل. قد يؤثر تغيير تطبيق الشاشة الرئيسية أيضًا في البحث الصوتي ووظيفة زر الرئيسية في جهاز التحكم الأصلي.</string>
+    <string name="launchers_225_kind_launcher">مشغّل التلفزيون</string>
+    <string name="launchers_225_kind_companion">تطبيق للهاتف</string>
+    <string name="launchers_225_installed">مثبّت</string>
+    <string name="launchers_225_current">الحالي</string>
+    <string name="launchers_225_installed_tv">مثبّت على هذا التلفزيون</string>
+    <string name="launchers_225_installed_phone">مثبّت على هذا الهاتف</string>
+    <string name="launchers_225_open_page">فتح الصفحة الرسمية</string>
+    <string name="launchers_225_install_tv_hint">نزّله على هذا الهاتف، ثم استخدم «تثبيت» لتثبيته على التلفزيون.</string>
+    <string name="launchers_225_install_phone_hint">ثبّت هذا التطبيق على هاتفك ليغيّر الشاشة الرئيسية للتلفزيون نيابةً عنك.</string>
+    <string name="launchers_225_source_play">Google Play</string>
+    <string name="launchers_225_source_github">GitHub</string>
+    <string name="launchers_225_source_fdroid">F-Droid</string>
+    <string name="launchers_225_projectivy_description">شاشة رئيسية خالية من الإعلانات وقابلة للتخصيص بدرجة كبيرة، مع فئات وخلفيات ورقابة أبوية. مجانية مع ترقية مدفوعة اختيارية.</string>
+    <string name="launchers_225_tvos_description">شاشة رئيسية بأسلوب tvOS مع شريط زجاجي وأدوات مصغّرة وميزة مدمجة لتعطيل التطبيقات الزائدة. ترخيص Apache-2.0 وتطوير نشط.</string>
+    <string name="launchers_225_cleanyourtv_description">شاشة Gathin الرئيسية الهادئة بأسلوب Apple TV، التي يثبّتها تطبيق CleanYourTV. تستهلك موارد قليلة وتعمل بالفعل على هذا التلفزيون.</string>
+    <string name="launchers_225_not_installed">غير مثبّت</string>
+</resources>

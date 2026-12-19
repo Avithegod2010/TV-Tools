@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adb_identity_unavailable">تعذّر على TV Tools فتح هوية التلفزيون المحفوظة. افتح قفل هاتفك وحاول مرة أخرى. إذا استمرت المشكلة، تواصل مع الدعم.</string>
+</resources>

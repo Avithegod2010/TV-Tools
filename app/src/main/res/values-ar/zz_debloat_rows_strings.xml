@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debloat_show_not_installed">عرض غير المثبّت</string>
+    <string name="debloat_packages_on_tv">الحزم على هذا التلفزيون</string>
+    <string name="debloat_no_installed">لا توجد أي حزمة من هذه القائمة مثبّتة على التلفزيون. اختر قائمة أخرى أو اعرض الحزم غير المثبّتة.</string>
+</resources>

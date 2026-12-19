@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="upload_destination_label">الوجهة: %1$s</string>
+    <string name="upload_destination_change">تغيير الوجهة</string>
+    <string name="upload_destination_title">إرسال إلى</string>
+    <string name="upload_destination_up">المجلد الأعلى</string>
+    <string name="upload_destination_new">مجلد جديد</string>
+    <string name="upload_destination_create">إنشاء</string>
+    <string name="upload_destination_use">استخدام هذا المجلد</string>
+    <string name="upload_destination_failed">تعذّر عرض المجلدات: %1$s</string>
+    <string name="uploaded_to_path">تم الإرسال إلى %1$s</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_225_customise_title">خصّص التطبيق</string>
+    <string name="setup_225_customise_body">اختر مظهرًا ولون تمييز الآن. يمكنك تغييرهما لاحقًا في الإعدادات.</string>
+    <string name="setup_225_haptics">الاستجابة اللمسية</string>
+    <string name="setup_225_haptics_body">الاهتزاز عند الضغط على المفاتيح والأزرار</string>
+    <string name="setup_225_reduced_motion">تقليل الحركة</string>
+    <string name="setup_225_reduced_motion_body">دون تغيّر في الحجم أو حركة ارتدادية عند الضغط</string>
+</resources>

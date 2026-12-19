@@ -42,6 +42,15 @@ class LocalizationTest {
     }
 
     @Test
+    fun resolvesArabicAndRightToLeftResources() {
+        val arabic = localeContext("ar")
+        assertEquals("الإعدادات", arabic.getString(R.string.settings))
+        assertEquals("TV Tools", arabic.getString(R.string.app_name))
+        assertEquals(android.view.View.LAYOUT_DIRECTION_RTL, arabic.resources.configuration.layoutDirection)
+        assertEquals(AppLanguage.ARABIC, AppLanguage.fromTag("ar-EG"))
+    }
+
+    @Test
     fun selectsRussianPluralForms() {
         val resources = localeContext("ru").resources
         assertEquals("Удалить 1 снимок?", resources.getQuantityString(R.plurals.delete_screenshots, 1, 1))

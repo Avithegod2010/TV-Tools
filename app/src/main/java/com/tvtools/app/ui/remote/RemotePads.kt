@@ -20,6 +20,7 @@ import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -97,6 +98,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -108,6 +110,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -135,6 +138,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -235,8 +240,8 @@ internal fun DPadPad(
 
         HoldKeyButton(
             modifier = Modifier
-                .align(Alignment.CenterStart)
-                .padding(start = edge),
+                .align(AbsoluteAlignment.CenterLeft)
+                .absolutePadding(left = edge),
             onClick = { onSend(KEY_DPAD_LEFT) },
             repeatable = true,
             container = keyColor,
@@ -246,8 +251,8 @@ internal fun DPadPad(
 
         HoldKeyButton(
             modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .padding(end = edge),
+                .align(AbsoluteAlignment.CenterRight)
+                .absolutePadding(right = edge),
             onClick = { onSend(KEY_DPAD_RIGHT) },
             repeatable = true,
             container = keyColor,
@@ -649,18 +654,20 @@ internal fun ClassicPad(onSend: (Int) -> Unit) {
         HoldKeyButton(onClick = { onSend(KEY_DPAD_UP) }, repeatable = true, container = square) {
             Icon(Icons.Default.KeyboardArrowUp, stringResource(R.string.up), Modifier.size(30.dp))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            HoldKeyButton(onClick = { onSend(KEY_DPAD_LEFT) }, repeatable = true, container = square) {
-                Icon(Icons.Default.KeyboardArrowLeft, stringResource(R.string.left), Modifier.size(30.dp))
-            }
-            HoldKeyButton(
-                onClick = { onSend(KEY_DPAD_CENTER) },
-                container = MaterialTheme.colorScheme.primary,
-                tint = MaterialTheme.colorScheme.onPrimary,
-                size = 76,
-            ) { Text("OK", fontWeight = FontWeight.Bold) }
-            HoldKeyButton(onClick = { onSend(KEY_DPAD_RIGHT) }, repeatable = true, container = square) {
-                Icon(Icons.Default.KeyboardArrowRight, stringResource(R.string.right), Modifier.size(30.dp))
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                HoldKeyButton(onClick = { onSend(KEY_DPAD_LEFT) }, repeatable = true, container = square) {
+                    Icon(Icons.Default.KeyboardArrowLeft, stringResource(R.string.left), Modifier.size(30.dp))
+                }
+                HoldKeyButton(
+                    onClick = { onSend(KEY_DPAD_CENTER) },
+                    container = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    size = 76,
+                ) { Text("OK", fontWeight = FontWeight.Bold) }
+                HoldKeyButton(onClick = { onSend(KEY_DPAD_RIGHT) }, repeatable = true, container = square) {
+                    Icon(Icons.Default.KeyboardArrowRight, stringResource(R.string.right), Modifier.size(30.dp))
+                }
             }
         }
         HoldKeyButton(onClick = { onSend(KEY_DPAD_DOWN) }, repeatable = true, container = square) {
@@ -674,11 +681,13 @@ internal fun ClassicPad(onSend: (Int) -> Unit) {
 @Composable
 internal fun MinimalPad(onSend: (Int) -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NavPill(Icons.Default.KeyboardArrowLeft, stringResource(R.string.left)) { onSend(KEY_DPAD_LEFT) }
-            NavPill(Icons.Default.KeyboardArrowUp, stringResource(R.string.up)) { onSend(KEY_DPAD_UP) }
-            NavPill(Icons.Default.KeyboardArrowDown, stringResource(R.string.down)) { onSend(KEY_DPAD_DOWN) }
-            NavPill(Icons.Default.KeyboardArrowRight, stringResource(R.string.right)) { onSend(KEY_DPAD_RIGHT) }
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NavPill(Icons.Default.KeyboardArrowLeft, stringResource(R.string.left)) { onSend(KEY_DPAD_LEFT) }
+                NavPill(Icons.Default.KeyboardArrowUp, stringResource(R.string.up)) { onSend(KEY_DPAD_UP) }
+                NavPill(Icons.Default.KeyboardArrowDown, stringResource(R.string.down)) { onSend(KEY_DPAD_DOWN) }
+                NavPill(Icons.Default.KeyboardArrowRight, stringResource(R.string.right)) { onSend(KEY_DPAD_RIGHT) }
+            }
         }
         Spacer(Modifier.height(10.dp))
         Button(onClick = { onSend(KEY_DPAD_CENTER) }, shape = CircleShape, modifier = Modifier.size(84.dp)) {

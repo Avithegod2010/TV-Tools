@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_white">أبيض</string>
+    <string name="appearance_paper_white">أبيض ورقي</string>
+    <string name="appearance_warm_sand">رملي دافئ</string>
+    <string name="appearance_rose">وردي</string>
+    <string name="appearance_ocean">محيط</string>
+    <string name="appearance_midnight">منتصف الليل</string>
+    <string name="pure_white_surfaces_with_a_touch_of_gray">خلفيات بيضاء ناصعة ولوحات رمادية فاتحة</string>
+    <string name="settings_appearance_more_title">خيارات إضافية للمظهر</string>
+    <string name="settings_display_details_title">تفاصيل العرض</string>
+    <string name="settings_remote_options_title">خيارات جهاز التحكم</string>
+    <string name="settings_maintenance_title">الصيانة</string>
+    <string name="settings_maintenance_details_title">لقطات الشاشة والتشخيص</string>
+    <string name="settings_updates_title">التحديثات</string>
+</resources>

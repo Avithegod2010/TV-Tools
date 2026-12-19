@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostic_attachment_report_title">تقرير التشخيص</string>
+    <string name="diagnostic_attachment_local_help">راجِع التقرير والملفات التي تختارها قبل المشاركة. احفظ ملف ZIP ثم أرفقه ببلاغ المشكلة على GitHub.</string>
+    <string name="diagnostic_attachment_preview">معاينة التقرير</string>
+    <string name="diagnostic_attachment_report_unavailable">تعذّر تحميل تقرير التشخيص.</string>
+    <string name="diagnostic_attachment_include_layout">تضمين تخطيط جهاز التحكم</string>
+    <string name="diagnostic_attachment_files">المرفقات</string>
+    <string name="diagnostic_attachment_limits">حتى 5 ملفات، بحد أقصى 10 ميغابايت لكل ملف و20 ميغابايت إجمالًا.</string>
+    <string name="diagnostic_attachment_remove">إزالة %1$s</string>
+    <string name="diagnostic_attachment_add">إضافة مرفقات</string>
+    <string name="diagnostic_attachment_working">جارٍ إعداد التقرير…</string>
+    <string name="diagnostic_attachment_stage_reading">جارٍ قراءة الملفات المحددة…</string>
+    <string name="diagnostic_attachment_stage_report">جارٍ كتابة التقرير…</string>
+    <string name="diagnostic_attachment_stage_layout">جارٍ إضافة تخطيط جهاز التحكم…</string>
+    <string name="diagnostic_attachment_stage_file">جارٍ ضغط الملف %1$d من %2$d…</string>
+    <string name="diagnostic_attachment_stage_finishing">جارٍ إكمال ملف ZIP…</string>
+    <string name="diagnostic_attachment_stage_choose">اختر مكان حفظ ملف ZIP</string>
+    <string name="diagnostic_attachment_stage_saving">جارٍ حفظ ملف ZIP…</string>
+    <string name="diagnostic_attachment_bytes">%1$s من %2$s</string>
+    <string name="diagnostic_attachment_bytes_done">تمت كتابة %1$s</string>
+    <string name="diagnostic_attachment_save">حفظ التقرير كملف ZIP</string>
+    <string name="diagnostic_attachment_open_issue">فتح بلاغ عن مشكلة على GitHub</string>
+    <string name="diagnostic_attachment_limit_reached">يمكن أن يتضمن التقرير 5 مرفقات كحد أقصى.</string>
+    <string name="diagnostic_attachment_unavailable">تعذّرت إضافة بعض الملفات المحددة.</string>
+    <string name="diagnostic_attachment_prepare_failed">تعذّر إعداد ملف ZIP. تحقّق من الملفات المحددة ومساحة التخزين المتاحة.</string>
+    <string name="diagnostic_attachment_too_large">يتجاوز أحد المرفقات الحد المسموح للملف أو للمجموع.</string>
+    <string name="diagnostic_attachment_picker_failed">تعذّر على Android فتح أداة اختيار الملفات.</string>
+    <string name="diagnostic_attachment_saved">حُفظ التقرير كملف ZIP. أرفقه ببلاغ المشكلة على GitHub.</string>
+    <string name="diagnostic_attachment_save_failed">تعذّر حفظ ملف ZIP. اختر موقعًا آخر وحاول مرة أخرى.</string>
+    <string name="diagnostic_attachment_unnamed">مرفق</string>
+    <string name="diagnostic_attachment_browser_failed">تعذّر على Android فتح GitHub.</string>
+    <string name="diagnostic_attachment_no_public_crash_details">لا تتوفّر تفاصيل عن التعطّل للمشاركة.</string>
+</resources>

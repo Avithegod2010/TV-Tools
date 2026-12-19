@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TV Tools</string>
+    <string name="widget_description">جهاز تحكم لتلفزيونك</string>
+    <string name="widget_now_playing_label">قيد التشغيل الآن</string>
+    <string name="widget_now_playing_description">ما يُشغَّل على تلفزيونك، مع أزرار للتحكم في التشغيل</string>
+    <string name="now_playing_nothing">لا يتم تشغيل أي وسائط</string>
+    <string name="now_playing_open_remote">اضغط لفتح جهاز التحكم</string>
+    <string name="now_playing_on_tv">قيد التشغيل على التلفزيون</string>
+    <string name="now_playing_paused">متوقف مؤقتًا</string>
+    <string name="now_playing_notification_idle">لا توجد جلسة وسائط على التلفزيون</string>
+    <string name="media_previous">السابق</string>
+    <string name="media_play">تشغيل</string>
+    <string name="media_pause">إيقاف مؤقت</string>
+    <string name="media_next">التالي</string>
+    <string name="media_channel_name">التشغيل على التلفزيون</string>
+    <string name="media_channel_description">التحكم في تشغيل الوسائط على تلفزيونك</string>
+</resources>

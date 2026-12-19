@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rc_more">مزيد من الخيارات</string>
+    <string name="rc_num_0_9">0–9</string>
+    <string name="rc_add_tv_app">إضافة تطبيق تلفزيون</string>
+    <string name="rc_remove_app">إزالة التطبيق</string>
+    <string name="rc_remove_app_confirm">هل تريد إزالة %1$s من اختصارات التلفزيون؟</string>
+    <string name="rc_remove">إزالة</string>
+    <string name="rc_picker_title">إضافة تطبيقات التلفزيون</string>
+    <string name="rc_search_apps">البحث عن تطبيقات</string>
+    <string name="rc_apps_loading">جارٍ قراءة التطبيقات المثبّتة…</string>
+    <string name="rc_apps_empty">لم يُعثر على تطبيقات للمستخدم على هذا التلفزيون</string>
+    <string name="rc_apps_error">تعذّرت قراءة قائمة التطبيقات من التلفزيون</string>
+    <string name="rc_app_launch_failed">تعذّر فتح %1$s على التلفزيون</string>
+</resources>

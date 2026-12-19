@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="announcements_title">الإعلانات</string>
+    <string name="announcements_summary">قراءة إشعارات TV Tools</string>
+    <string name="announcements_refresh">تحديث الإعلانات</string>
+    <string name="announcements_loading">جارٍ تحميل الإعلانات…</string>
+    <string name="announcements_empty">لا توجد إعلانات بعد.</string>
+    <string name="announcements_unavailable">تعذّر تحديث الإعلانات. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.</string>
+</resources>
