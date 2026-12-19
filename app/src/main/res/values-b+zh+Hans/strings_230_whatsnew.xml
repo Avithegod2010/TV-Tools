@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_230_transfers">传输可在后台继续</string>
+    <string name="about_note_230_transfers_detail">离开页面、最小化应用或关闭屏幕时，安装、上传和下载仍会继续。单条通知显示进度，并提供「取消」操作。</string>
+    <string name="about_note_230_installs">更清晰的安装流程</string>
+    <string name="about_note_230_installs_detail">老款电视安装更稳定，APK 包可解开为单独的组件。安装卡片会单独显示安装进度；若安装被拒绝，会显示电视返回的原始信息。</string>
+    <string name="about_note_230_security">加强备份与传输保护</string>
+    <string name="about_note_230_security_detail">备份元数据、归档导入、下载和上传都会经过验证和限制，电视输入辅助程序运行前会校验 SHA-256。</string>
+    <string name="about_note_230_identity">只重连你的电视</string>
+    <string name="about_note_230_identity_detail">自动重连会记住此前连接的电视。如果其他设备应答，应用会停止连接并给出明确提示。</string>
+    <string name="about_note_230_dock">保留底部栏外观，代码完全重写</string>
+    <string name="about_note_230_dock_detail">带凹槽的底部栏轮廓从头实现，外观保持不变。底部栏布局灵感来自 Tellyscope（github.com/man15h/tellyscope）。</string>
+</resources>

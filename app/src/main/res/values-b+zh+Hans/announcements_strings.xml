@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="announcements_title">公告</string>
+    <string name="announcements_summary">阅读 TV Tools 公告</string>
+    <string name="announcements_refresh">刷新公告</string>
+    <string name="announcements_loading">正在加载公告…</string>
+    <string name="announcements_empty">暂无公告。</string>
+    <string name="announcements_unavailable">无法刷新公告。请检查网络连接后重试。</string>
+</resources>

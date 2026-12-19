@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_sand">沙色</string>
+    <string name="theme_rose">玫瑰</string>
+    <string name="theme_ocean">海洋之夜</string>
+    <string name="theme_graphite">石墨</string>
+    <string name="theme_sand_note">暖纸色背景与赤陶色强调色。</string>
+    <string name="theme_rose_note">柔和的腮红色背景与莓果色强调色。</string>
+    <string name="theme_ocean_note">深蓝绿色背景与水蓝色强调色。</string>
+    <string name="theme_graphite_note">中性板岩色背景与银色强调色。</string>
+    <string name="appearance_sandstone">砂岩</string>
+    <string name="appearance_blush">淡粉</string>
+    <string name="appearance_deep_ocean">深海</string>
+    <string name="appearance_graphite">石墨</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_225_hero">可以展开的电视页头</string>
+    <string name="about_note_225_hero_detail">下拉设备页面，电视图片、名称和连接状态就会展开，占据大约半个屏幕。</string>
+    <string name="about_note_225_dock">更大的遥控器，更简洁的底部栏</string>
+    <string name="about_note_225_dock_detail">「遥控器」按钮更大、更醒目，选中指示器在各页面之间平滑移动，不会闪黑。</string>
+    <string name="about_note_225_tweaks">系统调整页面显示设备状态</string>
+    <string name="about_note_225_tweaks_detail">现在可在「系统调整」标签中查看存储、内存、CPU、网络和运行时间，原有的电视调整选项仍可一键打开。</string>
+    <string name="about_note_225_apps">更快打开应用列表</string>
+    <string name="about_note_225_apps_detail">应用列表会立即显示，而图标、大小和版本会在后台逐步补齐。</string>
+    <string name="about_note_225_debloat">更简洁的应用精简页面</string>
+    <string name="about_note_225_debloat_detail">减少说明文字，整行均可点选，并可通过专门的「启用」操作重新启用已停用的软件包。</string>
+    <string name="about_note_225_settings">设置更清爽</string>
+    <string name="about_note_225_settings_detail">设置引导、设备访问、列表来源、维护和更新都移到了同一张「高级」卡片中。</string>
+    <string name="about_note_225_launchers">启动器指南</string>
+    <string name="about_note_225_launchers_detail">比较 Projectivy、tvOS Launcher 和 CleanYourTV，查看已安装的启动器，并安全打开电视的主页设置。</string>
+    <string name="about_note_225_remote_space">更紧凑的遥控器</string>
+    <string name="about_note_225_remote_space_detail">方向操作区、导航键和音量键现在排在一起，不再分散在各处。</string>
+    <string name="about_note_225_upload">上传到任意文件夹</string>
+    <string name="about_note_225_upload_detail">可选择电视上的任意文件夹。应用会为每台电视记住上传目录，不再总是使用 Download。</string>
+    <string name="about_note_225_sort">保留你的排序</string>
+    <string name="about_note_225_sort_detail">「应用」和「文件」列表会保留所选排序方式，「文件」也会记住网格或列表视图。</string>
+    <string name="whatsnew_support_title">支持开发</string>
+    <string name="whatsnew_support_subtitle">帮助 TV Tools 保持免费、无广告和独立。</string>
+</resources>

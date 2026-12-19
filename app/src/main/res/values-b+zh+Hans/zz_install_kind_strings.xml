@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="install_kind_new">全新安装</string>
+    <string name="install_kind_update">更新 %1$s → %2$s</string>
+    <string name="install_kind_update_unknown">更新</string>
+    <string name="install_kind_reinstall">重新安装</string>
+    <string name="install_kind_downgrade">已阻止降级</string>
+    <string name="install_kind_downgrade_blocked">电视上已安装较新版本（版本代码 %1$s）。如果需要这个旧版本，请先卸载现有版本。</string>
+    <string name="transfer_cancelled">传输已取消，未安装任何应用。</string>
+    <string name="transfer_tv_disconnected">电视已断开连接。请重新连接后再尝试安装。</string>
+</resources>

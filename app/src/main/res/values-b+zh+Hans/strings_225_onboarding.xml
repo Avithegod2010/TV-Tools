@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_225_customise_title">打造你的专属外观</string>
+    <string name="setup_225_customise_body">现在就选择主题和强调色。之后也可以在「设置」中更改。</string>
+    <string name="setup_225_haptics">触觉反馈</string>
+    <string name="setup_225_haptics_body">操作按键和按钮时振动</string>
+    <string name="setup_225_reduced_motion">减少动态效果</string>
+    <string name="setup_225_reduced_motion_body">禁用按键缩放和弹性动画</string>
+</resources>

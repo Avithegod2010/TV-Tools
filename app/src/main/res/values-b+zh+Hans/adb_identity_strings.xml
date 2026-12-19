@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adb_identity_unavailable">TV Tools 无法打开已保存的电视连接标识。请解锁手机后重试。如果问题仍然存在，请联系支持。</string>
+</resources>

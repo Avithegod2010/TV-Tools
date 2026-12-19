@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_225_status_title">系统调整</string>
+    <string name="tools_225_status_subtitle">一目了然地查看存储空间、内存、CPU 和网络状态</string>
+    <string name="tools_225_add_more">添加更多</string>
+    <string name="tools_225_add_more_hint">选择工具</string>
+</resources>

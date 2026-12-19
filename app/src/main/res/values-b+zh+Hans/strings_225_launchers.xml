@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launchers_225_title">启动器</string>
+    <string name="launchers_225_tool_subtitle">为电视选择更简洁的主页</string>
+    <string name="launchers_225_intro">这是电视启动后显示的页面。请在电视上安装启动器，再在电视的主页设置中选择它。</string>
+    <string name="launchers_225_current_home">当前主页</string>
+    <string name="launchers_225_checking">正在检查电视…</string>
+    <string name="launchers_225_current_unknown">无法读取主页应用。电视已连接吗？</string>
+    <string name="launchers_225_read_failed">读取失败：%1$s</string>
+    <string name="launchers_225_change_home">如何更改</string>
+    <string name="launchers_225_home_settings_opened">已在电视上打开主页设置</string>
+    <string name="launchers_225_home_settings_failed">无法在此电视上打开主页设置</string>
+    <string name="launchers_225_warning">部分运营商机顶盒会在重启后恢复自带的启动器。更换主页应用也可能影响语音搜索和原装遥控器的主页键。</string>
+    <string name="launchers_225_kind_launcher">电视启动器</string>
+    <string name="launchers_225_kind_companion">手机应用</string>
+    <string name="launchers_225_installed">已安装</string>
+    <string name="launchers_225_current">当前使用</string>
+    <string name="launchers_225_installed_tv">已安装到此电视</string>
+    <string name="launchers_225_installed_phone">已安装到此手机</string>
+    <string name="launchers_225_open_page">打开官方网站</string>
+    <string name="launchers_225_install_tv_hint">先在此手机下载，再使用「安装」将它装到电视上。</string>
+    <string name="launchers_225_install_phone_hint">将此应用安装到手机后，它可以帮你更改电视主页。</string>
+    <string name="launchers_225_source_play">Google Play</string>
+    <string name="launchers_225_source_github">GitHub</string>
+    <string name="launchers_225_source_fdroid">F-Droid</string>
+    <string name="launchers_225_projectivy_description">无广告的高度可定制主页，支持分类、壁纸和家长控制。可免费使用，也可选择付费升级。</string>
+    <string name="launchers_225_tvos_description">tvOS 风格的主页，具有液态玻璃风格底部栏、小组件和内置应用精简工具。采用 Apache-2.0 许可证，仍在积极维护。</string>
+    <string name="launchers_225_cleanyourtv_description">Gathin 设计的简洁 Apple TV 风格主页，通过 CleanYourTV 应用安装。占用资源少，已在此电视上运行。</string>
+    <string name="launchers_225_not_installed">未安装</string>
+</resources>

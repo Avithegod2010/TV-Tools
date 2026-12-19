@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_225_advanced">高级</string>
+    <string name="settings_225_advanced_summary">设置、设备访问、列表和维护</string>
+    <string name="settings_225_offline">离线</string>
+</resources>

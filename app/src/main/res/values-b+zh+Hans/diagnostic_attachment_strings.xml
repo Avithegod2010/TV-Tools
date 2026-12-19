@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostic_attachment_report_title">诊断报告</string>
+    <string name="diagnostic_attachment_local_help">分享前请检查报告和所选文件。先保存 ZIP，再将它附加到 GitHub 问题中。</string>
+    <string name="diagnostic_attachment_preview">报告预览</string>
+    <string name="diagnostic_attachment_report_unavailable">无法加载诊断报告。</string>
+    <string name="diagnostic_attachment_include_layout">包含遥控器布局</string>
+    <string name="diagnostic_attachment_files">附件</string>
+    <string name="diagnostic_attachment_limits">最多 5 个文件，单个不超过 10 MB，总计不超过 20 MB。</string>
+    <string name="diagnostic_attachment_remove">移除 %1$s</string>
+    <string name="diagnostic_attachment_add">添加附件</string>
+    <string name="diagnostic_attachment_working">正在准备报告…</string>
+    <string name="diagnostic_attachment_stage_reading">正在读取所选文件…</string>
+    <string name="diagnostic_attachment_stage_report">正在写入报告…</string>
+    <string name="diagnostic_attachment_stage_layout">正在添加遥控器布局…</string>
+    <string name="diagnostic_attachment_stage_file">正在打包第 %1$d 个文件，共 %2$d 个…</string>
+    <string name="diagnostic_attachment_stage_finishing">正在完成 ZIP 打包…</string>
+    <string name="diagnostic_attachment_stage_choose">选择 ZIP 的保存位置</string>
+    <string name="diagnostic_attachment_stage_saving">正在保存 ZIP…</string>
+    <string name="diagnostic_attachment_bytes">%1$s／%2$s</string>
+    <string name="diagnostic_attachment_bytes_done">已写入 %1$s</string>
+    <string name="diagnostic_attachment_save">保存诊断报告 ZIP</string>
+    <string name="diagnostic_attachment_open_issue">在 GitHub 上打开问题报告</string>
+    <string name="diagnostic_attachment_limit_reached">报告最多可包含 5 个附件。</string>
+    <string name="diagnostic_attachment_unavailable">部分所选文件无法添加。</string>
+    <string name="diagnostic_attachment_prepare_failed">无法准备 ZIP。请检查所选文件及剩余存储空间。</string>
+    <string name="diagnostic_attachment_too_large">某个附件超出单个文件或总大小限制。</string>
+    <string name="diagnostic_attachment_picker_failed">Android 无法打开文件选择器。</string>
+    <string name="diagnostic_attachment_saved">已保存报告 ZIP。请将它附加到 GitHub 问题中。</string>
+    <string name="diagnostic_attachment_save_failed">无法保存 ZIP。请选择其他位置并重试。</string>
+    <string name="diagnostic_attachment_unnamed">附件</string>
+    <string name="diagnostic_attachment_browser_failed">Android 无法打开 GitHub。</string>
+    <string name="diagnostic_attachment_no_public_crash_details">没有可分享的崩溃详情。</string>
+</resources>

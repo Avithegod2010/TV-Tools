@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_health_connected">已连接</string>
+    <string name="home_health_reconnecting">正在重新连接</string>
+    <string name="home_health_offline">离线</string>
+    <string name="home_quick_remote">遥控器</string>
+    <string name="home_quick_files">文件</string>
+    <string name="home_quick_mirror">屏幕镜像</string>
+    <string name="home_quick_apps">应用</string>
+    <string name="home_scanning_title">正在查找电视…</string>
+    <string name="home_scanning_body">请保持电视开启，并连接到同一个 Wi-Fi。通常只需几秒钟。</string>
+    <string name="home_empty_no_saved_title">还没有保存的电视</string>
+    <string name="home_empty_no_saved_body">请添加电视上显示的地址，或确认电视已连接到同一 Wi-Fi 并启用调试后重新扫描。</string>
+    <string name="home_empty_no_devices_title">未在此网络上找到电视</string>
+    <string name="home_empty_no_devices_body">请确认电视已唤醒，连接到同一个非访客 Wi-Fi，并开启 ADB 或无线调试。随后重新扫描，或添加电视上显示的地址。</string>
+    <string name="home_empty_add_by_ip">通过 IP 地址添加</string>
+    <string name="home_empty_scan_again">重新扫描</string>
+    <string name="home_setup_intro">四个步骤：选择电视、连接到同一个 Wi-Fi、启用调试，再建立连接。大约需要两分钟；你也可以跳过，稍后从主页连接。</string>
+    <string name="home_setup_skip">跳过设置</string>
+    <string name="home_welcome_steps">四个简单步骤，约两分钟。也可以跳过并稍后连接。</string>
+</resources>

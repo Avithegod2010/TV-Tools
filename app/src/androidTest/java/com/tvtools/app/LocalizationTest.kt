@@ -42,6 +42,17 @@ class LocalizationTest {
     }
 
     @Test
+    fun resolvesSimplifiedChineseWithoutSelectingTraditionalChinese() {
+        val simplified = localeContext("zh-Hans")
+        val taiwan = localeContext("zh-Hant-TW")
+        assertEquals("设置", simplified.getString(R.string.settings))
+        assertEquals("Settings", taiwan.getString(R.string.settings))
+        assertEquals("TV Tools", simplified.getString(R.string.app_name))
+        assertEquals(AppLanguage.SIMPLIFIED_CHINESE, AppLanguage.fromTag("zh-Hans-CN"))
+        assertEquals(AppLanguage.SYSTEM, AppLanguage.fromTag("zh-Hant-TW"))
+    }
+
+    @Test
     fun selectsRussianPluralForms() {
         val resources = localeContext("ru").resources
         assertEquals("Удалить 1 снимок?", resources.getQuantityString(R.plurals.delete_screenshots, 1, 1))
