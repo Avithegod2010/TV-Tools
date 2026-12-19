@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_install_no_space">ٹی وی پر کافی جگہ خالی نہیں ہے۔ انسٹال کو %1$s درکار ہے اور ٹی وی پر %2$s خالی ہے۔ کیش کم کریں یا ایپ ہٹائیں، پھر دوبارہ کوشش کریں۔</string>
+    <string name="transfer_install_error_storage">انسٹال کرتے وقت ٹی وی پر جگہ ختم ہو گئی۔ کیش کم کریں یا ایپ ہٹا کر دوبارہ کوشش کریں۔</string>
+    <string name="transfer_install_error_signature">اس ایپ کی دوسری کلید سے دستخط شدہ کاپی ٹی وی پر موجود ہے۔ اسے ٹی وی سے ان انسٹال کریں، پھر یہ APK دوبارہ انسٹال کریں۔</string>
+    <string name="transfer_install_error_downgrade">اس ایپ کا نیا ورژن ٹی وی پر پہلے سے ہے۔ اگر پرانا ورژن چاہیے تو پہلے نیا ورژن ان انسٹال کریں۔</string>
+    <string name="transfer_install_error_invalid_apk">ٹی وی یہ APK نہیں پڑھ سکا۔ ممکن ہے فائل خراب، نامکمل یا کسی دوسری ڈیوائس کے لیے بنی ہو۔</string>
+    <string name="transfer_install_error_conflict">ٹی وی نے انسٹال رد کر دیا، کیونکہ اس پیکیج کا پہلے سے انسٹال شدہ پیکیج سے ٹکراؤ ہے۔ دوسری کاپی ان انسٹال کر کے دوبارہ کوشش کریں۔</string>
+    <string name="transfer_install_error_detail">%1$s\n\nٹی وی کا جواب: %2$s</string>
+    <string name="transfer_couldnt_read_apk">منتخب APK نہیں پڑھا جا سکا۔ اسے دوبارہ منتخب کریں۔</string>
+    <string name="transfer_retry_unavailable">دوبارہ کوشش کے لیے کچھ نہیں۔ APK دوبارہ منتخب کریں۔</string>
+    <string name="transfer_recent_installs">حالیہ انسٹالیشنز</string>
+    <string name="transfer_recent_installed">انسٹال شدہ</string>
+    <string name="transfer_recent_failed">ناکام</string>
+    <string name="transfer_recent_row">%1$s · %2$s</string>
+    <string name="transfer_recent_just_now">ابھی ابھی</string>
+    <string name="transfer_recent_minutes_ago">%1$d منٹ پہلے</string>
+    <string name="transfer_recent_hours_ago">%1$d گھنٹے پہلے</string>
+    <string name="transfer_recent_days_ago">%1$d دن پہلے</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_menu_app">ایپ</string>
+    <string name="home_menu_tvs">ٹی وی کے اقدامات</string>
+    <string name="home_menu_network">نیٹ ورک ٹولز</string>
+    <string name="home_menu_expanded">مینو کھلا ہے</string>
+    <string name="home_menu_collapsed">مینو بند ہے</string>
+    <string name="home_preview_title">ہوم پر ٹی وی کا پیش منظر</string>
+    <string name="home_preview_description">پن کیے ہوئے یا آخری بار منسلک ٹی وی کی اسکرین کا پیش منظر دکھائیں۔</string>
+</resources>

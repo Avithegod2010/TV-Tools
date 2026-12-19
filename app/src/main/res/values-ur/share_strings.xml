@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_confirm_destination">یہ فائل %1$s کو بھیجیں؟</string>
+    <string name="share_destination_changed">منتخب ٹی وی بدل گیا یا اس کا کنکشن ٹوٹ گیا۔ دوبارہ جوڑیں اور فائل پھر سے شیئر کریں۔</string>
+</resources>

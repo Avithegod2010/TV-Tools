@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_connection_lost">منتخب ٹی وی آف لائن ہے۔ ڈیبگنگ آن کریں، چیک کریں کہ دونوں آلات ایک ہی نیٹ ورک پر ہوں، پھر دوبارہ کوشش کریں۔</string>
+    <string name="music_reconnecting">منتخب ٹی وی سے دوبارہ جڑ رہا ہے…</string>
+    <string name="music_scan_error">ٹی وی سے موسیقی نہیں پڑھی جا سکی۔ دوبارہ تلاش کریں۔</string>
+    <string name="music_play_error">ٹی وی یہ ٹریک نہیں کھول سکا۔ چیک کریں کہ ٹی وی پر اس آڈیو فارمیٹ کو چلانے والی ایپ موجود ہو۔</string>
+    <string name="music_upload_named">%1$s اپ لوڈ ہو رہا ہے</string>
+    <string name="music_reading_source">منتخب فائل پڑھی جا رہی ہے…</string>
+    <string name="music_read_error">فون پر کچھ فائلیں نہیں پڑھی جا سکیں۔ ان کی دستیابی چیک کریں اور ضرورت پڑے تو انہیں دوبارہ منتخب کریں۔</string>
+    <string name="music_send_error">ٹی وی کچھ فائلیں محفوظ نہیں کر سکا۔ ٹی وی کی خالی جگہ چیک کر کے دوبارہ کوشش کریں۔</string>
+    <string name="music_opening_track">ٹی وی پر کھل رہا ہے…</string>
+    <string name="music_opened_on_tv">ٹی وی پر کھل گیا</string>
+    <string name="music_track_queued">قطار میں ہے</string>
+    <string name="music_track_selected">منتخب</string>
+    <string name="music_delete_error">ٹی وی منتخب ٹریک حذف نہیں کر سکا۔</string>
+</resources>

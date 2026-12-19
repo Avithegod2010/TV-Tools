@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_default_tv_name">Android TV</string>
+    <string name="network_busy">ٹی وی سے کنکشن پہلے ہی قائم ہو رہا ہے۔</string>
+    <string name="network_pairing_rejected">ٹی وی نے پیئرنگ مسترد کر دی۔</string>
+    <string name="network_changed">نیٹ ورک یا فعال کنکشن بدل گیا۔ دوبارہ کوشش کریں۔</string>
+    <string name="network_handshake_timeout">ٹی وی وقت پر کنکشن قائم نہیں کر سکا۔ ٹی وی پر ڈیبگنگ کا پیغام دیکھیں اور دوبارہ کوشش کریں۔</string>
+    <string name="network_tv_unreachable">ٹی وی تک رسائی نہیں ہو سکی۔ دیکھیں کہ وہ آن ہو اور ڈیبگنگ فعال ہو۔</string>
+    <string name="network_no_session">ٹی وی سے کوئی فعال کنکشن نہیں۔</string>
+    <string name="network_stream_timeout">ٹی وی کا جواب آنا بند ہو گیا۔ دوبارہ جوڑیں اور کوشش کریں۔</string>
+    <string name="network_command_timeout">ٹی وی کے حکم کا وقت %1$d سیکنڈ بعد ختم ہو گیا۔</string>
+    <string name="network_no_lan">فون اور ٹی وی کو ایک ہی Wi-Fi یا مقامی نیٹ ورک سے جوڑیں۔</string>
+    <string name="network_reconnecting">ٹی وی سے دوبارہ جڑ رہا ہے…</string>
+    <string name="network_reconnect">دوبارہ جوڑیں</string>
+    <string name="network_reconnected">ٹی وی سے دوبارہ جڑ گیا</string>
+    <string name="network_authorization_needed">ٹی وی پر ڈیبگنگ کی اجازت چیک کریں۔ اجازت دینے یا پیئر کرنے کے لیے ہوم پر ٹی وی منتخب کریں۔</string>
+    <string name="network_tv_disconnected">ٹی وی کا کنکشن ٹوٹ گیا۔</string>
+    <string name="network_map_adb_tv">Android TV / ADB</string>
+    <string name="network_map_adb_connect">نیٹ ورک پر ADB · جوڑنے کے لیے ٹیپ کریں</string>
+    <string name="network_map_emulator">Android TV / ایمولیٹر</string>
+    <string name="network_map_adb_open">ADB پورٹ کھلی ہے</string>
+    <string name="network_map_cast_device">Chromecast / Google TV</string>
+    <string name="network_map_cast_open">کاسٹ پورٹس کھلی ہیں</string>
+    <string name="network_map_airplay_device">AirPlay ڈیوائس</string>
+    <string name="network_map_airplay_open">AirPlay پورٹس کھلی ہیں</string>
+    <string name="network_map_printer">پرنٹر</string>
+    <string name="network_map_print_open">JetDirect پورٹ کھلی ہے</string>
+    <string name="network_map_ssh_host">SSH میزبان</string>
+    <string name="network_map_ssh_open">پورٹ 22 کھلی ہے</string>
+    <string name="network_map_web_device">ویب ڈیوائس</string>
+    <string name="network_map_web_open">HTTP(S) کھلا ہے</string>
+    <string name="network_map_device">ڈیوائس</string>
+    <string name="network_map_ports_open">کھلی پورٹس</string>
+    <string name="network_identity_mismatch">اس ٹی وی کی جگہ کسی دوسری ڈیوائس نے جواب دیا۔ یقینی بنائیں کہ یہ آپ کا ٹی وی ہے، پھر ہوم سے دوبارہ جوڑیں۔</string>
+</resources>

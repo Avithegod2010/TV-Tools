@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_sand">ریتیلا</string>
+    <string name="theme_rose">گلابی</string>
+    <string name="theme_ocean">رات کا سمندر</string>
+    <string name="theme_graphite">گریفائٹ</string>
+    <string name="theme_sand_note">گرم کاغذی پس منظر کے ساتھ مٹیالا نمایاں رنگ۔</string>
+    <string name="theme_rose_note">ہلکا گلابی پس منظر اور بیری جیسا نمایاں رنگ۔</string>
+    <string name="theme_ocean_note">گہرا نیلا سبز پس منظر اور پانی جیسا ہلکا نمایاں رنگ۔</string>
+    <string name="theme_graphite_note">سادہ سلیٹی پس منظر کے ساتھ چاندی جیسا نمایاں رنگ۔</string>
+    <string name="appearance_sandstone">ریتیلا پتھر</string>
+    <string name="appearance_blush">ہلکا گلابی</string>
+    <string name="appearance_deep_ocean">گہرا سمندر</string>
+    <string name="appearance_graphite">گریفائٹ</string>
+</resources>

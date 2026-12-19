@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_white">سفید</string>
+    <string name="appearance_paper_white">کاغذی سفید</string>
+    <string name="appearance_warm_sand">گرم ریتیلا</string>
+    <string name="appearance_rose">گلابی</string>
+    <string name="appearance_ocean">سمندر</string>
+    <string name="appearance_midnight">آدھی رات</string>
+    <string name="pure_white_surfaces_with_a_touch_of_gray">ہلکے سرمئی پینلز کے ساتھ خالص سفید پس منظر</string>
+    <string name="settings_appearance_more_title">ظاہری انداز کے مزید اختیارات</string>
+    <string name="settings_display_details_title">ڈسپلے کی تفصیلات</string>
+    <string name="settings_remote_options_title">ریموٹ کے اختیارات</string>
+    <string name="settings_maintenance_title">دیکھ بھال</string>
+    <string name="settings_maintenance_details_title">اسکرین شاٹس اور تشخیص</string>
+    <string name="settings_updates_title">اپ ڈیٹس</string>
+</resources>

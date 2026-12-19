@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="startup_update_description">ورژن %1$s ڈاؤن لوڈ کے لیے تیار ہے۔</string>
+    <string name="startup_update_view">اپ ڈیٹ دیکھیں</string>
+    <string name="startup_update_dismiss">اپ ڈیٹ کی اطلاع بند کریں</string>
+</resources>

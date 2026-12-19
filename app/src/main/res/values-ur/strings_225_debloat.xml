@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debloat_225_lists_attribution">فہرستیں: CleanYourTV ‏(MIT)</string>
+    <string name="debloat_225_device_line">%1$s · %2$s · Android %3$s</string>
+    <string name="debloat_225_safety_body">اوپر سے تبدیلی واپس لی جا سکتی ہے۔ اگر ٹی وی رک جائے تو یہ کمانڈ ٹی وی پر چلائیں:</string>
+    <string name="debloat_225_enable">فعال کریں</string>
+    <string name="debloat_225_enable_package">%1$s کو فعال کریں</string>
+    <string name="debloat_225_enable_hint">پہلے سے غیر فعال ہے۔ دوبارہ منظم کرنے کے لیے اسے فعال کریں۔</string>
+    <string name="debloat_225_enable_one_done">%1$s کو فعال کر دیا گیا</string>
+    <string name="debloat_225_enable_one_failed">%1$s کو فعال نہیں کیا جا سکا</string>
+    <string name="debloat_225_disable_one">ایک ایپ غیر فعال کریں</string>
+</resources>

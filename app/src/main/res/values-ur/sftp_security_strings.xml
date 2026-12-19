@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sftp_host_key_label">سرور کا SHA-256 فنگر پرنٹ</string>
+    <string name="sftp_host_key_help">پہلی بار یا کلید کی تصدیق شدہ تبدیلی کے بعد سرور کے منتظم سے فنگر پرنٹ لیں۔ محفوظ فنگر پرنٹ دوبارہ استعمال کرنے کے لیے یہ فیلڈ خالی چھوڑ دیں۔</string>
+    <string name="sftp_host_key_required">کنکشن سے پہلے سرور کا قابلِ اعتماد SHA256: فنگر پرنٹ درج کریں۔</string>
+    <string name="sftp_host_key_invalid">OpenSSH فارمیٹ میں SHA256: فنگر پرنٹ درج کریں۔</string>
+    <string name="sftp_host_key_mismatch">سرور کا فنگر پرنٹ محفوظ یا درج کردہ فنگر پرنٹ سے مختلف ہے۔ TV Tools نے پاس ورڈ بھیجنے سے پہلے کنکشن روک دیا۔ سرور کے منتظم سے فنگر پرنٹ کی تصدیق کریں۔</string>
+    <string name="sftp_host_key_replace_title">محفوظ فنگر پرنٹ بدل دیں؟</string>
+    <string name="sftp_host_key_replace_help">صرف اس صورت میں آگے بڑھیں جب سرور کے منتظم نے فنگر پرنٹ کی تصدیق کی ہو۔ کامیاب کنکشن کے بعد TV Tools اسے محفوظ کر لے گا۔</string>
+    <string name="sftp_host_key_replace_action">تصدیق کر کے جوڑیں</string>
+    <string name="sftp_host_key_save_failed">سرور کا فنگر پرنٹ محفوظ نہیں ہوا۔ دوبارہ جڑنے کی کوشش کریں۔</string>
+    <string name="sftp_host_key_retry">محفوظ فنگر پرنٹ بدل گیا۔ اسے چیک کر کے دوبارہ جڑنے کی کوشش کریں۔</string>
+    <string name="sftp_invalid_port">1 سے 65535 کے درمیان پورٹ درج کریں۔</string>
+    <string name="sftp_connection_failed">SFTP سرور سے نہیں جڑ سکا۔ پتہ، سرور اور لاگ ان کی تفصیلات چیک کریں۔</string>
+    <string name="sftp_tv_connection_lost">منتخب ٹی وی کا کنکشن ٹوٹ گیا یا ٹی وی بدل گیا۔ دوبارہ جوڑیں اور کوشش کریں۔</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_nav_preview">نیویگیشن کا پیش منظر</string>
+    <string name="remote_nav_key_height">نیویگیشن بٹنوں کی اونچائی</string>
+    <string name="remote_nav_key_spacing">نیویگیشن بٹنوں کے درمیان فاصلہ</string>
+    <string name="remote_other_key_columns">دیگر بٹنوں کے کالم</string>
+</resources>

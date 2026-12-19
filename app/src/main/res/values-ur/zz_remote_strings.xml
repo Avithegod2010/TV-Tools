@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_preview_key_sound">بٹن کی آواز سنیں</string>
+    <string name="remote_test_vibration">وائبریشن آزمائیں</string>
+    <string name="remote_preview_hint">دونوں پیش منظر اوپر منتخب ساؤنڈ پیک، شدت، آواز اور وائبریشن کی طاقت استعمال کرتے ہیں، تاکہ آپ سن اور محسوس کر سکیں کہ ریموٹ کے بٹن اصل میں کیسے جواب دیں گے۔</string>
+    <string name="remote_preview_sound_volume_zero">آواز کی سطح 0 ہے۔ بٹن کی آواز سننے کے لیے اسے بڑھائیں۔</string>
+    <string name="remote_tips_button">ریموٹ کی تجاویز</string>
+    <string name="remote_tips_title">ریموٹ کی تجاویز</string>
+    <string name="remote_tips_repeat">کمانڈ دہرانے کے لیے سمت یا آواز کا بٹن دبا کر رکھیں۔</string>
+    <string name="remote_tips_modes">اوپر سمت پیڈ، ٹچ، گیم اور اشاروں والے موڈ بدلیں۔</string>
+    <string name="remote_tips_layout">اس ٹی وی کے لیے کالم، سمت پیڈ کا سائز اور چھپے حصے منتخب کرنے کے لیے «ترتیب» پر ٹیپ کریں۔</string>
+    <string name="remote_tips_quick_keys">فوری بٹنوں کی پٹی میں «ترمیم» سے شارٹ کٹس شامل، ترتیب یا حذف کریں۔</string>
+    <string name="remote_tips_dismiss">سمجھ گیا</string>
+    <string name="remote_no_session_title">کوئی ٹی وی جڑا نہیں</string>
+    <string name="remote_no_session_message">ہوم ٹیب سے ٹی وی جوڑیں، پھر ریموٹ دوبارہ کھولیں۔ ابھی بٹن دبانے سے حکم کسی ٹی وی تک نہیں پہنچے گا۔</string>
+</resources>

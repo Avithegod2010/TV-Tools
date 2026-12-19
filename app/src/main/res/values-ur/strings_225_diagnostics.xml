@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostics_225_include_log">سسٹم لاگ شامل کریں</string>
+    <string name="diagnostics_225_include_log_detail">صرف اس ایپ کی آخری 200 لائنیں۔ پہلے سے بند ہے۔</string>
+    <string name="diagnostics_225_share">رپورٹ شیئر کریں</string>
+    <string name="diagnostics_225_share_chooser">تشخیص بھیجنے کے لیے ایپ منتخب کریں</string>
+    <string name="diagnostics_225_share_failed">کوئی ایپ رپورٹ شیئر نہیں کر سکتی</string>
+    <string name="diagnostics_225_private_note">خودکار طور پر کچھ اپ لوڈ نہیں ہوتا۔ رپورٹ اس فون سے صرف تب باہر جاتی ہے جب آپ اسے بھیجنے کے لیے ایپ منتخب کریں۔</string>
+    <string name="diagnostics_225_report_action">رپورٹ</string>
+    <string name="diagnostics_225_subject">TV Tools کی تشخیص</string>
+</resources>

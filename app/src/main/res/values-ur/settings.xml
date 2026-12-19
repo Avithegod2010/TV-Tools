@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_app_language">زبان</string>
+    <string name="settings_system_default">سسٹم کی طے شدہ زبان</string>
+    <string name="settings_accessibility">رسائی پذیری</string>
+    <string name="settings_advanced">اعلیٰ ترتیبات</string>
+    <string name="settings_appearance_advanced_summary">نمایاں رنگ، لانچر آئیکن، بچوں کی تھیم اور ٹی وی کی ظاہری شکل</string>
+    <string name="settings_accessibility_advanced_summary">فاصلہ، زیادہ کنٹراسٹ اور رنگوں کی شناخت کی ترتیبات</string>
+    <string name="settings_remote_advanced_summary">ردعمل، مہمان موڈ، تیرتا ریموٹ اور میڈیا اطلاع</string>
+    <string name="settings_maintenance_advanced_summary">اسکرین شاٹس، کارکردگی اور تشخیصی معلومات</string>
+    <string name="settings_open_setup">ٹی وی سیٹ اپ گائیڈ</string>
+    <string name="settings_remote_style">ریموٹ کا انداز</string>
+    <string name="settings_app_version">TV Tools · v%1$s</string>
+    <string name="settings_text_size_percent">%1$d%%</string>
+    <string name="settings_tv_icon">ٹی وی</string>
+    <string name="settings_haptic_strength">وائبریشن کی شدت</string>
+    <string name="settings_expand">پھیلائیں</string>
+    <string name="settings_collapse">سمیٹیں</string>
+    <string name="settings_your_tv">آپ کا ٹی وی</string>
+    <string name="settings_app_group">ایپ اور ڈیٹا</string>
+    <string name="settings_maintenance">دیکھ بھال اور تشخیص</string>
+    <string name="settings_maintenance_tools">ٹولز اور رپورٹس</string>
+    <string name="settings_debloat_list">غیر ضروری ایپس کی فہرست</string>
+    <string name="settings_auto_connect_on">خودکار کنکشن آن ہے</string>
+    <string name="settings_auto_connect_off">خودکار کنکشن آف ہے</string>
+    <string name="settings_appearance_details">آئیکن اور اضافی اختیارات</string>
+    <string name="settings_reading_motion">مطالعہ اور حرکت</string>
+    <string name="settings_display_details">ڈسپلے کی تفصیلات</string>
+    <string name="settings_remote_feedback">ردعمل</string>
+    <string name="settings_help_group">مدد اور رسائی</string>
+    <string name="settings_wake_on_wifi">وائی فائی واپس آنے پر ٹی وی جگائیں</string>
+    <string name="settings_wake_on_wifi_summary">فون دوبارہ نیٹ ورک سے جڑے تو سوئے ہوئے ٹی وی کو جگانے کا پیکٹ بھیجتا ہے</string>
+    <string name="settings_connection_behaviour">کنکشن کا رویہ</string>
+</resources>

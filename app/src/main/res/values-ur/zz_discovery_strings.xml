@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_discovery_no_network_title">کوئی مقامی نیٹ ورک کنکشن نہیں</string>
+    <string name="home_discovery_no_network_body">فون کو Wi-Fi یا Ethernet سے جوڑیں، پھر دوبارہ اسکین کریں۔ آپ IP پتے سے ٹی وی شامل بھی کر سکتے ہیں۔</string>
+    <string name="home_discovery_mdns_failed_title">ڈیوائسز کی تلاش دستیاب نہیں</string>
+    <string name="home_discovery_mdns_failed_body">mDNS کی تلاش شروع نہیں ہو سکی۔ IP پتے سے جوڑیں، یا چیک کریں کہ فون اسی Wi-Fi پر ہو (مہمان نیٹ ورک پر نہیں) اور وائرلیس ڈیبگنگ آن ہو۔</string>
+    <string name="home_discovery_connection_help">کنکشن کی مدد</string>
+</resources>

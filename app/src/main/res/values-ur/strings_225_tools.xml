@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_225_status_title">تبدیلیاں</string>
+    <string name="tools_225_status_subtitle">اسٹوریج، میموری، CPU اور نیٹ ورک ایک نظر میں</string>
+    <string name="tools_225_add_more">مزید شامل کریں</string>
+    <string name="tools_225_add_more_hint">ٹولز منتخب کریں</string>
+</resources>

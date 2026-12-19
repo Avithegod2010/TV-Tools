@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_225_hero">ٹی وی کا بڑا تعارفی حصہ</string>
+    <string name="about_note_225_hero_detail">ڈیوائس اسکرین کو نیچے کھینچیں تاکہ ٹی وی کی تصویر، نام اور کنکشن کی حالت آدھی اسکرین تک پھیل جائیں۔</string>
+    <string name="about_note_225_dock">بڑا ریموٹ، سادہ ڈاک</string>
+    <string name="about_note_225_dock_detail">ریموٹ کا بٹن بڑا اور نمایاں ہے۔ انتخاب کا نشان سیاہ جھلک کے بغیر ایک حصے سے دوسرے تک جاتا ہے۔</string>
+    <string name="about_note_225_tweaks">تبدیلیوں کے ٹیب میں ڈیوائس کی حالت</string>
+    <string name="about_note_225_tweaks_detail">اسٹوریج، RAM، CPU، نیٹ ورک اور چلنے کا دورانیہ اب «تبدیلیاں» ٹیب میں ہیں۔ پچھلی ٹی وی ترتیبات بھی ایک ٹیپ پر ہیں۔</string>
+    <string name="about_note_225_apps">ایپس تیزی سے کھلتی ہیں</string>
+    <string name="about_note_225_apps_detail">ایپس کی فہرست فوراً دکھتی ہے۔ آئیکن، سائز اور ورژن بعد میں ساتھ ساتھ لوڈ ہوتے ہیں۔</string>
+    <string name="about_note_225_debloat">غیر ضروری ایپس کی سادہ اسکرین</string>
+    <string name="about_note_225_debloat_detail">کم متن، پوری قطار منتخب کرنے کی سہولت، اور پہلے سے غیر فعال پیکیجز کے لیے «فعال کریں» کا اختیار۔</string>
+    <string name="about_note_225_settings">کم ہجوم والی ترتیبات</string>
+    <string name="about_note_225_settings_detail">سیٹ اپ، ڈیوائس تک رسائی، فہرستوں کے ذرائع، دیکھ بھال اور اپ ڈیٹس ایک ہی «اعلیٰ ترتیبات» کارڈ میں ہیں۔</string>
+    <string name="about_note_225_launchers">لانچر کی رہنمائی</string>
+    <string name="about_note_225_launchers_detail">Projectivy، tvOS Launcher اور CleanYourTV کا موازنہ کریں، انسٹال شدہ لانچر دیکھیں اور ٹی وی کی ہوم ترتیبات محفوظ طریقے سے کھولیں۔</string>
+    <string name="about_note_225_remote_space">سمٹا ہوا ریموٹ</string>
+    <string name="about_note_225_remote_space_detail">سمت، نیویگیشن اور والیوم کے بٹن اب بکھرے ہوئے نہیں، ایک ساتھ ہیں۔</string>
+    <string name="about_note_225_upload">کسی بھی فولڈر میں اپ لوڈ کریں</string>
+    <string name="about_note_225_upload_detail">ٹی وی پر کوئی بھی فولڈر منتخب کریں۔ ایپ ہمیشہ Download فولڈر استعمال کرنے کے بجائے اس ٹی وی کی منزل یاد رکھے گی۔</string>
+    <string name="about_note_225_sort">منتخب ترتیب برقرار رہے گی</string>
+    <string name="about_note_225_sort_detail">ایپس اور فائلوں کی فہرستیں آپ کی ترتیب یاد رکھتی ہیں۔ فائلیں گرڈ یا فہرست والا انداز بھی یاد رکھتی ہیں۔</string>
+    <string name="whatsnew_support_title">ڈیولپمنٹ کی مدد کریں</string>
+    <string name="whatsnew_support_subtitle">TV Tools کو مفت، اشتہارات سے پاک اور آزاد رکھنے میں مدد کریں۔</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rc_more">مزید اختیارات</string>
+    <string name="rc_num_0_9">0–9</string>
+    <string name="rc_add_tv_app">ٹی وی ایپ شامل کریں</string>
+    <string name="rc_remove_app">ایپ ہٹائیں</string>
+    <string name="rc_remove_app_confirm">%1$s کو ٹی وی کے شارٹ کٹس سے ہٹا دیں؟</string>
+    <string name="rc_remove">ہٹائیں</string>
+    <string name="rc_picker_title">ٹی وی ایپس شامل کریں</string>
+    <string name="rc_search_apps">ایپس تلاش کریں</string>
+    <string name="rc_apps_loading">انسٹال شدہ ایپس پڑھی جا رہی ہیں…</string>
+    <string name="rc_apps_empty">اس ٹی وی پر صارف کی کوئی ایپ نہیں ملی</string>
+    <string name="rc_apps_error">ٹی وی سے ایپس کی فہرست نہیں پڑھی جا سکی</string>
+    <string name="rc_app_launch_failed">ٹی وی پر %1$s نہیں کھل سکا</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="announcement_beta_title">TV Tools کے Telegram گروپ میں شامل ہوں</string>
+    <string name="announcement_beta_body">یہ آزمائشی پیغام ہے۔ بیٹا بلڈز دیکھنے، مسائل بتانے اور رائے دینے کے لیے ہمارے Telegram چینل میں شامل ہوں۔</string>
+    <string name="announcement_beta_join">\@avithegod_github میں شامل ہوں</string>
+    <string name="announcement_close">اعلان بند کریں</string>
+    <string name="telegram_channel_handle">\@avithegod_github</string>
+</resources>

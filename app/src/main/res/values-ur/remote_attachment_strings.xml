@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_attachment_contents">ترتیب کی فائل میں بٹنوں کے سائز، نظر آنے والے حصے اور فوری بٹنوں کی ترتیب شامل ہے۔</string>
+    <string name="remote_attachment_save_file">ترتیب کی فائل برآمد کریں</string>
+    <string name="remote_attachment_add_to_report">مسودہ رپورٹ کے ساتھ منسلک کریں</string>
+    <string name="remote_attachment_draft_note">منسلک کرنے سے ایڈیٹر بند ہو جائے گا۔ ٹی وی پر تبدیلیاں لاگو کرنے کے لیے «محفوظ کریں» استعمال کریں۔</string>
+    <string name="remote_attachment_saved">ترتیب کی فائل محفوظ ہو گئی۔</string>
+    <string name="remote_attachment_save_failed">ترتیب کی فائل محفوظ نہیں ہو سکی۔</string>
+</resources>

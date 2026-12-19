@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="upload_destination_label">منزل: %1$s</string>
+    <string name="upload_destination_change">منزل بدلیں</string>
+    <string name="upload_destination_title">یہاں اپ لوڈ کریں</string>
+    <string name="upload_destination_up">اوپر کا فولڈر</string>
+    <string name="upload_destination_new">نیا فولڈر</string>
+    <string name="upload_destination_create">بنائیں</string>
+    <string name="upload_destination_use">یہ فولڈر استعمال کریں</string>
+    <string name="upload_destination_failed">فولڈر نہیں دکھائے جا سکے: %1$s</string>
+    <string name="uploaded_to_path">%1$s پر اپ لوڈ ہو گیا</string>
+</resources>

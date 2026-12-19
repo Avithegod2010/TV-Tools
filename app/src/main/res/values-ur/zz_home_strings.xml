@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_health_connected">جڑا ہے</string>
+    <string name="home_health_reconnecting">دوبارہ جڑ رہا ہے</string>
+    <string name="home_health_offline">آف لائن</string>
+    <string name="home_quick_remote">ریموٹ</string>
+    <string name="home_quick_files">فائلیں</string>
+    <string name="home_quick_mirror">اسکرین دکھائیں</string>
+    <string name="home_quick_apps">ایپس</string>
+    <string name="home_scanning_title">ٹی وی تلاش ہو رہے ہیں…</string>
+    <string name="home_scanning_body">ٹی وی آن اور اسی Wi-Fi نیٹ ورک پر رکھیں۔ عام طور پر چند سیکنڈ لگتے ہیں۔</string>
+    <string name="home_empty_no_saved_title">ابھی کوئی ٹی وی محفوظ نہیں</string>
+    <string name="home_empty_no_saved_body">ٹی وی پر دکھایا گیا پتہ شامل کریں، یا ٹی وی اسی Wi-Fi پر ہو اور ڈیبگنگ آن ہو تو دوبارہ تلاش کریں۔</string>
+    <string name="home_empty_no_devices_title">اس نیٹ ورک پر کوئی ٹی وی نہیں ملا</string>
+    <string name="home_empty_no_devices_body">چیک کریں کہ ٹی وی آن ہو، اسی Wi-Fi پر ہو (مہمان نیٹ ورک پر نہیں) اور ADB یا وائرلیس ڈیبگنگ آن ہو۔ پھر اسکین کریں یا ٹی وی پر دکھایا گیا پتہ شامل کریں۔</string>
+    <string name="home_empty_add_by_ip">IP پتے سے شامل کریں</string>
+    <string name="home_empty_scan_again">دوبارہ اسکین کریں</string>
+    <string name="home_setup_intro">چار مختصر مراحل: ٹی وی منتخب کریں، اسی Wi-Fi سے جڑیں، ڈیبگنگ آن کریں، پھر کنکشن بنائیں۔ اس میں تقریباً دو منٹ لگتے ہیں۔ آپ اسے چھوڑ کر بعد میں ہوم سے بھی کنکشن بنا سکتے ہیں۔</string>
+    <string name="home_setup_skip">سیٹ اپ چھوڑیں</string>
+    <string name="home_welcome_steps">چار مختصر مراحل، تقریباً دو منٹ۔ آپ انہیں چھوڑ کر بعد میں جڑ سکتے ہیں۔</string>
+</resources>

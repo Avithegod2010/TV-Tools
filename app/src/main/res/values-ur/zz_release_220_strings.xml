@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_220_looks">بارہ ظاہری انداز، جن میں کاغذی سفید بھی ہے</string>
+    <string name="about_note_220_looks_detail">خالص سفید، روشن، گہرا، AMOLED، ریت، گلابی، رات کا سمندر اور گریفائٹ رنگوں کے انداز، نمایاں رنگوں اور انتخاب سے پہلے لائیو پیش منظر کے ساتھ۔</string>
+    <string name="about_note_220_settings">زیادہ کھلی ترتیبات</string>
+    <string name="about_note_220_settings_detail">گروپ شدہ کارڈ، کھولی جانے والی تفصیلات، اور حصے جو ایک دوسرے پر نہیں آتے۔ تیار انداز اور ڈسپلے اختیارات اب تلاش کرنا آسان ہیں۔</string>
+    <string name="about_note_220_remote">اسکرین میں سما جانے والا ریموٹ</string>
+    <string name="about_note_220_remote_detail">ہر بٹن ایک ہی اسکرین پر ہے، اسکرول کیے بغیر۔ حسبِ ضرورت ٹائل سے ایک ٹیپ پر کوئی بھی ٹی وی ایپ کھولیں۔</string>
+    <string name="about_note_220_tweaks">ٹی وی کی تبدیلیاں</string>
+    <string name="about_note_220_tweaks_detail">فون سے ہی پرائیویٹ DNS کے ذریعے اشتہارات بلاک کریں، اینیمیشن تیز کریں، تمام ایپس کی کیش صاف کریں اور اسکرین شاٹ لیں۔</string>
+    <string name="about_note_220_lists">غیر ضروری ایپس کی فہرستیں آپ کے اختیار میں</string>
+    <string name="about_note_220_lists_detail">شامل CleanYourTV کیٹلاگ رکھیں یا ایپ کو index.json اور متنی فہرستوں والے اپنے HTTPS فولڈر کا پتہ دیں۔</string>
+    <string name="about_note_220_speed">ڈیوائس کی معلومات تیزی سے</string>
+    <string name="about_note_220_speed_detail">اعداد ایک ADB درخواست میں لوڈ ہوتے ہیں۔ ہوم ایک ہی صفحے پر اسکرول ہوتا ہے، اس لیے ہر حصہ قابلِ رسائی ہے۔</string>
+</resources>

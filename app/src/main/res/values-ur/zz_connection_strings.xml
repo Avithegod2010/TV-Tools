@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_banner_title_lost">ٹی وی جڑا ہوا نہیں</string>
+    <string name="conn_banner_title_no_lan">مقامی نیٹ ورک نہیں</string>
+    <string name="conn_banner_title_changed">نیٹ ورک بدل گیا</string>
+    <string name="conn_banner_title_interrupted">کنکشن ٹوٹ گیا</string>
+    <string name="conn_banner_title_unreachable">ٹی وی تک رسائی ممکن نہیں</string>
+    <string name="conn_banner_title_authorize">اجازت درکار ہے</string>
+    <string name="conn_banner_action_retry">دوبارہ کوشش کریں</string>
+    <string name="conn_banner_action_retry_now">ابھی دوبارہ کوشش کریں</string>
+    <string name="conn_health_title">کنکشن کی حالت</string>
+    <string name="conn_health_endpoint">کنکشن کا پتہ</string>
+    <string name="conn_health_handshake">آخری ہینڈ شیک</string>
+    <string name="conn_health_unknown">—</string>
+    <string name="conn_status_connected">جڑا ہوا ہے</string>
+    <string name="conn_status_not_connected">جڑا ہوا نہیں</string>
+    <string name="conn_status_no_network">مقامی نیٹ ورک نہیں</string>
+    <string name="conn_status_network_changed">نیٹ ورک بدل گیا</string>
+    <string name="conn_status_reconnecting">دوبارہ جڑ رہا ہے…</string>
+    <string name="conn_status_unreachable">رسائی ممکن نہیں</string>
+    <string name="conn_status_authorization">اجازت درکار ہے</string>
+    <string name="conn_doctor_checklist_title">کیا چیک کریں</string>
+    <string name="conn_doctor_check_tv">ٹی وی آن ہو، اسٹینڈ بائی میں نہ ہو، اور فون والے Wi-Fi پر ہو۔</string>
+    <string name="conn_doctor_check_debugging">«ڈیولپر آپشنز ← وائرلیس ڈیبگنگ» آن ہو۔ پرانے ٹی وی پر نیٹ ورک ADB یا USB ڈیبگنگ دیکھیں۔</string>
+    <string name="conn_doctor_check_single_client">کوئی دوسرا کمپیوٹر یا ایپ ADB سے اس ٹی وی سے جڑی نہ ہو۔ بہت سے ٹی وی باکس بیک وقت صرف ایک کلائنٹ کی اجازت دیتے ہیں۔</string>
+    <string name="conn_doctor_check_network">اس فون پر کوئی VPN یا فائر وال مقامی ٹریفک نہ روک رہی ہو۔</string>
+    <string name="conn_doctor_check_prompt">اگر ٹی وی ڈیبگنگ کی اجازت مانگے تو قبول کریں، پھر دوبارہ جانچ چلائیں۔</string>
+    <string name="conn_doctor_run_again">دوبارہ جانچ کریں</string>
+    <string name="conn_diag_review_title">شیئر کرنے سے پہلے جائزہ لیں</string>
+    <string name="conn_diag_included_title">شامل ہے</string>
+    <string name="conn_diag_included_body">TV Tools کا ورژن اور بلڈ، Android ورژن، فون کا برانڈ اور ماڈل، CPU ABIs اور کریش کی قسم اس کے اسٹیک فریمز کے ساتھ۔</string>
+    <string name="conn_diag_stripped_title">شامل نہیں</string>
+    <string name="conn_diag_stripped_body">کریش پیغامات، Wi-Fi کے نام اور IP پتے، محفوظ ٹی وی کی فہرست، ADB کلید اور ہر فائل جسے آپ خود منسلک نہیں کرتے۔</string>
+    <string name="conn_diag_layout_note">ریموٹ کی ترتیب صرف اس وقت شامل ہوتی ہے جب آپ «ریموٹ کی ترتیب شامل کریں» منتخب کرتے ہیں۔</string>
+    <string name="conn_diag_attachments_note">منسلک فائلیں بغیر کسی تبدیلی کے ZIP میں شامل ہوتی ہیں۔ ہر ایک دیکھ لیں۔</string>
+    <string name="conn_diag_share_note">جسے یہ ZIP ملے وہ اسے پڑھ سکتا ہے۔ پوسٹ کرنے سے پہلے رپورٹ کھول کر چیک کریں۔</string>
+    <string name="conn_banner_title_identity">ٹی وی کی شناخت بدل گئی</string>
+    <string name="conn_status_identity">مختلف ڈیوائس</string>
+</resources>
