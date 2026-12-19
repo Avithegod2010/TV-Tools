@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rc_more">Opsi lainnya</string>
+    <string name="rc_num_0_9">0–9</string>
+    <string name="rc_add_tv_app">Tambah aplikasi TV</string>
+    <string name="rc_remove_app">Hapus aplikasi</string>
+    <string name="rc_remove_app_confirm">Hapus %1$s dari pintasan TV?</string>
+    <string name="rc_remove">Hapus</string>
+    <string name="rc_picker_title">Tambah aplikasi TV</string>
+    <string name="rc_search_apps">Cari aplikasi</string>
+    <string name="rc_apps_loading">Membaca aplikasi yang terinstal…</string>
+    <string name="rc_apps_empty">Tidak ada aplikasi pengguna di TV ini</string>
+    <string name="rc_apps_error">Tidak dapat membaca daftar aplikasi dari TV</string>
+    <string name="rc_app_launch_failed">Tidak dapat membuka %1$s di TV</string>
+</resources>

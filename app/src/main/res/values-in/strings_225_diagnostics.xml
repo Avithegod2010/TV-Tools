@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostics_225_include_log">Sertakan log sistem</string>
+    <string name="diagnostics_225_include_log_detail">Hanya 200 baris terbaru dari aplikasi ini. Nonaktif secara bawaan.</string>
+    <string name="diagnostics_225_share">Bagikan laporan</string>
+    <string name="diagnostics_225_share_chooser">Kirim diagnostik menggunakan</string>
+    <string name="diagnostics_225_share_failed">Tidak ada aplikasi yang dapat membagikan laporan</string>
+    <string name="diagnostics_225_private_note">Tidak ada yang diunggah otomatis. Laporan hanya dikirim dari ponsel ini setelah Anda memilih aplikasi untuk membagikannya.</string>
+    <string name="diagnostics_225_report_action">Laporkan</string>
+    <string name="diagnostics_225_subject">Diagnostik TV Tools</string>
+</resources>

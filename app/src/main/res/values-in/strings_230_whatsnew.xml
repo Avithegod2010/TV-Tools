@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_230_transfers">Transfer tetap berjalan</string>
+    <string name="about_note_230_transfers_detail">Instalasi, unggahan, dan unduhan terus berjalan saat Anda meninggalkan layar, meminimalkan aplikasi, atau mematikan layar. Kemajuan ditampilkan dalam satu notifikasi dengan opsi Batalkan.</string>
+    <string name="about_note_230_installs">Instalasi lebih jelas</string>
+    <string name="about_note_230_installs_detail">TV lama kini lebih andal untuk menginstal aplikasi, bundel APK dapat diurai menjadi bagian-bagiannya, dan kartu instalasi menampilkan indikator terpisah beserta respons asli TV jika instalasi ditolak.</string>
+    <string name="about_note_230_security">Cadangan dan transfer lebih terlindungi</string>
+    <string name="about_note_230_security_detail">Metadata cadangan, impor arsip, unduhan, dan unggahan diperiksa serta dibatasi. Alat bantu input TV diverifikasi dengan SHA-256 sebelum dijalankan.</string>
+    <string name="about_note_230_identity">Sambung kembali ke TV yang tepat</string>
+    <string name="about_note_230_identity_detail">Sambung otomatis mengingat TV yang sebelumnya berhasil dijangkau. Jika perangkat lain merespons, koneksi dihentikan dan pemberitahuan ditampilkan.</string>
+    <string name="about_note_230_dock">Dok yang sama dengan kode baru</string>
+    <string name="about_note_230_dock_detail">Bentuk dok berlekuk dibuat ulang dari awal dengan tampilan yang sama. Tata letak dok terinspirasi dari Tellyscope (github.com/man15h/tellyscope).</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launchers_225_title">Peluncur</string>
+    <string name="launchers_225_tool_subtitle">Pilih layar utama TV yang lebih sederhana</string>
+    <string name="launchers_225_intro">Ini adalah layar yang muncul saat TV dibuka. Instal peluncur di TV, lalu pilih dari pengaturan Beranda TV.</string>
+    <string name="launchers_225_current_home">Layar utama saat ini</string>
+    <string name="launchers_225_checking">Memeriksa TV…</string>
+    <string name="launchers_225_current_unknown">Tidak dapat membaca aplikasi beranda. Apakah TV terhubung?</string>
+    <string name="launchers_225_read_failed">Gagal membaca: %1$s</string>
+    <string name="launchers_225_change_home">Cara mengubah</string>
+    <string name="launchers_225_home_settings_opened">Pengaturan Beranda dibuka di TV</string>
+    <string name="launchers_225_home_settings_failed">Tidak dapat membuka pengaturan Beranda pada TV ini</string>
+    <string name="launchers_225_warning">Beberapa dekoder operator memulihkan peluncur bawaannya setelah dimulai ulang. Mengubah aplikasi Beranda juga dapat memengaruhi penelusuran suara dan tombol Beranda pada remote bawaan.</string>
+    <string name="launchers_225_kind_launcher">Peluncur TV</string>
+    <string name="launchers_225_kind_companion">Aplikasi ponsel</string>
+    <string name="launchers_225_installed">Terinstal</string>
+    <string name="launchers_225_current">Saat ini</string>
+    <string name="launchers_225_installed_tv">Terinstal di TV ini</string>
+    <string name="launchers_225_installed_phone">Terinstal di ponsel ini</string>
+    <string name="launchers_225_open_page">Buka halaman resmi</string>
+    <string name="launchers_225_install_tv_hint">Unduh di ponsel ini, lalu gunakan Instal untuk memasangnya di TV.</string>
+    <string name="launchers_225_install_phone_hint">Instal aplikasi ini di ponsel untuk mengubah layar utama TV.</string>
+    <string name="launchers_225_source_play">Google Play</string>
+    <string name="launchers_225_source_github">GitHub</string>
+    <string name="launchers_225_source_fdroid">F-Droid</string>
+    <string name="launchers_225_projectivy_description">Layar utama tanpa iklan yang sangat mudah disesuaikan, dengan kategori, wallpaper, dan kontrol orang tua. Gratis, dengan opsi peningkatan berbayar.</string>
+    <string name="launchers_225_tvos_description">Layar utama bergaya tvOS dengan dok kaca, widget, dan alat penonaktifan aplikasi bawaan. Berlisensi Apache-2.0 dan aktif dipelihara.</string>
+    <string name="launchers_225_cleanyourtv_description">Layar utama bergaya Apple TV yang sederhana dari Gathin, dipasang melalui CleanYourTV. Ringan dan sudah berjalan di TV ini.</string>
+    <string name="launchers_225_not_installed">Tidak terinstal</string>
+</resources>

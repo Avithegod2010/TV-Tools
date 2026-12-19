@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="manager_search_apps">Cari aplikasi</string>
+    <string name="manager_no_matching_apps">Tidak ada aplikasi yang cocok</string>
+    <string name="manager_no_running_apps">Tidak ada aplikasi yang sedang berjalan</string>
+    <string name="manager_show_all_apps">Tampilkan semua aplikasi</string>
+    <plurals name="manager_apps_summary">
+        <item quantity="other">%1$d aplikasi · %2$s</item>
+    </plurals>
+    <string name="manager_search_files">Cari dalam folder ini</string>
+    <string name="manager_no_matching_files">Tidak ada file yang cocok</string>
+    <plurals name="manager_files_summary">
+        <item quantity="other">%1$d item · %2$s</item>
+    </plurals>
+    <string name="manager_sort_title">Urutkan: %1$s</string>
+    <string name="manager_sort_by_name">Nama</string>
+    <string name="manager_sort_by_size">Ukuran</string>
+    <string name="manager_sort_by_updated">Diperbarui</string>
+    <string name="manager_sort_by_date">Tanggal</string>
+</resources>

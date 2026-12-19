@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_attachment_contents">File tata letak berisi ukuran tombol, bagian yang ditampilkan, dan urutan tombol cepat.</string>
+    <string name="remote_attachment_save_file">Ekspor file tata letak</string>
+    <string name="remote_attachment_add_to_report">Lampirkan draf ke laporan</string>
+    <string name="remote_attachment_draft_note">Melampirkan draf akan menutup editor. Pilih Simpan untuk menerapkan perubahan ke TV ini.</string>
+    <string name="remote_attachment_saved">File tata letak disimpan.</string>
+    <string name="remote_attachment_save_failed">Tidak dapat menyimpan file tata letak.</string>
+</resources>

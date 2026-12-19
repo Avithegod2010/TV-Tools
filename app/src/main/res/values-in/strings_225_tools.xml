@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_225_status_title">Penyesuaian</string>
+    <string name="tools_225_status_subtitle">Lihat penyimpanan, memori, CPU, dan jaringan dalam sekejap</string>
+    <string name="tools_225_add_more">Tambahkan lagi</string>
+    <string name="tools_225_add_more_hint">Pilih alat</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_install_no_space">Ruang kosong TV tidak cukup. Instalasi memerlukan %1$s, tetapi ruang kosong di TV hanya %2$s. Bersihkan cache atau hapus aplikasi, lalu coba lagi.</string>
+    <string name="transfer_install_error_storage">Ruang penyimpanan TV habis saat penginstalan. Bersihkan cache atau hapus aplikasi, lalu coba lagi.</string>
+    <string name="transfer_install_error_signature">Aplikasi dengan tanda tangan berbeda sudah ada di TV. Copot aplikasi itu dari TV, lalu instal APK ini lagi.</string>
+    <string name="transfer_install_error_downgrade">TV sudah memiliki versi aplikasi yang lebih baru. Copot versi itu terlebih dahulu jika Anda memerlukan versi lama ini.</string>
+    <string name="transfer_install_error_invalid_apk">TV tidak dapat membaca APK ini. File mungkin rusak, tidak lengkap, atau dibuat untuk perangkat lain.</string>
+    <string name="transfer_install_error_conflict">TV menolak instalasi karena paket ini bertentangan dengan paket yang terinstal. Copot paket lain tersebut lalu coba lagi.</string>
+    <string name="transfer_install_error_detail">%1$s\n\nRespons TV: %2$s</string>
+    <string name="transfer_couldnt_read_apk">Tidak dapat membaca APK terpilih. Pilih lagi.</string>
+    <string name="transfer_retry_unavailable">Tidak ada yang dapat dicoba ulang. Pilih kembali APK.</string>
+    <string name="transfer_recent_installs">Instalasi terbaru</string>
+    <string name="transfer_recent_installed">Terinstal</string>
+    <string name="transfer_recent_failed">Gagal</string>
+    <string name="transfer_recent_row">%1$s · %2$s</string>
+    <string name="transfer_recent_just_now">baru saja</string>
+    <string name="transfer_recent_minutes_ago">%1$d menit lalu</string>
+    <string name="transfer_recent_hours_ago">%1$d jam lalu</string>
+    <string name="transfer_recent_days_ago">%1$d hari lalu</string>
+</resources>

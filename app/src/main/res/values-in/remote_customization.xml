@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_nav_preview">Pratinjau navigasi</string>
+    <string name="remote_nav_key_height">Tinggi tombol navigasi</string>
+    <string name="remote_nav_key_spacing">Jarak antartombol navigasi</string>
+    <string name="remote_other_key_columns">Kolom untuk tombol lain</string>
+</resources>

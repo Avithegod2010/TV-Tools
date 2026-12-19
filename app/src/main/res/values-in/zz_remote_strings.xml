@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_preview_key_sound">Pratinjau suara tombol</string>
+    <string name="remote_test_vibration">Uji getaran</string>
+    <string name="remote_preview_hint">Kedua pratinjau menggunakan paket suara, intensitas, volume, dan kekuatan getaran yang diatur di atas, sesuai hasil saat tombol remote digunakan.</string>
+    <string name="remote_preview_sound_volume_zero">Volume suara 0. Naikkan volume untuk mendengar bunyi klik tombol.</string>
+    <string name="remote_tips_button">Tips remote</string>
+    <string name="remote_tips_title">Tips remote</string>
+    <string name="remote_tips_repeat">Tahan tombol arah atau volume untuk mengulanginya.</string>
+    <string name="remote_tips_modes">Beralih antara mode D-pad, sentuh, gim, dan gestur di bagian atas.</string>
+    <string name="remote_tips_layout">Ketuk Tata letak untuk memilih kolom, ukuran D-pad, dan bagian yang disembunyikan untuk TV ini.</string>
+    <string name="remote_tips_quick_keys">Pilih Edit pada bilah tombol cepat untuk menambah, mengurutkan ulang, atau menghapus pintasan.</string>
+    <string name="remote_tips_dismiss">Mengerti</string>
+    <string name="remote_no_session_title">Tidak ada TV yang terhubung</string>
+    <string name="remote_no_session_message">Hubungkan TV dari Beranda, lalu buka kembali remote. Tombol yang ditekan sekarang tidak akan sampai ke TV.</string>
+</resources>

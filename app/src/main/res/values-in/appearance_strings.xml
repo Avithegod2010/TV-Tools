@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance_quick_looks">Pilihan tampilan cepat</string>
+    <string name="appearance_forest_light">Hutan terang</string>
+    <string name="appearance_cinema_blue">Biru sinema</string>
+    <string name="appearance_oled_violet">Ungu OLED</string>
+</resources>

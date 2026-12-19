@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_225_customise_title">Sesuaikan dengan gaya Anda</string>
+    <string name="setup_225_customise_body">Pilih tema dan warna aksen sekarang. Anda dapat mengubahnya nanti di Pengaturan.</string>
+    <string name="setup_225_haptics">Umpan balik haptik</string>
+    <string name="setup_225_haptics_body">Getar saat tombol ditekan</string>
+    <string name="setup_225_reduced_motion">Kurangi animasi</string>
+    <string name="setup_225_reduced_motion_body">Tanpa perubahan ukuran atau animasi memantul saat ditekan</string>
+</resources>

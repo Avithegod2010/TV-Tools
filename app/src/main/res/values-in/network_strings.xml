@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_default_tv_name">Android TV</string>
+    <string name="network_busy">Koneksi ke TV sedang berlangsung.</string>
+    <string name="network_pairing_rejected">TV menolak penyandingan.</string>
+    <string name="network_changed">Jaringan atau koneksi aktif berubah. Coba lagi.</string>
+    <string name="network_handshake_timeout">TV tidak menyelesaikan koneksi tepat waktu. Periksa konfirmasi debugging di TV lalu coba lagi.</string>
+    <string name="network_tv_unreachable">TV tidak dapat dijangkau. Pastikan TV tidak dalam mode tidur dan debugging diaktifkan.</string>
+    <string name="network_no_session">Tidak ada koneksi TV yang aktif.</string>
+    <string name="network_stream_timeout">TV berhenti merespons. Hubungkan kembali lalu coba lagi.</string>
+    <string name="network_command_timeout">Waktu tunggu perintah TV habis setelah %1$d dtk.</string>
+    <string name="network_no_lan">Hubungkan ponsel dan TV ke Wi-Fi atau jaringan lokal yang sama.</string>
+    <string name="network_reconnecting">Menghubungkan kembali ke TV…</string>
+    <string name="network_reconnect">Hubungkan kembali</string>
+    <string name="network_reconnected">Terhubung lagi ke TV</string>
+    <string name="network_authorization_needed">Periksa otorisasi debugging di TV. Pilih TV di Beranda untuk memberi izin atau menyandingkannya.</string>
+    <string name="network_tv_disconnected">Koneksi ke TV terputus.</string>
+    <string name="network_map_adb_tv">Android TV / ADB</string>
+    <string name="network_map_adb_connect">ADB melalui jaringan · ketuk untuk menghubungkan</string>
+    <string name="network_map_emulator">Android TV / emulator</string>
+    <string name="network_map_adb_open">Port ADB terbuka</string>
+    <string name="network_map_cast_device">Chromecast / Google TV</string>
+    <string name="network_map_cast_open">Port Cast terbuka</string>
+    <string name="network_map_airplay_device">Perangkat AirPlay</string>
+    <string name="network_map_airplay_open">Port AirPlay terbuka</string>
+    <string name="network_map_printer">Printer</string>
+    <string name="network_map_print_open">Port JetDirect terbuka</string>
+    <string name="network_map_ssh_host">Host SSH</string>
+    <string name="network_map_ssh_open">Port 22 terbuka</string>
+    <string name="network_map_web_device">Perangkat web</string>
+    <string name="network_map_web_open">HTTP(S) terbuka</string>
+    <string name="network_map_device">Perangkat</string>
+    <string name="network_map_ports_open">Port terbuka</string>
+    <string name="network_identity_mismatch">Perangkat lain merespons sebagai TV ini. Pastikan itu TV Anda, lalu hubungkan kembali dari Beranda.</string>
+</resources>

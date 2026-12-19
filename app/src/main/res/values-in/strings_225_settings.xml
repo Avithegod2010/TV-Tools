@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_225_advanced">Lanjutan</string>
+    <string name="settings_225_advanced_summary">Penyiapan, akses perangkat, daftar, dan pemeliharaan</string>
+    <string name="settings_225_offline">Offline</string>
+</resources>

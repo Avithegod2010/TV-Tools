@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_health_connected">Terhubung</string>
+    <string name="home_health_reconnecting">Menghubungkan kembali</string>
+    <string name="home_health_offline">Offline</string>
+    <string name="home_quick_remote">Remote</string>
+    <string name="home_quick_files">File</string>
+    <string name="home_quick_mirror">Pencerminan</string>
+    <string name="home_quick_apps">Aplikasi</string>
+    <string name="home_scanning_title">Mencari TV…</string>
+    <string name="home_scanning_body">Pastikan TV menyala dan berada di jaringan Wi-Fi yang sama. Proses ini biasanya memerlukan beberapa detik.</string>
+    <string name="home_empty_no_saved_title">Belum ada TV yang disimpan</string>
+    <string name="home_empty_no_saved_body">Tambahkan alamat yang ditampilkan di TV, atau pindai lagi saat TV terhubung ke Wi-Fi yang sama dan debugging aktif.</string>
+    <string name="home_empty_no_devices_title">Tidak ada TV ditemukan di jaringan ini</string>
+    <string name="home_empty_no_devices_body">Pastikan TV tidak dalam mode tidur, terhubung ke Wi-Fi non-tamu yang sama, dan ADB atau debugging nirkabel aktif. Pindai lagi atau tambahkan alamat yang tampil di TV.</string>
+    <string name="home_empty_add_by_ip">Tambahkan berdasarkan alamat IP</string>
+    <string name="home_empty_scan_again">Pindai lagi</string>
+    <string name="home_setup_intro">Empat langkah singkat: pilih TV, sambungkan ke Wi-Fi yang sama, aktifkan debugging, lalu hubungkan. Hanya butuh sekitar dua menit. Anda bisa melewatinya dan menyambungkan TV dari Beranda nanti.</string>
+    <string name="home_setup_skip">Lewati penyiapan</string>
+    <string name="home_welcome_steps">Empat langkah singkat, sekitar dua menit. Anda bisa melewatinya dan menghubungkan TV nanti.</string>
+</resources>

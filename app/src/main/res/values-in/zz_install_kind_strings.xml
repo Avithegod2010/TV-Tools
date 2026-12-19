@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="install_kind_new">Instalasi baru</string>
+    <string name="install_kind_update">Perbarui %1$s → %2$s</string>
+    <string name="install_kind_update_unknown">Perbarui</string>
+    <string name="install_kind_reinstall">Instal ulang</string>
+    <string name="install_kind_downgrade">Penurunan versi diblokir</string>
+    <string name="install_kind_downgrade_blocked">Versi lebih baru (kode versi %1$s) sudah terinstal di TV. Copot versi tersebut terlebih dahulu jika Anda memerlukan versi lama ini.</string>
+    <string name="transfer_cancelled">Transfer dibatalkan. Tidak ada yang diinstal.</string>
+    <string name="transfer_tv_disconnected">Koneksi TV terputus. Hubungkan kembali lalu coba instal lagi.</string>
+</resources>
