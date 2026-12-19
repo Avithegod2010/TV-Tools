@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostics_225_include_log">包含系统日志</string>
+    <string name="diagnostics_225_include_log_detail">仅包含此应用的最近 200 行日志。默认关闭。</string>
+    <string name="diagnostics_225_share">分享报告</string>
+    <string name="diagnostics_225_share_chooser">选择发送诊断报告的应用</string>
+    <string name="diagnostics_225_share_failed">没有可分享报告的应用</string>
+    <string name="diagnostics_225_private_note">不会自动上传任何内容。只有选择应用发送时，报告才会离开此手机。</string>
+    <string name="diagnostics_225_report_action">报告</string>
+    <string name="diagnostics_225_subject">TV Tools 诊断信息</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="announcement_beta_title">加入 TV Tools Telegram 群组</string>
+    <string name="announcement_beta_body">这是测试提示。欢迎加入 Telegram 频道，关注测试版、报告问题和发送反馈。</string>
+    <string name="announcement_beta_join">加入 \@avithegod_github</string>
+    <string name="announcement_close">关闭公告</string>
+    <string name="telegram_channel_handle">\@avithegod_github</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_channel_name">传输任务</string>
+    <string name="transfer_channel_description">使用其他应用时，上传、下载和安装可以继续进行</string>
+    <string name="transfer_notification_title">正在向电视传输</string>
+    <string name="transfer_notification_installing">正在电视上安装</string>
+    <string name="transfer_notification_reconnecting">正在重新连接电视</string>
+    <string name="transfer_notification_working">正在处理…</string>
+    <string name="transfer_notification_waiting_for_tv">正在等待电视 · %1$s</string>
+    <string name="transfer_notification_detail">%1$s · %2$d%% · %3$s／%4$s</string>
+    <string name="transfer_notification_queued">%1$s · 还有 %2$d 项等待处理</string>
+    <string name="transfer_notification_cancel">取消</string>
+    <string name="transfer_stage_cancelled">已取消</string>
+    <string name="transfer_stage_interrupted">已中断</string>
+    <string name="transfer_interrupted_at">在 %1$d%% 时中断</string>
+    <string name="transfer_interrupted_note">传输期间 TV Tools 已关闭。重试时将从头发送。</string>
+    <string name="transfer_retrying_after_drop">连接已断开，正在重试（第 %1$d 次，共 %2$d 次）…</string>
+    <string name="transfer_source_gone">所选文件已不可用。请重新选择。</string>
+    <string name="transfer_apk_copy_missing">找不到此应用的本地副本。请重新选择 APK。</string>
+</resources>

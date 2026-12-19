@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_banner_title_lost">电视未连接</string>
+    <string name="conn_banner_title_no_lan">没有本地网络</string>
+    <string name="conn_banner_title_changed">网络已更改</string>
+    <string name="conn_banner_title_interrupted">连接已中断</string>
+    <string name="conn_banner_title_unreachable">无法访问电视</string>
+    <string name="conn_banner_title_authorize">需要授权</string>
+    <string name="conn_banner_action_retry">重试</string>
+    <string name="conn_banner_action_retry_now">立即重试</string>
+    <string name="conn_health_title">连接状态</string>
+    <string name="conn_health_endpoint">连接端点</string>
+    <string name="conn_health_handshake">上次握手</string>
+    <string name="conn_health_unknown">—</string>
+    <string name="conn_status_connected">已连接</string>
+    <string name="conn_status_not_connected">未连接</string>
+    <string name="conn_status_no_network">没有本地网络</string>
+    <string name="conn_status_network_changed">网络已更改</string>
+    <string name="conn_status_reconnecting">正在重新连接…</string>
+    <string name="conn_status_unreachable">无法访问</string>
+    <string name="conn_status_authorization">需要授权</string>
+    <string name="conn_doctor_checklist_title">需要检查的项目</string>
+    <string name="conn_doctor_check_tv">电视已开机并退出待机，且与此手机连接到同一个 Wi-Fi。</string>
+    <string name="conn_doctor_check_debugging">「开发者选项 → 无线调试」已开启（老款电视请启用「网络 ADB」或「USB 调试」）。</string>
+    <string name="conn_doctor_check_single_client">没有其他电脑或应用通过 ADB 连接到此电视。许多电视盒一次只允许一个客户端连接。</string>
+    <string name="conn_doctor_check_network">此手机没有阻断本地流量的 VPN 或防火墙。</string>
+    <string name="conn_doctor_check_prompt">如果电视出现调试提示，请允许后再运行检查。</string>
+    <string name="conn_doctor_run_again">重新运行检查</string>
+    <string name="conn_diag_review_title">分享前请查看</string>
+    <string name="conn_diag_included_title">包含的信息</string>
+    <string name="conn_diag_included_body">TV Tools 版本及构建号、Android 版本、手机制造商和型号、CPU ABI、崩溃类型及堆栈帧。</string>
+    <string name="conn_diag_stripped_title">已移除的信息</string>
+    <string name="conn_diag_stripped_body">崩溃消息、Wi-Fi 名称和 IP 地址、已保存的电视列表、ADB 密钥，以及任何你未自行添加的文件。</string>
+    <string name="conn_diag_layout_note">只有勾选「包含遥控器布局」时，报告才会附带布局。</string>
+    <string name="conn_diag_attachments_note">附件会原样加入 ZIP 文件，请逐个检查。</string>
+    <string name="conn_diag_share_note">收到此 ZIP 文件的任何人都可读取其中的信息。发布前请打开并检查报告。</string>
+    <string name="conn_banner_title_identity">电视标识已变化</string>
+    <string name="conn_status_identity">设备不一致</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_tellyscope_title">底部栏布局灵感来自 Tellyscope</string>
+    <string name="about_tellyscope_detail">设计鸣谢。点按将在 GitHub 上打开 Tellyscope 项目。</string>
+</resources>

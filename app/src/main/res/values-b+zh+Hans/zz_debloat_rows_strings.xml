@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debloat_show_not_installed">显示未安装项</string>
+    <string name="debloat_packages_on_tv">此电视上的软件包</string>
+    <string name="debloat_no_installed">电视未安装此列表中的任何软件包。请选择其他列表，或显示未安装的软件包。</string>
+</resources>

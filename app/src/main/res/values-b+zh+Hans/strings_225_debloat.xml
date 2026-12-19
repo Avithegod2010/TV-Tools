@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debloat_225_lists_attribution">列表来源：CleanYourTV（MIT）</string>
+    <string name="debloat_225_device_line">%1$s · %2$s · Android %3$s</string>
+    <string name="debloat_225_safety_body">可在上方撤销操作。如果电视卡住，请在电视上运行以下命令：</string>
+    <string name="debloat_225_enable">启用</string>
+    <string name="debloat_225_enable_package">启用 %1$s</string>
+    <string name="debloat_225_enable_hint">当前已停用。请先启用，再重新管理。</string>
+    <string name="debloat_225_enable_one_done">已启用 %1$s</string>
+    <string name="debloat_225_enable_one_failed">无法启用 %1$s</string>
+    <string name="debloat_225_disable_one">停用 1 个应用</string>
+</resources>

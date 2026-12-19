@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_title">欢迎使用 TV Tools</string>
+    <string name="welcome_description">连接电视前，请选择语言和外观。之后也可以在「设置」中更改。</string>
+    <string name="welcome_theme">主题</string>
+    <string name="welcome_set_up_tv">设置我的电视</string>
+    <string name="welcome_reset_appearance">重置外观</string>
+</resources>

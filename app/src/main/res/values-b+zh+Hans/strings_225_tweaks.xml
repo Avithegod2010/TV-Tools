@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tweaks_225_device_status">设备状态</string>
+    <string name="tweaks_225_section">系统调整</string>
+    <string name="tweaks_225_ram">内存</string>
+</resources>

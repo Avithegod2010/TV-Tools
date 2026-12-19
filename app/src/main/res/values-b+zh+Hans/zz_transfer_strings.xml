@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_install_no_space">电视可用空间不足。此次安装需要 %1$s，电视仅剩 %2$s。请清理缓存或移除应用后重试。</string>
+    <string name="transfer_install_error_storage">安装期间电视的存储空间已用尽。请清理缓存或移除应用后重试。</string>
+    <string name="transfer_install_error_signature">电视上已存在签名密钥不同的应用副本。请先在电视上卸载该副本，再安装此 APK。</string>
+    <string name="transfer_install_error_downgrade">电视上已安装了较新版本。如果需要安装这个旧版本，请先卸载现有版本。</string>
+    <string name="transfer_install_error_invalid_apk">电视无法读取此 APK。文件可能已损坏、不完整，或不适用于此设备。</string>
+    <string name="transfer_install_error_conflict">此软件包与已安装的软件包冲突，电视已拒绝安装。请卸载冲突的副本后重试。</string>
+    <string name="transfer_install_error_detail">%1$s\n\n电视返回：%2$s</string>
+    <string name="transfer_couldnt_read_apk">无法读取所选 APK。请重新选择。</string>
+    <string name="transfer_retry_unavailable">没有可重试的任务。请重新选择 APK。</string>
+    <string name="transfer_recent_installs">最近安装记录</string>
+    <string name="transfer_recent_installed">已安装</string>
+    <string name="transfer_recent_failed">已失败</string>
+    <string name="transfer_recent_row">%1$s · %2$s</string>
+    <string name="transfer_recent_just_now">刚刚</string>
+    <string name="transfer_recent_minutes_ago">%1$d 分钟前</string>
+    <string name="transfer_recent_hours_ago">%1$d 小时前</string>
+    <string name="transfer_recent_days_ago">%1$d 天前</string>
+</resources>
