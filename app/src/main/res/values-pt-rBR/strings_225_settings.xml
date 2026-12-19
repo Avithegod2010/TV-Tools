@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="settings_225_advanced">Avançado</string>
+  <string name="settings_225_advanced_summary">Configuração, acesso ao dispositivo, listas e manutenção</string>
+  <string name="settings_225_offline">Offline</string>
+</resources>

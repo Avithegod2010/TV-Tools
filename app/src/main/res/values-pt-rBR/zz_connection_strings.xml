@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="conn_banner_title_lost">TV não conectada</string>
+  <string name="conn_banner_title_no_lan">Sem rede local</string>
+  <string name="conn_banner_title_changed">A rede mudou</string>
+  <string name="conn_banner_title_interrupted">Conexão interrompida</string>
+  <string name="conn_banner_title_unreachable">TV inacessível</string>
+  <string name="conn_banner_title_authorize">Autorização necessária</string>
+  <string name="conn_banner_action_retry">Tentar novamente</string>
+  <string name="conn_banner_action_retry_now">Tentar agora</string>
+  <string name="conn_health_title">Status da conexão</string>
+  <string name="conn_health_endpoint">Endereço de conexão</string>
+  <string name="conn_health_handshake">Última negociação</string>
+  <string name="conn_health_unknown">—</string>
+  <string name="conn_status_connected">Conectado</string>
+  <string name="conn_status_not_connected">Desconectado</string>
+  <string name="conn_status_no_network">Sem rede local</string>
+  <string name="conn_status_network_changed">A rede mudou</string>
+  <string name="conn_status_reconnecting">Reconectando…</string>
+  <string name="conn_status_unreachable">Inacessível</string>
+  <string name="conn_status_authorization">Autorização necessária</string>
+  <string name="conn_doctor_checklist_title">O que conferir</string>
+  <string name="conn_doctor_check_tv">A TV está ligada, fora do modo de espera e na mesma rede Wi-Fi que este celular.</string>
+  <string name="conn_doctor_check_debugging">Opções do desenvolvedor → Depuração sem fio está ativada (em TVs antigas: ADB pela rede ou Depuração USB).</string>
+  <string name="conn_doctor_check_single_client">Nenhum outro computador ou aplicativo está conectado à TV via ADB. Muitos aparelhos de TV aceitam só um cliente.</string>
+  <string name="conn_doctor_check_network">Nenhuma VPN ou firewall neste celular está bloqueando o tráfego local.</string>
+  <string name="conn_doctor_check_prompt">Se a TV mostrar uma solicitação de depuração, aceite e execute as verificações novamente.</string>
+  <string name="conn_doctor_run_again">Executar verificações novamente</string>
+  <string name="conn_diag_review_title">Revisar antes de compartilhar</string>
+  <string name="conn_diag_included_title">Incluído</string>
+  <string name="conn_diag_included_body">Versão e compilação do TV Tools, versão do Android, marca e modelo do celular, ABIs da CPU e o tipo de falha com os quadros da pilha.</string>
+  <string name="conn_diag_stripped_title">Removido</string>
+  <string name="conn_diag_stripped_body">Mensagens de falha, nomes de redes Wi-Fi e endereços IP, sua lista de TVs salvas, a chave ADB e arquivos que você não anexou.</string>
+  <string name="conn_diag_layout_note">O layout do controle só será incluído se você marcar “Incluir o layout do controle”.</string>
+  <string name="conn_diag_attachments_note">Os arquivos anexados são compactados exatamente como estão. Confira cada um.</string>
+  <string name="conn_diag_share_note">Qualquer pessoa que receba o ZIP pode lê-lo. Abra e revise o relatório antes de publicar.</string>
+  <string name="conn_banner_title_identity">A identidade da TV mudou</string>
+  <string name="conn_status_identity">Dispositivo diferente</string>
+</resources>

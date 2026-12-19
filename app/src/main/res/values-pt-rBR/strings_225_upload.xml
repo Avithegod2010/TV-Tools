@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="upload_destination_label">Destino: %1$s</string>
+  <string name="upload_destination_change">Mudar destino</string>
+  <string name="upload_destination_title">Enviar para</string>
+  <string name="upload_destination_up">Subir</string>
+  <string name="upload_destination_new">Nova pasta</string>
+  <string name="upload_destination_create">Criar</string>
+  <string name="upload_destination_use">Usar esta pasta</string>
+  <string name="upload_destination_failed">Não foi possível listar as pastas: %1$s</string>
+  <string name="uploaded_to_path">Enviado para %1$s</string>
+</resources>

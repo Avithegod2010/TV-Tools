@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="sftp_host_key_label">Impressão digital SHA-256 do servidor</string>
+  <string name="sftp_host_key_help">Peça a impressão digital ao administrador do servidor no primeiro uso ou após uma mudança de chave confirmada. Deixe em branco para reutilizar a impressão digital salva.</string>
+  <string name="sftp_host_key_required">Informe a impressão digital SHA256: confiável do servidor antes de conectar.</string>
+  <string name="sftp_host_key_invalid">Informe uma impressão digital SHA256: no formato OpenSSH.</string>
+  <string name="sftp_host_key_mismatch">A impressão digital do servidor não corresponde. O TV Tools bloqueou a conexão antes de enviar sua senha. Confira a impressão digital com o administrador do servidor.</string>
+  <string name="sftp_host_key_replace_title">Substituir a impressão digital salva?</string>
+  <string name="sftp_host_key_replace_help">Continue apenas se o administrador do servidor confirmou esta impressão digital. O TV Tools vai salvá-la depois de uma conexão bem-sucedida.</string>
+  <string name="sftp_host_key_replace_action">Verificar e conectar</string>
+  <string name="sftp_host_key_save_failed">Não foi possível salvar a impressão digital do servidor. Tente conectar novamente.</string>
+  <string name="sftp_host_key_retry">A impressão digital salva mudou. Confira-a e tente conectar novamente.</string>
+  <string name="sftp_invalid_port">Informe uma porta entre 1 e 65535.</string>
+  <string name="sftp_connection_failed">Não foi possível conectar ao servidor SFTP. Confira o endereço, o servidor e as credenciais.</string>
+  <string name="sftp_tv_connection_lost">A TV selecionada mudou ou se desconectou. Reconecte e tente novamente.</string>
+</resources>

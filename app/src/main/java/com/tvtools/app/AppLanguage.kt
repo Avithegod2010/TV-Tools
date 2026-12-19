@@ -17,9 +17,11 @@ internal enum class AppLanguage(val tag: String) {
     SPANISH("es"),
     HINDI("hi"),
     FRENCH("fr"),
-    GERMAN("de");
+    GERMAN("de"),
+    PORTUGUESE_BRAZIL("pt-BR");
 
     fun nativeName(): String {
+        if (this == PORTUGUESE_BRAZIL) return "Português (Brasil)"
         val locale = Locale.forLanguageTag(tag)
         return locale.getDisplayLanguage(locale).replaceFirstChar { it.titlecase(locale) }
     }
@@ -29,17 +31,30 @@ internal enum class AppLanguage(val tag: String) {
         private const val LEGACY_TAG = "legacy_tag"
         private const val MIGRATED = "migrated_to_locale_manager"
 
-        fun selected(context: Context): AppLanguage {
-            val tag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                localeManager(context).applicationLocales[0]?.language.orEmpty()
+        internal fun fromTag(tag: String): AppLanguage {
+            if (tag.isEmpty()) return SYSTEM
+            val locale = Locale.forLanguageTag(tag)
+            val canonical = locale.toLanguageTag()
+            entries.firstOrNull { it.tag.equals(canonical, ignoreCase = true) }?.let { return it }
+            if (locale.language == "pt" && locale.country == "BR") return PORTUGUESE_BRAZIL
+            return entries.firstOrNull { it.tag == locale.language } ?: SYSTEM
+        }
+
+        fun selected(context: Context): AppLanguage = fromTag(
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                localeManager(context).applicationLocales[0]?.toLanguageTag().orEmpty()
             } else {
                 legacyTag(context)
             }
-            return entries.firstOrNull { it.tag == tag } ?: SYSTEM
-        }
+        )
 
         fun set(activity: Activity, language: AppLanguage) {
-            if (selected(activity) == language) return
+            val hasOverride = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                !localeManager(activity).applicationLocales.isEmpty
+            } else {
+                legacyTag(activity).isNotEmpty()
+            }
+            if (selected(activity) == language && (language != SYSTEM || !hasOverride)) return
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 localeManager(activity).applicationLocales = LocaleList.forLanguageTags(language.tag)
             } else {

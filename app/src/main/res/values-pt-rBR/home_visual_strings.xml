@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="home_menu_app">Aplicativo</string>
+  <string name="home_menu_tvs">Ações da TV</string>
+  <string name="home_menu_network">Ferramentas de rede</string>
+  <string name="home_menu_expanded">Menu aberto</string>
+  <string name="home_menu_collapsed">Menu fechado</string>
+  <string name="home_preview_title">Prévia da TV na tela inicial</string>
+  <string name="home_preview_description">Mostra uma prévia da tela da TV fixada ou da última TV conectada.</string>
+</resources>

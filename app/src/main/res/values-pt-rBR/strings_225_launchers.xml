@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="launchers_225_title">Launchers</string>
+  <string name="launchers_225_tool_subtitle">Escolha uma tela inicial mais limpa para a TV</string>
+  <string name="launchers_225_intro">Esta é a tela que abre com a TV. Instale um launcher na TV e selecione-o nas configurações da tela inicial.</string>
+  <string name="launchers_225_current_home">Tela inicial atual</string>
+  <string name="launchers_225_checking">Verificando a TV…</string>
+  <string name="launchers_225_current_unknown">Não foi possível ler o aplicativo da tela inicial. A TV está conectada?</string>
+  <string name="launchers_225_read_failed">Falha de leitura: %1$s</string>
+  <string name="launchers_225_change_home">Como alterar</string>
+  <string name="launchers_225_home_settings_opened">Configurações da tela inicial abertas na TV</string>
+  <string name="launchers_225_home_settings_failed">Não foi possível abrir as configurações da tela inicial nesta TV</string>
+  <string name="launchers_225_warning">Alguns aparelhos de operadora restauram o próprio launcher após reiniciar. Mudar o aplicativo da tela inicial pode afetar a busca por voz e o botão Início do controle original.</string>
+  <string name="launchers_225_kind_launcher">Launcher da TV</string>
+  <string name="launchers_225_kind_companion">Aplicativo do celular</string>
+  <string name="launchers_225_installed">Instalado</string>
+  <string name="launchers_225_current">Atual</string>
+  <string name="launchers_225_installed_tv">Instalado nesta TV</string>
+  <string name="launchers_225_installed_phone">Instalado neste celular</string>
+  <string name="launchers_225_open_page">Abrir página oficial</string>
+  <string name="launchers_225_install_tv_hint">Baixe neste celular e use Instalar para colocá-lo na TV.</string>
+  <string name="launchers_225_install_phone_hint">Instale isto no celular para alterar a tela inicial da TV.</string>
+  <string name="launchers_225_source_play">Google Play</string>
+  <string name="launchers_225_source_github">GitHub</string>
+  <string name="launchers_225_source_fdroid">F-Droid</string>
+  <string name="launchers_225_projectivy_description">Tela inicial personalizável e sem anúncios, com categorias, papéis de parede e controle parental. Gratuita, com opção premium.</string>
+  <string name="launchers_225_tvos_description">Tela inicial no estilo tvOS com dock Liquid Glass, widgets e desativador de extras integrado. Licença Apache-2.0 e manutenção ativa.</string>
+  <string name="launchers_225_cleanyourtv_description">Tela inicial discreta no estilo Apple TV, feita por Gathin e instalada pelo aplicativo CleanYourTV. Leve e já em uso nesta TV.</string>
+  <string name="launchers_225_not_installed">Não instalado</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="adb_identity_unavailable">O TV Tools não conseguiu acessar a identidade da TV salva. Desbloqueie o celular e tente novamente. Se o erro continuar, entre em contato com o suporte.</string>
+</resources>

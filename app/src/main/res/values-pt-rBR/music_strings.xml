@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="music_connection_lost">A TV selecionada está offline. Ative a depuração, confira se os dois dispositivos estão na mesma rede e tente novamente.</string>
+  <string name="music_reconnecting">Reconectando à TV selecionada…</string>
+  <string name="music_scan_error">Não foi possível ler as músicas da TV. Tente buscar novamente.</string>
+  <string name="music_play_error">A TV não conseguiu abrir esta faixa. Confira se há um aplicativo na TV compatível com este formato de áudio.</string>
+  <string name="music_upload_named">Enviando %1$s</string>
+  <string name="music_reading_source">Lendo o arquivo selecionado…</string>
+  <string name="music_read_error">Não foi possível ler alguns arquivos no celular. Confira se estão disponíveis e selecione-os novamente se necessário.</string>
+  <string name="music_send_error">A TV não conseguiu salvar alguns arquivos. Confira o espaço livre na TV e tente de novo.</string>
+  <string name="music_opening_track">Abrindo na TV…</string>
+  <string name="music_opened_on_tv">Aberto na TV</string>
+  <string name="music_track_queued">Na fila</string>
+  <string name="music_track_selected">Selecionado</string>
+  <string name="music_delete_error">A TV não conseguiu remover a faixa selecionada.</string>
+</resources>

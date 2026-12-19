@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="network_default_tv_name">Android TV</string>
+  <string name="network_busy">Já há uma conexão com uma TV em andamento.</string>
+  <string name="network_pairing_rejected">A TV recusou o pareamento.</string>
+  <string name="network_changed">A rede ou a conexão ativa mudou. Tente novamente.</string>
+  <string name="network_handshake_timeout">A TV não concluiu a conexão a tempo. Confira a solicitação de depuração e tente novamente.</string>
+  <string name="network_tv_unreachable">Não foi possível acessar a TV. Confira se ela está ativa e com a depuração ligada.</string>
+  <string name="network_no_session">Nenhuma conexão ativa com a TV.</string>
+  <string name="network_stream_timeout">A TV parou de responder. Reconecte e tente novamente.</string>
+  <string name="network_command_timeout">O comando para a TV expirou após %1$d s.</string>
+  <string name="network_no_lan">Conecte o celular e a TV à mesma rede Wi-Fi ou rede local.</string>
+  <string name="network_reconnecting">Reconectando à TV…</string>
+  <string name="network_reconnect">Reconectar</string>
+  <string name="network_reconnected">Reconectado à TV</string>
+  <string name="network_authorization_needed">Confira a autorização de depuração na TV. Você pode selecionar a TV na tela inicial para autorizar ou parear.</string>
+  <string name="network_tv_disconnected">A conexão com a TV foi perdida.</string>
+  <string name="network_map_adb_tv">Android TV / ADB</string>
+  <string name="network_map_adb_connect">ADB pela rede · toque para conectar</string>
+  <string name="network_map_emulator">Android TV / emulador</string>
+  <string name="network_map_adb_open">Porta ADB aberta</string>
+  <string name="network_map_cast_device">Chromecast / Google TV</string>
+  <string name="network_map_cast_open">Portas do Cast abertas</string>
+  <string name="network_map_airplay_device">Dispositivo AirPlay</string>
+  <string name="network_map_airplay_open">Porta do AirPlay aberta</string>
+  <string name="network_map_printer">Impressora</string>
+  <string name="network_map_print_open">Porta JetDirect aberta</string>
+  <string name="network_map_ssh_host">Host SSH</string>
+  <string name="network_map_ssh_open">Porta 22 aberta</string>
+  <string name="network_map_web_device">Dispositivo web</string>
+  <string name="network_map_web_open">HTTP(S) aberto</string>
+  <string name="network_map_device">Dispositivo</string>
+  <string name="network_map_ports_open">Portas abertas</string>
+  <string name="network_identity_mismatch">Outro dispositivo respondeu no lugar desta TV. Confira se é a sua TV e reconecte pela tela inicial.</string>
+</resources>

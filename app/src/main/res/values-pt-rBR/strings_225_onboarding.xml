@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="setup_225_customise_title">Deixe do seu jeito</string>
+  <string name="setup_225_customise_body">Escolha agora um tema e uma cor de destaque. Você pode mudar tudo depois em Configurações.</string>
+  <string name="setup_225_haptics">Resposta tátil</string>
+  <string name="setup_225_haptics_body">Vibrar ao pressionar teclas e botões</string>
+  <string name="setup_225_reduced_motion">Movimento reduzido</string>
+  <string name="setup_225_reduced_motion_body">Sem mudança de escala ao pressionar nem animação elástica</string>
+</resources>

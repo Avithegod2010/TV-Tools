@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="announcements_title">Comunicados</string>
+    <string name="announcements_summary">Leia os avisos do TV Tools</string>
+    <string name="announcements_refresh">Atualizar comunicados</string>
+    <string name="announcements_loading">Carregando comunicados…</string>
+    <string name="announcements_empty">Nenhum comunicado ainda.</string>
+    <string name="announcements_unavailable">Não foi possível atualizar os comunicados. Verifique a conexão com a internet e tente novamente.</string>
+</resources>
