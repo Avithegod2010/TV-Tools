@@ -7,6 +7,7 @@ import com.tvtools.app.R
 import com.tvtools.app.data.AppBackup
 import com.tvtools.app.data.BackupManager
 import com.tvtools.app.TvToolsApp
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
 data class BackupsUiState(
     val backups: List<AppBackup> = emptyList(),
@@ -44,7 +46,7 @@ class BackupsViewModel : ViewModel() {
         viewModelScope.launch {
             _ui.value = _ui.value.copy(busy = true, busyLabel = TvToolsApp.instance.getString(R.string.backup_installing, backup.label))
             try {
-                val out = adb.installSplitApk(backup.apkFiles)
+                val out = manager.restoreApkBackup(adb, backup)
                 _messages.emit(
                     if (out.contains("Success", true)) TvToolsApp.instance.getString(R.string.backup_restored, backup.label)
                     else out.trim().ifBlank { TvToolsApp.instance.getString(R.string.restore_failed) }
@@ -59,9 +61,16 @@ class BackupsViewModel : ViewModel() {
 
     fun delete(backup: AppBackup) {
         viewModelScope.launch(Dispatchers.IO) {
-            manager.delete(backup)
-            _ui.value = _ui.value.copy(backups = manager.list())
-            _messages.emit(TvToolsApp.instance.getString(R.string.backup_deleted, backup.label))
+            try {
+                manager.delete(backup)
+                _messages.emit(TvToolsApp.instance.getString(R.string.backup_deleted, backup.label))
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: IOException) {
+                _messages.emit(error.message.orEmpty())
+            } finally {
+                _ui.value = _ui.value.copy(backups = manager.list())
+            }
         }
     }
 
@@ -86,7 +95,7 @@ class BackupsViewModel : ViewModel() {
                 val out = withContext(Dispatchers.IO) {
                     val folder = java.io.File(TvToolsApp.instance.cacheDir, "share/backup-export").apply { mkdirs() }
                     val file = java.io.File(folder, "tv-tools-backup-${System.currentTimeMillis()}.tvtools")
-                    com.tvtools.app.data.BackupCrypto.export(manager.rootDir(), file, passphrase.toCharArray())
+                    manager.exportEncrypted(file, passphrase.toCharArray())
                     file
                 }
                 _messages.emit(TvToolsApp.instance.getString(R.string.encrypted_backup_created))
@@ -111,7 +120,7 @@ class BackupsViewModel : ViewModel() {
                     }
                 }
                 val count = withContext(Dispatchers.IO) {
-                    com.tvtools.app.data.BackupCrypto.import(tmp, manager.rootDir(), passphrase.toCharArray())
+                    manager.importEncrypted(tmp, passphrase.toCharArray())
                 }
                 tmp.delete()
                 _messages.emit(TvToolsApp.instance.getString(R.string.backup_imported_count, count))
