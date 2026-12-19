@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="home_health_connected">সংযুক্ত</string>
+  <string name="home_health_reconnecting">আবার সংযোগ হচ্ছে</string>
+  <string name="home_health_offline">অফলাইন</string>
+  <string name="home_quick_remote">রিমোট</string>
+  <string name="home_quick_files">ফাইল</string>
+  <string name="home_quick_mirror">মিররিং</string>
+  <string name="home_quick_apps">অ্যাপ</string>
+  <string name="home_scanning_title">টিভি খোঁজা হচ্ছে…</string>
+  <string name="home_scanning_body">টিভি চালু ও একই ওয়াই-ফাই নেটওয়ার্কে রাখুন। সাধারণত কয়েক সেকেন্ড লাগে।</string>
+  <string name="home_empty_no_saved_title">এখনও কোনো টিভি সংরক্ষিত নেই</string>
+  <string name="home_empty_no_saved_body">টিভিতে দেখানো ঠিকানাটি যোগ করুন বা ডিবাগিং চালু রেখে একই ওয়াই-ফাইয়ে টিভিটি আবার স্ক্যান করুন।</string>
+  <string name="home_empty_no_devices_title">এই নেটওয়ার্কে কোনো টিভি পাওয়া যায়নি</string>
+  <string name="home_empty_no_devices_body">টিভি জেগে আছে, একই নন-গেস্ট ওয়াই-ফাইয়ে আছে এবং ADB বা Wireless debugging চালু কি না দেখুন। তারপর আবার স্ক্যান করুন বা টিভিতে দেখানো ঠিকানাটি যোগ করুন।</string>
+  <string name="home_empty_add_by_ip">IP ঠিকানা দিয়ে যোগ করুন</string>
+  <string name="home_empty_scan_again">আবার স্ক্যান করুন</string>
+  <string name="home_setup_intro">চারটি ছোট ধাপ: টিভি বেছে নিন, একই ওয়াই-ফাইয়ে যোগ দিন, ডিবাগিং চালু করুন, তারপর সংযোগ করুন। প্রায় দুই মিনিট লাগবে। চাইলে এড়িয়ে পরে হোম স্ক্রিন থেকে সংযোগ করতে পারেন।</string>
+  <string name="home_setup_skip">সেটআপ এড়িয়ে যান</string>
+  <string name="home_welcome_steps">চারটি ছোট ধাপ, প্রায় দুই মিনিট। চাইলে এড়িয়ে পরে সংযোগ করতে পারেন।</string>
+</resources>

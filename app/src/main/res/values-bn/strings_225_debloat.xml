@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="debloat_225_lists_attribution">তালিকা: CleanYourTV (MIT)</string>
+  <string name="debloat_225_device_line">%1$s · %2$s · Android %3$s</string>
+  <string name="debloat_225_safety_body">উপরে আগের অবস্থায় ফিরতে পারবেন। টিভি আটকে গেলে তাতে এই কমান্ড চালান:</string>
+  <string name="debloat_225_enable">সক্রিয় করুন</string>
+  <string name="debloat_225_enable_package">%1$s সক্রিয় করুন</string>
+  <string name="debloat_225_enable_hint">আগেই বন্ধ — আবার পরিচালনা করতে চালু করুন</string>
+  <string name="debloat_225_enable_one_done">%1$s সক্রিয় হয়েছে</string>
+  <string name="debloat_225_enable_one_failed">%1$s সক্রিয় করা যায়নি</string>
+  <string name="debloat_225_disable_one">১টি অ্যাপ নিষ্ক্রিয় করুন</string>
+</resources>

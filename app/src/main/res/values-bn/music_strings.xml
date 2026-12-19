@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="music_connection_lost">বাছাই করা টিভি অফলাইন। ডিবাগিং চালু করুন, দুই ডিভাইস একই নেটওয়ার্কে আছে কি না দেখে আবার চেষ্টা করুন।</string>
+  <string name="music_reconnecting">বাছাই করা টিভিতে আবার সংযোগ হচ্ছে…</string>
+  <string name="music_scan_error">টিভি থেকে সংগীত পড়া যায়নি। আবার স্ক্যান করে দেখুন।</string>
+  <string name="music_play_error">টিভি ট্র্যাকটি খুলতে পারেনি। এই অডিও ফরম্যাট চালানোর অ্যাপ আছে কি না দেখুন।</string>
+  <string name="music_upload_named">%1$s আপলোড হচ্ছে</string>
+  <string name="music_reading_source">বাছাই করা ফাইল পড়া হচ্ছে…</string>
+  <string name="music_read_error">এই ফোনে কিছু ফাইল পড়া যায়নি। সেগুলো পাওয়া যাচ্ছে কি না দেখুন এবং দরকার হলে আবার বেছে নিন।</string>
+  <string name="music_send_error">টিভি কিছু ফাইল সংরক্ষণ করতে পারেনি। টিভিতে খালি স্টোরেজ দেখে আবার চেষ্টা করুন।</string>
+  <string name="music_opening_track">টিভিতে খোলা হচ্ছে…</string>
+  <string name="music_opened_on_tv">টিভিতে খোলা হয়েছে</string>
+  <string name="music_track_queued">সারিতে আছে</string>
+  <string name="music_track_selected">নির্বাচিত</string>
+  <string name="music_delete_error">টিভি বাছাই করা ট্র্যাকটি সরাতে পারেনি।</string>
+</resources>

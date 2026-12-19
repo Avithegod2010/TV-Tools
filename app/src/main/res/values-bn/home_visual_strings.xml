@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="home_menu_app">অ্যাপ</string>
+  <string name="home_menu_tvs">টিভির কাজ</string>
+  <string name="home_menu_network">নেটওয়ার্ক টুল</string>
+  <string name="home_menu_expanded">মেনু খোলা</string>
+  <string name="home_menu_collapsed">মেনু বন্ধ</string>
+  <string name="home_preview_title">হোমে টিভির প্রিভিউ</string>
+  <string name="home_preview_description">পিন করা বা শেষ সংযুক্ত টিভির স্ক্রিন প্রিভিউ দেখান।</string>
+</resources>

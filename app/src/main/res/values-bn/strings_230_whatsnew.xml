@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="about_note_230_transfers">স্থানান্তর চলতে থাকে</string>
+  <string name="about_note_230_transfers_detail">স্ক্রিন ছাড়লে, অ্যাপ ছোট করলে বা ফোনের স্ক্রিন বন্ধ করলেও ইনস্টল, আপলোড ও ডাউনলোড চলতে থাকে। একটি অগ্রগতির বিজ্ঞপ্তি ও বাতিলের বোতাম আছে।</string>
+  <string name="about_note_230_installs">ইনস্টলের তথ্য আরও স্পষ্ট</string>
+  <string name="about_note_230_installs_detail">পুরোনো টিভিতে ইনস্টল ভালোভাবে চলে, APK বান্ডল আলাদা অংশে খোলে, আর কিছু প্রত্যাখ্যাত হলে ইনস্টল কার্ডে আলাদা অগ্রগতি ও টিভির আসল উত্তর দেখা যায়।</string>
+  <string name="about_note_230_security">ব্যাকআপ ও স্থানান্তর আরও সুরক্ষিত</string>
+  <string name="about_note_230_security_detail">ব্যাকআপের মেটাডেটা, আর্কাইভ ইমপোর্ট, ডাউনলোড ও আপলোড যাচাই করা হয় এবং সীমা মানে। টিভির ইনপুট সহায়ক চালানোর আগে SHA-256 দিয়ে যাচাই হয়।</string>
+  <string name="about_note_230_identity">টিভি আপনারই থাকে</string>
+  <string name="about_note_230_identity_detail">স্বয়ংক্রিয় পুনঃসংযোগ যে টিভিতে পৌঁছেছে সেটি মনে রাখে এবং অন্য ডিভাইস সাড়া দিলে স্পষ্ট বার্তা দিয়ে বন্ধ হয়।</string>
+  <string name="about_note_230_dock">একই ডক, নতুন নিজস্ব কোড</string>
+  <string name="about_note_230_dock_detail">খাঁজকাটা ডকের রেখা একই চেহারায় শুরু থেকে তৈরি করা হয়েছে। ডকের বিন্যাস Tellyscope (github.com/man15h/tellyscope) থেকে অনুপ্রাণিত।</string>
+</resources>

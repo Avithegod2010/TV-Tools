@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="adb_identity_unavailable">TV Tools সংরক্ষিত টিভি পরিচয় খুলতে পারেনি। ফোন আনলক করে আবার চেষ্টা করুন। ত্রুটি থাকলে সহায়তার সঙ্গে যোগাযোগ করুন।</string>
+</resources>

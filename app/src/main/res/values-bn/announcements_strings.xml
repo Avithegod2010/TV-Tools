@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="announcements_title">ঘোষণা</string>
+  <string name="announcements_summary">TV Tools-এর বিজ্ঞপ্তি পড়ুন</string>
+  <string name="announcements_refresh">ঘোষণা রিফ্রেশ করুন</string>
+  <string name="announcements_loading">ঘোষণা লোড হচ্ছে...</string>
+  <string name="announcements_empty">এখনও কোনো ঘোষণা নেই।</string>
+  <string name="announcements_unavailable">ঘোষণা রিফ্রেশ হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
+</resources>

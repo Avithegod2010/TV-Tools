@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="about_tellyscope_title">Tellyscope থেকে অনুপ্রাণিত ডকের বিন্যাস</string>
+  <string name="about_tellyscope_detail">ডিজাইনের কৃতিত্ব — GitHub-এ Tellyscope প্রকল্প খুলবে।</string>
+</resources>

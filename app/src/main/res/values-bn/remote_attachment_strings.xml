@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="remote_attachment_contents">বিন্যাসের ফাইলে বোতামের আকার, দৃশ্যমান অংশ ও দ্রুত বোতামের ক্রম থাকে।</string>
+  <string name="remote_attachment_save_file">বিন্যাসের ফাইল এক্সপোর্ট করুন</string>
+  <string name="remote_attachment_add_to_report">রিপোর্টে খসড়া সংযুক্ত করুন</string>
+  <string name="remote_attachment_draft_note">সংযুক্ত করলে সম্পাদক বন্ধ হবে। এই টিভিতে পরিবর্তন প্রয়োগ করতে সংরক্ষণ করুন চাপুন।</string>
+  <string name="remote_attachment_saved">বিন্যাসের ফাইল সংরক্ষিত হয়েছে।</string>
+  <string name="remote_attachment_save_failed">বিন্যাসের ফাইল সংরক্ষণ করা যায়নি।</string>
+</resources>

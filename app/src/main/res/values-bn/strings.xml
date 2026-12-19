@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="app_name">TV Tools</string>
+  <string name="widget_description">আপনার টিভির রিমোট কন্ট্রোল</string>
+  <string name="widget_now_playing_label">এখন চলছে</string>
+  <string name="widget_now_playing_description">নিয়ন্ত্রণসহ টিভিতে এখন কী চলছে তা দেখুন</string>
+  <string name="now_playing_nothing">কিছু চলছে না</string>
+  <string name="now_playing_open_remote">রিমোট খুলতে ট্যাপ করুন</string>
+  <string name="now_playing_on_tv">টিভিতে চলছে</string>
+  <string name="now_playing_paused">বিরতিতে</string>
+  <string name="now_playing_notification_idle">টিভিতে কোনো মিডিয়া সেশন নেই</string>
+  <string name="media_previous">আগেরটি</string>
+  <string name="media_play">চালান</string>
+  <string name="media_pause">বিরতি</string>
+  <string name="media_next">পরেরটি</string>
+  <string name="media_channel_name">টিভিতে মিডিয়া চালানো</string>
+  <string name="media_channel_description">টিভিতে যা চলছে তা নিয়ন্ত্রণ করুন</string>
+</resources>

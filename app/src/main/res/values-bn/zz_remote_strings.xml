@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="remote_preview_key_sound">বোতামের শব্দ শুনে দেখুন</string>
+  <string name="remote_test_vibration">কম্পন পরীক্ষা করুন</string>
+  <string name="remote_preview_hint">দুটি প্রিভিউতেই উপরের শব্দের সেট, তীব্রতা, ভলিউম ও কম্পনের তীব্রতা ব্যবহৃত হয়, তাই রিমোটের বোতাম বাস্তবে কেমন কাজ করবে তা বোঝা যায়।</string>
+  <string name="remote_preview_sound_volume_zero">শব্দের ভলিউম ০। বোতামের ক্লিক শুনতে ভলিউম বাড়ান।</string>
+  <string name="remote_tips_button">রিমোট ব্যবহারের পরামর্শ</string>
+  <string name="remote_tips_title">রিমোট ব্যবহারের পরামর্শ</string>
+  <string name="remote_tips_repeat">বারবার একই কাজ করতে তীর বা ভলিউম বোতাম চেপে ধরুন।</string>
+  <string name="remote_tips_modes">উপরে দিকনির্দেশ প্যাড, টাচ, গেম ও অঙ্গভঙ্গি মোড বদলান।</string>
+  <string name="remote_tips_layout">এই টিভির কলাম, দিকনির্দেশ প্যাডের আকার ও লুকানো অংশ বেছে নিতে বিন্যাস ট্যাপ করুন।</string>
+  <string name="remote_tips_quick_keys">শর্টকাট যোগ করতে, ক্রম বদলাতে বা সরাতে দ্রুত বোতামের সারিতে সম্পাদনা চাপুন।</string>
+  <string name="remote_tips_dismiss">বুঝেছি</string>
+  <string name="remote_no_session_title">কোনো টিভি সংযুক্ত নেই</string>
+  <string name="remote_no_session_message">হোম ট্যাব থেকে টিভিতে সংযোগ করে আবার রিমোট খুলুন। এখন বোতাম চাপলে টিভিতে পৌঁছাবে না।</string>
+</resources>

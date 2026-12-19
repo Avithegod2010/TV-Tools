@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="sftp_host_key_label">সার্ভারের SHA-256 ফিঙ্গারপ্রিন্ট</string>
+  <string name="sftp_host_key_help">প্রথমবার বা যাচাই করা কী বদলের পর সার্ভারের প্রশাসকের কাছ থেকে ফিঙ্গারপ্রিন্ট নিন। আগের সংরক্ষিত ফিঙ্গারপ্রিন্ট ব্যবহার করতে খালি রাখুন।</string>
+  <string name="sftp_host_key_required">সংযোগের আগে সার্ভারের বিশ্বস্ত SHA256: ফিঙ্গারপ্রিন্ট লিখুন।</string>
+  <string name="sftp_host_key_invalid">OpenSSH ফরম্যাটে SHA256: ফিঙ্গারপ্রিন্ট লিখুন।</string>
+  <string name="sftp_host_key_mismatch">সার্ভারের ফিঙ্গারপ্রিন্ট মেলেনি। পাসওয়ার্ড পাঠানোর আগেই TV Tools সংযোগ বন্ধ করেছে। সার্ভারের প্রশাসকের সঙ্গে ফিঙ্গারপ্রিন্ট যাচাই করুন।</string>
+  <string name="sftp_host_key_replace_title">সংরক্ষিত ফিঙ্গারপ্রিন্ট বদলাবেন?</string>
+  <string name="sftp_host_key_replace_help">সার্ভারের প্রশাসক এই ফিঙ্গারপ্রিন্ট নিশ্চিত করলেই এগিয়ে যান। সফল সংযোগের পর TV Tools এটি সংরক্ষণ করবে।</string>
+  <string name="sftp_host_key_replace_action">যাচাই করে সংযোগ করুন</string>
+  <string name="sftp_host_key_save_failed">সার্ভারের ফিঙ্গারপ্রিন্ট সংরক্ষণ করা যায়নি। আবার সংযোগের চেষ্টা করুন।</string>
+  <string name="sftp_host_key_retry">সংরক্ষিত ফিঙ্গারপ্রিন্ট বদলেছে। দেখে আবার সংযোগের চেষ্টা করুন।</string>
+  <string name="sftp_invalid_port">১ থেকে ৬৫৫৩৫-এর মধ্যে একটি পোর্ট লিখুন।</string>
+  <string name="sftp_connection_failed">SFTP সার্ভারে সংযোগ হয়নি। ঠিকানা, সার্ভার ও লগইন তথ্য পরীক্ষা করুন।</string>
+  <string name="sftp_tv_connection_lost">বাছাই করা টিভি বিচ্ছিন্ন হয়েছে বা বদলেছে। আবার সংযোগ করে চেষ্টা করুন।</string>
+</resources>

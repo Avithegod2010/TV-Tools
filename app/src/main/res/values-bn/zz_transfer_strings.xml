@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="transfer_install_no_space">টিভিতে যথেষ্ট খালি জায়গা নেই। এই ইনস্টলে %1$s দরকার, কিন্তু টিভিতে %2$s খালি আছে। ক্যাশ কমান বা একটি অ্যাপ সরিয়ে আবার চেষ্টা করুন।</string>
+  <string name="transfer_install_error_storage">ইনস্টলের সময় টিভির স্টোরেজ শেষ হয়েছে। ক্যাশ কমান বা একটি অ্যাপ সরিয়ে আবার চেষ্টা করুন।</string>
+  <string name="transfer_install_error_signature">টিভিতে এই অ্যাপের ভিন্ন কী দিয়ে সই করা একটি কপি আছে। আগে টিভি থেকে সেটি আনইনস্টল করে এই APK আবার ইনস্টল করুন।</string>
+  <string name="transfer_install_error_downgrade">টিভিতে এই অ্যাপের একটি নতুনতর সংস্করণ ইতিমধ্যেই ইনস্টল আছে। পুরোনো সংস্করণটি দরকার হলে আগে টিভিতে ইনস্টল থাকা নতুন সংস্করণটি আনইনস্টল করুন।</string>
+  <string name="transfer_install_error_invalid_apk">টিভি এই APK পড়তে পারেনি। এটি নষ্ট, অসম্পূর্ণ বা অন্য ডিভাইসের জন্য তৈরি হতে পারে।</string>
+  <string name="transfer_install_error_conflict">টিভি ইনস্টল করতে দেয়নি, কারণ প্যাকেজটির সঙ্গে আরেকটি ইনস্টল করা প্যাকেজের সংঘাত আছে। অন্য কপিটি আনইনস্টল করে আবার চেষ্টা করুন।</string>
+  <string name="transfer_install_error_detail">%1$s\n\nটিভির বার্তা: %2$s</string>
+  <string name="transfer_couldnt_read_apk">বাছাই করা APK পড়া যায়নি। আবার বেছে নিন।</string>
+  <string name="transfer_retry_unavailable">আবার চেষ্টা করার মতো কিছু নেই। APK আবার বেছে নিন।</string>
+  <string name="transfer_recent_installs">সাম্প্রতিক ইনস্টল</string>
+  <string name="transfer_recent_installed">ইনস্টল হয়েছে</string>
+  <string name="transfer_recent_failed">ব্যর্থ</string>
+  <string name="transfer_recent_row">%1$s · %2$s</string>
+  <string name="transfer_recent_just_now">এইমাত্র</string>
+  <string name="transfer_recent_minutes_ago">%1$d মিনিট আগে</string>
+  <string name="transfer_recent_hours_ago">%1$d ঘণ্টা আগে</string>
+  <string name="transfer_recent_days_ago">%1$d দিন আগে</string>
+</resources>

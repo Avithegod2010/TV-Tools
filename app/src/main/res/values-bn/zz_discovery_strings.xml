@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="home_discovery_no_network_title">স্থানীয় নেটওয়ার্ক সংযোগ নেই</string>
+  <string name="home_discovery_no_network_body">ফোনকে ওয়াই-ফাই বা ইথারনেটে যুক্ত করে আবার স্ক্যান করুন। IP ঠিকানা দিয়েও টিভি যোগ করতে পারেন।</string>
+  <string name="home_discovery_mdns_failed_title">ডিভাইস খোঁজা সম্ভব নয়</string>
+  <string name="home_discovery_mdns_failed_body">mDNS দিয়ে খোঁজা শুরু হয়নি। IP ঠিকানা দিয়ে সংযোগ করুন অথবা ফোনটি একই নন-গেস্ট ওয়াই-ফাইয়ে এবং Wireless debugging চালু আছে কি না দেখুন।</string>
+  <string name="home_discovery_connection_help">সংযোগের সাহায্য</string>
+</resources>

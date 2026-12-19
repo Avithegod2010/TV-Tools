@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="tools_225_status_title">সূক্ষ্ম সেটিংস</string>
+  <string name="tools_225_status_subtitle">এক নজরে স্টোরেজ, মেমরি, CPU ও নেটওয়ার্ক</string>
+  <string name="tools_225_add_more">আরও যোগ করুন</string>
+  <string name="tools_225_add_more_hint">টুল বেছে নিন</string>
+</resources>

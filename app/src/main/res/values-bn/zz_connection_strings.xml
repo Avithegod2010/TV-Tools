@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="conn_banner_title_lost">টিভি সংযুক্ত নয়</string>
+  <string name="conn_banner_title_no_lan">স্থানীয় নেটওয়ার্ক নেই</string>
+  <string name="conn_banner_title_changed">নেটওয়ার্ক বদলেছে</string>
+  <string name="conn_banner_title_interrupted">সংযোগে বাধা পড়েছে</string>
+  <string name="conn_banner_title_unreachable">টিভিতে পৌঁছানো যাচ্ছে না</string>
+  <string name="conn_banner_title_authorize">অনুমোদন দরকার</string>
+  <string name="conn_banner_action_retry">আবার চেষ্টা করুন</string>
+  <string name="conn_banner_action_retry_now">এখনই আবার চেষ্টা করুন</string>
+  <string name="conn_health_title">সংযোগের অবস্থা</string>
+  <string name="conn_health_endpoint">সংযোগের ঠিকানা</string>
+  <string name="conn_health_handshake">শেষ হ্যান্ডশেক</string>
+  <string name="conn_health_unknown">—</string>
+  <string name="conn_status_connected">সংযুক্ত</string>
+  <string name="conn_status_not_connected">সংযুক্ত নয়</string>
+  <string name="conn_status_no_network">স্থানীয় নেটওয়ার্ক নেই</string>
+  <string name="conn_status_network_changed">নেটওয়ার্ক বদলেছে</string>
+  <string name="conn_status_reconnecting">আবার সংযোগ হচ্ছে…</string>
+  <string name="conn_status_unreachable">পৌঁছানো যাচ্ছে না</string>
+  <string name="conn_status_authorization">অনুমোদন দরকার</string>
+  <string name="conn_doctor_checklist_title">যা পরীক্ষা করবেন</string>
+  <string name="conn_doctor_check_tv">টিভি চালু, স্ট্যান্ডবাইয়ে নেই এবং এই ফোনের একই ওয়াই-ফাইয়ে আছে।</string>
+  <string name="conn_doctor_check_debugging">Developer options → Wireless debugging চালু আছে (পুরোনো টিভিতে: ADB over network বা USB debugging)।</string>
+  <string name="conn_doctor_check_single_client">অন্য কোনো কম্পিউটার বা অ্যাপ ADB-এর মাধ্যমে এই টিভিতে যুক্ত নেই। অনেক টিভি বক্স একসঙ্গে শুধু একটি ক্লায়েন্টের অনুমতি দেয়।</string>
+  <string name="conn_doctor_check_network">এই ফোনের কোনো VPN বা ফায়ারওয়াল স্থানীয় ট্র্যাফিক আটকে রাখছে না।</string>
+  <string name="conn_doctor_check_prompt">টিভিতে ডিবাগিংয়ের অনুরোধ দেখা গেলে অনুমতি দিয়ে আবার পরীক্ষা করুন।</string>
+  <string name="conn_doctor_run_again">আবার পরীক্ষা করুন</string>
+  <string name="conn_diag_review_title">শেয়ার করার আগে দেখে নিন</string>
+  <string name="conn_diag_included_title">যা থাকবে</string>
+  <string name="conn_diag_included_body">TV Tools-এর সংস্করণ ও বিল্ড, Android সংস্করণ, ফোনের নির্মাতা ও মডেল, CPU ABI এবং স্ট্যাক ফ্রেমসহ ক্র্যাশের ধরন।</string>
+  <string name="conn_diag_stripped_title">যা বাদ যায়</string>
+  <string name="conn_diag_stripped_body">ক্র্যাশের বার্তা, ওয়াই-ফাইয়ের নাম ও IP ঠিকানা, সংরক্ষিত টিভির তালিকা, ADB কী ও আপনি নিজে সংযুক্ত করেননি এমন ফাইল।</string>
+  <string name="conn_diag_layout_note">“রিমোটের বিন্যাস রাখুন” বেছে নিলেই শুধু রিমোটের বিন্যাস যোগ হবে।</string>
+  <string name="conn_diag_attachments_note">সংযুক্ত ফাইল কোনো পরিবর্তন না করে ZIP করা হয়। প্রতিটি ফাইল দেখে নিন।</string>
+  <string name="conn_diag_share_note">যে কেউ এই ZIP পেলে পড়তে পারবে। পোস্ট করার আগে রিপোর্টটি খুলে দেখে নিন।</string>
+  <string name="conn_banner_title_identity">টিভির পরিচয় বদলেছে</string>
+  <string name="conn_status_identity">ভিন্ন ডিভাইস</string>
+</resources>

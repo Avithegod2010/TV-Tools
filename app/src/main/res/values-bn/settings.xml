@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="settings_app_language">ভাষা</string>
+  <string name="settings_system_default">সিস্টেমের ডিফল্ট</string>
+  <string name="settings_accessibility">অ্যাক্সেসিবিলিটি</string>
+  <string name="settings_advanced">উন্নত</string>
+  <string name="settings_appearance_advanced_summary">প্রধান রং, লঞ্চার আইকন, শিশুদের থিম ও টিভির সাজ</string>
+  <string name="settings_accessibility_advanced_summary">ঘনত্ব, উচ্চ কনট্রাস্ট ও বর্ণদৃষ্টি-সহায়ক সেটিংস</string>
+  <string name="settings_remote_advanced_summary">প্রতিক্রিয়া, অতিথি মোড, ভাসমান রিমোট ও মিডিয়া বিজ্ঞপ্তি</string>
+  <string name="settings_maintenance_advanced_summary">স্ক্রিনশট, কর্মক্ষমতা ও সমস্যা নির্ণয়</string>
+  <string name="settings_open_setup">টিভি সেটআপ নির্দেশিকা</string>
+  <string name="settings_remote_style">রিমোটের ধরন</string>
+  <string name="settings_app_version">TV Tools · v%1$s</string>
+  <string name="settings_text_size_percent">%1$d%%</string>
+  <string name="settings_tv_icon">টিভি</string>
+  <string name="settings_haptic_strength">কম্পনের তীব্রতা</string>
+  <string name="settings_expand">বড় করুন</string>
+  <string name="settings_collapse">গুটিয়ে নিন</string>
+  <string name="settings_your_tv">আপনার টিভি</string>
+  <string name="settings_app_group">অ্যাপ ও ডেটা</string>
+  <string name="settings_maintenance">রক্ষণাবেক্ষণ ও সমস্যা নির্ণয়</string>
+  <string name="settings_maintenance_tools">টুল ও রিপোর্ট</string>
+  <string name="settings_debloat_list">অপ্রয়োজনীয় অ্যাপের তালিকা</string>
+  <string name="settings_auto_connect_on">স্বয়ংক্রিয় সংযোগ চালু</string>
+  <string name="settings_auto_connect_off">স্বয়ংক্রিয় সংযোগ বন্ধ</string>
+  <string name="settings_appearance_details">আইকন ও বাড়তি সুবিধা</string>
+  <string name="settings_reading_motion">পড়া ও নড়াচড়া</string>
+  <string name="settings_display_details">ডিসপ্লের বিবরণ</string>
+  <string name="settings_remote_feedback">প্রতিক্রিয়া</string>
+  <string name="settings_help_group">সাহায্য ও প্রবেশাধিকার</string>
+  <string name="settings_wake_on_wifi">ওয়াই-ফাই ফিরে এলে টিভি জাগান</string>
+  <string name="settings_wake_on_wifi_summary">ফোন নেটওয়ার্কে ফিরলে টিভি স্লিপ মোডে থাকলে জাগানোর প্যাকেট পাঠায়</string>
+  <string name="settings_connection_behaviour">আচরণ</string>
+</resources>

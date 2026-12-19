@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="install_kind_new">নতুন ইনস্টল</string>
+  <string name="install_kind_update">আপডেট %1$s → %2$s</string>
+  <string name="install_kind_update_unknown">আপডেট</string>
+  <string name="install_kind_reinstall">আবার ইনস্টল</string>
+  <string name="install_kind_downgrade">পুরোনো সংস্করণে ফেরা বন্ধ</string>
+  <string name="install_kind_downgrade_blocked">টিভিতে একটি নতুনতর সংস্করণ (কোড %1$s) ইতিমধ্যেই ইনস্টল আছে। পুরোনো সংস্করণটি দরকার হলে আগে টিভিতে ইনস্টল থাকা নতুন সংস্করণটি আনইনস্টল করুন।</string>
+  <string name="transfer_cancelled">স্থানান্তর বাতিল হয়েছে। কিছুই ইনস্টল হয়নি।</string>
+  <string name="transfer_tv_disconnected">টিভির সংযোগ বিচ্ছিন্ন হয়েছে। আবার সংযোগ করে ইনস্টলের চেষ্টা করুন।</string>
+</resources>

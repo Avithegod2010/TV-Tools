@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="welcome_title">TV Tools-এ স্বাগতম</string>
+  <string name="welcome_description">টিভি সংযোগের আগে ভাষা ও চেহারা বেছে নিন। পরে সেটিংস থেকে দুটোই বদলাতে পারবেন।</string>
+  <string name="welcome_theme">থিম</string>
+  <string name="welcome_set_up_tv">আমার টিভি সেট আপ করুন</string>
+  <string name="welcome_reset_appearance">চেহারা রিসেট করুন</string>
+</resources>

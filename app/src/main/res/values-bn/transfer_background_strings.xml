@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="transfer_channel_name">স্থানান্তর</string>
+  <string name="transfer_channel_description">অন্য অ্যাপ ব্যবহার করার সময়ও আপলোড, ডাউনলোড ও ইনস্টল চলবে</string>
+  <string name="transfer_notification_title">টিভিতে স্থানান্তর হচ্ছে</string>
+  <string name="transfer_notification_installing">টিভিতে ইনস্টল হচ্ছে</string>
+  <string name="transfer_notification_reconnecting">টিভিতে আবার সংযোগ হচ্ছে</string>
+  <string name="transfer_notification_working">কাজ চলছে…</string>
+  <string name="transfer_notification_waiting_for_tv">টিভির অপেক্ষায় · %1$s</string>
+  <string name="transfer_notification_detail">%1$s · %2$d%% · %4$s-এর মধ্যে %3$s</string>
+  <string name="transfer_notification_queued">%1$s · আরও %2$dটি অপেক্ষায়</string>
+  <string name="transfer_notification_cancel">বাতিল করুন</string>
+  <string name="transfer_stage_cancelled">বাতিল হয়েছে</string>
+  <string name="transfer_stage_interrupted">বাধাপ্রাপ্ত</string>
+  <string name="transfer_interrupted_at">%1$d%%-এ বাধা পেয়েছে</string>
+  <string name="transfer_interrupted_note">স্থানান্তরের সময় TV Tools বন্ধ হয়েছে। আবার চেষ্টা করলে শুরু থেকে পাঠানো হবে।</string>
+  <string name="transfer_retrying_after_drop">সংযোগ বিচ্ছিন্ন হয়েছে। আবার চেষ্টা হচ্ছে (%2$dটির মধ্যে %1$dতম চেষ্টা)…</string>
+  <string name="transfer_source_gone">বাছাই করা ফাইল আর পাওয়া যাচ্ছে না। আবার বেছে নিন।</string>
+  <string name="transfer_apk_copy_missing">এই অ্যাপের স্থানীয় কপি নেই। APK আবার বেছে নিন।</string>
+</resources>

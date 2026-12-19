@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="debloat_source_title">অপ্রয়োজনীয় অ্যাপের তালিকা</string>
+  <string name="debloat_source_current">%1$s থেকে পাওয়া তালিকা</string>
+  <string name="debloat_source_change">বদলান</string>
+  <string name="debloat_source_fallback_warning">সঙ্গে দেওয়া তালিকা ব্যবহার হচ্ছে — %1$s</string>
+  <string name="debloat_source_cached_warning">শেষ ডাউনলোড করা তালিকা ব্যবহার হচ্ছে — %1$s</string>
+  <string name="debloat_source_refresh">তালিকা রিফ্রেশ করুন</string>
+  <string name="debloat_source_hero_title">%1$s থেকে পাওয়া তালিকা</string>
+  <string name="debloat_source_hero_subtitle">TV Tools-এর সঙ্গে দেওয়া ডিফল্ট ক্যাটালগ।</string>
+  <string name="debloat_source_stars">৪০ হাজারের বেশি</string>
+  <string name="debloat_source_about">তালিকাগুলো CleanYourTV প্রকল্প থেকে আসে ও MIT লাইসেন্সে বিতরণ করা হয়। সঙ্গে দেওয়া ক্যাটালগ ব্যবহার করুন বা TV Tools-এ নিজের HTTPS ফোল্ডার দিন।</string>
+  <string name="debloat_source_project_link">CleanYourTV প্রকল্প</string>
+  <string name="debloat_source_change_title">নিজের তালিকার ফোল্ডার ব্যবহার করুন</string>
+  <string name="debloat_source_url_label">HTTPS ফোল্ডারের URL</string>
+  <string name="debloat_source_url_hint">index.json ও .txt তালিকাসহ একটি ফোল্ডার, যেমন https://example.com/debloat/</string>
+  <string name="debloat_source_invalid_url">https:// দিয়ে শুরু হওয়া ফোল্ডারের URL ব্যবহার করুন।</string>
+  <string name="debloat_source_apply">প্রয়োগ করুন</string>
+  <string name="debloat_source_reset">CleanYourTV-এর তালিকা ব্যবহার করুন</string>
+  <string name="debloat_source_saved">নিজের তালিকা সংরক্ষিত হয়েছে</string>
+  <string name="debloat_source_reset_done">CleanYourTV-এর তালিকা ফিরিয়ে আনা হয়েছে</string>
+  <string name="debloat_source_help_title">নিজের তালিকা ব্যবহারের উপায়</string>
+  <string name="debloat_source_help_detail">index.json ফরম্যাটের নির্দেশিকা খুলুন।</string>
+  <string name="debloat_source_preview_title">পাওয়া তালিকা</string>
+  <string name="debloat_source_preview_count">%2$s থেকে %1$dটি তালিকা</string>
+  <string name="debloat_source_preview_empty">এই উৎস থেকে কোনো তালিকা পাওয়া যায় না।</string>
+  <string name="debloat_source_preview_error">এই উৎস পরীক্ষা করা যায়নি: %1$s</string>
+  <string name="debloat_source_cache_note">শেষ ডাউনলোড করা কপি দেখা যাচ্ছে।</string>
+  <string name="debloat_source_current_url">বর্তমান উৎসের URL</string>
+  <string name="debloat_source_open_source">উৎসের পেজ খুলুন</string>
+  <string name="debloat_source_error_fetch">তালিকার সূচি ডাউনলোড হয়নি: %1$s</string>
+  <string name="debloat_source_error_parse">তালিকার সূচি ভুল: %1$s</string>
+  <string name="debloat_source_error_bundled">সঙ্গে দেওয়া তালিকা পড়া যায়নি: %1$s</string>
+  <string name="debloat_source_error_no_index">সূচিতে ব্যবহারযোগ্য তালিকা নেই।</string>
+  <string name="debloat_source_error_list_fetch">তালিকা ডাউনলোড হয়নি: %1$s</string>
+  <string name="debloat_source_error_too_large">ডাউনলোড করা ফাইলটি খুব বড়।</string>
+  <string name="debloat_source_error_empty">উৎস খালি উত্তর দিয়েছে।</string>
+  <string name="debloat_source_error_unknown">অপ্রয়োজনীয় অ্যাপের তালিকা লোড হয়নি।</string>
+</resources>

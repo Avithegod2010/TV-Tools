@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="share_confirm_destination">এই ফাইলটি %1$s-এ পাঠাবেন?</string>
+  <string name="share_destination_changed">বাছাই করা টিভি বদলেছে বা বিচ্ছিন্ন হয়েছে। আবার সংযোগ করে ফাইলটি শেয়ার করুন।</string>
+</resources>

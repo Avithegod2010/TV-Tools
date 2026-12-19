@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="network_default_tv_name">Android TV</string>
+  <string name="network_busy">একটি টিভি সংযোগের কাজ চলছে।</string>
+  <string name="network_pairing_rejected">টিভি পেয়ারিং প্রত্যাখ্যান করেছে।</string>
+  <string name="network_changed">নেটওয়ার্ক বা সক্রিয় সংযোগ বদলে গেছে। আবার চেষ্টা করুন।</string>
+  <string name="network_handshake_timeout">টিভি সময়ের মধ্যে সংযোগ শেষ করেনি। ডিবাগিংয়ের বার্তা দেখে আবার চেষ্টা করুন।</string>
+  <string name="network_tv_unreachable">টিভিতে পৌঁছানো যায়নি। টিভি জেগে আছে এবং ডিবাগিং চালু আছে কি না দেখুন।</string>
+  <string name="network_no_session">কোনো টিভি সংযোগ সক্রিয় নেই।</string>
+  <string name="network_stream_timeout">টিভি সাড়া দেওয়া বন্ধ করেছে। আবার সংযোগ করে চেষ্টা করুন।</string>
+  <string name="network_command_timeout">%1$d সেকেন্ডে টিভির কমান্ডের সময় পেরিয়ে গেছে।</string>
+  <string name="network_no_lan">ফোন ও টিভি একই ওয়াই-ফাই বা স্থানীয় নেটওয়ার্কে যুক্ত করুন।</string>
+  <string name="network_reconnecting">টিভিতে আবার সংযোগ হচ্ছে…</string>
+  <string name="network_reconnect">আবার সংযোগ করুন</string>
+  <string name="network_reconnected">টিভিতে আবার সংযোগ হয়েছে</string>
+  <string name="network_authorization_needed">টিভিতে ডিবাগিংয়ের অনুমতি দেখুন। অনুমতি দিতে বা পেয়ার করতে হোমে টিভিটি বেছে নিতে পারেন।</string>
+  <string name="network_tv_disconnected">টিভির সংযোগ বিচ্ছিন্ন হয়েছে।</string>
+  <string name="network_map_adb_tv">Android TV / ADB</string>
+  <string name="network_map_adb_connect">নেটওয়ার্কের মাধ্যমে ADB · সংযোগ করতে ট্যাপ করুন</string>
+  <string name="network_map_emulator">Android TV / এমুলেটর</string>
+  <string name="network_map_adb_open">ADB পোর্ট খোলা</string>
+  <string name="network_map_cast_device">Chromecast / Google TV</string>
+  <string name="network_map_cast_open">কাস্ট পোর্ট খোলা</string>
+  <string name="network_map_airplay_device">AirPlay ডিভাইস</string>
+  <string name="network_map_airplay_open">AirPlay পোর্ট খোলা</string>
+  <string name="network_map_printer">প্রিন্টার</string>
+  <string name="network_map_print_open">JetDirect পোর্ট খোলা</string>
+  <string name="network_map_ssh_host">SSH হোস্ট</string>
+  <string name="network_map_ssh_open">পোর্ট 22 খোলা</string>
+  <string name="network_map_web_device">ওয়েব ডিভাইস</string>
+  <string name="network_map_web_open">HTTP(S) খোলা</string>
+  <string name="network_map_device">ডিভাইস</string>
+  <string name="network_map_ports_open">খোলা পোর্ট</string>
+  <string name="network_identity_mismatch">এই টিভির বদলে অন্য ডিভাইস সাড়া দিয়েছে। এটি আপনার টিভি কি না দেখে হোম থেকে আবার সংযোগ করুন।</string>
+</resources>

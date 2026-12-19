@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="appearance_quick_looks">দ্রুত সাজ</string>
+  <string name="appearance_forest_light">বনের আলো</string>
+  <string name="appearance_cinema_blue">সিনেমা নীল</string>
+  <string name="appearance_oled_violet">OLED বেগুনি</string>
+</resources>
