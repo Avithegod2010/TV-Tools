@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="debloat_225_lists_attribution">Listas: CleanYourTV (MIT)</string>
+  <string name="debloat_225_device_line">%1$s · %2$s · Android %3$s</string>
+  <string name="debloat_225_safety_body">Você pode desfazer acima. Se a TV travar, execute isto nela:</string>
+  <string name="debloat_225_enable">Ativar</string>
+  <string name="debloat_225_enable_package">Ativar %1$s</string>
+  <string name="debloat_225_enable_hint">Já está desativado. Ative-o para gerenciar de novo</string>
+  <string name="debloat_225_enable_one_done">%1$s ativado</string>
+  <string name="debloat_225_enable_one_failed">Não foi possível ativar %1$s</string>
+  <string name="debloat_225_disable_one">Desativar 1 aplicativo</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="remote_preview_key_sound">Ouvir o som do botão</string>
+  <string name="remote_test_vibration">Testar vibração</string>
+  <string name="remote_preview_hint">As duas prévias usam o pacote, a intensidade, o volume e a força da vibração definidos acima. Você ouve e sente exatamente como os botões do controle respondem.</string>
+  <string name="remote_preview_sound_volume_zero">O volume dos sons está em 0. Aumente para ouvir o clique.</string>
+  <string name="remote_tips_button">Dicas do controle remoto</string>
+  <string name="remote_tips_title">Dicas do controle remoto</string>
+  <string name="remote_tips_repeat">Mantenha uma seta ou botão de volume pressionado para repetir.</string>
+  <string name="remote_tips_modes">Alterne no topo entre os modos direcional, toque, jogo e gestos.</string>
+  <string name="remote_tips_layout">Toque em Layout para escolher colunas, tamanho do direcional e seções ocultas nesta TV.</string>
+  <string name="remote_tips_quick_keys">Use Editar na faixa de atalhos para adicionar, reordenar ou remover atalhos.</string>
+  <string name="remote_tips_dismiss">Entendi</string>
+  <string name="remote_no_session_title">Nenhuma TV conectada</string>
+  <string name="remote_no_session_message">Conecte-se a uma TV pela tela inicial e reabra o controle. Os botões pressionados agora não chegarão a uma TV.</string>
+</resources>

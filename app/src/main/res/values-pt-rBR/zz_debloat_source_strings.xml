@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="debloat_source_title">Listas de remoção de extras</string>
+  <string name="debloat_source_current">Listas de %1$s</string>
+  <string name="debloat_source_change">Alterar</string>
+  <string name="debloat_source_fallback_warning">Usando as listas incluídas — %1$s</string>
+  <string name="debloat_source_cached_warning">Usando as últimas listas baixadas — %1$s</string>
+  <string name="debloat_source_refresh">Atualizar listas</string>
+  <string name="debloat_source_hero_title">Listas de %1$s</string>
+  <string name="debloat_source_hero_subtitle">O catálogo padrão incluído no TV Tools.</string>
+  <string name="debloat_source_stars">Mais de 40 mil</string>
+  <string name="debloat_source_about">As listas vêm do projeto CleanYourTV e são distribuídas sob a licença MIT. Use o catálogo incluído ou aponte o TV Tools para sua própria pasta HTTPS.</string>
+  <string name="debloat_source_project_link">Projeto CleanYourTV</string>
+  <string name="debloat_source_change_title">Usar sua pasta de listas</string>
+  <string name="debloat_source_url_label">URL da pasta HTTPS</string>
+  <string name="debloat_source_url_hint">Uma pasta com index.json e listas .txt, por exemplo, https://example.com/debloat/</string>
+  <string name="debloat_source_invalid_url">Use uma URL de pasta que comece com https://.</string>
+  <string name="debloat_source_apply">Aplicar</string>
+  <string name="debloat_source_reset">Usar listas do CleanYourTV</string>
+  <string name="debloat_source_saved">Listas personalizadas salvas</string>
+  <string name="debloat_source_reset_done">Listas do CleanYourTV restauradas</string>
+  <string name="debloat_source_help_title">Como usar suas próprias listas</string>
+  <string name="debloat_source_help_detail">Abra o guia do formato index.json.</string>
+  <string name="debloat_source_preview_title">Listas disponíveis</string>
+  <string name="debloat_source_preview_count">%1$d listas de %2$s</string>
+  <string name="debloat_source_preview_empty">Não há listas disponíveis nesta fonte.</string>
+  <string name="debloat_source_preview_error">Não foi possível verificar esta fonte: %1$s</string>
+  <string name="debloat_source_cache_note">Mostrando a última cópia baixada.</string>
+  <string name="debloat_source_current_url">URL da fonte atual</string>
+  <string name="debloat_source_open_source">Abrir página da fonte</string>
+  <string name="debloat_source_error_fetch">Não foi possível baixar o índice: %1$s</string>
+  <string name="debloat_source_error_parse">Índice de listas inválido: %1$s</string>
+  <string name="debloat_source_error_bundled">Não foi possível ler as listas incluídas: %1$s</string>
+  <string name="debloat_source_error_no_index">O índice não contém listas utilizáveis.</string>
+  <string name="debloat_source_error_list_fetch">Não foi possível baixar a lista: %1$s</string>
+  <string name="debloat_source_error_too_large">O arquivo baixado é grande demais.</string>
+  <string name="debloat_source_error_empty">A fonte retornou uma resposta vazia.</string>
+  <string name="debloat_source_error_unknown">Não foi possível carregar as listas de remoção de extras.</string>
+</resources>

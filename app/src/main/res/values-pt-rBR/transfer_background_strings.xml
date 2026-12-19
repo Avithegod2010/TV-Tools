@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="transfer_channel_name">Transferências</string>
+  <string name="transfer_channel_description">Envios, downloads e instalações continuam enquanto você usa outros aplicativos</string>
+  <string name="transfer_notification_title">Transferindo para a TV</string>
+  <string name="transfer_notification_installing">Instalando na TV</string>
+  <string name="transfer_notification_reconnecting">Reconectando à TV</string>
+  <string name="transfer_notification_working">Em andamento…</string>
+  <string name="transfer_notification_waiting_for_tv">Aguardando a TV · %1$s</string>
+  <string name="transfer_notification_detail">%1$s · %2$d%% · %3$s de %4$s</string>
+  <string name="transfer_notification_queued">%1$s · mais %2$d na espera</string>
+  <string name="transfer_notification_cancel">Cancelar</string>
+  <string name="transfer_stage_cancelled">Cancelada</string>
+  <string name="transfer_stage_interrupted">Interrompida</string>
+  <string name="transfer_interrupted_at">Interrompida em %1$d%%</string>
+  <string name="transfer_interrupted_note">O TV Tools fechou durante a transferência. Tentar novamente reinicia o envio.</string>
+  <string name="transfer_retrying_after_drop">A conexão caiu. Tentando de novo (tentativa %1$d de %2$d)…</string>
+  <string name="transfer_source_gone">O arquivo selecionado não está mais disponível. Selecione-o novamente.</string>
+  <string name="transfer_apk_copy_missing">A cópia local deste aplicativo está faltando. Selecione o APK de novo.</string>
+</resources>

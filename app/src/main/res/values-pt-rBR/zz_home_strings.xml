@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="home_health_connected">Conectado</string>
+  <string name="home_health_reconnecting">Reconectando</string>
+  <string name="home_health_offline">Offline</string>
+  <string name="home_quick_remote">Controle remoto</string>
+  <string name="home_quick_files">Arquivos</string>
+  <string name="home_quick_mirror">Espelhar</string>
+  <string name="home_quick_apps">Apps</string>
+  <string name="home_scanning_title">Procurando TVs…</string>
+  <string name="home_scanning_body">Deixe a TV ligada e na mesma rede Wi-Fi. Isso costuma levar alguns segundos.</string>
+  <string name="home_empty_no_saved_title">Ainda não há TVs salvas</string>
+  <string name="home_empty_no_saved_body">Adicione o endereço mostrado na TV ou busque de novo com a TV na mesma rede Wi-Fi e a depuração ativada.</string>
+  <string name="home_empty_no_devices_title">Nenhuma TV encontrada nesta rede</string>
+  <string name="home_empty_no_devices_body">Confira se a TV está ativa, na mesma rede Wi-Fi que não seja de convidados e com ADB ou depuração sem fio ativada. Depois busque novamente ou adicione o endereço mostrado na TV.</string>
+  <string name="home_empty_add_by_ip">Adicionar pelo endereço IP</string>
+  <string name="home_empty_scan_again">Buscar novamente</string>
+  <string name="home_setup_intro">Quatro passos rápidos: escolha a TV, entre no mesmo Wi-Fi, ative a depuração e conecte. Leva cerca de dois minutos. Você pode pular e conectar pela tela inicial depois.</string>
+  <string name="home_setup_skip">Pular configuração</string>
+  <string name="home_welcome_steps">Quatro passos rápidos, cerca de dois minutos. Você pode pular e conectar mais tarde.</string>
+</resources>

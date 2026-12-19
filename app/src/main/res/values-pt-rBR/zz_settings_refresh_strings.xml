@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="theme_white">Branco</string>
+  <string name="appearance_paper_white">Branco papel</string>
+  <string name="appearance_warm_sand">Areia quente</string>
+  <string name="appearance_rose">Rosa</string>
+  <string name="appearance_ocean">Oceano</string>
+  <string name="appearance_midnight">Meia-noite</string>
+  <string name="pure_white_surfaces_with_a_touch_of_gray">Superfícies brancas com painéis em cinza-claro</string>
+  <string name="settings_appearance_more_title">Mais opções de aparência</string>
+  <string name="settings_display_details_title">Detalhes da tela</string>
+  <string name="settings_remote_options_title">Opções do controle remoto</string>
+  <string name="settings_maintenance_title">Manutenção</string>
+  <string name="settings_maintenance_details_title">Capturas de tela e diagnósticos</string>
+  <string name="settings_updates_title">Atualizações</string>
+</resources>

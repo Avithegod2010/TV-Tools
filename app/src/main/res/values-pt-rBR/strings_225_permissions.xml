@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="permission_225_local_title">Permitir acesso à rede local</string>
+  <string name="permission_225_local_body">O Android 17 bloqueia a busca de TVs e as conexões por IP até que o TV Tools tenha acesso ao Wi-Fi. Nada sai da sua rede.</string>
+  <string name="permission_225_local_allow">Permitir</string>
+  <string name="permission_225_local_settings">Abrir configurações</string>
+  <string name="permission_225_local_denied">Ainda bloqueado? Abra Configurações → Apps → TV Tools → Permissões e permita Dispositivos próximos / Rede local.</string>
+</resources>

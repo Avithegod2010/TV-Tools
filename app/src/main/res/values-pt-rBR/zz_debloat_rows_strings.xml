@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="debloat_show_not_installed">Mostrar não instalados</string>
+  <string name="debloat_packages_on_tv">Pacotes nesta TV</string>
+  <string name="debloat_no_installed">Nenhum pacote desta lista está instalado na TV. Escolha outra lista ou mostre também os pacotes não instalados.</string>
+</resources>

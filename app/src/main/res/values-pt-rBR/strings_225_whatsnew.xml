@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="about_note_225_hero">Um cabeçalho da TV mais visível</string>
+  <string name="about_note_225_hero_detail">Puxe a tela do dispositivo para baixo e a imagem, o nome e o status de conexão da TV crescem até ocupar metade da tela.</string>
+  <string name="about_note_225_dock">Controle maior, dock mais limpo</string>
+  <string name="about_note_225_dock_detail">O botão Controle remoto está maior e mais marcante, e o indicador de seleção desliza entre as seções sem piscar em preto.</string>
+  <string name="about_note_225_tweaks">Ajustes mostra a saúde do dispositivo</string>
+  <string name="about_note_225_tweaks_detail">Armazenamento, RAM, CPU, rede e tempo em atividade ficam na guia Ajustes. Os ajustes antigos continuam a um toque.</string>
+  <string name="about_note_225_apps">Aplicativos abrem mais rápido</string>
+  <string name="about_note_225_apps_detail">A lista aparece imediatamente; ícones, tamanhos e versões carregam em segundo plano.</string>
+  <string name="about_note_225_debloat">Uma tela de desativação mais simples</string>
+  <string name="about_note_225_debloat_detail">Menos texto, seleção pela linha inteira e opção Ativar para pacotes que já estão desativados.</string>
+  <string name="about_note_225_settings">Configurações sem atrapalhar</string>
+  <string name="about_note_225_settings_detail">Configuração, acesso ao dispositivo, fontes das listas, manutenção e atualizações passaram para um único cartão Avançado.</string>
+  <string name="about_note_225_launchers">Um guia de launchers</string>
+  <string name="about_note_225_launchers_detail">Compare Projectivy, tvOS Launcher e Clean YourTV, veja o que está instalado e abra com segurança as configurações da tela inicial da TV.</string>
+  <string name="about_note_225_remote_space">Controle remoto mais compacto</string>
+  <string name="about_note_225_remote_space_detail">O direcional, a navegação e o volume ficam juntos em vez de espalhados.</string>
+  <string name="about_note_225_upload">Envie para qualquer lugar</string>
+  <string name="about_note_225_upload_detail">Escolha qualquer pasta na TV. O aplicativo lembra a pasta para aquela TV em vez de sempre usar Downloads.</string>
+  <string name="about_note_225_sort">Sua ordem é mantida</string>
+  <string name="about_note_225_sort_detail">As listas de Apps e Arquivos lembram a ordem escolhida, e Arquivos mantém a visualização em grade ou lista.</string>
+  <string name="whatsnew_support_title">Apoiar o desenvolvimento</string>
+  <string name="whatsnew_support_subtitle">Ajude a manter o TV Tools gratuito, sem anúncios e independente.</string>
+</resources>

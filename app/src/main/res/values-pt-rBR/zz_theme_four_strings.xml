@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="theme_sand">Areia</string>
+  <string name="theme_rose">Rosa</string>
+  <string name="theme_ocean">Noite no oceano</string>
+  <string name="theme_graphite">Grafite</string>
+  <string name="theme_sand_note">Superfícies de papel em tons quentes, com destaque terracota.</string>
+  <string name="theme_rose_note">Superfícies em rosa suave, com destaque em tom de frutas vermelhas.</string>
+  <string name="theme_ocean_note">Superfícies em azul-petróleo escuro, com destaque em aqua.</string>
+  <string name="theme_graphite_note">Superfícies neutras em cinza-ardósia, com destaque prateado.</string>
+  <string name="appearance_sandstone">Arenito</string>
+  <string name="appearance_blush">Rosa suave</string>
+  <string name="appearance_deep_ocean">Oceano profundo</string>
+  <string name="appearance_graphite">Grafite</string>
+</resources>

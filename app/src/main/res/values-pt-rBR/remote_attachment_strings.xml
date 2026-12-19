@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="remote_attachment_contents">O arquivo de layout inclui tamanhos dos botões, seções visíveis e a ordem dos atalhos.</string>
+  <string name="remote_attachment_save_file">Exportar arquivo de layout</string>
+  <string name="remote_attachment_add_to_report">Anexar rascunho ao relatório</string>
+  <string name="remote_attachment_draft_note">Anexar fecha o editor. Use Salvar para aplicar as alterações a esta TV.</string>
+  <string name="remote_attachment_saved">Arquivo de layout salvo.</string>
+  <string name="remote_attachment_save_failed">Não foi possível salvar o arquivo de layout.</string>
+</resources>

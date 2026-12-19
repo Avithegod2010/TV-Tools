@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TV Tools</string>
+    <string name="widget_description">Controle remoto da sua TV</string>
+    <string name="widget_now_playing_label">Reproduzindo agora</string>
+    <string name="widget_now_playing_description">O que está tocando na TV, com controles de reprodução</string>
+    <string name="now_playing_nothing">Nada em reprodução</string>
+    <string name="now_playing_open_remote">Toque para abrir o controle remoto</string>
+    <string name="now_playing_on_tv">Reproduzindo na TV</string>
+    <string name="now_playing_paused">Em pausa</string>
+    <string name="now_playing_notification_idle">Nenhuma sessão de mídia na TV</string>
+    <string name="media_previous">Anterior</string>
+    <string name="media_play">Reproduzir</string>
+    <string name="media_pause">Pausar</string>
+    <string name="media_next">Próximo</string>
+    <string name="media_channel_name">Reprodução da TV</string>
+    <string name="media_channel_description">Controles do que está tocando na TV</string>
+</resources>

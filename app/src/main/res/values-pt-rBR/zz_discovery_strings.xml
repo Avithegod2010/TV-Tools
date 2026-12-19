@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="home_discovery_no_network_title">Sem conexão com a rede local</string>
+  <string name="home_discovery_no_network_body">Conecte o celular ao Wi-Fi ou Ethernet e busque novamente. Você também pode adicionar a TV pelo endereço IP.</string>
+  <string name="home_discovery_mdns_failed_title">Descoberta indisponível</string>
+  <string name="home_discovery_mdns_failed_body">Não foi possível iniciar a descoberta mDNS. Conecte pelo endereço IP ou confira se o celular está na mesma rede Wi-Fi, fora da rede de convidados, e se a depuração sem fio está ativada.</string>
+  <string name="home_discovery_connection_help">Ajuda de conexão</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="tools_225_status_title">Ajustes</string>
+  <string name="tools_225_status_subtitle">Armazenamento, memória, CPU e rede de relance</string>
+  <string name="tools_225_add_more">Adicionar mais</string>
+  <string name="tools_225_add_more_hint">Escolher ferramentas</string>
+</resources>

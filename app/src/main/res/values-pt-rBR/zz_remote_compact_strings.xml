@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="rc_more">Mais opções</string>
+  <string name="rc_num_0_9">0–9</string>
+  <string name="rc_add_tv_app">Adicionar aplicativo da TV</string>
+  <string name="rc_remove_app">Remover aplicativo</string>
+  <string name="rc_remove_app_confirm">Remover %1$s dos atalhos da TV?</string>
+  <string name="rc_remove">Remover</string>
+  <string name="rc_picker_title">Adicionar aplicativos da TV</string>
+  <string name="rc_search_apps">Pesquisar aplicativos</string>
+  <string name="rc_apps_loading">Lendo aplicativos instalados…</string>
+  <string name="rc_apps_empty">Nenhum aplicativo do usuário encontrado nesta TV</string>
+  <string name="rc_apps_error">Não foi possível ler a lista de aplicativos da TV</string>
+  <string name="rc_app_launch_failed">Não foi possível abrir %1$s na TV</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="transfer_install_no_space">Não há espaço livre suficiente na TV. Esta instalação precisa de %1$s e a TV tem %2$s livres. Limpe os caches ou remova um aplicativo e tente novamente.</string>
+  <string name="transfer_install_error_storage">O espaço na TV acabou durante a instalação. Limpe os caches ou remova um aplicativo e tente novamente.</string>
+  <string name="transfer_install_error_signature">Já há na TV uma cópia do aplicativo assinada com outra chave. Desinstale-a na TV e instale este APK de novo.</string>
+  <string name="transfer_install_error_downgrade">A TV já tem uma versão mais recente deste aplicativo. Desinstale-a primeiro se precisar desta versão antiga.</string>
+  <string name="transfer_install_error_invalid_apk">A TV não conseguiu ler este APK. Ele pode estar corrompido, incompleto ou ter sido compilado para outro dispositivo.</string>
+  <string name="transfer_install_error_conflict">A TV recusou a instalação porque este pacote entra em conflito com outro já instalado. Desinstale a outra cópia e tente novamente.</string>
+  <string name="transfer_install_error_detail">%1$s\n\nResposta da TV: %2$s</string>
+  <string name="transfer_couldnt_read_apk">Não foi possível ler o APK selecionado. Selecione-o novamente.</string>
+  <string name="transfer_retry_unavailable">Não há instalação para tentar novamente. Selecione o APK de novo.</string>
+  <string name="transfer_recent_installs">Instalações recentes</string>
+  <string name="transfer_recent_installed">Instalado</string>
+  <string name="transfer_recent_failed">Falhou</string>
+  <string name="transfer_recent_row">%1$s · %2$s</string>
+  <string name="transfer_recent_just_now">agora mesmo</string>
+  <string name="transfer_recent_minutes_ago">há %1$d min</string>
+  <string name="transfer_recent_hours_ago">há %1$d h</string>
+  <string name="transfer_recent_days_ago">há %1$d d</string>
+</resources>

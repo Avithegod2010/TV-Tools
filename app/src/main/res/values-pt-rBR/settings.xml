@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="settings_app_language">Idioma</string>
+    <string name="settings_system_default">Padrão do sistema</string>
+    <string name="settings_accessibility">Acessibilidade</string>
+    <string name="settings_advanced">Avançado</string>
+    <string name="settings_appearance_advanced_summary">Cor de destaque, ícone do app, tema infantil e aparência da TV</string>
+    <string name="settings_accessibility_advanced_summary">Densidade, alto contraste e opções para daltonismo</string>
+    <string name="settings_remote_advanced_summary">Feedback, modo convidado, controle flutuante e notificação de mídia</string>
+    <string name="settings_maintenance_advanced_summary">Capturas de tela, desempenho e diagnóstico</string>
+    <string name="settings_open_setup">Guia de configuração da TV</string>
+    <string name="settings_remote_style">Estilo do controle remoto</string>
+    <string name="settings_app_version">TV Tools · v%1$s</string>
+    <string name="settings_text_size_percent">%1$d%%</string>
+    <string name="settings_tv_icon">TV</string>
+    <string name="settings_haptic_strength">Intensidade da vibração</string>
+    <string name="settings_expand">Expandir</string>
+    <string name="settings_collapse">Recolher</string>
+    <string name="settings_your_tv">Sua TV</string>
+    <string name="settings_app_group">App e dados</string>
+    <string name="settings_maintenance">Manutenção e diagnóstico</string>
+    <string name="settings_maintenance_tools">Ferramentas e relatórios</string>
+    <string name="settings_debloat_list">Lista de apps para remoção</string>
+    <string name="settings_auto_connect_on">Conexão automática ativada</string>
+    <string name="settings_auto_connect_off">Conexão automática desativada</string>
+    <string name="settings_appearance_details">Ícone e opções extras</string>
+    <string name="settings_reading_motion">Leitura e movimento</string>
+    <string name="settings_display_details">Detalhes da tela</string>
+    <string name="settings_remote_feedback">Feedback</string>
+    <string name="settings_help_group">Ajuda e acesso</string>
+    <string name="settings_wake_on_wifi">Ativar a TV quando o Wi-Fi voltar</string>
+    <string name="settings_wake_on_wifi_summary">Envia um sinal para ativar a TV se ela estiver em repouso quando o celular voltar à rede</string>
+    <string name="settings_connection_behaviour">Comportamento</string>
+</resources>
