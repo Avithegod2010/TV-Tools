@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_channel_name">منتقلیاں</string>
+    <string name="transfer_channel_description">دوسری ایپس استعمال کرتے وقت بھی اپ لوڈ، ڈاؤن لوڈ اور انسٹال جاری رہتے ہیں</string>
+    <string name="transfer_notification_title">ٹی وی پر منتقل ہو رہا ہے</string>
+    <string name="transfer_notification_installing">ٹی وی پر انسٹال ہو رہا ہے</string>
+    <string name="transfer_notification_reconnecting">ٹی وی سے دوبارہ جڑ رہا ہے</string>
+    <string name="transfer_notification_working">کام جاری ہے…</string>
+    <string name="transfer_notification_waiting_for_tv">ٹی وی کا انتظار ہے · %1$s</string>
+    <string name="transfer_notification_detail">%1$s · %2$d%% · %4$s میں سے %3$s</string>
+    <string name="transfer_notification_queued">%1$s · مزید %2$d انتظار میں ہیں</string>
+    <string name="transfer_notification_cancel">منسوخ کریں</string>
+    <string name="transfer_stage_cancelled">منسوخ ہو گیا</string>
+    <string name="transfer_stage_interrupted">رک گیا</string>
+    <string name="transfer_interrupted_at">%1$d%% پر رک گیا</string>
+    <string name="transfer_interrupted_note">منتقلی کے دوران TV Tools بند ہو گیا۔ دوبارہ کوشش فائل کو شروع سے بھیجے گی۔</string>
+    <string name="transfer_retrying_after_drop">کنکشن ٹوٹ گیا۔ دوبارہ کوشش جاری ہے (%2$d میں سے کوشش %1$d)…</string>
+    <string name="transfer_source_gone">منتخب فائل اب دستیاب نہیں۔ اسے دوبارہ منتخب کریں۔</string>
+    <string name="transfer_apk_copy_missing">اس ایپ کی مقامی کاپی نہیں ملی۔ APK دوبارہ منتخب کریں۔</string>
+</resources>

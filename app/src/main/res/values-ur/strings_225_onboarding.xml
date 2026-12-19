@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_225_customise_title">اپنی پسند کے مطابق بنائیں</string>
+    <string name="setup_225_customise_body">ابھی تھیم اور نمایاں رنگ منتخب کریں۔ بعد میں سب کچھ ترتیبات سے بدل سکتے ہیں۔</string>
+    <string name="setup_225_haptics">لمس پر ردِعمل</string>
+    <string name="setup_225_haptics_body">بٹنوں پر دبانے سے وائبریشن</string>
+    <string name="setup_225_reduced_motion">کم حرکت</string>
+    <string name="setup_225_reduced_motion_body">دبانے پر سائز بدلنے یا اچھلنے والی حرکت کے بغیر</string>
+</resources>

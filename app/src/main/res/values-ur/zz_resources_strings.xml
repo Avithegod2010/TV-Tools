@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="resources_storage">اندرونی اسٹوریج</string>
+    <string name="resources_used">%2$s میں سے %1$s استعمال شدہ</string>
+    <string name="resources_free">%1$s خالی</string>
+    <string name="resources_cpu">CPU</string>
+    <string name="resources_memory">میموری</string>
+    <string name="resources_network">نیٹ ورک</string>
+</resources>

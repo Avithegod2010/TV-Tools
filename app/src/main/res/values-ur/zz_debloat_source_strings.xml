@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debloat_source_title">غیر ضروری ایپس کی فہرستیں</string>
+    <string name="debloat_source_current">%1$s کی فہرستیں</string>
+    <string name="debloat_source_change">بدلیں</string>
+    <string name="debloat_source_fallback_warning">شامل فہرستیں استعمال ہو رہی ہیں · %1$s</string>
+    <string name="debloat_source_cached_warning">آخری بار ڈاؤن لوڈ کی گئی فہرستیں استعمال ہو رہی ہیں · %1$s</string>
+    <string name="debloat_source_refresh">فہرستیں تازہ کریں</string>
+    <string name="debloat_source_hero_title">%1$s کی فہرستیں</string>
+    <string name="debloat_source_hero_subtitle">TV Tools کے ساتھ شامل پہلے سے طے شدہ فہرستیں۔</string>
+    <string name="debloat_source_stars">40 ہزار سے زائد</string>
+    <string name="debloat_source_about">یہ فہرستیں CleanYourTV منصوبے سے ہیں اور MIT لائسنس کے تحت دستیاب ہیں۔ شامل فہرستیں استعمال کریں یا TV Tools میں اپنے HTTPS فولڈر کا پتہ دیں۔</string>
+    <string name="debloat_source_project_link">CleanYourTV منصوبہ</string>
+    <string name="debloat_source_change_title">اپنی فہرستوں کا فولڈر استعمال کریں</string>
+    <string name="debloat_source_url_label">HTTPS فولڈر کا URL</string>
+    <string name="debloat_source_url_hint">ایسا فولڈر جس میں index.json اور .txt فہرستیں ہوں، مثلاً https://example.com/debloat/</string>
+    <string name="debloat_source_invalid_url">فولڈر کا https:// URL استعمال کریں۔</string>
+    <string name="debloat_source_apply">لاگو کریں</string>
+    <string name="debloat_source_reset">CleanYourTV کی فہرستیں استعمال کریں</string>
+    <string name="debloat_source_saved">حسبِ ضرورت فہرستیں محفوظ ہو گئیں</string>
+    <string name="debloat_source_reset_done">CleanYourTV کی فہرستیں بحال ہو گئیں</string>
+    <string name="debloat_source_help_title">اپنی فہرستیں استعمال کرنے کا طریقہ</string>
+    <string name="debloat_source_help_detail">index.json کے فارمیٹ کی گائیڈ کھولیں۔</string>
+    <string name="debloat_source_preview_title">دستیاب فہرستیں</string>
+    <string name="debloat_source_preview_count">%2$s سے فہرستیں: %1$d</string>
+    <string name="debloat_source_preview_empty">اس ذریعے سے کوئی فہرست دستیاب نہیں۔</string>
+    <string name="debloat_source_preview_error">یہ ذریعہ چیک نہیں ہو سکا: %1$s</string>
+    <string name="debloat_source_cache_note">آخری ڈاؤن لوڈ شدہ کاپی دکھائی جا رہی ہے۔</string>
+    <string name="debloat_source_current_url">موجودہ ذریعے کا URL</string>
+    <string name="debloat_source_open_source">ذریعے کا صفحہ کھولیں</string>
+    <string name="debloat_source_error_fetch">فہرستوں کا انڈیکس ڈاؤن لوڈ نہیں ہو سکا: %1$s</string>
+    <string name="debloat_source_error_parse">فہرستوں کا انڈیکس غلط ہے: %1$s</string>
+    <string name="debloat_source_error_bundled">شامل فہرستیں نہیں پڑھی جا سکیں: %1$s</string>
+    <string name="debloat_source_error_no_index">انڈیکس میں قابلِ استعمال فہرستیں نہیں ہیں۔</string>
+    <string name="debloat_source_error_list_fetch">فہرست ڈاؤن لوڈ نہیں ہو سکی: %1$s</string>
+    <string name="debloat_source_error_too_large">ڈاؤن لوڈ کی گئی فائل بہت بڑی ہے۔</string>
+    <string name="debloat_source_error_empty">ذریعے نے خالی جواب دیا۔</string>
+    <string name="debloat_source_error_unknown">غیر ضروری ایپس کی فہرستیں لوڈ نہیں ہو سکیں۔</string>
+</resources>

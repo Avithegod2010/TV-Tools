@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostic_attachment_report_title">تشخیصی رپورٹ</string>
+    <string name="diagnostic_attachment_local_help">شیئر کرنے سے پہلے رپورٹ اور منتخب فائلوں کا جائزہ لیں۔ ZIP محفوظ کریں، پھر اسے GitHub کے مسئلے کے ساتھ منسلک کریں۔</string>
+    <string name="diagnostic_attachment_preview">رپورٹ کا پیش منظر</string>
+    <string name="diagnostic_attachment_report_unavailable">تشخیصی رپورٹ لوڈ نہیں ہو سکی۔</string>
+    <string name="diagnostic_attachment_include_layout">ریموٹ کی ترتیب شامل کریں</string>
+    <string name="diagnostic_attachment_files">منسلکات</string>
+    <string name="diagnostic_attachment_limits">زیادہ سے زیادہ 5 فائلیں، ہر فائل 10 ایم بی اور مجموعی حد 20 ایم بی۔</string>
+    <string name="diagnostic_attachment_remove">%1$s ہٹائیں</string>
+    <string name="diagnostic_attachment_add">منسلکات شامل کریں</string>
+    <string name="diagnostic_attachment_working">رپورٹ تیار ہو رہی ہے…</string>
+    <string name="diagnostic_attachment_stage_reading">منتخب فائلیں پڑھی جا رہی ہیں…</string>
+    <string name="diagnostic_attachment_stage_report">رپورٹ لکھی جا رہی ہے…</string>
+    <string name="diagnostic_attachment_stage_layout">ریموٹ کی ترتیب شامل ہو رہی ہے…</string>
+    <string name="diagnostic_attachment_stage_file">%2$d میں سے فائل %1$d پیک ہو رہی ہے…</string>
+    <string name="diagnostic_attachment_stage_finishing">ZIP مکمل ہو رہی ہے…</string>
+    <string name="diagnostic_attachment_stage_choose">ZIP محفوظ کرنے کی جگہ منتخب کریں</string>
+    <string name="diagnostic_attachment_stage_saving">ZIP محفوظ ہو رہی ہے…</string>
+    <string name="diagnostic_attachment_bytes">%2$s میں سے %1$s</string>
+    <string name="diagnostic_attachment_bytes_done">%1$s لکھا گیا</string>
+    <string name="diagnostic_attachment_save">رپورٹ کی ZIP محفوظ کریں</string>
+    <string name="diagnostic_attachment_open_issue">GitHub پر خرابی کی رپورٹ کھولیں</string>
+    <string name="diagnostic_attachment_limit_reached">رپورٹ میں زیادہ سے زیادہ 5 منسلکات شامل ہو سکتے ہیں۔</string>
+    <string name="diagnostic_attachment_unavailable">کچھ منتخب فائلیں شامل نہیں ہو سکیں۔</string>
+    <string name="diagnostic_attachment_prepare_failed">ZIP تیار نہیں ہو سکی۔ منتخب فائلیں اور دستیاب اسٹوریج چیک کریں۔</string>
+    <string name="diagnostic_attachment_too_large">کوئی منسلک فائل، فی فائل یا مجموعی حد سے بڑی ہے۔</string>
+    <string name="diagnostic_attachment_picker_failed">Android فائل منتخب کرنے کا ٹول نہیں کھول سکا۔</string>
+    <string name="diagnostic_attachment_saved">رپورٹ کی ZIP محفوظ ہو گئی۔ اسے GitHub کے مسئلے کے ساتھ منسلک کریں۔</string>
+    <string name="diagnostic_attachment_save_failed">ZIP محفوظ نہیں ہو سکی۔ دوسری جگہ چن کر دوبارہ کوشش کریں۔</string>
+    <string name="diagnostic_attachment_unnamed">منسلک فائل</string>
+    <string name="diagnostic_attachment_browser_failed">Android، GitHub نہیں کھول سکا۔</string>
+    <string name="diagnostic_attachment_no_public_crash_details">شیئر کرنے کے لیے کریش کی تفصیلات دستیاب نہیں۔</string>
+</resources>

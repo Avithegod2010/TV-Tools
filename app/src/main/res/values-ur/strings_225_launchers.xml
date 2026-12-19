@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="launchers_225_title">لانچرز</string>
+    <string name="launchers_225_tool_subtitle">ٹی وی کے لیے کم ہجوم والی ہوم اسکرین منتخب کریں</string>
+    <string name="launchers_225_intro">یہ وہ اسکرین ہے جس پر ٹی وی کھلتا ہے۔ ٹی وی پر لانچر انسٹال کریں اور اسے ہوم کی ترتیبات میں منتخب کریں۔</string>
+    <string name="launchers_225_current_home">موجودہ ہوم اسکرین</string>
+    <string name="launchers_225_checking">ٹی وی چیک ہو رہا ہے…</string>
+    <string name="launchers_225_current_unknown">ہوم ایپ نہیں پڑھی جا سکی۔ کیا ٹی وی جڑا ہوا ہے؟</string>
+    <string name="launchers_225_read_failed">پڑھنے میں ناکامی: %1$s</string>
+    <string name="launchers_225_change_home">تبدیل کرنے کا طریقہ</string>
+    <string name="launchers_225_home_settings_opened">ٹی وی پر ہوم کی ترتیبات کھل گئیں</string>
+    <string name="launchers_225_home_settings_failed">اس ٹی وی پر ہوم کی ترتیبات نہیں کھل سکیں</string>
+    <string name="launchers_225_warning">کچھ آپریٹر باکس دوبارہ چلنے پر اپنا لانچر بحال کر دیتے ہیں۔ ہوم ایپ بدلنے سے وائس سرچ اور اصل ریموٹ کا ہوم بٹن بھی متاثر ہو سکتے ہیں۔</string>
+    <string name="launchers_225_kind_launcher">ٹی وی لانچر</string>
+    <string name="launchers_225_kind_companion">فون ایپ</string>
+    <string name="launchers_225_installed">انسٹال شدہ</string>
+    <string name="launchers_225_current">موجودہ</string>
+    <string name="launchers_225_installed_tv">اس ٹی وی پر انسٹال شدہ</string>
+    <string name="launchers_225_installed_phone">اس فون پر انسٹال شدہ</string>
+    <string name="launchers_225_open_page">آفیشل صفحہ کھولیں</string>
+    <string name="launchers_225_install_tv_hint">اسے اس فون پر ڈاؤن لوڈ کریں، پھر «انسٹال کریں» سے ٹی وی پر انسٹال کریں۔</string>
+    <string name="launchers_225_install_phone_hint">اسے اپنے فون پر انسٹال کریں۔ یہ آپ کے لیے ٹی وی کی ہوم اسکرین بدل دے گی۔</string>
+    <string name="launchers_225_source_play">Google Play</string>
+    <string name="launchers_225_source_github">GitHub</string>
+    <string name="launchers_225_source_fdroid">F-Droid</string>
+    <string name="launchers_225_projectivy_description">اشتہارات سے پاک، کافی حد تک قابلِ تخصیص ہوم اسکرین، جس میں زمرے، وال پیپر اور والدین کے لیے کنٹرول ہیں۔ مفت، ایک اختیاری پریمیم اپ گریڈ کے ساتھ۔</string>
+    <string name="launchers_225_tvos_description">tvOS جیسی ہوم اسکرین، جس میں شیشے کا سا ڈاک، ویجٹس اور غیر ضروری ایپس بند کرنے کا ٹول ہے۔ Apache-2.0 لائسنس اور فعال دیکھ بھال۔</string>
+    <string name="launchers_225_cleanyourtv_description">Gathin کی سادہ Apple TV طرز کی ہوم اسکرین، جسے CleanYourTV ایپ انسٹال کرتی ہے۔ کم وسائل استعمال کرتی ہے اور اس ٹی وی پر پہلے سے چل رہی ہے۔</string>
+    <string name="launchers_225_not_installed">انسٹال نہیں</string>
+</resources>

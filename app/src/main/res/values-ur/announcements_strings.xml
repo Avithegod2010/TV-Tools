@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="announcements_title">اعلانات</string>
+    <string name="announcements_summary">TV Tools کے اعلانات پڑھیں</string>
+    <string name="announcements_refresh">اعلانات تازہ کریں</string>
+    <string name="announcements_loading">اعلانات لوڈ ہو رہے ہیں…</string>
+    <string name="announcements_empty">ابھی کوئی اعلان نہیں۔</string>
+    <string name="announcements_unavailable">اعلانات تازہ نہیں ہو سکے۔ انٹرنیٹ کنکشن چیک کر کے دوبارہ کوشش کریں۔</string>
+</resources>

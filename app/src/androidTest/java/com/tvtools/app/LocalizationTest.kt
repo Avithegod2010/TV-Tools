@@ -42,6 +42,15 @@ class LocalizationTest {
     }
 
     @Test
+    fun resolvesUrduResources() {
+        val localized = localeContext("ur")
+        assertEquals("ترتیبات", localized.getString(R.string.settings))
+        assertEquals("TV Tools", localized.getString(R.string.app_name))
+        assertEquals(android.view.View.LAYOUT_DIRECTION_RTL, localized.resources.configuration.layoutDirection)
+        assertEquals(AppLanguage.URDU, AppLanguage.fromTag("ur"))
+    }
+
+    @Test
     fun selectsRussianPluralForms() {
         val resources = localeContext("ru").resources
         assertEquals("Удалить 1 снимок?", resources.getQuantityString(R.plurals.delete_screenshots, 1, 1))

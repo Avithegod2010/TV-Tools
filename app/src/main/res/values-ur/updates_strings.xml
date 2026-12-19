@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_beta_app_name">TV Tools Beta</string>
+    <string name="updates_title">ایپ اپ ڈیٹس</string>
+    <string name="updates_row_summary">GitHub پر نیا ورژن چیک کریں</string>
+    <string name="updates_installed">انسٹال شدہ · %1$s</string>
+    <string name="updates_beta_channel">بیٹا چینل</string>
+    <string name="updates_stable_channel">مستحکم چینل</string>
+    <string name="updates_github_explanation">اس چینل کی اپ ڈیٹس GitHub پر دیکھیں۔ اپ ڈیٹ منتخب کرنے پر ڈاؤن لوڈ شروع ہو گا۔</string>
+    <string name="updates_unavailable">اس بلڈ میں ایپ کے اندر اپ ڈیٹ دستیاب نہیں۔</string>
+    <string name="updates_check">اپ ڈیٹس چیک کریں</string>
+    <string name="updates_checking">GitHub چیک ہو رہا ہے</string>
+    <string name="updates_current">آپ کے پاس تازہ ترین ورژن ہے</string>
+    <string name="updates_check_again">دوبارہ چیک کریں</string>
+    <string name="updates_available">اپ ڈیٹ دستیاب ہے</string>
+    <string name="updates_download">ڈاؤن لوڈ کریں · %1$s</string>
+    <string name="updates_downloading">اپ ڈیٹ ڈاؤن لوڈ ہو رہی ہے</string>
+    <string name="updates_progress">%2$s میں سے %1$s</string>
+    <string name="updates_ready">انسٹال کے لیے تیار</string>
+    <string name="updates_ready_summary">ڈاؤن لوڈ کی تصدیق ہو گئی۔ Android انسٹال کرنے کی تصدیق مانگے گا۔</string>
+    <string name="updates_install">اپ ڈیٹ انسٹال کریں</string>
+    <string name="updates_failed">اپ ڈیٹ مکمل نہیں ہو سکی</string>
+    <string name="updates_try_again">دوبارہ کوشش کریں</string>
+    <string name="updates_permission_title">اس ایپ کو اپ ڈیٹس انسٹال کرنے کی اجازت دیں</string>
+    <string name="updates_permission_body">Android کی ترتیبات میں TV Tools سے انسٹال کی اجازت دیں۔ پھر واپس آ کر «اپ ڈیٹ انسٹال کریں» دوبارہ ٹیپ کریں۔</string>
+    <string name="updates_open_settings">Android کی ترتیبات کھولیں</string>
+    <string name="updates_view_release">GitHub پر ریلیز دیکھیں</string>
+    <string name="updates_open_failure">Android یہ عمل نہیں کھول سکا۔</string>
+    <string name="updates_network_error">GitHub تک رسائی نہیں ہو سکی۔ انٹرنیٹ کنکشن چیک کر کے دوبارہ کوشش کریں۔</string>
+    <string name="updates_metadata_error">اپ ڈیٹ کی تفصیلات نامکمل یا غلط ہیں۔ بعد میں دوبارہ کوشش کریں۔</string>
+    <string name="updates_storage_error">اپ ڈیٹ محفوظ نہیں ہو سکی۔ خالی اسٹوریج چیک کر کے دوبارہ کوشش کریں۔</string>
+    <string name="updates_integrity_error">ڈاؤن لوڈ شدہ فائل کی تصدیق نہیں ہو سکی۔ اپ ڈیٹ دوبارہ ڈاؤن لوڈ کریں۔</string>
+</resources>

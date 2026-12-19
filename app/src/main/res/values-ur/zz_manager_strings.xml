@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="manager_search_apps">ایپس تلاش کریں</string>
+    <string name="manager_no_matching_apps">کوئی مماثل ایپ نہیں</string>
+    <string name="manager_no_running_apps">کوئی ایپ چل نہیں رہی</string>
+    <string name="manager_show_all_apps">تمام ایپس دکھائیں</string>
+    <plurals name="manager_apps_summary">
+        <item quantity="one">%1$d ایپ · %2$s</item>
+        <item quantity="other">%1$d ایپس · %2$s</item>
+    </plurals>
+    <string name="manager_search_files">اس فولڈر میں تلاش کریں</string>
+    <string name="manager_no_matching_files">کوئی مماثل فائل نہیں</string>
+    <plurals name="manager_files_summary">
+        <item quantity="one">%1$d آئٹم · %2$s</item>
+        <item quantity="other">%1$d آئٹمز · %2$s</item>
+    </plurals>
+    <string name="manager_sort_title">ترتیب: %1$s</string>
+    <string name="manager_sort_by_name">نام</string>
+    <string name="manager_sort_by_size">سائز</string>
+    <string name="manager_sort_by_updated">آخری اپ ڈیٹ</string>
+    <string name="manager_sort_by_date">تاریخ</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TV Tools</string>
+    <string name="widget_description">اپنے ٹی وی کے لیے ریموٹ کنٹرول</string>
+    <string name="widget_now_playing_label">اب چل رہا ہے</string>
+    <string name="widget_now_playing_description">پلے بیک کے بٹنوں کے ساتھ دیکھیں کہ ٹی وی پر کیا چل رہا ہے</string>
+    <string name="now_playing_nothing">ابھی کچھ نہیں چل رہا</string>
+    <string name="now_playing_open_remote">ریموٹ کھولنے کے لیے ٹیپ کریں</string>
+    <string name="now_playing_on_tv">ٹی وی پر چل رہا ہے</string>
+    <string name="now_playing_paused">موقوف</string>
+    <string name="now_playing_notification_idle">ٹی وی پر کوئی میڈیا سیشن نہیں</string>
+    <string name="media_previous">پچھلا</string>
+    <string name="media_play">چلائیں</string>
+    <string name="media_pause">موقوف کریں</string>
+    <string name="media_next">اگلا</string>
+    <string name="media_channel_name">ٹی وی پر پلے بیک</string>
+    <string name="media_channel_description">ٹی وی پر چل رہے میڈیا کے کنٹرول</string>
+</resources>

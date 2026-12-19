@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="install_kind_new">نئی انسٹالیشن</string>
+    <string name="install_kind_update">%1$s سے %2$s پر اپ ڈیٹ</string>
+    <string name="install_kind_update_unknown">اپ ڈیٹ</string>
+    <string name="install_kind_reinstall">دوبارہ انسٹال کریں</string>
+    <string name="install_kind_downgrade">پرانا ورژن انسٹال نہیں ہو سکتا</string>
+    <string name="install_kind_downgrade_blocked">اس ایپ کا نیا ورژن (کوڈ %1$s) ٹی وی پر پہلے سے انسٹال ہے۔ اگر یہ پرانا ورژن چاہیے تو پہلے ٹی وی پر نصب نیا ورژن ان انسٹال کریں۔</string>
+    <string name="transfer_cancelled">منتقلی منسوخ ہو گئی۔ کچھ بھی انسٹال نہیں ہوا۔</string>
+    <string name="transfer_tv_disconnected">ٹی وی کا کنکشن ٹوٹ گیا۔ دوبارہ جوڑ کر انسٹال کرنے کی کوشش کریں۔</string>
+</resources>

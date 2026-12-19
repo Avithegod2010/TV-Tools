@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_title">TV Tools میں خوش آمدید</string>
+    <string name="welcome_description">ٹی وی جوڑنے سے پہلے زبان اور ظاہری شکل منتخب کریں۔ دونوں کو بعد میں ترتیبات میں بدل سکتے ہیں۔</string>
+    <string name="welcome_theme">تھیم</string>
+    <string name="welcome_set_up_tv">میرا ٹی وی سیٹ اپ کریں</string>
+    <string name="welcome_reset_appearance">ظاہری شکل ری سیٹ کریں</string>
+</resources>

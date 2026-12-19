@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
@@ -46,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -218,18 +220,20 @@ internal fun MediaFirstPad(
                 }
             }
             Spacer(Modifier.height(4.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledIconButton(onClick = { onSend(KEY_DPAD_LEFT) }, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Default.KeyboardArrowLeft, stringResource(R.string.left))
-                }
-                FilledIconButton(onClick = { onSend(KEY_DPAD_UP) }, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Default.KeyboardArrowUp, stringResource(R.string.up))
-                }
-                FilledIconButton(onClick = { onSend(KEY_DPAD_DOWN) }, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.down))
-                }
-                FilledIconButton(onClick = { onSend(KEY_DPAD_RIGHT) }, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Default.KeyboardArrowRight, stringResource(R.string.right))
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilledIconButton(onClick = { onSend(KEY_DPAD_LEFT) }, modifier = Modifier.size(44.dp)) {
+                        Icon(Icons.Default.KeyboardArrowLeft, stringResource(R.string.left))
+                    }
+                    FilledIconButton(onClick = { onSend(KEY_DPAD_UP) }, modifier = Modifier.size(44.dp)) {
+                        Icon(Icons.Default.KeyboardArrowUp, stringResource(R.string.up))
+                    }
+                    FilledIconButton(onClick = { onSend(KEY_DPAD_DOWN) }, modifier = Modifier.size(44.dp)) {
+                        Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.down))
+                    }
+                    FilledIconButton(onClick = { onSend(KEY_DPAD_RIGHT) }, modifier = Modifier.size(44.dp)) {
+                        Icon(Icons.Default.KeyboardArrowRight, stringResource(R.string.right))
+                    }
                 }
             }
             Row(

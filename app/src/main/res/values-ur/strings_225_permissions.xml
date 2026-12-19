@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_225_local_title">مقامی نیٹ ورک کی اجازت دیں</string>
+    <string name="permission_225_local_body">جب تک آپ TV Tools کو اپنے Wi-Fi کی اجازت نہیں دیتے، Android 17 ٹی وی کی تلاش اور IP کنکشن روکتا ہے۔ کچھ بھی آپ کے نیٹ ورک سے باہر نہیں جاتا۔</string>
+    <string name="permission_225_local_allow">اجازت دیں</string>
+    <string name="permission_225_local_settings">ترتیبات کھولیں</string>
+    <string name="permission_225_local_denied">اب بھی بلاک ہے؟ «ترتیبات ← ایپس ← TV Tools ← اجازتیں» کھولیں اور «قریبی آلات» یا «مقامی نیٹ ورک» کی اجازت دیں۔</string>
+</resources>

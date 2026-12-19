@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_230_transfers">منتقلی جاری رہتی ہے</string>
+    <string name="about_note_230_transfers_detail">اسکرین چھوڑنے، ایپ منی مائز کرنے یا اسکرین بند کرنے پر بھی انسٹال، اپ لوڈ اور ڈاؤن لوڈ جاری رہتے ہیں۔ پیش رفت کے لیے ایک اطلاع اور منسوخی کا اختیار ہے۔</string>
+    <string name="about_note_230_installs">زیادہ واضح انسٹالیشن</string>
+    <string name="about_note_230_installs_detail">پرانے ٹی وی پر انسٹال بہتر طور پر کام کرتا ہے۔ APK بنڈل الگ حصوں میں کھلتے ہیں، اور انسٹال کارڈ الگ پیش رفت اور انکار کی صورت میں ٹی وی کا اصل جواب دکھاتا ہے۔</string>
+    <string name="about_note_230_security">بیک اپ اور منتقلی زیادہ محفوظ</string>
+    <string name="about_note_230_security_detail">بیک اپ کی تفصیلات، آرکائیو کی درآمد، ڈاؤن لوڈز اور اپ لوڈز کو جانچا جاتا ہے اور حدود لاگو ہیں۔ ٹی وی کے ان پٹ ہیلپر کو چلانے سے پہلے SHA-256 سے تصدیق کی جاتی ہے۔</string>
+    <string name="about_note_230_identity">آپ کے ٹی وی کی شناخت برقرار</string>
+    <string name="about_note_230_identity_detail">خودکار دوبارہ کنکشن اس ٹی وی کو یاد رکھتا ہے جس سے جڑا تھا۔ اگر کوئی اور ڈیوائس جواب دے تو واضح اطلاع دے کر رک جاتا ہے۔</string>
+    <string name="about_note_230_dock">وہی ڈاک، اپنا کوڈ</string>
+    <string name="about_note_230_dock_detail">ڈاک کے کٹاؤ والی حد اسی انداز میں نئے سرے سے بنائی گئی ہے۔ ڈاک کی ترتیب Tellyscope ‏(github.com/man15h/tellyscope) سے متاثر ہے۔</string>
+</resources>

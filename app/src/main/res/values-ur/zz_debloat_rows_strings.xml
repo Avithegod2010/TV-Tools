@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debloat_show_not_installed">غیر انسٹال شدہ دکھائیں</string>
+    <string name="debloat_packages_on_tv">اس ٹی وی کے پیکیجز</string>
+    <string name="debloat_no_installed">اس فہرست سے کوئی پیکیج ٹی وی پر انسٹال نہیں ہے۔ دوسری فہرست منتخب کریں یا غیر انسٹال شدہ پیکیجز دکھائیں۔</string>
+</resources>
