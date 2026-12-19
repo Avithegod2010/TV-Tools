@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TV Tools</string>
+    <string name="widget_description">Remote control untuk TV Anda</string>
+    <string name="widget_now_playing_label">Sedang diputar</string>
+    <string name="widget_now_playing_description">Media yang sedang diputar di TV, beserta kontrol pemutaran</string>
+    <string name="now_playing_nothing">Tidak ada yang diputar</string>
+    <string name="now_playing_open_remote">Ketuk untuk membuka remote</string>
+    <string name="now_playing_on_tv">Sedang diputar di TV</string>
+    <string name="now_playing_paused">Dijeda</string>
+    <string name="now_playing_notification_idle">Tidak ada sesi media di TV</string>
+    <string name="media_previous">Sebelumnya</string>
+    <string name="media_play">Putar</string>
+    <string name="media_pause">Jeda</string>
+    <string name="media_next">Berikutnya</string>
+    <string name="media_channel_name">Pemutaran TV</string>
+    <string name="media_channel_description">Kontrol untuk media yang sedang diputar di TV</string>
+</resources>

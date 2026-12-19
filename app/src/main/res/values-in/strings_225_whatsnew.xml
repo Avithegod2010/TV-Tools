@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_225_hero">Header TV yang dapat diperluas</string>
+    <string name="about_note_225_hero_detail">Tarik layar perangkat ke bawah agar gambar, nama, dan status koneksi TV tampil lebih besar di separuh layar.</string>
+    <string name="about_note_225_dock">Remote lebih besar, dok lebih rapi</string>
+    <string name="about_note_225_dock_detail">Tombol Remote kini lebih besar dan tegas. Penanda pilihan meluncur antarhalaman tanpa kedipan gelap.</string>
+    <string name="about_note_225_tweaks">Penyesuaian menampilkan kondisi perangkat</string>
+    <string name="about_note_225_tweaks_detail">Penyimpanan, RAM, CPU, jaringan, dan waktu aktif kini tersedia di tab Penyesuaian. Pengaturan TV sebelumnya masih bisa dibuka dengan satu ketukan.</string>
+    <string name="about_note_225_apps">Aplikasi terbuka lebih cepat</string>
+    <string name="about_note_225_apps_detail">Daftar aplikasi langsung muncul, kemudian ikon, ukuran, dan versi dimuat di latar belakang.</string>
+    <string name="about_note_225_debloat">Layar penonaktifan aplikasi lebih ringkas</string>
+    <string name="about_note_225_debloat_detail">Teks lebih singkat, seluruh baris bisa dipilih, dan tersedia tindakan Aktifkan untuk paket yang sudah nonaktif.</string>
+    <string name="about_note_225_settings">Pengaturan lebih tertata</string>
+    <string name="about_note_225_settings_detail">Penyiapan, akses perangkat, sumber daftar, pemeliharaan, dan pembaruan kini berada di satu kartu Lanjutan.</string>
+    <string name="about_note_225_launchers">Panduan peluncur</string>
+    <string name="about_note_225_launchers_detail">Bandingkan Projectivy, tvOS Launcher, dan CleanYourTV, lihat peluncur yang terpasang, lalu buka Pengaturan Beranda TV dengan aman.</string>
+    <string name="about_note_225_remote_space">Remote lebih ringkas</string>
+    <string name="about_note_225_remote_space_detail">Panel, tombol navigasi, dan tombol volume kini dikelompokkan agar tidak berjauhan.</string>
+    <string name="about_note_225_upload">Unggah ke mana saja</string>
+    <string name="about_note_225_upload_detail">Pilih folder apa saja di TV. TV Tools mengingatnya untuk setiap TV alih-alih selalu memakai folder Download.</string>
+    <string name="about_note_225_sort">Urutan tetap tersimpan</string>
+    <string name="about_note_225_sort_detail">Daftar Aplikasi dan File mempertahankan urutan yang dipilih. Tampilan kisi atau daftar untuk File juga tersimpan.</string>
+    <string name="whatsnew_support_title">Dukung pengembangan</string>
+    <string name="whatsnew_support_subtitle">Bantu TV Tools tetap gratis, bebas iklan, dan independen.</string>
+</resources>

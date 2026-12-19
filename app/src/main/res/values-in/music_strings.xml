@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_connection_lost">TV yang dipilih sedang offline. Aktifkan debugging, pastikan kedua perangkat di jaringan yang sama, lalu coba lagi.</string>
+    <string name="music_reconnecting">Menghubungkan kembali ke TV yang dipilih…</string>
+    <string name="music_scan_error">Tidak dapat membaca musik dari TV. Coba pindai ulang.</string>
+    <string name="music_play_error">TV tidak dapat membuka lagu ini. Pastikan TV memiliki aplikasi yang mendukung format audio tersebut.</string>
+    <string name="music_upload_named">Mengunggah %1$s</string>
+    <string name="music_reading_source">Membaca file yang dipilih…</string>
+    <string name="music_read_error">Beberapa file tidak dapat dibaca di ponsel ini. Pastikan file masih tersedia dan pilih kembali jika perlu.</string>
+    <string name="music_send_error">TV tidak dapat menyimpan beberapa file. Periksa ruang penyimpanan TV lalu coba lagi.</string>
+    <string name="music_opening_track">Membuka di TV…</string>
+    <string name="music_opened_on_tv">Dibuka di TV</string>
+    <string name="music_track_queued">Dalam antrean</string>
+    <string name="music_track_selected">Dipilih</string>
+    <string name="music_delete_error">TV tidak dapat menghapus lagu yang dipilih.</string>
+</resources>

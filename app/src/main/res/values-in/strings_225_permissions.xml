@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_225_local_title">Izinkan jaringan lokal</string>
+    <string name="permission_225_local_body">Android 17 memblokir pencarian TV dan koneksi IP hingga TV Tools diizinkan mengakses Wi-Fi Anda. Tidak ada data yang dikirim ke luar jaringan.</string>
+    <string name="permission_225_local_allow">Izinkan</string>
+    <string name="permission_225_local_settings">Buka pengaturan</string>
+    <string name="permission_225_local_denied">Masih terblokir? Buka Pengaturan → Aplikasi → TV Tools → Izin, lalu izinkan Perangkat di sekitar atau Jaringan lokal.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="announcement_beta_title">Gabung ke grup Telegram TV Tools</string>
+    <string name="announcement_beta_body">Ini adalah pemberitahuan pengujian. Gabunglah ke kanal Telegram kami untuk mengikuti versi beta, melaporkan masalah, dan mengirim masukan.</string>
+    <string name="announcement_beta_join">Gabung ke \@avithegod_github</string>
+    <string name="announcement_close">Tutup pengumuman</string>
+    <string name="telegram_channel_handle">\@avithegod_github</string>
+</resources>

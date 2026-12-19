@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostic_attachment_report_title">Laporan diagnostik</string>
+    <string name="diagnostic_attachment_local_help">Periksa laporan dan file yang dipilih sebelum membagikannya. Simpan ZIP, lalu lampirkan ke isu GitHub.</string>
+    <string name="diagnostic_attachment_preview">Pratinjau laporan</string>
+    <string name="diagnostic_attachment_report_unavailable">Tidak dapat memuat laporan diagnostik.</string>
+    <string name="diagnostic_attachment_include_layout">Sertakan tata letak remote</string>
+    <string name="diagnostic_attachment_files">Lampiran</string>
+    <string name="diagnostic_attachment_limits">Maksimal 5 file, masing-masing maksimal 10 MB dan total maksimal 20 MB.</string>
+    <string name="diagnostic_attachment_remove">Hapus %1$s</string>
+    <string name="diagnostic_attachment_add">Tambah lampiran</string>
+    <string name="diagnostic_attachment_working">Menyiapkan laporan…</string>
+    <string name="diagnostic_attachment_stage_reading">Membaca file yang dipilih…</string>
+    <string name="diagnostic_attachment_stage_report">Menulis laporan…</string>
+    <string name="diagnostic_attachment_stage_layout">Menambahkan tata letak remote…</string>
+    <string name="diagnostic_attachment_stage_file">Mengemas file %1$d dari %2$d…</string>
+    <string name="diagnostic_attachment_stage_finishing">Menyelesaikan file ZIP…</string>
+    <string name="diagnostic_attachment_stage_choose">Pilih tempat menyimpan ZIP</string>
+    <string name="diagnostic_attachment_stage_saving">Menyimpan ZIP…</string>
+    <string name="diagnostic_attachment_bytes">%1$s dari %2$s</string>
+    <string name="diagnostic_attachment_bytes_done">%1$s telah ditulis</string>
+    <string name="diagnostic_attachment_save">Simpan ZIP laporan</string>
+    <string name="diagnostic_attachment_open_issue">Buka laporan bug di GitHub</string>
+    <string name="diagnostic_attachment_limit_reached">Laporan dapat memuat maksimal 5 lampiran.</string>
+    <string name="diagnostic_attachment_unavailable">Beberapa file yang dipilih tidak dapat ditambahkan.</string>
+    <string name="diagnostic_attachment_prepare_failed">Tidak dapat menyiapkan ZIP. Periksa file yang dipilih dan ruang penyimpanan.</string>
+    <string name="diagnostic_attachment_too_large">Ukuran lampiran melebihi batas per file atau batas total.</string>
+    <string name="diagnostic_attachment_picker_failed">Android tidak dapat membuka pemilih file.</string>
+    <string name="diagnostic_attachment_saved">ZIP laporan disimpan. Lampirkan ke isu GitHub.</string>
+    <string name="diagnostic_attachment_save_failed">Tidak dapat menyimpan ZIP. Pilih lokasi lain lalu coba lagi.</string>
+    <string name="diagnostic_attachment_unnamed">Lampiran</string>
+    <string name="diagnostic_attachment_browser_failed">Android tidak dapat membuka GitHub.</string>
+    <string name="diagnostic_attachment_no_public_crash_details">Tidak ada detail crash yang dapat dibagikan.</string>
+</resources>

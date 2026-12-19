@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_menu_app">Aplikasi</string>
+    <string name="home_menu_tvs">Tindakan TV</string>
+    <string name="home_menu_network">Alat jaringan</string>
+    <string name="home_menu_expanded">Menu terbuka</string>
+    <string name="home_menu_collapsed">Menu tertutup</string>
+    <string name="home_preview_title">Pratinjau TV di Beranda</string>
+    <string name="home_preview_description">Tampilkan pratinjau layar TV yang disematkan atau terakhir dihubungkan.</string>
+</resources>

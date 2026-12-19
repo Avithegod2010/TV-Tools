@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_discovery_no_network_title">Tidak ada koneksi jaringan lokal</string>
+    <string name="home_discovery_no_network_body">Hubungkan ponsel ke Wi-Fi atau Ethernet, lalu pindai lagi. Anda juga dapat menambahkan TV lewat alamat IP.</string>
+    <string name="home_discovery_mdns_failed_title">Penemuan perangkat tidak tersedia</string>
+    <string name="home_discovery_mdns_failed_body">Penemuan mDNS tidak dapat dimulai. Hubungkan lewat alamat IP, atau pastikan ponsel berada di Wi-Fi non-tamu yang sama dan debugging nirkabel di TV telah diaktifkan.</string>
+    <string name="home_discovery_connection_help">Bantuan koneksi</string>
+</resources>

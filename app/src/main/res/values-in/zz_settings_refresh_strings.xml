@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_white">Putih</string>
+    <string name="appearance_paper_white">Putih kertas</string>
+    <string name="appearance_warm_sand">Pasir hangat</string>
+    <string name="appearance_rose">Mawar</string>
+    <string name="appearance_ocean">Laut</string>
+    <string name="appearance_midnight">Tengah malam</string>
+    <string name="pure_white_surfaces_with_a_touch_of_gray">Permukaan putih murni dengan panel abu-abu muda</string>
+    <string name="settings_appearance_more_title">Opsi tampilan lainnya</string>
+    <string name="settings_display_details_title">Detail tampilan</string>
+    <string name="settings_remote_options_title">Opsi remote</string>
+    <string name="settings_maintenance_title">Pemeliharaan</string>
+    <string name="settings_maintenance_details_title">Tangkapan layar dan diagnostik</string>
+    <string name="settings_updates_title">Pembaruan</string>
+</resources>

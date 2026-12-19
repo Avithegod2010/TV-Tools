@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_app_language">Bahasa</string>
+    <string name="settings_system_default">Bawaan sistem</string>
+    <string name="settings_accessibility">Aksesibilitas</string>
+    <string name="settings_advanced">Lanjutan</string>
+    <string name="settings_appearance_advanced_summary">Warna aksen, ikon peluncur, tema anak, dan tampilan TV</string>
+    <string name="settings_accessibility_advanced_summary">Kepadatan tampilan, kontras tinggi, dan pengaturan buta warna</string>
+    <string name="settings_remote_advanced_summary">Umpan balik, mode tamu, remote mengambang, dan notifikasi media</string>
+    <string name="settings_maintenance_advanced_summary">Tangkapan layar, performa, dan diagnostik</string>
+    <string name="settings_open_setup">Panduan penyiapan TV</string>
+    <string name="settings_remote_style">Gaya remote</string>
+    <string name="settings_app_version">TV Tools · v%1$s</string>
+    <string name="settings_text_size_percent">%1$d%%</string>
+    <string name="settings_tv_icon">TV</string>
+    <string name="settings_haptic_strength">Kekuatan getaran</string>
+    <string name="settings_expand">Luaskan</string>
+    <string name="settings_collapse">Ciutkan</string>
+    <string name="settings_your_tv">TV Anda</string>
+    <string name="settings_app_group">Aplikasi dan data</string>
+    <string name="settings_maintenance">Pemeliharaan dan diagnostik</string>
+    <string name="settings_maintenance_tools">Alat dan laporan</string>
+    <string name="settings_debloat_list">Daftar penonaktifan aplikasi</string>
+    <string name="settings_auto_connect_on">Sambung otomatis aktif</string>
+    <string name="settings_auto_connect_off">Sambung otomatis nonaktif</string>
+    <string name="settings_appearance_details">Ikon dan lainnya</string>
+    <string name="settings_reading_motion">Bacaan dan animasi</string>
+    <string name="settings_display_details">Detail tampilan</string>
+    <string name="settings_remote_feedback">Masukan</string>
+    <string name="settings_help_group">Bantuan dan akses</string>
+    <string name="settings_wake_on_wifi">Nyalakan TV saat Wi-Fi tersambung kembali</string>
+    <string name="settings_wake_on_wifi_summary">Mengirim paket pengaktifan jika TV dalam mode tidur saat ponsel terhubung lagi ke jaringan</string>
+    <string name="settings_connection_behaviour">Perilaku koneksi</string>
+</resources>

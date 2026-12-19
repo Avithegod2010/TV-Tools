@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_banner_title_lost">TV tidak terhubung</string>
+    <string name="conn_banner_title_no_lan">Tidak ada jaringan lokal</string>
+    <string name="conn_banner_title_changed">Jaringan berubah</string>
+    <string name="conn_banner_title_interrupted">Koneksi terputus</string>
+    <string name="conn_banner_title_unreachable">TV tidak dapat dijangkau</string>
+    <string name="conn_banner_title_authorize">Otorisasi diperlukan</string>
+    <string name="conn_banner_action_retry">Coba lagi</string>
+    <string name="conn_banner_action_retry_now">Coba ulang sekarang</string>
+    <string name="conn_health_title">Kondisi koneksi</string>
+    <string name="conn_health_endpoint">Titik akhir</string>
+    <string name="conn_health_handshake">Handshake terakhir</string>
+    <string name="conn_health_unknown">—</string>
+    <string name="conn_status_connected">Terhubung</string>
+    <string name="conn_status_not_connected">Belum terhubung</string>
+    <string name="conn_status_no_network">Tidak ada jaringan lokal</string>
+    <string name="conn_status_network_changed">Jaringan berubah</string>
+    <string name="conn_status_reconnecting">Menghubungkan kembali…</string>
+    <string name="conn_status_unreachable">Tidak dapat dijangkau</string>
+    <string name="conn_status_authorization">Otorisasi diperlukan</string>
+    <string name="conn_doctor_checklist_title">Yang perlu diperiksa</string>
+    <string name="conn_doctor_check_tv">TV menyala, tidak siaga, dan terhubung ke jaringan Wi-Fi yang sama dengan ponsel ini.</string>
+    <string name="conn_doctor_check_debugging">Opsi pengembang → “Debugging nirkabel” aktif. Untuk TV lama, gunakan ADB melalui jaringan atau debugging USB.</string>
+    <string name="conn_doctor_check_single_client">Tidak ada komputer atau aplikasi lain yang terhubung ke TV ini melalui ADB. Banyak dekoder TV hanya menerima satu klien.</string>
+    <string name="conn_doctor_check_network">Tidak ada VPN atau firewall di ponsel ini yang memblokir lalu lintas lokal.</string>
+    <string name="conn_doctor_check_prompt">Jika TV menampilkan konfirmasi debugging, izinkan lalu jalankan kembali pemeriksaan.</string>
+    <string name="conn_doctor_run_again">Jalankan pemeriksaan lagi</string>
+    <string name="conn_diag_review_title">Periksa sebelum membagikan</string>
+    <string name="conn_diag_included_title">Disertakan</string>
+    <string name="conn_diag_included_body">Versi dan nomor build TV Tools, versi Android, merek dan model ponsel, ABI CPU, serta jenis crash dan jejak tumpukannya.</string>
+    <string name="conn_diag_stripped_title">Dikecualikan</string>
+    <string name="conn_diag_stripped_body">Pesan crash, nama Wi-Fi dan alamat IP, daftar TV tersimpan, kunci ADB, serta semua file yang tidak Anda lampirkan sendiri.</string>
+    <string name="conn_diag_layout_note">Tata letak remote hanya ditambahkan jika Anda mencentang “Sertakan tata letak remote”.</string>
+    <string name="conn_diag_attachments_note">File yang dilampirkan dimasukkan ke ZIP apa adanya. Periksa setiap file.</string>
+    <string name="conn_diag_share_note">Siapa pun yang menerima ZIP ini dapat membacanya. Buka dan periksa laporan sebelum memublikasikannya.</string>
+    <string name="conn_banner_title_identity">Identitas TV berubah</string>
+    <string name="conn_status_identity">Perangkat berbeda</string>
+</resources>

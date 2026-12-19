@@ -42,6 +42,14 @@ class LocalizationTest {
     }
 
     @Test
+    fun resolvesIndonesianResources() {
+        val localized = localeContext("id")
+        assertEquals("Pengaturan", localized.getString(R.string.settings))
+        assertEquals("TV Tools", localized.getString(R.string.app_name))
+        assertEquals(AppLanguage.INDONESIAN, AppLanguage.fromTag("id"))
+    }
+
+    @Test
     fun selectsRussianPluralForms() {
         val resources = localeContext("ru").resources
         assertEquals("Удалить 1 снимок?", resources.getQuantityString(R.plurals.delete_screenshots, 1, 1))

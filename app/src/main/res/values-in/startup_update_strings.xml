@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="startup_update_description">Versi %1$s siap diunduh.</string>
+    <string name="startup_update_view">Lihat pembaruan</string>
+    <string name="startup_update_dismiss">Tutup pemberitahuan pembaruan</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debloat_source_title">Daftar penonaktifan aplikasi</string>
+    <string name="debloat_source_current">Daftar dari %1$s</string>
+    <string name="debloat_source_change">Ubah</string>
+    <string name="debloat_source_fallback_warning">Menggunakan daftar bawaan · %1$s</string>
+    <string name="debloat_source_cached_warning">Menggunakan daftar yang terakhir diunduh · %1$s</string>
+    <string name="debloat_source_refresh">Muat ulang daftar</string>
+    <string name="debloat_source_hero_title">Daftar dari %1$s</string>
+    <string name="debloat_source_hero_subtitle">Katalog bawaan TV Tools.</string>
+    <string name="debloat_source_stars">40 rb+</string>
+    <string name="debloat_source_about">Daftar ini berasal dari proyek CleanYourTV dan didistribusikan dengan lisensi MIT. Gunakan katalog bawaan atau arahkan TV Tools ke folder HTTPS Anda sendiri.</string>
+    <string name="debloat_source_project_link">Proyek CleanYourTV</string>
+    <string name="debloat_source_change_title">Gunakan folder daftar Anda sendiri</string>
+    <string name="debloat_source_url_label">URL folder HTTPS</string>
+    <string name="debloat_source_url_hint">Folder yang berisi index.json dan daftar .txt, misalnya https://example.com/debloat/</string>
+    <string name="debloat_source_invalid_url">Gunakan URL folder berawalan https://.</string>
+    <string name="debloat_source_apply">Terapkan</string>
+    <string name="debloat_source_reset">Gunakan daftar CleanYourTV</string>
+    <string name="debloat_source_saved">Daftar kustom disimpan</string>
+    <string name="debloat_source_reset_done">Daftar CleanYourTV dipulihkan</string>
+    <string name="debloat_source_help_title">Cara memakai daftar sendiri</string>
+    <string name="debloat_source_help_detail">Buka panduan format index.json.</string>
+    <string name="debloat_source_preview_title">Daftar yang tersedia</string>
+    <string name="debloat_source_preview_count">%1$d daftar dari %2$s</string>
+    <string name="debloat_source_preview_empty">Tidak ada daftar yang tersedia dari sumber ini.</string>
+    <string name="debloat_source_preview_error">Tidak dapat memeriksa sumber ini: %1$s</string>
+    <string name="debloat_source_cache_note">Menampilkan salinan terakhir yang diunduh.</string>
+    <string name="debloat_source_current_url">URL sumber saat ini</string>
+    <string name="debloat_source_open_source">Buka halaman sumber</string>
+    <string name="debloat_source_error_fetch">Tidak dapat mengunduh indeks daftar: %1$s</string>
+    <string name="debloat_source_error_parse">Indeks daftar tidak valid: %1$s</string>
+    <string name="debloat_source_error_bundled">Tidak dapat membaca daftar bawaan: %1$s</string>
+    <string name="debloat_source_error_no_index">Indeks tidak berisi daftar yang dapat digunakan.</string>
+    <string name="debloat_source_error_list_fetch">Tidak dapat mengunduh daftar: %1$s</string>
+    <string name="debloat_source_error_too_large">File unduhan terlalu besar.</string>
+    <string name="debloat_source_error_empty">Sumber mengembalikan respons kosong.</string>
+    <string name="debloat_source_error_unknown">Tidak dapat memuat daftar penonaktifan aplikasi.</string>
+</resources>

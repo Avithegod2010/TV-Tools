@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_sand">Pasir</string>
+    <string name="theme_rose">Mawar</string>
+    <string name="theme_ocean">Laut malam</string>
+    <string name="theme_graphite">Grafit</string>
+    <string name="theme_sand_note">Permukaan kertas berwarna hangat dengan aksen terakota.</string>
+    <string name="theme_rose_note">Permukaan merah muda lembut dengan aksen warna beri.</string>
+    <string name="theme_ocean_note">Permukaan biru kehijauan gelap dengan aksen akuamarin.</string>
+    <string name="theme_graphite_note">Permukaan kelabu netral dengan aksen perak.</string>
+    <string name="appearance_sandstone">Batu pasir</string>
+    <string name="appearance_blush">Merah muda lembut</string>
+    <string name="appearance_deep_ocean">Laut dalam</string>
+    <string name="appearance_graphite">Grafit</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sftp_host_key_label">Sidik jari SHA-256 server</string>
+    <string name="sftp_host_key_help">Minta sidik jari dari administrator server saat pertama memakai fitur ini atau setelah perubahan kunci yang telah dikonfirmasi. Kosongkan kolom untuk memakai sidik jari tersimpan.</string>
+    <string name="sftp_host_key_required">Masukkan sidik jari SHA256: server tepercaya sebelum menghubungkan.</string>
+    <string name="sftp_host_key_invalid">Masukkan sidik jari SHA256: dalam format OpenSSH.</string>
+    <string name="sftp_host_key_mismatch">Sidik jari server tidak cocok. TV Tools memblokir koneksi sebelum mengirim sandi Anda. Periksa sidik jari dengan administrator server.</string>
+    <string name="sftp_host_key_replace_title">Ganti sidik jari yang tersimpan?</string>
+    <string name="sftp_host_key_replace_help">Lanjutkan hanya jika administrator server telah mengonfirmasi sidik jari ini. TV Tools akan menyimpannya setelah koneksi berhasil.</string>
+    <string name="sftp_host_key_replace_action">Verifikasi dan hubungkan</string>
+    <string name="sftp_host_key_save_failed">Tidak dapat menyimpan sidik jari server. Coba hubungkan lagi.</string>
+    <string name="sftp_host_key_retry">Sidik jari yang tersimpan berubah. Periksa lalu coba hubungkan lagi.</string>
+    <string name="sftp_invalid_port">Masukkan port antara 1 dan 65535.</string>
+    <string name="sftp_connection_failed">Tidak dapat terhubung ke server SFTP. Periksa alamat, server, dan kredensial.</string>
+    <string name="sftp_tv_connection_lost">TV yang dipilih terputus atau berubah. Hubungkan kembali lalu coba lagi.</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_220_looks">Dua belas tampilan, termasuk Putih kertas</string>
+    <string name="about_note_220_looks_detail">Palet putih murni, terang, gelap, AMOLED, Pasir, Mawar, Laut malam, dan Grafit. Sesuaikan warna aksen dan lihat pratinjau langsung sebelum memilih.</string>
+    <string name="about_note_220_settings">Halaman pengaturan yang lebih lapang</string>
+    <string name="about_note_220_settings_detail">Kartu dikelompokkan dengan detail yang dapat diperluas tanpa bagian yang tumpang tindih. Tampilan cepat dan opsi layar lebih mudah ditemukan.</string>
+    <string name="about_note_220_remote">Remote yang pas di layar</string>
+    <string name="about_note_220_remote_detail">Semua tombol muat dalam satu layar tanpa perlu menggulir, dan pintasan aplikasi kustom dapat membuka aplikasi TV dengan satu ketukan.</string>
+    <string name="about_note_220_tweaks">Penyesuaian TV</string>
+    <string name="about_note_220_tweaks_detail">Blokir iklan dengan DNS Pribadi, percepat animasi, bersihkan semua cache aplikasi, dan ambil tangkapan layar dari ponsel.</string>
+    <string name="about_note_220_lists">Daftar penonaktifan yang Anda kelola</string>
+    <string name="about_note_220_lists_detail">Pertahankan katalog bawaan CleanYourTV atau gunakan folder HTTPS Anda sendiri yang berisi index.json dan daftar teks.</string>
+    <string name="about_note_220_speed">Informasi perangkat lebih cepat</string>
+    <string name="about_note_220_speed_detail">Statistik dimuat dalam satu kali permintaan ADB, dan Beranda dapat digulir sebagai satu halaman agar semua bagian mudah dijangkau.</string>
+</resources>

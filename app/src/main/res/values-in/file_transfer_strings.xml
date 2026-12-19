@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_transfer_stalled">Transfer berhenti dan tidak ada kemajuan. Coba kirim file lagi.</string>
+    <string name="network_transfer_size_mismatch">TV tidak mengonfirmasi ukuran file secara lengkap. Coba kirim file lagi.</string>
+</resources>

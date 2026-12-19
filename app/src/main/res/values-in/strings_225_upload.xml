@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="upload_destination_label">Tujuan: %1$s</string>
+    <string name="upload_destination_change">Ubah tujuan</string>
+    <string name="upload_destination_title">Unggah ke</string>
+    <string name="upload_destination_up">Atas</string>
+    <string name="upload_destination_new">Folder baru</string>
+    <string name="upload_destination_create">Buat</string>
+    <string name="upload_destination_use">Gunakan folder ini</string>
+    <string name="upload_destination_failed">Tidak dapat menampilkan folder: %1$s</string>
+    <string name="uploaded_to_path">Diunggah ke %1$s</string>
+</resources>

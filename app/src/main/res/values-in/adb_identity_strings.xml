@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adb_identity_unavailable">TV Tools tidak dapat membuka identitas TV yang tersimpan. Buka kunci ponsel lalu coba lagi. Hubungi dukungan jika masalah berlanjut.</string>
+</resources>

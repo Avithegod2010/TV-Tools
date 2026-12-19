@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="debloat_225_lists_attribution">Daftar: CleanYourTV (MIT)</string>
+    <string name="debloat_225_device_line">%1$s · %2$s · Android %3$s</string>
+    <string name="debloat_225_safety_body">Anda bisa memakai opsi Urungkan di atas. Jika TV tidak merespons, jalankan perintah berikut di TV:</string>
+    <string name="debloat_225_enable">Aktifkan</string>
+    <string name="debloat_225_enable_package">Aktifkan %1$s</string>
+    <string name="debloat_225_enable_hint">Sudah nonaktif. Aktifkan untuk mengelolanya kembali.</string>
+    <string name="debloat_225_enable_one_done">%1$s diaktifkan</string>
+    <string name="debloat_225_enable_one_failed">Tidak dapat mengaktifkan %1$s</string>
+    <string name="debloat_225_disable_one">Nonaktifkan 1 aplikasi</string>
+</resources>
