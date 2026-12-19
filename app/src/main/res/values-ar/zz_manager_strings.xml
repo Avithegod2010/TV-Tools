@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="manager_search_apps">البحث عن تطبيقات</string>
+    <string name="manager_no_matching_apps">لا توجد تطبيقات مطابقة</string>
+    <string name="manager_no_running_apps">لا توجد تطبيقات قيد التشغيل</string>
+    <string name="manager_show_all_apps">عرض كل التطبيقات</string>
+    <plurals name="manager_apps_summary">
+        <item quantity="zero">لا توجد تطبيقات (%1$d) · %2$s</item>
+        <item quantity="one">تطبيق واحد (%1$d) · %2$s</item>
+        <item quantity="two">تطبيقان (%1$d) · %2$s</item>
+        <item quantity="few">%1$d تطبيقات · %2$s</item>
+        <item quantity="many">%1$d تطبيقًا · %2$s</item>
+        <item quantity="other">عدد التطبيقات: %1$d · %2$s</item>
+    </plurals>
+    <string name="manager_search_files">البحث في هذا المجلد</string>
+    <string name="manager_no_matching_files">لا توجد ملفات مطابقة</string>
+    <plurals name="manager_files_summary">
+        <item quantity="zero">لا توجد عناصر (%1$d) · %2$s</item>
+        <item quantity="one">عنصر واحد (%1$d) · %2$s</item>
+        <item quantity="two">عنصران (%1$d) · %2$s</item>
+        <item quantity="few">%1$d عناصر · %2$s</item>
+        <item quantity="many">%1$d عنصرًا · %2$s</item>
+        <item quantity="other">عدد العناصر: %1$d · %2$s</item>
+    </plurals>
+    <string name="manager_sort_title">الترتيب: %1$s</string>
+    <string name="manager_sort_by_name">الاسم</string>
+    <string name="manager_sort_by_size">الحجم</string>
+    <string name="manager_sort_by_updated">آخر تحديث</string>
+    <string name="manager_sort_by_date">التاريخ</string>
+</resources>

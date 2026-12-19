@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_225_advanced">إعدادات متقدمة</string>
+    <string name="settings_225_advanced_summary">الإعداد والوصول إلى الأجهزة والقوائم والصيانة</string>
+    <string name="settings_225_offline">غير متصل</string>
+</resources>

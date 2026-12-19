@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_230_transfers">استمرار عمليات النقل</string>
+    <string name="about_note_230_transfers_detail">تستمر عمليات التثبيت والإرسال والتنزيل عند مغادرة الشاشة أو تصغير التطبيق أو إطفاء الشاشة، ويظهر إشعار واحد بالتقدّم مع زر للإلغاء.</string>
+    <string name="about_note_230_installs">تثبيت أوضح</string>
+    <string name="about_note_230_installs_detail">يعمل التثبيت بموثوقية أكبر على التلفزيونات الأقدم، وتُفكّ حزم APK إلى أجزائها، وتعرض بطاقة التثبيت مؤشرًا مستقلًا للتقدّم وردّ التلفزيون الفعلي عند الرفض.</string>
+    <string name="about_note_230_security">حماية أقوى للنسخ الاحتياطية والنقل</string>
+    <string name="about_note_230_security_detail">تخضع بيانات النسخ الاحتياطية واستيراد الأرشيف والتنزيل والإرسال للتحقّق والحدود، ويُتحقّق من أداة إدخال التلفزيون باستخدام SHA-256 قبل تشغيلها.</string>
+    <string name="about_note_230_identity">التأكد من هوية تلفزيونك</string>
+    <string name="about_note_230_identity_detail">يتذكّر الاتصال التلقائي التلفزيون الذي وصل إليه، ويتوقّف مع إشعار واضح إذا ردّ جهاز مختلف بدلًا منه.</string>
+    <string name="about_note_230_dock">شريط التنقّل نفسه بكود أصلي</string>
+    <string name="about_note_230_dock_detail">أُعيد بناء حدود شريط التنقّل ذات الفتحة من الصفر بالمظهر نفسه. تخطيط الشريط مستوحى من Tellyscope ‏(github.com/man15h/tellyscope).</string>
+</resources>

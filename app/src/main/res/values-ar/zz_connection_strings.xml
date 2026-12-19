@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_banner_title_lost">التلفزيون غير متصل</string>
+    <string name="conn_banner_title_no_lan">لا توجد شبكة محلية</string>
+    <string name="conn_banner_title_changed">تغيّرت الشبكة</string>
+    <string name="conn_banner_title_interrupted">انقطع الاتصال</string>
+    <string name="conn_banner_title_unreachable">يتعذّر الوصول إلى التلفزيون</string>
+    <string name="conn_banner_title_authorize">يلزم السماح بالاتصال</string>
+    <string name="conn_banner_action_retry">إعادة المحاولة</string>
+    <string name="conn_banner_action_retry_now">إعادة المحاولة الآن</string>
+    <string name="conn_health_title">حالة الاتصال</string>
+    <string name="conn_health_endpoint">نقطة الاتصال</string>
+    <string name="conn_health_handshake">آخر مصافحة اتصال</string>
+    <string name="conn_health_unknown">—</string>
+    <string name="conn_status_connected">متصل</string>
+    <string name="conn_status_not_connected">غير متصل</string>
+    <string name="conn_status_no_network">لا توجد شبكة محلية</string>
+    <string name="conn_status_network_changed">تغيّرت الشبكة</string>
+    <string name="conn_status_reconnecting">جارٍ إعادة الاتصال…</string>
+    <string name="conn_status_unreachable">يتعذّر الوصول إليه</string>
+    <string name="conn_status_authorization">يلزم السماح بالاتصال</string>
+    <string name="conn_doctor_checklist_title">ما الذي يجب التحقّق منه؟</string>
+    <string name="conn_doctor_check_tv">التلفزيون قيد التشغيل وليس في وضع الاستعداد، ومتصل بشبكة Wi-Fi نفسها المتصل بها الهاتف.</string>
+    <string name="conn_doctor_check_debugging">«خيارات المطوّرين ← تصحيح الأخطاء اللاسلكي» مفعّل. في أجهزة التلفزيون الأقدم، تأكّد من تفعيل ADB عبر الشبكة أو تصحيح أخطاء USB.</string>
+    <string name="conn_doctor_check_single_client">لا يوجد جهاز كمبيوتر أو تطبيق آخر متصل بهذا التلفزيون عبر ADB. تسمح أجهزة استقبال كثيرة باتصال عميل واحد فقط.</string>
+    <string name="conn_doctor_check_network">لا توجد شبكة VPN أو جدار حماية على هذا الهاتف يمنع حركة البيانات المحلية.</string>
+    <string name="conn_doctor_check_prompt">إذا عرض التلفزيون طلبًا لتصحيح الأخطاء، اقبله ثم أعِد إجراء الفحوصات.</string>
+    <string name="conn_doctor_run_again">إعادة إجراء الفحوصات</string>
+    <string name="conn_diag_review_title">المراجعة قبل المشاركة</string>
+    <string name="conn_diag_included_title">البيانات المضمّنة</string>
+    <string name="conn_diag_included_body">إصدار ونسخة TV Tools، وإصدار Android، والشركة المصنّعة للهاتف وطرازه، وواجهات ABI للمعالج، ونوع التعطّل مع تتبّع استدعاءاته.</string>
+    <string name="conn_diag_stripped_title">البيانات المستبعدة</string>
+    <string name="conn_diag_stripped_body">رسائل التعطّل، وأسماء شبكات Wi-Fi وعناوين IP، وقائمة التلفزيونات المحفوظة، ومفتاح ADB، وأي ملف لم ترفقه بنفسك.</string>
+    <string name="conn_diag_layout_note">لا يُضاف تخطيط جهاز التحكم إلا إذا حدّدت «تضمين تخطيط جهاز التحكم».</string>
+    <string name="conn_diag_attachments_note">تُضغط المرفقات دون أي تغيير. تحقّق من كل ملف.</string>
+    <string name="conn_diag_share_note">يمكن لأي شخص يستلم ملف ZIP هذا قراءته. افتح التقرير وراجعه قبل نشره.</string>
+    <string name="conn_banner_title_identity">تغيّرت هوية التلفزيون</string>
+    <string name="conn_status_identity">جهاز مختلف</string>
+</resources>

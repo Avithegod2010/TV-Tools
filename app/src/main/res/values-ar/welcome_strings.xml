@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_title">مرحبًا بك في TV Tools</string>
+    <string name="welcome_description">اختر لغتك ومظهر التطبيق قبل توصيل التلفزيون. يمكنك تغييرهما لاحقًا من الإعدادات.</string>
+    <string name="welcome_theme">المظهر</string>
+    <string name="welcome_set_up_tv">إعداد التلفزيون</string>
+    <string name="welcome_reset_appearance">إعادة ضبط المظهر</string>
+</resources>

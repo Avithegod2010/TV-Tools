@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance_quick_looks">مظاهر جاهزة</string>
+    <string name="appearance_forest_light">غابة فاتحة</string>
+    <string name="appearance_cinema_blue">أزرق سينمائي</string>
+    <string name="appearance_oled_violet">بنفسجي OLED</string>
+</resources>

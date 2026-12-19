@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_confirm_destination">هل تريد إرسال هذا الملف إلى %1$s؟</string>
+    <string name="share_destination_changed">تغيّر التلفزيون المحدد أو انقطع اتصاله. أعِد الاتصال وشارك الملف مرة أخرى.</string>
+</resources>

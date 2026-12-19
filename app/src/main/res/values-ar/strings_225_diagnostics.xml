@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diagnostics_225_include_log">تضمين سجلّ النظام</string>
+    <string name="diagnostics_225_include_log_detail">آخر 200 سطر من هذا التطبيق فقط. متوقف تلقائيًا.</string>
+    <string name="diagnostics_225_share">مشاركة التقرير</string>
+    <string name="diagnostics_225_share_chooser">إرسال التشخيص باستخدام</string>
+    <string name="diagnostics_225_share_failed">لا يوجد تطبيق يمكنه مشاركة التقرير</string>
+    <string name="diagnostics_225_private_note">لا يُرسل أي شيء تلقائيًا. لا يغادر التقرير الهاتف إلا عند اختيار تطبيق لإرساله.</string>
+    <string name="diagnostics_225_report_action">تقرير</string>
+    <string name="diagnostics_225_subject">تشخيص TV Tools</string>
+</resources>

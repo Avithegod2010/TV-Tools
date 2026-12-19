@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_sand">رملي</string>
+    <string name="theme_rose">وردي</string>
+    <string name="theme_ocean">محيط ليلي</string>
+    <string name="theme_graphite">غرافيت</string>
+    <string name="theme_sand_note">خلفيات ورقية دافئة مع لون تمييز طيني.</string>
+    <string name="theme_rose_note">خلفيات وردية ناعمة مع لون تمييز بلون التوت.</string>
+    <string name="theme_ocean_note">خلفيات كحلية مائلة إلى الأزرق المخضر مع لون تمييز مائي.</string>
+    <string name="theme_graphite_note">خلفيات رمادية محايدة مع لون تمييز فضي.</string>
+    <string name="appearance_sandstone">حجر رملي</string>
+    <string name="appearance_blush">وردي فاتح</string>
+    <string name="appearance_deep_ocean">محيط عميق</string>
+    <string name="appearance_graphite">غرافيت</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_225_local_title">السماح بالوصول إلى الشبكة المحلية</string>
+    <string name="permission_225_local_body">يحظر Android 17 اكتشاف أجهزة التلفزيون والاتصال بعناوين IP إلى أن تسمح لـ TV Tools بالوصول إلى شبكة Wi-Fi. لا تغادر بياناتك الشبكة المحلية.</string>
+    <string name="permission_225_local_allow">سماح</string>
+    <string name="permission_225_local_settings">فتح الإعدادات</string>
+    <string name="permission_225_local_denied">أما زال الاتصال محظورًا؟ افتح «الإعدادات ← التطبيقات ← TV Tools ← الأذونات» واسمح بالوصول إلى «الأجهزة القريبة» أو «الشبكة المحلية».</string>
+</resources>

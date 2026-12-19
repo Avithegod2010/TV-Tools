@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_225_status_title">تعديلات</string>
+    <string name="tools_225_status_subtitle">لمحة عن التخزين والذاكرة والمعالج والشبكة</string>
+    <string name="tools_225_add_more">إضافة المزيد</string>
+    <string name="tools_225_add_more_hint">اختيار الأدوات</string>
+</resources>

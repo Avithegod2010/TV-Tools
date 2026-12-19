@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tweaks_225_device_status">حالة الجهاز</string>
+    <string name="tweaks_225_section">تعديلات</string>
+    <string name="tweaks_225_ram">الذاكرة (RAM)</string>
+</resources>

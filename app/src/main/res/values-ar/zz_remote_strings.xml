@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_preview_key_sound">معاينة صوت الزر</string>
+    <string name="remote_test_vibration">اختبار الاهتزاز</string>
+    <string name="remote_preview_hint">تستخدم المعاينتان مجموعة الأصوات وشدّتها ومستوى صوتها وقوة الاهتزاز المحددة أعلاه، لتسمع وتشعر تمامًا بما تفعله أزرار جهاز التحكم.</string>
+    <string name="remote_preview_sound_volume_zero">مستوى الصوت صفر. ارفعه لسماع صوت الزر.</string>
+    <string name="remote_tips_button">نصائح جهاز التحكم</string>
+    <string name="remote_tips_title">نصائح جهاز التحكم</string>
+    <string name="remote_tips_repeat">اضغط مطولًا على سهم أو زر للصوت لتكرار الأمر.</string>
+    <string name="remote_tips_modes">بدّل بين لوحة الاتجاهات واللمس والألعاب والإيماءات في الأعلى.</string>
+    <string name="remote_tips_layout">اضغط على «التخطيط» لاختيار عدد الأعمدة وحجم لوحة الاتجاهات والأقسام المخفية لهذا التلفزيون.</string>
+    <string name="remote_tips_quick_keys">استخدم «تعديل» في شريط الأزرار السريعة لإضافة الاختصارات أو إعادة ترتيبها أو إزالتها.</string>
+    <string name="remote_tips_dismiss">حسنًا</string>
+    <string name="remote_no_session_title">لا يوجد تلفزيون متصل</string>
+    <string name="remote_no_session_message">اتصل بتلفزيون من الشاشة الرئيسية ثم افتح جهاز التحكم مجددًا. ضغطات الأزرار الآن لن تصل إلى أي تلفزيون.</string>
+</resources>

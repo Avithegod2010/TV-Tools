@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_health_connected">متصل</string>
+    <string name="home_health_reconnecting">جارٍ إعادة الاتصال</string>
+    <string name="home_health_offline">غير متصل</string>
+    <string name="home_quick_remote">جهاز التحكم</string>
+    <string name="home_quick_files">الملفات</string>
+    <string name="home_quick_mirror">عرض الشاشة</string>
+    <string name="home_quick_apps">التطبيقات</string>
+    <string name="home_scanning_title">جارٍ البحث عن تلفزيونات…</string>
+    <string name="home_scanning_body">أبقِ التلفزيون في وضع التشغيل وعلى شبكة Wi-Fi نفسها. يستغرق ذلك بضع ثوانٍ عادةً.</string>
+    <string name="home_empty_no_saved_title">لا توجد تلفزيونات محفوظة بعد</string>
+    <string name="home_empty_no_saved_body">أضِف العنوان الظاهر على التلفزيون، أو أعِد البحث بينما التلفزيون متصل بشبكة Wi-Fi نفسها وتصحيح الأخطاء مفعّل.</string>
+    <string name="home_empty_no_devices_title">لم يُعثر على تلفزيونات على هذه الشبكة</string>
+    <string name="home_empty_no_devices_body">تأكّد من أن التلفزيون قيد التشغيل، وأنه متصل بشبكة Wi-Fi نفسها (لا بشبكة الضيوف)، وأن ADB أو تصحيح الأخطاء اللاسلكي مفعّل. ثم أعِد البحث أو أضِف العنوان الظاهر على التلفزيون.</string>
+    <string name="home_empty_add_by_ip">الإضافة بعنوان IP</string>
+    <string name="home_empty_scan_again">إعادة البحث</string>
+    <string name="home_setup_intro">أربع خطوات قصيرة: اختر التلفزيون، واتصل بشبكة Wi-Fi نفسها، وفعّل تصحيح الأخطاء، ثم اتصل بالتلفزيون. يستغرق ذلك نحو دقيقتين. يمكنك التخطي والاتصال لاحقًا من الشاشة الرئيسية.</string>
+    <string name="home_setup_skip">تخطّي الإعداد</string>
+    <string name="home_welcome_steps">أربع خطوات قصيرة في نحو دقيقتين. يمكنك التخطي والاتصال لاحقًا.</string>
+</resources>

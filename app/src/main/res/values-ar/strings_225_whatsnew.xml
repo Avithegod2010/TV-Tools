@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_225_hero">رأس صفحة تفاعلي للتلفزيون</string>
+    <string name="about_note_225_hero_detail">اسحب شاشة الجهاز لأسفل لتتّسع صورة التلفزيون واسمه وحالة اتصاله إلى نصف الشاشة.</string>
+    <string name="about_note_225_dock">جهاز تحكم أكبر وشريط تنقّل أبسط</string>
+    <string name="about_note_225_dock_detail">أصبح زر جهاز التحكم أكبر وأوضح، وينتقل مؤشر التحديد بين الأقسام بسلاسة دون وميض داكن.</string>
+    <string name="about_note_225_tweaks">حالة الجهاز في تبويب التعديلات</string>
+    <string name="about_note_225_tweaks_detail">أصبحت حالة التخزين والذاكرة والمعالج والشبكة ومدة التشغيل في تبويب «تعديلات»، ويمكن فتح تعديلات التلفزيون السابقة بضغطة واحدة.</string>
+    <string name="about_note_225_apps">فتح التطبيقات أسرع</string>
+    <string name="about_note_225_apps_detail">تظهر قائمة التطبيقات فورًا، ثم تُحمّل الأيقونات والأحجام وأرقام الإصدارات في الخلفية.</string>
+    <string name="about_note_225_debloat">شاشة أبسط لإدارة التطبيقات الزائدة</string>
+    <string name="about_note_225_debloat_detail">نص أقل، وتحديد بالضغط على الصف كله، وزر «تفعيل» للحزم المعطّلة بالفعل.</string>
+    <string name="about_note_225_settings">إعدادات أقل ازدحامًا</string>
+    <string name="about_note_225_settings_detail">أصبح الإعداد والوصول إلى الجهاز ومصادر القوائم والصيانة والتحديثات ضمن بطاقة واحدة للإعدادات المتقدمة.</string>
+    <string name="about_note_225_launchers">دليل مشغّلات الشاشة الرئيسية</string>
+    <string name="about_note_225_launchers_detail">قارِن بين Projectivy وtvOS Launcher وCleanYourTV، واطّلع على المثبّت منها، وافتح إعدادات الشاشة الرئيسية على التلفزيون بأمان.</string>
+    <string name="about_note_225_remote_space">جهاز تحكم أقل ازدحامًا</string>
+    <string name="about_note_225_remote_space_detail">تظهر أزرار الاتجاهات والتنقّل والصوت معًا بدلًا من تباعدها.</string>
+    <string name="about_note_225_upload">إرسال الملفات إلى أي مجلد</string>
+    <string name="about_note_225_upload_detail">اختر أي مجلد على التلفزيون، وسيتذكّره التطبيق لكل تلفزيون بدلًا من استخدام مجلد التنزيلات دائمًا.</string>
+    <string name="about_note_225_sort">الاحتفاظ بترتيبك</string>
+    <string name="about_note_225_sort_detail">تحتفظ قائمتا التطبيقات والملفات بالترتيب الذي اخترته، ويحتفظ مدير الملفات بعرض الشبكة أو القائمة.</string>
+    <string name="whatsnew_support_title">دعم التطوير</string>
+    <string name="whatsnew_support_subtitle">ساعد في إبقاء TV Tools مجانيًا وخاليًا من الإعلانات ومستقلًا.</string>
+</resources>

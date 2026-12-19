@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="resources_storage">مساحة التخزين الداخلية</string>
+    <string name="resources_used">المستخدم %1$s من %2$s</string>
+    <string name="resources_free">المتاح %1$s</string>
+    <string name="resources_cpu">المعالج</string>
+    <string name="resources_memory">الذاكرة</string>
+    <string name="resources_network">الشبكة</string>
+</resources>

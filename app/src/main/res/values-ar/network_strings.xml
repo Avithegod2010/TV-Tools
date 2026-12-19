@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_default_tv_name">Android TV</string>
+    <string name="network_busy">هناك اتصال بالتلفزيون قيد الإنشاء بالفعل.</string>
+    <string name="network_pairing_rejected">رفض التلفزيون الاقتران.</string>
+    <string name="network_changed">تغيّرت الشبكة أو الاتصال النشط. حاول مرة أخرى.</string>
+    <string name="network_handshake_timeout">لم يكمل التلفزيون الاتصال في الوقت المحدد. تحقّق من رسالة تصحيح الأخطاء على التلفزيون وحاول مرة أخرى.</string>
+    <string name="network_tv_unreachable">تعذّر الوصول إلى التلفزيون. تأكّد من أنه في وضع التشغيل ومن تفعيل تصحيح الأخطاء.</string>
+    <string name="network_no_session">لا يوجد اتصال نشط بالتلفزيون.</string>
+    <string name="network_stream_timeout">توقّف التلفزيون عن الاستجابة. أعِد الاتصال وحاول مرة أخرى.</string>
+    <string name="network_command_timeout">انتهت مهلة أمر التلفزيون بعد %1$d ث.</string>
+    <string name="network_no_lan">وصّل هاتفك وتلفزيونك بشبكة Wi-Fi أو شبكة محلية واحدة.</string>
+    <string name="network_reconnecting">جارٍ إعادة الاتصال بالتلفزيون…</string>
+    <string name="network_reconnect">إعادة الاتصال</string>
+    <string name="network_reconnected">أُعيد الاتصال بالتلفزيون</string>
+    <string name="network_authorization_needed">تحقّق من تفويض تصحيح الأخطاء على التلفزيون. يمكنك اختياره من الشاشة الرئيسية للسماح بالاتصال أو الاقتران.</string>
+    <string name="network_tv_disconnected">انقطع الاتصال بالتلفزيون.</string>
+    <string name="network_map_adb_tv">Android TV / ADB</string>
+    <string name="network_map_adb_connect">ADB عبر الشبكة · اضغط للاتصال</string>
+    <string name="network_map_emulator">Android TV / محاكي</string>
+    <string name="network_map_adb_open">منفذ ADB مفتوح</string>
+    <string name="network_map_cast_device">Chromecast / Google TV</string>
+    <string name="network_map_cast_open">منافذ البث مفتوحة</string>
+    <string name="network_map_airplay_device">جهاز AirPlay</string>
+    <string name="network_map_airplay_open">منافذ AirPlay مفتوحة</string>
+    <string name="network_map_printer">طابعة</string>
+    <string name="network_map_print_open">منفذ JetDirect مفتوح</string>
+    <string name="network_map_ssh_host">مضيف SSH</string>
+    <string name="network_map_ssh_open">المنفذ 22 مفتوح</string>
+    <string name="network_map_web_device">جهاز ويب</string>
+    <string name="network_map_web_open">HTTP(S) مفتوح</string>
+    <string name="network_map_device">جهاز</string>
+    <string name="network_map_ports_open">المنافذ المفتوحة</string>
+    <string name="network_identity_mismatch">استجاب جهاز مختلف بدلًا من هذا التلفزيون. تحقّق من أنه تلفزيونك، ثم أعِد الاتصال من الشاشة الرئيسية.</string>
+</resources>

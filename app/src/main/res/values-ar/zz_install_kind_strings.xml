@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="install_kind_new">تثبيت جديد</string>
+    <string name="install_kind_update">تحديث من %1$s إلى %2$s</string>
+    <string name="install_kind_update_unknown">تحديث</string>
+    <string name="install_kind_reinstall">إعادة التثبيت</string>
+    <string name="install_kind_downgrade">الرجوع إلى إصدار أقدم محظور</string>
+    <string name="install_kind_downgrade_blocked">يوجد إصدار أحدث مثبّت على التلفزيون (رقم الإصدار %1$s). ألغِ تثبيته أولًا إذا كنت تحتاج إلى هذا الإصدار الأقدم.</string>
+    <string name="transfer_cancelled">أُلغيت عملية النقل. لم يُثبَّت أي شيء.</string>
+    <string name="transfer_tv_disconnected">انقطع اتصال التلفزيون. أعِد الاتصال به وحاول التثبيت مجددًا.</string>
+</resources>

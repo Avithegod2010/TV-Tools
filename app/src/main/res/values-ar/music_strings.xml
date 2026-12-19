@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_connection_lost">التلفزيون المحدد غير متصل. فعّل تصحيح الأخطاء وتحقّق من اتصال الجهازين بالشبكة نفسها، ثم أعِد المحاولة.</string>
+    <string name="music_reconnecting">جارٍ إعادة الاتصال بالتلفزيون المحدد…</string>
+    <string name="music_scan_error">تعذّرت قراءة الموسيقى من التلفزيون. جرّب إعادة البحث.</string>
+    <string name="music_play_error">تعذّر على التلفزيون فتح هذا المقطع. تأكّد من وجود تطبيق يدعم تنسيق الصوت هذا.</string>
+    <string name="music_upload_named">جارٍ إرسال %1$s</string>
+    <string name="music_reading_source">جارٍ قراءة الملف المحدد…</string>
+    <string name="music_read_error">تعذّرت قراءة بعض الملفات على هذا الهاتف. تحقّق من أنها متاحة واخترها مجددًا إذا لزم الأمر.</string>
+    <string name="music_send_error">تعذّر على التلفزيون حفظ بعض الملفات. تحقّق من المساحة المتاحة وحاول مجددًا.</string>
+    <string name="music_opening_track">جارٍ الفتح على التلفزيون…</string>
+    <string name="music_opened_on_tv">فُتح على التلفزيون</string>
+    <string name="music_track_queued">في قائمة الانتظار</string>
+    <string name="music_track_selected">محدّد</string>
+    <string name="music_delete_error">تعذّر على التلفزيون حذف المقطع المحدد.</string>
+</resources>

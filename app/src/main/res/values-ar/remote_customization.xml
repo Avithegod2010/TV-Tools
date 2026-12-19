@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_nav_preview">معاينة التنقّل</string>
+    <string name="remote_nav_key_height">ارتفاع أزرار التنقّل</string>
+    <string name="remote_nav_key_spacing">المسافة بين أزرار التنقّل</string>
+    <string name="remote_other_key_columns">عدد أعمدة الأزرار الأخرى</string>
+</resources>

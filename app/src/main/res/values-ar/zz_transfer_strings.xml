@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_install_no_space">لا توجد مساحة كافية على التلفزيون. يحتاج هذا التثبيت إلى %1$s، والمتاح على التلفزيون %2$s. قلّل ذاكرة التخزين المؤقت أو أزِل تطبيقًا، ثم حاول مرة أخرى.</string>
+    <string name="transfer_install_error_storage">نفدت مساحة التلفزيون أثناء التثبيت. قلّل ذاكرة التخزين المؤقت أو أزِل تطبيقًا، ثم حاول مرة أخرى.</string>
+    <string name="transfer_install_error_signature">توجد على التلفزيون نسخة من هذا التطبيق موقّعة بمفتاح مختلف. ألغِ تثبيتها من التلفزيون، ثم ثبّت هذا الملف مجددًا.</string>
+    <string name="transfer_install_error_downgrade">لدى التلفزيون إصدار أحدث من هذا التطبيق بالفعل. ألغِ تثبيته أولًا إذا كنت تحتاج إلى هذا الإصدار الأقدم.</string>
+    <string name="transfer_install_error_invalid_apk">تعذّرت قراءة ملف APK على التلفزيون. ربما يكون تالفًا أو غير مكتمل أو مخصصًا لجهاز آخر.</string>
+    <string name="transfer_install_error_conflict">رفض التلفزيون التثبيت لأن هذه الحزمة تتعارض مع أخرى مثبّتة بالفعل. ألغِ تثبيت النسخة الأخرى ثم حاول مجددًا.</string>
+    <string name="transfer_install_error_detail">%1$s\n\nرسالة التلفزيون: %2$s</string>
+    <string name="transfer_couldnt_read_apk">تعذّرت قراءة ملف APK المحدد. اختره مرة أخرى.</string>
+    <string name="transfer_retry_unavailable">لا توجد عملية لإعادة محاولتها. اختر ملف APK مرة أخرى.</string>
+    <string name="transfer_recent_installs">عمليات التثبيت الأخيرة</string>
+    <string name="transfer_recent_installed">تم التثبيت</string>
+    <string name="transfer_recent_failed">فشل</string>
+    <string name="transfer_recent_row">%1$s · %2$s</string>
+    <string name="transfer_recent_just_now">الآن</string>
+    <string name="transfer_recent_minutes_ago">دقائق مضت: %1$d</string>
+    <string name="transfer_recent_hours_ago">ساعات مضت: %1$d</string>
+    <string name="transfer_recent_days_ago">أيام مضت: %1$d</string>
+</resources>

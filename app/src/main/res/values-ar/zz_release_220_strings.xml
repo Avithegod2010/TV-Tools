@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_note_220_looks">اثنا عشر مظهرًا منها الأبيض الورقي</string>
+    <string name="about_note_220_looks_detail">لوحات ألوان بالأبيض الناصع والفاتح والداكن وAMOLED والرملي والوردي والمحيط الليلي والغرافيت، مع ألوان تمييز ومعاينة مباشرة قبل الاختيار.</string>
+    <string name="about_note_220_settings">إعدادات أقل ازدحامًا</string>
+    <string name="about_note_220_settings_detail">بطاقات مجمّعة، وتفاصيل قابلة للتوسيع، وأقسام غير متداخلة. أصبح العثور على المظاهر الجاهزة وخيارات العرض أسهل.</string>
+    <string name="about_note_220_remote">جهاز تحكم يتّسع في شاشة واحدة</string>
+    <string name="about_note_220_remote_detail">كل الأزرار في شاشة واحدة بلا تمرير، مع مربّعات تطبيقات مخصّصة لتشغيل أي تطبيق على التلفزيون بلمسة واحدة.</string>
+    <string name="about_note_220_tweaks">تعديلات التلفزيون</string>
+    <string name="about_note_220_tweaks_detail">احظر الإعلانات عبر نظام أسماء النطاقات الخاص، وسرّع الرسوم المتحركة، وامسح ذاكرة كل التطبيقات المؤقتة، والتقط صورة للشاشة؛ كل ذلك من الهاتف.</string>
+    <string name="about_note_220_lists">قوائم تطبيقات زائدة تتحكّم بها</string>
+    <string name="about_note_220_lists_detail">احتفظ بدليل CleanYourTV المضمّن، أو وجّه التطبيق إلى مجلد HTTPS الخاص بك الذي يتضمّن index.json وقوائم نصية.</string>
+    <string name="about_note_220_speed">قراءة أسرع لمعلومات الجهاز</string>
+    <string name="about_note_220_speed_detail">تُحمّل الإحصاءات في طلب ADB واحد، ويمكن تمرير الشاشة الرئيسية كصفحة واحدة للوصول إلى كل شيء.</string>
+</resources>

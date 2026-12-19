@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_attachment_contents">يتضمن ملف التخطيط أحجام الأزرار والأقسام الظاهرة وترتيب الأزرار السريعة.</string>
+    <string name="remote_attachment_save_file">تصدير ملف التخطيط</string>
+    <string name="remote_attachment_add_to_report">إرفاق المسوّدة بتقرير</string>
+    <string name="remote_attachment_draft_note">إرفاق المسوّدة يغلق المحرّر. استخدم «حفظ» لتطبيق التغييرات على هذا التلفزيون.</string>
+    <string name="remote_attachment_saved">تم حفظ ملف التخطيط.</string>
+    <string name="remote_attachment_save_failed">تعذّر حفظ ملف التخطيط.</string>
+</resources>

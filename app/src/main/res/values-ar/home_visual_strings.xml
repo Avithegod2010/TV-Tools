@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_menu_app">التطبيق</string>
+    <string name="home_menu_tvs">إجراءات التلفزيون</string>
+    <string name="home_menu_network">أدوات الشبكة</string>
+    <string name="home_menu_expanded">القائمة مفتوحة</string>
+    <string name="home_menu_collapsed">القائمة مغلقة</string>
+    <string name="home_preview_title">معاينة التلفزيون على الشاشة الرئيسية</string>
+    <string name="home_preview_description">عرض معاينة لشاشة التلفزيون المثبّت أو آخر تلفزيون متصل.</string>
+</resources>
