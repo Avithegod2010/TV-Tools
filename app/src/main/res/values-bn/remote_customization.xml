@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="remote_nav_preview">নেভিগেশনের প্রিভিউ</string>
+  <string name="remote_nav_key_height">নেভিগেশন বোতামের উচ্চতা</string>
+  <string name="remote_nav_key_spacing">নেভিগেশন বোতামগুলোর ফাঁক</string>
+  <string name="remote_other_key_columns">অন্য বোতামের কলাম</string>
+</resources>

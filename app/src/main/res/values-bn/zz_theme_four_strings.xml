@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="theme_sand">বালি</string>
+  <string name="theme_rose">গোলাপ</string>
+  <string name="theme_ocean">রাতের সমুদ্র</string>
+  <string name="theme_graphite">গ্রাফাইট</string>
+  <string name="theme_sand_note">পোড়ামাটির প্রধান রঙের সঙ্গে উষ্ণ কাগজের মতো পৃষ্ঠ।</string>
+  <string name="theme_rose_note">বেরির প্রধান রঙের সঙ্গে হালকা গোলাপি পৃষ্ঠ।</string>
+  <string name="theme_ocean_note">সমুদ্রের হালকা প্রধান রঙের সঙ্গে গাঢ় নীলাভ সবুজ পৃষ্ঠ।</string>
+  <string name="theme_graphite_note">রুপালি প্রধান রঙের সঙ্গে নিরপেক্ষ স্লেট পৃষ্ঠ।</string>
+  <string name="appearance_sandstone">বেলেপাথর</string>
+  <string name="appearance_blush">হালকা গোলাপি</string>
+  <string name="appearance_deep_ocean">গভীর সমুদ্র</string>
+  <string name="appearance_graphite">গ্রাফাইট</string>
+</resources>

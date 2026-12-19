@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="permission_225_local_title">স্থানীয় নেটওয়ার্কের অনুমতি দিন</string>
+  <string name="permission_225_local_body">Android 17-এ TV Tools-কে আপনার ওয়াই-ফাই ব্যবহারের অনুমতি না দেওয়া পর্যন্ত টিভি খোঁজা ও IP দিয়ে সংযোগ বন্ধ থাকে। কিছুই নেটওয়ার্কের বাইরে যায় না।</string>
+  <string name="permission_225_local_allow">অনুমতি দিন</string>
+  <string name="permission_225_local_settings">সেটিংস খুলুন</string>
+  <string name="permission_225_local_denied">এখনও বন্ধ? Settings → Apps → TV Tools → Permissions খুলে Nearby devices / Local network-এর অনুমতি দিন।</string>
+</resources>

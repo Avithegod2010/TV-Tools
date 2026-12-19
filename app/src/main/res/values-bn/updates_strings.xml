@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="updates_beta_app_name">TV Tools Beta</string>
+  <string name="updates_title">অ্যাপের আপডেট</string>
+  <string name="updates_row_summary">GitHub-এ নতুন সংস্করণ দেখুন</string>
+  <string name="updates_installed">ইনস্টল করা · %1$s</string>
+  <string name="updates_beta_channel">বেটা চ্যানেল</string>
+  <string name="updates_stable_channel">স্থিতিশীল চ্যানেল</string>
+  <string name="updates_github_explanation">এই চ্যানেলের আপডেট GitHub-এ দেখুন। আপডেট বেছে নিলেই ডাউনলোড শুরু হবে।</string>
+  <string name="updates_unavailable">এই বিল্ডে অ্যাপের ভেতর থেকে আপডেট পাওয়া যায় না।</string>
+  <string name="updates_check">আপডেট দেখুন</string>
+  <string name="updates_checking">GitHub দেখা হচ্ছে</string>
+  <string name="updates_current">আপনার সংস্করণ আপডেট আছে</string>
+  <string name="updates_check_again">আবার দেখুন</string>
+  <string name="updates_available">আপডেট পাওয়া গেছে</string>
+  <string name="updates_download">ডাউনলোড · %1$s</string>
+  <string name="updates_downloading">আপডেট ডাউনলোড হচ্ছে</string>
+  <string name="updates_progress">%2$s-এর মধ্যে %1$s</string>
+  <string name="updates_ready">ইনস্টল করার জন্য প্রস্তুত</string>
+  <string name="updates_ready_summary">ডাউনলোড যাচাই হয়েছে। Android আপনাকে ইনস্টল নিশ্চিত করতে বলবে।</string>
+  <string name="updates_install">আপডেট ইনস্টল করুন</string>
+  <string name="updates_failed">আপডেট শেষ করা যায়নি</string>
+  <string name="updates_try_again">আবার চেষ্টা করুন</string>
+  <string name="updates_permission_title">এই অ্যাপকে আপডেট ইনস্টলের অনুমতি দিন</string>
+  <string name="updates_permission_body">Android Settings-এ TV Tools থেকে ইনস্টলের অনুমতি দিন। তারপর এখানে ফিরে আপডেট ইনস্টল করুন আবার চাপুন।</string>
+  <string name="updates_open_settings">Android Settings খুলুন</string>
+  <string name="updates_view_release">GitHub-এ রিলিজ দেখুন</string>
+  <string name="updates_open_failure">Android এই কাজটি খুলতে পারেনি।</string>
+  <string name="updates_network_error">GitHub-এ পৌঁছানো যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</string>
+  <string name="updates_metadata_error">আপডেটের বিবরণ অসম্পূর্ণ বা ভুল। পরে আবার চেষ্টা করুন।</string>
+  <string name="updates_storage_error">আপডেট সংরক্ষণ করা যায়নি। খালি স্টোরেজ দেখে আবার চেষ্টা করুন।</string>
+  <string name="updates_integrity_error">ডাউনলোড করা ফাইল যাচাই করা যায়নি। আপডেট আবার ডাউনলোড করুন।</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="upload_destination_label">গন্তব্য: %1$s</string>
+  <string name="upload_destination_change">গন্তব্য বদলান</string>
+  <string name="upload_destination_title">এখানে আপলোড করুন</string>
+  <string name="upload_destination_up">উপরে</string>
+  <string name="upload_destination_new">নতুন ফোল্ডার</string>
+  <string name="upload_destination_create">তৈরি করুন</string>
+  <string name="upload_destination_use">এই ফোল্ডার ব্যবহার করুন</string>
+  <string name="upload_destination_failed">ফোল্ডারের তালিকা পাওয়া যায়নি: %1$s</string>
+  <string name="uploaded_to_path">%1$s-এ আপলোড হয়েছে</string>
+</resources>

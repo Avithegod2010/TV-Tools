@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="rc_more">আরও অপশন</string>
+  <string name="rc_num_0_9">০–৯</string>
+  <string name="rc_add_tv_app">টিভির অ্যাপ যোগ করুন</string>
+  <string name="rc_remove_app">অ্যাপ সরান</string>
+  <string name="rc_remove_app_confirm">টিভির শর্টকাট থেকে %1$s সরাবেন?</string>
+  <string name="rc_remove">সরান</string>
+  <string name="rc_picker_title">টিভির অ্যাপগুলো যোগ করুন</string>
+  <string name="rc_search_apps">অ্যাপ খুঁজুন</string>
+  <string name="rc_apps_loading">ইনস্টল করা অ্যাপ পড়া হচ্ছে…</string>
+  <string name="rc_apps_empty">এই টিভিতে ব্যবহারকারীর কোনো অ্যাপ পাওয়া যায়নি</string>
+  <string name="rc_apps_error">টিভি থেকে অ্যাপের তালিকা পড়া যায়নি</string>
+  <string name="rc_app_launch_failed">টিভিতে %1$s খোলা যায়নি</string>
+</resources>

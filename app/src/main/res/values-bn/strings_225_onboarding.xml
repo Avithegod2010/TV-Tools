@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="setup_225_customise_title">নিজের মতো সাজান</string>
+  <string name="setup_225_customise_body">এখন থিম ও প্রধান রং বেছে নিন। পরে সেটিংস থেকে সব বদলাতে পারবেন।</string>
+  <string name="setup_225_haptics">স্পর্শে কম্পন</string>
+  <string name="setup_225_haptics_body">বোতাম চাপলে কম্পন</string>
+  <string name="setup_225_reduced_motion">কম নড়াচড়া</string>
+  <string name="setup_225_reduced_motion_body">চাপলে আকার বদলাবে না বা স্প্রিংয়ের মতো নড়বে না</string>
+</resources>

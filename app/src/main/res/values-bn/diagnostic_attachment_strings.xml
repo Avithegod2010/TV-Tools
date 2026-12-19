@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="diagnostic_attachment_report_title">সমস্যা নির্ণয়ের রিপোর্ট</string>
+  <string name="diagnostic_attachment_local_help">শেয়ার করার আগে রিপোর্ট ও বাছাই করা ফাইলগুলো দেখে নিন। ZIP সংরক্ষণ করে GitHub ইস্যুতে সংযুক্ত করুন।</string>
+  <string name="diagnostic_attachment_preview">রিপোর্টের প্রিভিউ</string>
+  <string name="diagnostic_attachment_report_unavailable">সমস্যা নির্ণয়ের রিপোর্ট লোড হয়নি।</string>
+  <string name="diagnostic_attachment_include_layout">রিমোটের বিন্যাস রাখুন</string>
+  <string name="diagnostic_attachment_files">সংযুক্ত ফাইল</string>
+  <string name="diagnostic_attachment_limits">সর্বোচ্চ ৫টি ফাইল, প্রতিটি 10 MB এবং সব মিলিয়ে 20 MB।</string>
+  <string name="diagnostic_attachment_remove">%1$s সরান</string>
+  <string name="diagnostic_attachment_add">ফাইল সংযুক্ত করুন</string>
+  <string name="diagnostic_attachment_working">রিপোর্ট প্রস্তুত হচ্ছে…</string>
+  <string name="diagnostic_attachment_stage_reading">বাছাই করা ফাইল পড়া হচ্ছে…</string>
+  <string name="diagnostic_attachment_stage_report">রিপোর্ট লেখা হচ্ছে…</string>
+  <string name="diagnostic_attachment_stage_layout">রিমোটের বিন্যাস যোগ হচ্ছে…</string>
+  <string name="diagnostic_attachment_stage_file">%2$dটির মধ্যে %1$dতম ফাইল প্যাক হচ্ছে…</string>
+  <string name="diagnostic_attachment_stage_finishing">ZIP তৈরি শেষ হচ্ছে…</string>
+  <string name="diagnostic_attachment_stage_choose">ZIP কোথায় রাখবেন বেছে নিন</string>
+  <string name="diagnostic_attachment_stage_saving">ZIP সংরক্ষণ হচ্ছে…</string>
+  <string name="diagnostic_attachment_bytes">%2$s-এর মধ্যে %1$s</string>
+  <string name="diagnostic_attachment_bytes_done">%1$s লেখা হয়েছে</string>
+  <string name="diagnostic_attachment_save">রিপোর্টের ZIP সংরক্ষণ করুন</string>
+  <string name="diagnostic_attachment_open_issue">GitHub বাগ রিপোর্ট খুলুন</string>
+  <string name="diagnostic_attachment_limit_reached">রিপোর্টে সর্বোচ্চ ৫টি ফাইল সংযুক্ত করা যাবে।</string>
+  <string name="diagnostic_attachment_unavailable">বাছাই করা কিছু ফাইল যোগ করা যায়নি।</string>
+  <string name="diagnostic_attachment_prepare_failed">ZIP প্রস্তুত করা যায়নি। বাছাই করা ফাইল ও খালি স্টোরেজ দেখুন।</string>
+  <string name="diagnostic_attachment_too_large">সংযুক্ত একটি ফাইল পৃথক বা মোট আকারের সীমা ছাড়িয়েছে।</string>
+  <string name="diagnostic_attachment_picker_failed">Android ফাইল বাছাইয়ের পর্দা খুলতে পারেনি।</string>
+  <string name="diagnostic_attachment_saved">রিপোর্টের ZIP সংরক্ষিত হয়েছে। GitHub ইস্যুতে সংযুক্ত করুন।</string>
+  <string name="diagnostic_attachment_save_failed">ZIP সংরক্ষণ হয়নি। অন্য জায়গা বেছে আবার চেষ্টা করুন।</string>
+  <string name="diagnostic_attachment_unnamed">সংযুক্ত ফাইল</string>
+  <string name="diagnostic_attachment_browser_failed">Android GitHub খুলতে পারেনি।</string>
+  <string name="diagnostic_attachment_no_public_crash_details">শেয়ার করার মতো ক্র্যাশের তথ্য নেই।</string>
+</resources>

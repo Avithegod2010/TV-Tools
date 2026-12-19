@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="announcement_beta_title">TV Tools-এর Telegram গ্রুপে যোগ দিন</string>
+  <string name="announcement_beta_body">এটি পরীক্ষার একটি বার্তা। বেটা বিল্ডের খবর পেতে, সমস্যা জানাতে ও মতামত দিতে আমাদের Telegram চ্যানেলে যোগ দিন।</string>
+  <string name="announcement_beta_join">\@avithegod_github-এ যোগ দিন</string>
+  <string name="announcement_close">ঘোষণা বন্ধ করুন</string>
+  <string name="telegram_channel_handle">\@avithegod_github</string>
+</resources>

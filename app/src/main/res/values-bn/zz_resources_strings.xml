@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="resources_storage">অভ্যন্তরীণ স্টোরেজ</string>
+  <string name="resources_used">%2$s-এর মধ্যে %1$s ব্যবহৃত</string>
+  <string name="resources_free">%1$s খালি</string>
+  <string name="resources_cpu">CPU</string>
+  <string name="resources_memory">মেমরি</string>
+  <string name="resources_network">নেটওয়ার্ক</string>
+</resources>

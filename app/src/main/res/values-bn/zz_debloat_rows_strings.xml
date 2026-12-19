@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="debloat_show_not_installed">ইনস্টল হয়নি এমনগুলো দেখান</string>
+  <string name="debloat_packages_on_tv">এই টিভির প্যাকেজ</string>
+  <string name="debloat_no_installed">এই তালিকার কোনো প্যাকেজ টিভিতে ইনস্টল নেই। অন্য তালিকা বেছে নিন বা ইনস্টল হয়নি এমন প্যাকেজ দেখান।</string>
+</resources>

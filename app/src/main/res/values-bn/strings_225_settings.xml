@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="settings_225_advanced">উন্নত</string>
+  <string name="settings_225_advanced_summary">সেটআপ, ডিভাইসের প্রবেশাধিকার, তালিকা ও রক্ষণাবেক্ষণ</string>
+  <string name="settings_225_offline">অফলাইন</string>
+</resources>

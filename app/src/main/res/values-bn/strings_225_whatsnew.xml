@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="about_note_225_hero">টিভির হেডার এখন আরও কাছে</string>
+  <string name="about_note_225_hero_detail">ডিভাইস স্ক্রিন নিচে টানলে টিভির ছবি, নাম ও সংযোগের অবস্থা পর্দার অর্ধেক জুড়ে বড় হয়।</string>
+  <string name="about_note_225_dock">বড় রিমোট, পরিচ্ছন্ন ডক</string>
+  <string name="about_note_225_dock_detail">রিমোট বোতাম বড় ও স্পষ্ট, আর নির্বাচন চিহ্ন কোনো কালো ঝলক ছাড়া এক গন্তব্য থেকে অন্যটিতে যায়।</string>
+  <string name="about_note_225_tweaks">সূক্ষ্ম সেটিংসে ডিভাইসের স্বাস্থ্য</string>
+  <string name="about_note_225_tweaks_detail">স্টোরেজ, RAM, CPU, নেটওয়ার্ক ও চালু থাকার সময় এখন সূক্ষ্ম সেটিংস ট্যাবে। পুরোনো টিভি সেটিংসও এক ট্যাপেই আছে।</string>
+  <string name="about_note_225_apps">অ্যাপ দ্রুত খোলে</string>
+  <string name="about_note_225_apps_detail">অ্যাপের তালিকা সঙ্গে সঙ্গে দেখা যায়, পরে আইকন, আকার ও সংস্করণ যোগ হয়।</string>
+  <string name="about_note_225_debloat">অপ্রয়োজনীয় অ্যাপের আরও পরিচ্ছন্ন পর্দা</string>
+  <string name="about_note_225_debloat_detail">কম লেখা, পুরো সারি বেছে নেওয়া যায় এবং আগে বন্ধ থাকা প্যাকেজের জন্য আলাদা সক্রিয় করুন বোতাম।</string>
+  <string name="about_note_225_settings">সেটিংস এখন কম জায়গা নেয়</string>
+  <string name="about_note_225_settings_detail">সেটআপ, ডিভাইসের প্রবেশাধিকার, তালিকার উৎস, রক্ষণাবেক্ষণ ও আপডেট একটি উন্নত কার্ডে রাখা হয়েছে।</string>
+  <string name="about_note_225_launchers">লঞ্চারের নির্দেশিকা</string>
+  <string name="about_note_225_launchers_detail">Projectivy, tvOS Launcher ও Clean YourTV তুলনা করুন, কী ইনস্টল আছে দেখুন এবং নিরাপদে টিভির হোম সেটিংস খুলুন।</string>
+  <string name="about_note_225_remote_space">আরও কমপ্যাক্ট রিমোট</string>
+  <string name="about_note_225_remote_space_detail">প্যাড, নেভিগেশন ও ভলিউমের বোতামগুলো এখন ছড়িয়ে না থেকে একসঙ্গে থাকে।</string>
+  <string name="about_note_225_upload">যেকোনো জায়গায় আপলোড</string>
+  <string name="about_note_225_upload_detail">টিভির যেকোনো ফোল্ডার বেছে নিন। সব সময় Download ব্যবহার না করে অ্যাপটি ওই টিভির জন্য ফোল্ডারটি মনে রাখে।</string>
+  <string name="about_note_225_sort">আপনার সাজানো ক্রম থাকবে</string>
+  <string name="about_note_225_sort_detail">অ্যাপ ও ফাইলের তালিকায় আপনার বেছে নেওয়া ক্রম থাকে, আর ফাইলের গ্রিড বা তালিকা দৃশ্যও মনে রাখা হয়।</string>
+  <string name="whatsnew_support_title">উন্নয়নে সহায়তা করুন</string>
+  <string name="whatsnew_support_subtitle">TV Tools বিনামূল্যে, বিজ্ঞাপনহীন ও স্বাধীন রাখতে সাহায্য করুন।</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="app_action_tv_target">টিভি: %1$s</string>
+  <string name="app_action_clear_data_effect">ডেটা মুছলে এই টিভি থেকে অ্যাপের সেটিংস ও সংরক্ষিত ডেটা সরবে।</string>
+  <string name="app_action_incomplete">%2$dটি অ্যাপের মধ্যে %1$dটির কাজ শেষ হয়েছে।</string>
+  <string name="apps_uninstalled_count">আনইনস্টল করা অ্যাপ: %1$dটি</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="startup_update_description">%1$s সংস্করণ ডাউনলোডের জন্য প্রস্তুত।</string>
+  <string name="startup_update_view">আপডেট দেখুন</string>
+  <string name="startup_update_dismiss">আপডেট বিজ্ঞপ্তি বন্ধ করুন</string>
+</resources>

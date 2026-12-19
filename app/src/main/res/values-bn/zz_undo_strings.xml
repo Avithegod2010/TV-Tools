@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="app_disabled_undo">%1$s নিষ্ক্রিয় হয়েছে</string>
+  <string name="app_enabled_undo">%1$s সক্রিয় হয়েছে</string>
+  <string name="undo">আগের অবস্থায় ফেরান</string>
+</resources>

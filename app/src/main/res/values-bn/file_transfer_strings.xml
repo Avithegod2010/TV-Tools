@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="network_transfer_stalled">ফাইল স্থানান্তর আর এগোচ্ছে না। আবার ফাইলটি পাঠানোর চেষ্টা করুন।</string>
+  <string name="network_transfer_size_mismatch">টিভি ফাইলের সম্পূর্ণ আকার নিশ্চিত করেনি। আবার ফাইলটি পাঠানোর চেষ্টা করুন।</string>
+</resources>
